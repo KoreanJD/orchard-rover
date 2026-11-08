@@ -1,0 +1,353 @@
+{
+ "id": "AM-j2-05",
+ "joint": "J2",
+ "name": "J2 캠 스페이서 (A·B)",
+ "bom_item": "J2 캠 스페이서",
+ "bom_part": "강 선반",
+ "stage": 1,
+ "qty_per_set": 1,
+ "material": "S45C (잠정)",
+ "treatment": "처리 없음, 방청유 (감속기 안쪽, 그리스 보호. sealing-design 12절, 잠정)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j2-05.pdf",
+  "AM-j2-05.step"
+ ],
+ "bodies": [
+  "스페이서 A",
+  "스페이서 B"
+ ],
+ "dims": [
+  {
+   "key": "a_small",
+   "kind": "dia",
+   "nominal": 15.0,
+   "label": "A: Ø15",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "a_big",
+   "kind": "dia",
+   "nominal": 18.0,
+   "label": "A: Ø18 (+e)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.5,
+    1.5
+   ],
+   "center": [
+    1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "a_bore",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "A: Ø12 F7",
+   "tol": "+0.034 / +0.016",
+   "status": "잠정",
+   "basis": "도면 선정 (허브 j5 + 접착)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "a_t",
+   "kind": "len",
+   "nominal": 1.5,
+   "label": "A 두께 1.5",
+   "tol": "±0.01",
+   "status": "잠정",
+   "basis": "도면 선정 (축방향 유격 0.2 안)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    1.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "a_step",
+   "kind": "len",
+   "nominal": 0.5,
+   "label": "0.5",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    0.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "b_big",
+   "kind": "dia",
+   "nominal": 18.0,
+   "label": "B: Ø18 (-e)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 1,
+   "z": [
+    0,
+    1.0
+   ],
+   "center": [
+    -1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "b_small",
+   "kind": "dia",
+   "nominal": 15.0,
+   "label": "B: Ø15",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 1,
+   "z": [
+    1.0,
+    3.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "b_bore",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "B: Ø12 F7",
+   "tol": "+0.034 / +0.016",
+   "status": "잠정",
+   "basis": "도면 선정 (저널 j5 + 접착)",
+   "critical": true,
+   "body": 1,
+   "z": [
+    0,
+    3.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "b_t",
+   "kind": "len",
+   "nominal": 3.5,
+   "label": "B 두께 3.5",
+   "tol": "±0.01",
+   "status": "잠정",
+   "basis": "도면 선정 (축방향 유격 0.2 안)",
+   "critical": true,
+   "body": 1,
+   "z": [
+    0,
+    3.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "b_step",
+   "kind": "len",
+   "nominal": 1.0,
+   "label": "1",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 1,
+   "z": [
+    0,
+    1.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "ecc_a",
+   "kind": "ecc",
+   "nominal": 1.0,
+   "label": "A 편심 e 1",
+   "tol": "±0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 18.0,
+   "axis": "z"
+  },
+  {
+   "key": "ecc_b",
+   "kind": "ecc",
+   "nominal": 1.0,
+   "label": "B 편심 e 1",
+   "tol": "±0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 1,
+   "z": null,
+   "center": [
+    -1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 18.0,
+   "axis": "z"
+  },
+  {
+   "key": "faces_parallel",
+   "kind": "gtol",
+   "nominal": 0.005,
+   "label": "양 끝면 평행도",
+   "tol": "0.005",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  }
+ ]
+}

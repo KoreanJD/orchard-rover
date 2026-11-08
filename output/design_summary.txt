@@ -1,24 +1,24 @@
 === Rocker-Bogie 설계 요약 (단위 mm, N) ===
 
 [조인트 좌표 XZ, 좌측 Y]
-  P: X=    0.0  Y= 428.0  Z= 300.0
-  F: X=  450.0  Y= 508.0  Z= 125.0
-  M: X=    0.0  Y= 508.0  Z= 125.0
-  R: X= -450.0  Y= 508.0  Z= 125.0
-  B: X= -225.0  Y= 446.0  Z= 200.0
-  U: X=    0.0  Y= 428.0  Z= 750.0
-  D: X= -150.0  Y=   0.0  Z= 750.0   (차동 바 피벗, Z축 회전)
+  P: X=    0.0  Y= 439.0  Z= 300.0
+  F: X=  450.0  Y= 529.0  Z= 125.0
+  M: X=    0.0  Y= 529.0  Z= 125.0
+  R: X= -450.0  Y= 529.0  Z= 125.0
+  B: X= -225.0  Y= 459.0  Z= 200.0
+  U: X=    0.0  Y= 426.0  Z= 782.0
+  D: X= -150.0  Y=   0.0  Z= 782.0   (차동 바 피벗, Z축 회전)
 
 [링크 길이]
   rocker_front   :   482.8
   rocker_rear    :   246.2
-  rocker_upright :   450.0
+  rocker_upright :   482.0
   bogie_front    :   237.2
   bogie_rear     :   237.2
   diff_link      :   150.0
-  diff_bar       :   856.0
+  diff_bar       :   852.0
   wheelbase      :   900.0
-  track_width    :  1016.0
+  track_width    :  1058.0
 
 [정하중 (한쪽, 구동체만)]
   front    :    98.1 N
@@ -27,18 +27,59 @@
   per_side :   294.3 N
 
 [하중 케이스 — 휠 하중 N (좌 F/M/R | 우 F/M/R), 최저 안전율]
-  vehicle_only   60.0 kg CG(   0.0,   0.0)    98/  98/  98 |   98/  98/  98   wheel 5.10
-  transport      78.0 kg CG(  69.2,   0.0)   167/ 108/ 108 |  167/ 108/ 108   wheel 3.00
-  reach_front    78.0 kg CG( 178.8,   0.0)   229/  77/  77 |  229/  77/  77   wheel 2.18
-  reach_diag     78.0 kg CG( 146.7,  77.5)   234/ 109/ 109 |  188/  63/  63   wheel 2.14
-  reach_side     78.0 kg CG(  69.2, 109.6)   199/ 141/ 141 |  134/  75/  75   wheel 2.51
-  reach_rear     78.0 kg CG( -40.4,   0.0)   105/ 139/ 139 |  105/ 139/ 139   wheel 3.60
+  vehicle_only   60.0 kg CG( -18.0,   1.0)    90/ 102/ 102 |   90/ 102/ 102   wheel_shaft 6.60
+  transport      78.0 kg CG(  10.6,  -3.2)   133/ 124/ 124 |  134/ 125/ 125   rocker_bearing 5.44
+  transport_j1   78.0 kg CG(  69.2,   0.0)   167/ 108/ 108 |  167/ 108/ 108   rocker_bearing 4.84
+  reach_front    78.0 kg CG( 165.0,   0.8)   221/  81/  81 |  221/  81/  81   wheel_bearing 5.82
+  reach_diag     78.0 kg CG( 132.9,  78.3)   226/ 113/ 113 |  180/  67/  67   wheel_bearing 5.67
+  reach_side     78.0 kg CG(  55.4, 110.4)   191/ 144/ 144 |  127/  80/  80   bogie_bearing 5.51
+  reach_rear     78.0 kg CG( -54.2,   0.8)    97/ 143/ 143 |   97/ 143/ 143   bogie_bearing 5.53
 
 [안전율 (전 케이스 최저, 동하중 ×3)]
-  rocker_bearing          :  8.49
-  bogie_bearing           :  6.64
-  wheel                   :  2.14
-  rocker_bending_inplane  :  7.99
-  rocker_bending_outplane :  2.74
-  rocker_shaft_at_support :  4.86
-  front_axle              :  2.72
+  wheel                   : 10.15
+  rocker_bending_inplane  :  7.92
+  rocker_bending_outplane :  7.22
+  rocker_bending_outplane_net:  7.85
+  fork_standoff           :  9.13
+  fork_standoff_column    :  6.16
+  wheel_seat              : 303.69
+  idler_axle              :  8.48
+  idler_holder_bolt       : 22.35
+  wheel_shaft             :  5.96
+  wheel_shaft_fatigue     : 13.15
+  wheel_bearing           :  5.67
+  wheel_key               :  7.69
+  drive_ring_bolt         : 10.48
+  diff_bar                :  4.04
+  diff_link               : 17.86
+  diff_rod_bolt           :  5.05
+  diff_bar_eye            :  7.76
+  diff_pin                :  6.39
+  diff_post               : 12.08
+  diff_bearing            :  3.96
+  diff_rocker_upright     :  5.18
+  diff_crossmember        :  4.00
+  diff_path               :  3.96
+  diff_post_tnut          :  4.81
+  rocker_bearing          :  4.84
+  bogie_bearing           :  5.51
+  rocker_shaft_at_support :  5.02
+  bogie_shaft             :  6.27
+  bogie_shaft_seat        : 16.86
+  pivot_clamp_seat        :  7.39
+  pivot_tnut              :  5.28
+  pivot_stop_pin          :  6.29
+
+[피벗 P2 (동하중 포함, 수직·15° 횡경사·선회·제동 최악)]
+  로커 축 뿌리 굽힘       :     234 N·m  (축 5.02)
+  32005X 최대 반경 하중   :    7020 N    (s0 4.84)
+  보기 6004 최대 반경 하중:     908 N    (s0 5.51)
+  보기 축 굽힘            :      92 N·m  (축 6.27)
+  지배 하중               : rocker_shaft_at_support turn, pivot_clamp_seat turn, rocker_bearing turn, bogie_bearing slope, bogie_shaft brake, bogie_shaft_seat brake
+
+[차체 피벗 체결 (P2 클램프 접촉, N)]
+  수직력 V 최대            :    1706
+  레일 바깥 면 롤 / 요 모멘트:   224 /   166 N·m  (접촉 유지 예)
+  레일 접촉 짝힘 (선하중)  :    6886  (57 N/mm)
+  T너트 (현가 매달림)      :     294  (허용 1550, 여유 5.28)
+  전후력 (핀 2 개가 받음)  :     847

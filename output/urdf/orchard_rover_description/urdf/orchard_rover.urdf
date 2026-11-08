@@ -3,9 +3,9 @@
   <!-- orchard_rover.urdf_export 생성. 단위 m, 메시는 mm STL × 0.001 -->
   <link name="base_link">
     <inertial>
-      <origin xyz="0.0251488228 0 0.25777979" rpy="0 0 0"/>
-      <mass value="96.3517132"/>
-      <inertia ixx="26.7110624" ixy="0" ixz="-1.01027991" iyy="17.1942584" iyz="0" izz="33.67069"/>
+      <origin xyz="-0.0173748289 0.0013340201 0.294193179" rpy="0 0 0"/>
+      <mass value="122.353722"/>
+      <inertia ixx="24.9414684" ixy="0.0926768253" ixz="0.0184487319" iyy="19.088192" iyz="-0.0745148036" izz="32.9796795"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -18,9 +18,9 @@
   </link>
   <link name="j1_link">
     <inertial>
-      <origin xyz="-0.000352136866 0.0106471939 -0.080129359" rpy="0 0 0"/>
-      <mass value="5.92144628"/>
-      <inertia ixx="0.0677475533" ixy="-0.000182102707" ixz="-0.000196846173" iyy="0.0682871591" iyz="-0.00318225592" izz="0.0254036824"/>
+      <origin xyz="-2.16646135e-05 0.0508759294 -0.0695953066" rpy="0 0 0"/>
+      <mass value="7.35185046"/>
+      <inertia ixx="0.143681486" ixy="-0.000668866817" ixz="-0.000416854121" iyy="0.0939853749" iyz="-0.0247613026" izz="0.0722327247"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -33,9 +33,9 @@
   </link>
   <link name="upper_arm">
     <inertial>
-      <origin xyz="0.245560731 -0.0468850893 6.17477502e-05" rpy="0 0 0"/>
-      <mass value="4.91584945"/>
-      <inertia ixx="0.00868362492" ixy="0.000256359384" ixz="-9.16256813e-06" iyy="0.145417132" iyz="6.8183985e-06" izz="0.13806107"/>
+      <origin xyz="0.245148469 -0.0492005117 7.44162423e-05" rpy="0 0 0"/>
+      <mass value="4.07898376"/>
+      <inertia ixx="0.00766137579" ixy="0.000309778603" ixz="-9.28770722e-06" iyy="0.132676756" iyz="7.32973965e-06" izz="0.126146716"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -48,9 +48,9 @@
   </link>
   <link name="forearm_root">
     <inertial>
-      <origin xyz="0.0480602062 0.00548406647 0" rpy="0 0 0"/>
-      <mass value="3.71421336"/>
-      <inertia ixx="0.00774008989" ixy="0.000725466416" ixz="0" iyy="0.0235033932" iyz="0" izz="0.0248455022"/>
+      <origin xyz="0.0642691588 0.023454828 0" rpy="0 0 0"/>
+      <mass value="4.84775648"/>
+      <inertia ixx="0.0181021924" ixy="0.00672265185" ixz="-1.21523975e-12" iyy="0.0455012549" iyz="0" izz="0.0567716782"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -63,9 +63,9 @@
   </link>
   <link name="forearm_tube">
     <inertial>
-      <origin xyz="0.25601847 0.0383089033 0" rpy="0 0 0"/>
-      <mass value="1.05579558"/>
-      <inertia ixx="0.00344557785" ixy="-0.001859786" ixz="0" iyy="0.00608919381" iyz="0" izz="0.00909023218"/>
+      <origin xyz="0.214519956 0.0786878733 0" rpy="0 0 0"/>
+      <mass value="1.39698043"/>
+      <inertia ixx="0.00836675882" ixy="-0.00264318342" ixz="0" iyy="0.00426583959" iyz="0" izz="0.0120200378"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -78,9 +78,9 @@
   </link>
   <link name="wrist">
     <inertial>
-      <origin xyz="0.0317566895 6.79149833e-05 0.00257357269" rpy="0 0 0"/>
-      <mass value="0.755370154"/>
-      <inertia ixx="0.000410515285" ixy="1.62914838e-06" ixz="4.22950043e-05" iyy="0.00103497733" iyz="1.32026728e-07" izz="0.000976480965"/>
+      <origin xyz="0.0136631213 4.97504234e-05 0.00235038814" rpy="0 0 0"/>
+      <mass value="1.03116613"/>
+      <inertia ixx="0.000508950393" ixy="7.0093112e-07" ixz="3.46634206e-05" iyy="0.00207330926" iyz="1.20577148e-07" izz="0.00200256889"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -112,14 +112,14 @@
     <child link="j1_link"/>
     <origin xyz="0.3 0 0.958" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="-3.14159265" upper="3.14159265" effort="24" velocity="0.785398163"/>
+    <limit lower="-3.14159265" upper="3.14159265" effort="48" velocity="0.785398163"/>
   </joint>
   <joint name="J2" type="revolute">
     <parent link="j1_link"/>
     <child link="upper_arm"/>
     <origin xyz="0 0 0" rpy="0 0 0"/>
     <axis xyz="0 -1 0"/>
-    <limit lower="-0.34906585" upper="1.57079633" effort="80" velocity="0.523598776"/>
+    <limit lower="-0.34906585" upper="1.57079633" effort="112.8" velocity="0.471238898"/>
   </joint>
   <joint name="J3" type="revolute">
     <parent link="upper_arm"/>
@@ -131,16 +131,16 @@
   <joint name="J4" type="revolute">
     <parent link="forearm_root"/>
     <child link="forearm_tube"/>
-    <origin xyz="0.12 0 0" rpy="0 0 0"/>
+    <origin xyz="0.182 0 0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-3.14159265" upper="3.14159265" effort="11.5" velocity="0.785398163"/>
+    <limit lower="-3.14159265" upper="3.14159265" effort="10.4" velocity="0.785398163"/>
   </joint>
   <joint name="J5" type="revolute">
     <parent link="forearm_tube"/>
     <child link="wrist"/>
-    <origin xyz="0.302 0 0" rpy="0 0 0"/>
+    <origin xyz="0.24 0 0" rpy="0 0 0"/>
     <axis xyz="0 -1 0"/>
-    <limit lower="-1.91986218" upper="1.91986218" effort="11.5" velocity="0.785398163"/>
+    <limit lower="-1.91986218" upper="1.91986218" effort="10.4" velocity="0.785398163"/>
   </joint>
   <joint name="J6" type="revolute">
     <parent link="wrist"/>

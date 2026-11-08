@@ -1,0 +1,193 @@
+{
+ "id": "AM-j3-08",
+ "joint": "J3",
+ "name": "J3 출력 칼라",
+ "bom_item": "J3 출력 칼라",
+ "bom_part": "Al 7075-T651 CNC",
+ "stage": 1,
+ "qty_per_set": 1,
+ "material": "Al 7075-T651",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j3-08.pdf",
+  "AM-j3-08.step"
+ ],
+ "bodies": [
+  "출력 칼라"
+ ],
+ "dims": [
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 65.0,
+   "label": "Ø65",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 3절 칼라 반경 (내륜 어깨 da 안)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "id",
+   "kind": "dia",
+   "nominal": 25.0,
+   "label": "Ø25",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "t",
+   "kind": "len",
+   "nominal": 3.0,
+   "label": "두께 3",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pin_holes",
+   "kind": "pattern",
+   "nominal": 8.0,
+   "label": "8× Ø8 F7 관통, 등분, PCD 49",
+   "tol": "+0.028 / +0.013",
+   "status": "잠정",
+   "basis": "도면 선정 (핀에 끼움)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 49.0,
+   "phase": 0.0,
+   "depth": 3.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "m3",
+   "kind": "pattern",
+   "nominal": 2.5,
+   "label": "4× M3 관통 (하지 Ø2.5), PCD 49, 위상 22.5°",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 49.0,
+   "phase": 22.5,
+   "depth": 3.0,
+   "cad": 2.5,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "parallel",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "양면 평행도",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "torque",
+   "kind": "gtol",
+   "nominal": 0.6,
+   "label": "칼라 M3 조임 토크 N·m",
+   "tol": "0.6",
+   "status": "잠정",
+   "basis": "reducer-design 8절 (체결력 1.2 kN 제한)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  }
+ ]
+}

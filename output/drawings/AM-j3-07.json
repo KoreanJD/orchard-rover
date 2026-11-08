@@ -1,0 +1,467 @@
+{
+ "id": "AM-j3-07",
+ "joint": "J3",
+ "name": "J3 출력 플랜지",
+ "bom_item": "J3 출력 플랜지",
+ "bom_part": "Al 7075-T651 CNC",
+ "stage": 1,
+ "qty_per_set": 1,
+ "material": "Al 7075-T651",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j3-07.pdf",
+  "AM-j3-07.step"
+ ],
+ "bodies": [
+  "출력 플랜지"
+ ],
+ "dims": [
+  {
+   "key": "journal",
+   "kind": "dia",
+   "nominal": 60.0,
+   "label": "Ø60 h6",
+   "tol": "0 / -0.019",
+   "status": "잠정",
+   "basis": "도면 선정 (61812 내륜, 핀 압입 후 마무리)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    10.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "cap",
+   "kind": "dia",
+   "nominal": 104.0,
+   "label": "Ø104",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    5.5,
+    16.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "skirt_id",
+   "kind": "dia",
+   "nominal": 99.5,
+   "label": "스커트 안지름 Ø99.5 (링 시트 벽 + 간극 0.75)",
+   "tol": "",
+   "status": "잠정",
+   "basis": "sealing-design 4.1절 래버린스 (비접촉)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    5.5,
+    10.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "skirt",
+   "kind": "len",
+   "nominal": 5.0,
+   "label": "스커트 5 (캡 하면 릴리프 면에서)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    5.5,
+    10.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pocket",
+   "kind": "dia",
+   "nominal": 24.0,
+   "label": "Ø24 N7",
+   "tol": "-0.007 / -0.028",
+   "status": "잠정",
+   "basis": "reducer-design 8절 (지지 B 외륜 N7, Q7)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    6.2
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "relief_id",
+   "kind": "dia",
+   "nominal": 65.0,
+   "label": "릴리프 안지름 Ø65",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    10.0,
+    10.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "height",
+   "kind": "len",
+   "nominal": 16.0,
+   "label": "16",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    16.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "journal_l",
+   "kind": "len",
+   "nominal": 10.0,
+   "label": "10",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    10.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "relief",
+   "kind": "len",
+   "nominal": 10.5,
+   "label": "10.5 (릴리프 0.5)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    10.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pocket_depth",
+   "kind": "len",
+   "nominal": 6.2,
+   "label": "6.2",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 3절 유격 0.2",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    6.2
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pin_holes",
+   "kind": "pattern",
+   "nominal": 8.0,
+   "label": "8× Ø8 H7 막힘 깊이 12.5, 등분, PCD 49",
+   "tol": "+0.015 / 0",
+   "status": "잠정",
+   "basis": "reducer-design 5절·8절 H7/n6 + Loctite 638 (Q7)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 49.0,
+   "phase": 0.0,
+   "depth": 12.5,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "m6",
+   "kind": "pattern",
+   "nominal": 6.6,
+   "label": "6× M6 관통 (캡 6 / 릴리프 쪽 실두께 5.5), PCD 76, 입구 C0.5",
+   "tol": "6H",
+   "status": "확정",
+   "basis": "reducer-design 8절 (7075 직접 탭, CAD 는 Ø6.6 로 표현)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 6,
+   "pcd": 76.0,
+   "phase": 0.0,
+   "depth": 5.5,
+   "cad": 6.6,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "m3",
+   "kind": "pattern",
+   "nominal": 3.4,
+   "label": "4× Ø3.4 관통 + 자리파기 Ø6.5 깊이 3.2, PCD 49, 위상 22.5° (칼라 M3)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 49.0,
+   "phase": 22.5,
+   "depth": 12.8,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "m3_cbore",
+   "kind": "pattern",
+   "nominal": 6.5,
+   "label": "4× 자리파기 Ø6.5 깊이 3.2 (캡 상면에서)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 49.0,
+   "phase": 22.5,
+   "depth": 3.2,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pocket_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "포켓 ↔ 저널 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "cap_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "캡 상면 ↔ 저널 직각도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pin_pos",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "핀 구멍 위치도 Ø (A|B)",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "torque",
+   "kind": "gtol",
+   "nominal": 5.8,
+   "label": "상완 측판 M6 조임 토크 N·m",
+   "tol": "5.8",
+   "status": "잠정",
+   "basis": "reducer-design 8절 (탭 끊김 제한)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  }
+ ]
+}

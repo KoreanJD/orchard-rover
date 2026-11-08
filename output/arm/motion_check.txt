@@ -1,36 +1,84 @@
-=== 관절 가동 범위 간섭 검토 (부품 단위, 간섭 > 1 mm³) ===
-부품 134, 홈 접촉 제외 쌍 20
+=== 관절 가동 범위 간섭 검토 (부품 단위, 간섭 > 1 mm³, 툴 장착) ===
+부품 288 (툴 13), 홈 접촉 제외 쌍 25
 
-[A] 단일 관절 스윕 (10° 간격, 나머지 0): 171 자세, 충돌 0
+[A] 단일 관절 스윕 (10° 간격, 나머지 0): 171 자세, 충돌 1, 금지 구역 밖 충돌 0 (0 이어야 함)
+   J3=-120                      [KF] rover:frame_cross_low_F↔tool_shear_body 1029, rover:frame_cross_low_F↔tool_bracket 206
 
-[B] 조합 자세: 210 자세, 충돌 27 (운용 제약)
- B:J1xJ2xJ3: 충돌 13/54
-   J1=-180 J2=-20 J3=+0         rover:diff_post↔fore_plate_J3 9702 외 29
-   J1=-180 J2=-20 J3=-120       rover:diff_post↔fore_plate_J3 10664 외 29
-   J1=-135 J2=-20 J3=+0         rover:diff_bar↔j4_housing 13399 외 8
-   J1=-90 J2=-20 J3=-120        J1:base_plate↔j4_motor 22637 외 8
-   J1=-90 J2=+0 J3=-120         J1:base_plate↔forearm_tube 4179 외 1
-   J1=-45 J2=-20 J3=-120        rover:frame_cross_top_F↔j4_housing 520
-   J1=+45 J2=-20 J3=-120        rover:frame_cross_top_F↔j4_housing 520
-   J1=+90 J2=-20 J3=-120        J1:base_plate↔j4_motor 22637 외 8
-   J1=+90 J2=+0 J3=-120         J1:base_plate↔forearm_tube 4179 외 1
-   J1=+135 J2=-20 J3=+0         rover:diff_bar↔j4_housing 13399 외 10
-   J1=+135 J2=-20 J3=-120       rover:frame_rail_top_L↔J3_ring 1461 외 2
-   J1=+180 J2=-20 J3=+0         rover:diff_post↔fore_plate_J3 9702 외 29
-   J1=+180 J2=-20 J3=-120       rover:diff_post↔fore_plate_J3 10664 외 29
- B:J2xJ3: 충돌 1/68
-   J2=-20 J3=-105               rover:frame_cross_low_F↔iso_flange 2008
- B:J3xJ4xJ5: 충돌 13/88
-   J3=-120 J4=+0 J5=-110        rover:frame_cross_top_F↔iso_flange 583
-   J3=-120 J4=+180 J5=+110      rover:frame_cross_top_F↔iso_flange 583
-   J3=-120 J4=-90 J5=-110       rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=-88        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=-66        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=-44        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=-22        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=+0         rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=+22        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=+44        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=+66        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=+88        rover:frame_cross_top_F↔j5_motor 168
-   J3=-120 J4=-90 J5=+110       rover:frame_cross_top_F↔j5_motor 168
+[B] 조합 자세: 210 자세, 충돌 54, 금지 구역 밖 충돌 0 (0 이어야 함)
+ B:J1xJ2xJ3: 충돌 20/54
+   J1=-180 J2=-20 J3=+0         [KR] rover:diff_bar↔J3_motor 76415 외 52
+   J1=-180 J2=-20 J3=-120       [KR] rover:diff_bar↔J3_motor 77565 외 90
+   J1=-180 J2=+0 J3=-120        [KR] rover:diff_bar↔j4_housing 17198 외 28
+   J1=-135 J2=-20 J3=+0         [KR] rover:rocker_plate_R↔J3_motor_cover 3033 외 8
+   J1=-135 J2=-20 J3=-120       [KR] J1:j1_motor_driver↔tool_qc_robot 4203 외 33
+   J1=-135 J2=+0 J3=-120        [KR] enc:ctrl_box_bracket↔tool_shear_body 10890 외 9
+   J1=-90 J2=-20 J3=-120        [KF] J1:base_plate↔j4_motor_driver 11120 외 20
+   J1=-90 J2=+0 J3=-120         [KF] J1:base_plate↔forearm_tube 16625 외 5
+   J1=-45 J2=-20 J3=-120        [KF] enc:tray↔tool_shear_body 4589 외 13
+   J1=+0 J2=-20 J3=-120         [KF] enc:tray↔tool_shear_body 6448 외 14
+   J1=+0 J2=+0 J3=-120          [KF] rover:frame_cross_low_F↔tool_shear_body 1029 외 1
+   J1=+45 J2=-20 J3=-120        [KF] enc:tray↔tool_shear_body 4589 외 15
+   J1=+90 J2=-20 J3=-120        [KF] J1:base_plate↔j4_motor_driver 11120 외 30
+   J1=+90 J2=+0 J3=-120         [KF] J1:base_plate↔forearm_tube 16625 외 5
+   J1=+135 J2=-20 J3=+0         [KR] rover:diff_bar↔J3_motor_driver 17105 외 8
+   J1=+135 J2=-20 J3=-120       [KR] rover:diff_bar↔J3_motor_driver 17489 외 42
+   J1=+135 J2=+0 J3=-120        [KR] enc:ctrl_box_bracket↔tool_shear_body 10890 외 9
+   J1=+180 J2=-20 J3=+0         [KR] rover:diff_bar↔J3_motor 76415 외 52
+   J1=+180 J2=-20 J3=-120       [KR] rover:diff_bar↔J3_motor 77565 외 90
+   J1=+180 J2=+0 J3=-120        [KR] rover:diff_bar↔j4_housing 17198 외 28
+ B:J2xJ3: 충돌 3/68
+   J2=-20 J3=-120               [KF] enc:tray↔tool_shear_body 6448 외 14
+   J2=-20 J3=-105               [KF] rover:frame_cross_low_F↔tool_qc_tool 7440 외 5
+   J2=+0 J3=-120                [KF] rover:frame_cross_low_F↔tool_shear_body 1029 외 1
+ B:J3xJ4xJ5: 충돌 31/88
+   J3=-120 J4=+0 J5=-110        [KF] J1:shoulder_bracket↔tool_shear_body 83956 외 16
+   J3=-120 J4=+0 J5=-88         [KF] J1:turret↔tool_shear_body 114882 외 20
+   J3=-120 J4=+0 J5=-66         [KF] J1:j1_motor↔tool_shear_body 58123 외 44
+   J3=-120 J4=+0 J5=-44         [KF] J1:j1_motor↔tool_shear_body 126226 외 10
+   J3=-120 J4=+0 J5=-22         [KF] enc:J1_motor_cover↔tool_trigger_actuator 1314 외 1
+   J3=-120 J4=+0 J5=+0          [KF] rover:frame_cross_low_F↔tool_shear_body 1029 외 1
+   J3=-120 J4=+0 J5=+22         [KF] rover:frame_cross_low_F↔tool_trigger_actuator 214
+   J3=-120 J4=+90 J5=-66        [KF] rover:frame_post_FL↔tool_shear_body 23334 외 1
+   J3=-120 J4=+90 J5=-44        [KF] rover:frame_cross_low_F↔tool_shear_body 489
+   J3=-120 J4=+90 J5=-22        [KF] rover:frame_cross_low_F↔tool_contact_sensor 1783 외 2
+   J3=-120 J4=+90 J5=+0         [KF] rover:frame_cross_low_F↔tool_bracket 764 외 2
+   J3=-120 J4=+90 J5=+22        [KF] rover:frame_cross_low_F↔tool_contact_sensor 1957 외 2
+   J3=-120 J4=+90 J5=+44        [KF] rover:frame_cross_low_F↔tool_shear_body 309 외 1
+   J3=-120 J4=+90 J5=+66        [KF] rover:frame_post_FR↔tool_shear_body 10621
+   J3=-120 J4=+180 J5=+0        [KF] rover:frame_cross_low_F↔tool_trigger_actuator 2215 외 2
+   J3=-120 J4=+180 J5=+22       [KF] enc:ctrl_box_bracket↔tool_shear_blade 747 외 2
+   J3=-120 J4=+180 J5=+44       [KF] J1:j1_motor↔tool_shear_body 124802 외 15
+   J3=-120 J4=+180 J5=+66       [KF] J1:j1_motor↔tool_shear_body 59706 외 29
+   J3=-120 J4=+180 J5=+88       [KF] J1:turret↔tool_shear_body 98127 외 22
+   J3=-120 J4=+180 J5=+110      [KF] J1:shoulder_bracket↔tool_shear_body 111785 외 23
+   J3=-120 J4=-90 J5=-110       [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 2
+   J3=-120 J4=-90 J5=-88        [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 2
+   J3=-120 J4=-90 J5=-66        [KF] rover:frame_post_FR↔tool_shear_body 23334 외 4
+   J3=-120 J4=-90 J5=-44        [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 3
+   J3=-120 J4=-90 J5=-22        [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 4
+   J3=-120 J4=-90 J5=+0         [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 4
+   J3=-120 J4=-90 J5=+22        [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 4
+   J3=-120 J4=-90 J5=+44        [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 4
+   J3=-120 J4=-90 J5=+66        [KF] rover:frame_post_FL↔tool_shear_body 10621 외 3
+   J3=-120 J4=-90 J5=+88        [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 2
+   J3=-120 J4=-90 J5=+110       [KF] rover:frame_cross_top_F↔j5_motor_cover 1425 외 2
+
+[C] 팔 금지 구역 경계 바깥: 93 자세, 충돌 10, 툴 구역까지 넣은 금지 구역 밖 충돌 0 (0 이어야 함)
+   C:KF         J1=-90 J2=-20 J3=-65         [KF] rover:standoff_F1_R↔tool_qc_tool 21381 외 14
+   C:KF         J1=-90 J2=+0 J3=-85          [KF] rover:fork_F_R↔tool_shear_body 44489 외 4
+   C:KF         J1=+90 J2=-20 J3=-65         [KF] rover:standoff_F1_L↔tool_qc_tool 21381 외 14
+   C:KF         J1=+90 J2=+0 J3=-85          [KF] rover:fork_F_L↔tool_shear_body 44489 외 5
+   C:KR         J1=-135 J2=+60 J3=-120       [KR] rover:link_R↔tool_shear_body 10875 외 4
+   C:KR         J1=+135 J2=+60 J3=-120       [KR] rover:link_L↔tool_shear_body 10875 외 4
+   C:KFxJ4xJ5   J2=+0 J3=-85 J4=+0 J5=-110   [KF] J1:j1_mount↔tool_shear_blade 235
+   C:KFxJ4xJ5   J2=+35 J3=-120 J4=+0 J5=-110 [KF] J1:shoulder_bracket↔tool_shear_body 86465 외 7
+   C:KFxJ4xJ5   J2=+0 J3=-85 J4=+180 J5=+110 [KF] rover:frame_cross_top_F↔tool_shear_body 21450
+   C:KFxJ4xJ5   J2=+35 J3=-120 J4=+180 J5=+110 [KF] J1:shoulder_bracket↔tool_shear_body 73267 외 12
+
+[D] 툴 구역 경계 바깥 (툴 여유 40 mm 띠 안의 허용 자세): 45 자세, 충돌 0 (0 이어야 함)
+
+금지 구역 (경로 계획 G4 입력, 잠정):
+  KF: 앞·옆 (|J1| ≤ 90) 에서 전완 앙각 J2 + J3 ≤ −90°
+  KR: 뒤 (|J1| > 90) 에서 팔꿈치, J5 축 또는 손목 끝 (ISO 플랜지 테두리) 이 J2 축 아래 120 mm 초과
+  KF (툴): 앞·옆 (|J1| ≤ 90) 에서 툴 (날 끝 337, 반경 83 + 10) 이 차체 상자 (Z ≤ 820) 또는 J1 탑 상자 안
+  KR (툴): 뒤 (|J1| > 90) 에서 같은 툴 조건

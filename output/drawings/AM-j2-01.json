@@ -1,0 +1,395 @@
+{
+ "id": "AM-j2-01",
+ "joint": "J2",
+ "name": "J2 링 하우징",
+ "bom_item": "J2 링 하우징",
+ "bom_part": "Al 6061-T6 CNC, 황산 아노다이징",
+ "stage": 1,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j2-01.pdf",
+  "AM-j2-01.step"
+ ],
+ "bodies": [
+  "링 하우징"
+ ],
+ "dims": [
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 165.0,
+   "label": "Ø165",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    27.2
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "seat_wall_od",
+   "kind": "dia",
+   "nominal": 120.0,
+   "label": "Ø120",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    27.2,
+    36.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "bore",
+   "kind": "dia",
+   "nominal": 139.6,
+   "label": "Ø139.6 H8",
+   "tol": "+0.063 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (디스크 최외곽 간극 0.3)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    24.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "lip_bore",
+   "kind": "dia",
+   "nominal": 96.05,
+   "label": "Ø96.05",
+   "tol": "",
+   "status": "잠정",
+   "basis": "reducer-design 3절 립 반경 (외륜 D2~Da)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    24.0,
+    27.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "seat",
+   "kind": "dia",
+   "nominal": 100.0,
+   "label": "Ø100 M7",
+   "tol": "0 / -0.035",
+   "status": "잠정",
+   "basis": "도면 선정 (61816 외륜 압입, reducer-design 5절 2단계)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    27.0,
+    36.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "height",
+   "kind": "len",
+   "nominal": 36.5,
+   "label": "36.5",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    36.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "cavity",
+   "kind": "len",
+   "nominal": 24.0,
+   "label": "24",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 3절 공간 = 링 핀 길이",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    24.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "seat_floor",
+   "kind": "len",
+   "nominal": 27.0,
+   "label": "27",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    27.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "step",
+   "kind": "len",
+   "nominal": 27.2,
+   "label": "27.2",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    27.2
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pin_pockets",
+   "kind": "pattern",
+   "nominal": 5.0,
+   "label": "51× Ø5 G7 막힘 깊이 24.2, 등분, 핀 원 Ø140",
+   "tol": "+0.016 / +0.004",
+   "status": "잠정",
+   "basis": "도면 선정 (Ø5 h6 핀 + 그리스)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 51,
+   "pcd": 140,
+   "phase": 0.0,
+   "depth": 24.2,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "m5",
+   "kind": "pattern",
+   "nominal": 4.2,
+   "label": "8× M5 나사 깊이 7, 하지 Ø4.2 깊이 9, PCD 155, 위상 11.25°",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 3절 링 ↔ 어댑터 볼트",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 155.0,
+   "phase": 11.25,
+   "depth": 9.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pin_position",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "핀 포켓 위치도 Ø (A|B)",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "seat_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "시트 Ø100 ↔ 핀 원 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "reducer-design 10.3 동축 0.02 준용",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "seat_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "시트 ↔ 면 A 직각도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "face_a_flat",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "면 A 평탄도 (액상 개스킷 면)",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  }
+ ]
+}

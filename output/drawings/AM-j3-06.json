@@ -1,0 +1,289 @@
+{
+ "id": "AM-j3-06",
+ "joint": "J3",
+ "name": "J3 사이클로이드 디스크",
+ "bom_item": "J3 사이클로이드 디스크",
+ "bom_part": "SUJ2 와이어 컷 + 열처리 + 연삭, 스포크 구멍 8× Ø8 @PCD 90",
+ "stage": 1,
+ "qty_per_set": 2,
+ "material": "SUJ2 (HRC 58~62, 잠정)",
+ "treatment": "처리 없음, 방청유 (감속기 안쪽, 그리스 보호. sealing-design 12절, 잠정)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j3-06.pdf",
+  "AM-j3-06.step",
+  "AM-j3-06.dxf"
+ ],
+ "bodies": [
+  "디스크"
+ ],
+ "dims": [
+  {
+   "key": "tip",
+   "kind": "radial",
+   "nominal": 122.94,
+   "label": "치형 끝 Ø122.94 (참고)",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 3절 (R - Rr - 수정 + e)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    9.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 102.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "max"
+  },
+  {
+   "key": "root",
+   "kind": "radial",
+   "nominal": 118.94,
+   "label": "치형 뿌리 Ø118.94 (참고)",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 3절 (R - Rr - 수정 - e)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    9.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 102.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "min"
+  },
+  {
+   "key": "bore",
+   "kind": "dia",
+   "nominal": 32.0,
+   "label": "Ø32 M6",
+   "tol": "-0.004 / -0.020",
+   "status": "잠정",
+   "basis": "도면 선정 (6002 외륜, 접착)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    9.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 31.99,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "t",
+   "kind": "len",
+   "nominal": 9.0,
+   "label": "두께 9",
+   "tol": "-0.010 / -0.030",
+   "status": "잠정",
+   "basis": "도면 선정 (끝 간극 0.5 안)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    9.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "out_holes",
+   "kind": "pattern",
+   "nominal": 10.0,
+   "label": "8× Ø10 H6 관통, 등분, PCD 49 (= 핀 Ø8 + 2e)",
+   "tol": "+0.009 / 0",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 49.0,
+   "phase": 0.0,
+   "depth": 9.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "light_holes",
+   "kind": "pattern",
+   "nominal": 18.0,
+   "label": "8× Ø18 관통, PCD 82, 위상 22.5°",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 8절 경량 구멍",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 82.0,
+   "phase": 22.5,
+   "depth": 9.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "spoke_holes",
+   "kind": "pattern",
+   "nominal": 8.0,
+   "label": "8× Ø8 관통, PCD 90, 위상 0° (출력 홀과 같은 각, 경량화 R13)",
+   "tol": "",
+   "status": "잠정",
+   "basis": "mass-reduction R13 (2026-11-08), 림 살 ≥ 경량 구멍 위 살",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 90.0,
+   "phase": 0.0,
+   "depth": 9.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "profile",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "치형 윤곽도 (DXF 기준, A|B)",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "holes_pos",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "출력 홀 위치도 Ø (A|B)",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "parallel",
+   "kind": "gtol",
+   "nominal": 0.005,
+   "label": "양면 평행도",
+   "tol": "0.005",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "bore_perp",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "보어 ↔ 면 A 직각도",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  }
+ ]
+}

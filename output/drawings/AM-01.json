@@ -1,0 +1,297 @@
+{
+ "id": "AM-01",
+ "joint": "J2",
+ "name": "J2 유성 전단 어댑터판",
+ "bom_item": "J2 유성 전단 어댑터",
+ "bom_part": "Al 6061-T6 CNC",
+ "stage": 1,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹 (보스·인로 마스킹)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-01.pdf",
+  "AM-01.step"
+ ],
+ "bodies": [
+  "어댑터판"
+ ],
+ "dims": [
+  {
+   "key": "side",
+   "kind": "bbox",
+   "nominal": 64.0,
+   "label": "64 □ (모서리 C4)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    36.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x"
+  },
+  {
+   "key": "boss",
+   "kind": "dia",
+   "nominal": 38.1,
+   "label": "Ø38.1 g6",
+   "tol": "-0.009 / -0.025",
+   "status": "잠정",
+   "basis": "도면 선정 (캐리어 리세스 H7 에 동심)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    36.0,
+    37.6
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "through",
+   "kind": "dia",
+   "nominal": 28.0,
+   "label": "Ø28",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    3.0,
+    37.6
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pilot",
+   "kind": "dia",
+   "nominal": 40.0,
+   "label": "Ø40 H7",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (기어 인로, 인로 치수 미확인)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 40.05,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "thick",
+   "kind": "len",
+   "nominal": 36.0,
+   "label": "36",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "reducer-design 10.3 (기어 축 35 + 간극 1)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    36.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "boss_h",
+   "kind": "len",
+   "nominal": 1.6,
+   "label": "1.6",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    36.0,
+    37.6
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "pilot_depth",
+   "kind": "len",
+   "nominal": 3.0,
+   "label": "3",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "m5_top",
+   "kind": "pattern",
+   "nominal": 4.2,
+   "label": "4× M5 깊이 8, 하지 Ø4.2 깊이 10, 47.14 □ (J1 브라켓 체결)",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 10.3",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 66.666,
+   "phase": 45.0,
+   "depth": 10.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "m5_bottom",
+   "kind": "pattern",
+   "nominal": 4.2,
+   "label": "4× M5 깊이 8, 하지 Ø4.2 깊이 10, PCD 52, 0/90/180/270°",
+   "tol": "",
+   "status": "잠정",
+   "basis": "TQEG23 출력면 PCD 미확인 (60 프레임 일반값)",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 52.0,
+   "phase": 0.0,
+   "depth": 10.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "보스 ↔ 인로 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "reducer-design 10.3 (잠정 0.02)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "parallel",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "상·하면 평행도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  }
+ ]
+}

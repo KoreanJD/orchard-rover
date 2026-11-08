@@ -1,0 +1,251 @@
+{
+ "id": "AM-j3-03",
+ "joint": "J3",
+ "name": "J3 입력 캐리어",
+ "bom_item": "J3 입력 캐리어",
+ "bom_part": "Al 6061-T6 CNC",
+ "stage": 1,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "처리 없음 (감속기 안쪽, 잠정)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j3-03.pdf",
+  "AM-j3-03.step"
+ ],
+ "bodies": [
+  "입력 캐리어"
+ ],
+ "dims": [
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 40.0,
+   "label": "Ø40 r6",
+   "tol": "+0.050 / +0.034",
+   "status": "잠정",
+   "basis": "reducer-design 5절 11단계 H7/r6 + 접착 (Q7)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    9.8
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "recess",
+   "kind": "dia",
+   "nominal": 38.1,
+   "label": "Ø38.1 H7",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (모터 보스 (NEMA23 Ø38.1) 동심)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    1.6
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 38.2,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "lip_bore",
+   "kind": "dia",
+   "nominal": 21.7,
+   "label": "Ø21.7",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 3절 (6901 D2~Da)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    1.6,
+    2.8
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "seat",
+   "kind": "dia",
+   "nominal": 24.0,
+   "label": "Ø24 N7",
+   "tol": "-0.007 / -0.028",
+   "status": "잠정",
+   "basis": "도면 선정 (6901 외륜 회전 하중, reducer-design 8절 B 포켓 준용)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    2.8,
+    9.8
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "height",
+   "kind": "len",
+   "nominal": 9.8,
+   "label": "9.8",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    9.8
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "recess_depth",
+   "kind": "len",
+   "nominal": 1.6,
+   "label": "1.6",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    1.6
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "lip_top",
+   "kind": "len",
+   "nominal": 2.8,
+   "label": "2.8",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    2.8
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "seat_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "시트 ↔ 외경 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  },
+  {
+   "key": "recess_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "리세스 ↔ 외경 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "reducer-design 10.3 (인로·보스 동축 0.02)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z"
+  }
+ ]
+}

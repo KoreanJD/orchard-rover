@@ -1,0 +1,56 @@
+=== 1단계 J2·J3 시험대 (orchard_rover.stage1_bench) — 값은 질량 시트 기준 잠정 ===
+
+[추 계획] kg (mass_budget 툴 3 kg 팔을 재현)
+  j3_target_nm                     35.42
+  j2_target_nm                    109.27
+  torque_arm_kg                     2.43
+  stage1_moving_kg                 11.26
+  hang_kg                           5.08
+  comp_kg                           1.08
+  hang_req_kg                       8.36
+  comp_nospring_kg                  1.23
+  comp_req_nospring_kg              1.62
+  j2_brake_spring_lost_nm         109.27
+  j2_brake_normal_1p5_nm          126.75
+  comp_brake_1p5_kg                 5.69
+
+[D8 씰 기동 마찰 반영] (arm_check.SEAL_FRICTION, sealing-design.md 5절, 잠정)
+  J2: 용량 112.8 / 필요 110.80 = 1.018 → 2RZ 기동 마찰 0.59 빼면 1.013 (접촉 2RS1 2.35 이면 0.997), 실측 기동 마찰 상한 2.00
+  J3: 용량 54.0 / 필요 53.13 = 1.016 → 2RZ 기동 마찰 0.34 빼면 1.010 (접촉 2RS1 1.35 이면 0.991), 실측 기동 마찰 상한 0.87
+
+[합격 기준·비교값]
+  d8_min_ratio                                1
+  j2_required_nm                          110.8
+  j3_required_nm                          53.13
+  j2_capacity_calc_nm                     112.8
+  j3_capacity_calc_nm                        54
+  j2_brake_out_min_normal_nm              126.8
+  j2_brake_out_min_spring_lost_nm         109.3
+  j2_brake_motor_min_nm                   0.507
+  j2_brake_calc_out_nm                    137.5
+  j3_brake_out_min_nm                     53.13
+  j3_brake_calc_out_nm                       90
+  d9_drift_limit_mm                           5
+  tip_lever_mm                             1200
+  hang_lever_j2_mm                         1050
+  hang_lever_j3_mm                          550
+  brake_grip_assumed_s                     0.05
+  aux_hold_assumed_s                       0.02
+  holdup_required_s                     0.04984
+  holdup_design_s                       0.09968
+  holdup_calc_s                          0.1097
+  max_free_fall_s                       0.02016
+  j2_hold_power_calc_w                     7.08
+  j3_hold_power_calc_w                    33.75
+  backdrive_fraction_calc                  0.05
+  j2_min_bus_v_calc                       35.55
+  j2_bus_nominal_v                           36
+  j2_bus_min_v                               30
+  j2_speed_deg_s                             27
+  j2_speed_at_min_bus_deg_s               22.79
+  backlash_max_arcmin                        10
+  backlash_max_mm_at_hang_j3                1.6
+  backlash_max_mm_at_comp_j2              1.164
+  eta_min                                   0.8
+  j2_prestage_eta_calc                     0.94
+  q10_tolerance                            0.15
