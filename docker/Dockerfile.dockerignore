@@ -1,0 +1,9 @@
+# 빌드에 필요한 것만 넣는다. output/ 과 .venv 는 크기가 크다.
+*
+!pyproject.toml
+!orchard_rover/
+!tests/
+!docker/
+!docs/software-architecture.md
+**/__pycache__/
+**/*.pyc

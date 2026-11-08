@@ -15,9 +15,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "cairosvg"]
+tools = ["cantools", "wireviz", "openpyxl"]  # DBC 처리, 하네스 도면, FMEA 시트
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: CAD를 만드는 느린 시험 (tests/conftest.py가 자동으로 붙임)"]
 
 [tool.setuptools]
 packages = ["orchard_rover"]

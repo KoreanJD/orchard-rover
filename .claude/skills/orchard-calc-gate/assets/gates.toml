@@ -1,0 +1,408 @@
+# 판정 항목. limit은 docs/design-targets-qa.md의 값과 같아야 한다.
+# op: ">=" 또는 "<=". expr이 없으면 "미구현"으로 판정한다.
+# expr에서 쓸 수 있는 이름: p(SuspensionParams), sf(p.safety_factors()), arm(arm_check), tip(tip_speed),
+# tc(traction_check), pb(power_budget), cyc(cycloid_check), can(can_bus)
+
+[cases.default]
+note = "코드 기본값 (전방 2WD, 구동체 60 kg + 팔 15 kg + 툴 3 kg = 78 kg)"
+
+[cases.94kg]
+note = "6WD 추정: 구동체 76 kg, 팔 15 kg 가정, 합계 94 kg (design-targets-qa.md 4절)"
+drive_config = "6WD"
+robot_mass_kg = 76.0
+
+[cases.6wd-real-arm]
+note = "6WD + 질량 시트의 팔: 구동체 103.20 kg은 enclosure.mass_summary() CAD 롤업 (구조 + 전장·배터리 80.28 + 구동 유닛 6 × 3.82, 피벗 P2 포함), 팔 질량·CG는 mass_budget.py 기준 (툴 제외)"
+drive_config = "6WD"
+robot_mass_kg = 103.20  # 2026-11-08: SuspensionParams.for_drive("6WD") = CAD 롤업 (잠정). 이전 85.52 는 전장·배터리를 뺀 가정값
+arm_mass_kg = 32.52   # 2026-11-08 경감 R11·R12·R13·S4·M3, J5 요크 창, 커버 J2~J6 0.30 kg 포함 (잠정). 이전: 2026-11-06 J2 유성 전단, 6202 (→ 30.17), J1 사이클로이드와 J4~J6 브레이크 (→ 34.26), 구매품 외형·J1 모터 교체 (→ 34.12), J3 57×113·J4/J5 60 mm 모터·상완 레일 310 (→ 34.69)
+arm_cg_reach = 237.1  # 2026-11-08 (커버 포함). 완전 전개 팔(툴 제외) 모멘트 / 팔 질량. 차체 고정 베이스판까지 포함한 등가 거리
+
+[cases.6wd-limit-140]
+note = "S11 한도 140 kg (2026-11-08 사용자 결정) 에서의 판정. 팔 32.52 kg·CG 237.1 + 툴 3 kg, 구동체 = 140 − 32.52 − 3 = 104.48 kg (fea_cases.limit_params 와 같음). S11 판정 자체는 이 케이스에서 한도와 같다"
+drive_config = "6WD"
+robot_mass_kg = 104.47  # 팔 시트 32.524 반올림 때문에 0.01 내림 (S11 = 140.00)
+arm_mass_kg = 32.52
+arm_cg_reach = 237.1
+
+# --- 구조 안전율 (Q4) ---
+[[gate]]
+id = "Q4-wheel"
+name = "휠 안전율"
+expr = "sf['wheel']"
+op = ">="
+limit = 2.0
+wbs = "C3, C4"
+
+[[gate]]
+id = "Q4-rocker-out"
+name = "로커 면외 굽힘"
+expr = "sf['rocker_bending_outplane']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "Q4-rocker-in"
+name = "로커 면내 굽힘"
+expr = "sf['rocker_bending_inplane']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "Q4-rocker-shaft"
+name = "로커 축"
+expr = "sf['rocker_shaft_at_support']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+# --- 피벗 휠 선 편심 (2026-11-08 추가). 위 로커 축·베어링·T너트 식은 휠 선 (Y 529) 과 피벗 사이 롤 모멘트를 뺀다 ---
+[[gate]]
+id = "Q4-pivot-shaft-overhang"
+name = "로커 축 (휠 선 편심 포함)"
+expr = "p.pivot_overhang()['shaft_sf']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "Q4-pivot-bearing-overhang"
+name = "로커 베어링 (휠 선 편심 포함)"
+expr = "p.pivot_overhang()['bearing_sf']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "C6-pivot-tnut-overhang"
+name = "피벗 체결 T너트 (P2 클램프, 매달림)"
+expr = "p.pivot_overhang()['tnut_margin']"
+op = ">="
+limit = 2.0
+wbs = "C6"
+
+[[gate]]
+id = "Q4-bogie-shaft-overhang"
+name = "보기 축 (휠 선 편심 포함)"
+expr = "p.pivot_overhang()['bogie_shaft_sf_785']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "C4-wheel-shaft"
+name = "휠축 Ø25 항복 (키홈 단면, 굽힘 + 설계 토크, 제동 ×3)"
+expr = "sf['wheel_shaft']"
+op = ">="
+limit = 2.5
+wbs = "C4"
+
+[[gate]]
+id = "C4-wheel-shaft-fatigue"
+name = "휠축 피로 (회전 굽힘 Kf 2.0, 수정 Goodman)"
+expr = "sf['wheel_shaft_fatigue']"
+op = ">="
+limit = 2.0
+wbs = "C4"
+
+[[gate]]
+id = "C4-wheel-bearing"
+name = "휠축 베어링 6005 정적 s0 와 하우징 판 면압"
+expr = "min(sf['wheel_bearing'], sf['wheel_seat'])"
+op = ">="
+limit = 2.5
+wbs = "C4"
+
+[[gate]]
+id = "C4-wheel-bearing-l10"
+name = "휠축 베어링 L10 시간 (주행 최대 정하중 × 1.5, 1 m/s 연속)"
+expr = "p.wheel_shaft_check()['wheel_bearing_l10_h']"
+op = ">="
+limit = 2000.0
+wbs = "C4"
+
+[[gate]]
+id = "C4-wheel-key"
+name = "휠 평행 키 8×7 (전단·허브 면압) 와 어댑터 링 볼트"
+expr = "min(sf['wheel_key'], sf['drive_ring_bolt'])"
+op = ">="
+limit = 2.5
+wbs = "C4"
+
+[[gate]]
+id = "C4-drive-envelope"
+name = "구동 유닛 ↔ 차체 최소 간격 mm (로커·보기 멈춤 범위, 후방 범프 멈춤)"
+expr = "p.drive_envelope_mm()"
+op = ">="
+limit = 10.0
+wbs = "C4"
+
+[[gate]]
+id = "C4-fork-standoff"
+name = "전방 포크 스탠드오프 기둥 굽힘"
+expr = "sf['fork_standoff_column']"
+op = ">="
+limit = 2.5
+wbs = "C4"
+
+[[gate]]
+id = "C4-bogie-standoff"
+name = "보기 외측 판 스탠드오프 (6WD만)"
+expr = "sf.get('bogie_fork_standoff', float('inf'))"
+op = ">="
+limit = 2.5
+wbs = "C4"
+note = "2WD·4WD는 보기 휠이 아이들러라 항목이 없어 통과로 본다. 보기 축 항목은 C4-wheel-shaft로 옮김"
+
+# --- 구동 유닛 (C3) ---
+[[gate]]
+id = "C3-drive-cont"
+name = "구동 유닛 연속 휠 토크 / 요구 (15° 하강 13.8 N·m)"
+expr = "p.drive_capability()['cont']"
+op = ">="
+limit = 1.0
+wbs = "C3"
+
+[[gate]]
+id = "C3-drive-peak"
+name = "구동 유닛 피크 휠 토크 / 요구 (S7 턱 앞바퀴)"
+expr = "p.drive_capability()['peak']"
+op = ">="
+limit = 1.0
+wbs = "C3"
+
+[[gate]]
+id = "C3-drive-speed"
+name = "구동 유닛 최고 휠 회전수 / 요구 (S5 1 m/s)"
+expr = "p.drive_capability()['speed']"
+op = ">="
+limit = 1.0
+wbs = "C3"
+
+[[gate]]
+id = "Q4-idler-axle"
+name = "아이들러 축"
+expr = "sf['idler_axle']"
+op = ">="
+limit = 2.5
+wbs = "C4"
+
+[[gate]]
+id = "Q4-idler-bolt"
+name = "아이들러 홀더 볼트"
+expr = "sf['idler_holder_bolt']"
+op = ">="
+limit = 2.5
+wbs = "C4"
+
+[[gate]]
+id = "Q4-rocker-bearing"
+name = "로커 베어링"
+expr = "sf['rocker_bearing']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "Q4-bogie-bearing"
+name = "보기 베어링"
+expr = "sf['bogie_bearing']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "C5-diff"
+name = "차동 바·링크·포스트·핀"
+expr = "sf['diff_path']"
+op = ">="
+limit = 2.5
+wbs = "C5"
+
+[[gate]]
+id = "C6-tnut"
+name = "T너트 허용 하중 대비 볼트 하중"
+expr = "min(sf['pivot_tnut'], sf['diff_post_tnut'])"
+op = ">="
+limit = 2.0
+wbs = "C6"
+
+# --- 팔 부품 강도 (Q4) ---
+[[gate]]
+id = "Q4-arm-parts"
+name = "팔 부품 최소 안전율"
+expr = "min(v['SF'] for v in arm.plate_strength().values())"
+op = ">="
+limit = 2.5
+wbs = "D8"
+
+# --- 시스템 목표 ---
+[[gate]]
+id = "S4-arm-speed"
+name = "팔 끝 속도 m/s (전 가동 범위, 관절 최고 속도 조합, tip_speed 제한 후)"
+expr = "tip.worst_case()['limited_m_s']"
+op = "<="
+limit = 0.5
+wbs = "G4"
+
+[[gate]]
+id = "S6-climb"
+name = "등판 각도 deg (μ 0.6)"
+expr = "tc.climb_angle_deg(p)"
+op = ">="
+limit = 15.0
+wbs = "C2"
+
+[[gate]]
+id = "S7-step"
+name = "턱 넘기 mm (μ 0.6)"
+expr = "tc.step_climb_mm(p)"
+op = ">="
+limit = 100.0
+wbs = "C2"
+
+[[gate]]
+id = "S8-tipover"
+name = "횡경사 15° 측면 전개 전도 마진"
+expr = "arm.tipover(base_mass=p.robot_mass_kg, arm_mass=p.arm_mass_kg, tool=p.tool_mass_kg)['margin_slope']"
+op = ">="
+limit = 1.5
+wbs = "G10"
+
+[[gate]]
+id = "S9-turn"
+name = "운반 자세 제자리 선회 여유비"
+expr = "tc.turn_margin(p)"
+op = ">="
+limit = 1.5
+wbs = "C2"
+
+[[gate]]
+id = "S11-mass"
+name = "완성 질량 kg"
+expr = "p.robot_mass_kg + arm.budget_totals()['total_kg']"
+op = "<="
+limit = 140.0
+wbs = "D8"
+note = "팔은 질량 시트, 구동체 질량은 가정값. 한도 140 kg은 2026-11-08 사용자 결정 (100 → 110 → 125 → 140, 잠정)"
+
+[[gate]]
+id = "S12-stop-flat"
+name = "평지 정지 거리 m (1 m/s, μ 0.4)"
+expr = "tc.stopping_distance_m(p)"
+op = "<="
+limit = 0.5
+wbs = "C9"
+
+[[gate]]
+id = "S12-stop-slope"
+name = "15° 내리막 정지 거리 m (1 m/s, μ 0.4)"
+expr = "tc.stopping_distance_m(p, downhill_deg=15)"
+op = "<="
+limit = 1.0
+wbs = "C9"
+
+[[gate]]
+id = "S13-parking"
+name = "15° 주차 유지 여유비"
+expr = "tc.parking_margin(p)"
+op = ">="
+limit = 1.0
+wbs = "C9"
+
+# --- 모터축 브레이크 창 (C9, 2026-11-06 결정 2: 0.54~0.66 N·m → 휠 16.2~23.3 N·m) ---
+[[gate]]
+id = "C9-brake-only-stop"
+name = "브레이크만으로 15° 내리막 정지 m (휠 환산 하한, 1 m/s, μ 0.4)"
+expr = "p.brake_only_stop_m()"
+op = "<="
+limit = 1.0
+wbs = "C9"
+
+[[gate]]
+id = "C9-brake-structure"
+name = "브레이크 상한 비상정지의 차동 경로 안전율"
+expr = "p.diff_strength(slope=False)['diff_path']"
+op = ">="
+limit = 2.5
+wbs = "C9, C5"
+
+[[gate]]
+id = "C9-gearbox-emergency"
+name = "감속기 비상 정지 허용 토크 / (3 × 브레이크 상한 23.3 N·m)"
+op = ">="
+limit = 1.0
+expr = "__import__('orchard_rover.drive_unit', fromlist=['_']).gearbox_emergency_ratio(p=p)"
+wbs = "C9, C3"
+note = "잠정 선정 Apex AB060-030 (2 단 30:1): 비상 정지 T2NOT = 3 × T2N 55 = 165 N·m (Apex AB 카탈로그). 표 해석 하한 120 N·m 도 1.72. 견적·데이터시트 확인 전 잠정 (drive-unit-candidates.md 9절)"
+
+[[gate]]
+id = "S14-runtime"
+name = "작업 시간 h (평균 400 W)"
+expr = "pb.runtime_h()"
+op = ">="
+limit = 2.0
+wbs = "E1, E2"
+
+# --- 관절 토크 (D8, D9) ---
+[[gate]]
+id = "D9-j1"
+name = "J1 15° 경사 토크 여유비 (용량 − 씰 기동 마찰)"
+expr = "arm.j1_slope_check(15.0)['ratio']"
+op = ">="
+limit = 1.0
+wbs = "D9"
+
+# 구매품 일부는 판매처 값이나 어림값이다. 출처별 비율은 mass_budget.py 참고.
+[[gate]]
+id = "D8-joints"
+name = "전 관절 (용량 − 출력축 씰 기동 마찰) / 실질량 기준 필요 토크"
+expr = "min(v['ratio'] for v in arm.joint_margins().values())"
+op = ">="
+limit = 1.0
+wbs = "D8"
+note = "2026-11-07 씰 마찰 항 (arm_check.SEAL_FRICTION, sealing-design.md 5절, 잠정) 을 용량에서 뺀다. J2·J3 출력 베어링은 2RZ 비접촉 (접촉 2RS1 × 0.25 어림)"
+
+# --- 감속기 (D5) ---
+[[gate]]
+id = "D5-contact"
+name = "감속기 접촉 응력·핀 굽힘·입력축 안전율"
+expr = "cyc.min_sf()"
+op = ">="
+limit = 2.0
+wbs = "D5"
+
+[[gate]]
+id = "D5-l10"
+name = "캠 베어링 L10 시간"
+expr = "cyc.min_cam_l10_h()"
+op = ">="
+limit = 2000.0
+wbs = "D5"
+
+# --- 전장 ---
+[[gate]]
+id = "E3-drop"
+name = "전압 강하 %"
+expr = "pb.e3_max_drop_pct()"
+op = "<="
+limit = 3.0
+wbs = "E3"
+
+[[gate]]
+id = "E4-overvolt"
+name = "회생 시 버스 / 부품 정격 비"
+expr = "pb.e4_overvolt_ratio()"
+op = "<="
+limit = 0.8
+wbs = "E4"
+
+[[gate]]
+id = "F6-busload"
+name = "CAN 버스 부하 % (1 Mbit/s)"
+expr = "can.bus_load_percent()"
+op = "<="
+limit = 40.0
+wbs = "F6"
