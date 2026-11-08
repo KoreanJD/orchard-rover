@@ -1,0 +1,67 @@
+* E4: 15 deg downhill regen with BMS disconnect, from a full pack.
+* Standalone:  wsl -d Ubuntu-24.04 -- ngspice -b /mnt/d/orchard-rover/sim/regen_overvoltage.cir
+* orchard_rover.power_budget.run_regen_sim() rewrites the .param lines below for each case,
+* so the scenario values live in power_budget.py. Defaults here = worst case with chopper,
+* dedicated Li-ion 10S6P pack full at 42 V (decision 5C), main-bus part rating 60 V (decision 4A).
+* The arm drivers sit behind an isolated 24 V DC-DC (decision 4A), so they are not on this bus.
+*
+* Time line: pack connected, steady descent -> TDISC BMS opens -> TBRAKE traction-limited stop
+* (power falls linearly to 0 over TSTOP as speed falls) -> stopped. No aux load on the bus: conservative.
+* No chopper case: VON=1000, VOFF=999 so the switch never closes. There is deliberately no driver
+* overvoltage trip in the model; the unbounded rise shows how fast the rating is crossed.
+
+.param V0=42
+.param RPACK=0.035
+.param LWIRE=1u
+.param CBUS=3m
+.param ESR=10m
+.param PSTEADY=211
+.param PPEAK=543
+.param TDISC=50m
+.param TBRAKE=100m
+.param TSTOP=318m
+.param TEND=600m
+.param VON=44
+.param VOFF=43
+.param RCHOP=2.2
+.param LCHOP=10u
+.param TSENSE=10u
+.param RATING=60
+.param DT=5u
+
+* Pack, then the BMS / main contactor modelled as one switch
+Vpack pk 0 {V0}
+Rpack pk p1 {RPACK}
+Lwire p1 p2 {LWIRE} ic=0
+Sbms p2 bus bmsctl 0 SWBMS
+Vbmsctl bmsctl 0 PULSE(1 0 {TDISC} 1u 1u 100 200)
+.model SWBMS sw(vt=0.5 vh=0.1 ron=2m roff=10meg)
+
+* DC link capacitance of all drivers (smallest value = worst case)
+Cbus bus cn {CBUS} ic={V0}
+Resr cn 0 {ESR}
+
+* Regen source: constant power into the bus, power profile on node pw (1 V = 1 W)
+Vpw pw 0 PWL(0 {PSTEADY} {TBRAKE} {PSTEADY} {TBRAKE+1u} {PPEAK} {TBRAKE+TSTOP} 0 {TEND} 0)
+Bregen 0 bus I = V(pw)/max(V(bus),1)
+
+* Brake chopper: hysteretic comparator on a filtered bus sense, low-side switch,
+* wirewound resistor with inductance, freewheel diode across R+L
+Rsense bus sen 1k
+Csense sen 0 {TSENSE/1k} ic={V0}
+Rchop bus ch1 {RCHOP}
+Lchop ch1 ch2 {LCHOP} ic=0
+Dfw ch2 bus DFW
+.model DFW d(is=1e-9 n=1.5 rs=10m)
+Schop ch2 0 sen 0 SWCH
+.model SWCH sw(vt={(VON+VOFF)/2} vh={(VON-VOFF)/2} ron=10m roff=1meg)
+
+.options method=gear reltol=1e-3 abstol=1e-6 vntol=1e-4 itl4=50
+.tran {DT} {TEND} uic
+
+.meas tran vmax MAX v(bus)
+.meas tran vbefore FIND v(bus) AT={TDISC}
+.meas tran t_rating WHEN v(bus)={RATING} CROSS=1
+.meas tran e_chop INTEG par('(v(bus)-v(ch1))*(v(bus)-v(ch1))/RCHOP')
+
+.end

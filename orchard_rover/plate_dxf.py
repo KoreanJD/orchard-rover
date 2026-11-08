@@ -2,7 +2,7 @@
 
 로커/보기 플레이트(rocker_bogie_cad)와 같은 방식: 판 법선을 Z 로 눕힌 뒤 두께 중앙에서 자른다.
 도면 원점: 측판·전완판은 팔 좌표계(J2 축 원점, X 팔 방향 → 도면 +X, 높이 Z → 도면 +Y),
-J1 브라켓은 터릿 상면 중심, 베이스·터릿은 J1 축 중심.
+J1 브라켓은 터릿 상면 중심, 베이스·터릿·J1 감속기 마운트판은 J1 축 중심 (도면 X = 구동체 X).
 
 출력: output/dxf/<부품>.dxf, output/dxf/plates.txt (두께·외곽 치수·구멍 수)
 """
@@ -15,9 +15,9 @@ from typing import Dict, Tuple
 import cadquery as cq
 
 from orchard_rover.arm_assembly import PLATE_T, make_forearm, make_upper_arm, upper_plate_y
-from orchard_rover.base_joint import (BaseJointParams, make_base_plate, make_bracket_gusset,
+from orchard_rover.base_joint import (BaseJointParams, make_base_plate, make_bracket_gusset, make_j1_mount,
                                       make_shoulder_bracket, make_turret)
-from orchard_rover.shoulder_joint import ADAPTER_T, ShoulderParams, elbow_params, joint_stack_length
+from orchard_rover.shoulder_joint import ADAPTER_T, ShoulderParams, elbow_params, j1_params, joint_stack_length
 
 def _flatten(shape: cq.Shape, normal: str) -> Tuple[cq.Shape, float]:
     """판 법선을 +Z 로 눕힌다. 반환: (형상, 원래 법선 좌표 → 눕힌 Z 부호).
@@ -72,6 +72,10 @@ def plate_parts() -> Dict[str, Plate]:
         # 판 중면 Z = t/2 (아래 허브는 베어링 내륜 끼움)
         "j1_turret": (make_turret(b).val(), "Z", f"{al} {b.turret_t:.0f}t + 허브 (선반 가공)",
                       b.turret_t / 2, b.turret_t),
+        # J1 감속기 마운트판 (J1 어댑터 겸용, 크로스멤버 아래 스탠드오프에 매달림): 보어 Ø40, NEMA23 M5 ×4,
+        # 링 하우징 M5 ×8, 스탠드오프 M5 ×4
+        "j1_mount": (make_j1_mount(b, j1_params()).val(), "Z",
+                     f"{al} {ADAPTER_T:.0f}t (J1 어댑터 겸용, {b.mount_x:.0f}×{b.mount_y:.0f})", None, None),
     }
 
 

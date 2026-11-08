@@ -1,0 +1,54 @@
+# controller_manager 100 Hz (G4). 지령 경로: teleop/moveit_servo → tip_speed_limiter → arm_controller,
+# teleop → command_gate → base_controller (docs/software-architecture.md 2절)
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    base_controller:
+      type: diff_drive_controller/DiffDriveController
+
+arm_controller:
+  ros__parameters:
+    joints: [J1, J2, J3, J4, J5, J6]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    constraints:
+      stopped_velocity_tolerance: 0.01
+      goal_time: 1.0
+      J1: {trajectory: 0.1, goal: 0.01}
+      J2: {trajectory: 0.1, goal: 0.01}
+      J3: {trajectory: 0.1, goal: 0.01}
+      J4: {trajectory: 0.1, goal: 0.01}
+      J5: {trajectory: 0.1, goal: 0.01}
+      J6: {trajectory: 0.1, goal: 0.01}
+
+base_controller:
+  ros__parameters:
+    left_wheel_names: [wheel_FL, wheel_ML, wheel_RL]
+    right_wheel_names: [wheel_FR, wheel_MR, wheel_RR]
+    wheel_separation: 1.058         # rocker_bogie_params track_width
+    wheel_radius: 0.125
+    position_feedback: false        # 휠 위치는 속도 적분값이라 속도 피드백을 쓴다
+    publish_rate: 50.0
+    odom_frame_id: odom
+    base_frame_id: base_link
+    enable_odom_tf: true
+    cmd_vel_timeout: 0.2            # G11 200 ms
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 1.0      # S5
+    linear.x.min_velocity: -1.0
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 0.5  # power_budget.ACCEL
+    linear.x.min_acceleration: -1.0
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 0.567   # drive_unit.TURN_WHEEL_M_S / 반 트랙
+    angular.z.min_velocity: -0.567
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 0.95
+    angular.z.min_acceleration: -0.95

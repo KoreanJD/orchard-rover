@@ -1,0 +1,13 @@
+(version 1)
+(rule "iso_A"
+  (condition "A.NetClass == 'A' && B.NetClass != 'A' && A.Type != 'Pad'")
+  (constraint clearance (min 2.0mm)))
+(rule "iso_BUS"
+  (condition "A.NetClass == 'BUS' && B.NetClass != 'BUS' && A.Type != 'Pad'")
+  (constraint clearance (min 2.0mm)))
+(rule "iso_EXT"
+  (condition "A.NetClass == 'EXT' && B.NetClass != 'EXT' && A.Type != 'Pad'")
+  (constraint clearance (min 2.0mm)))
+(rule "iso_default"
+  (condition "A.NetClass == 'Default' && B.NetClass != 'Default' && B.NetClass != '' && A.Type != 'Pad'")
+  (constraint clearance (min 2.0mm)))

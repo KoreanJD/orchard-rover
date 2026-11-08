@@ -4,7 +4,12 @@
 검사 쌍:
   A. 팔 이동부(상완~플랜지) ↔ 정적부(구동체 프레임·차동 바·J1 플레이트·터릿·브라켓·가스 스프링)
   B. 전완·손목(단계 ≥ 2) ↔ 상완·J2 고정부(단계 ≤ 1)   — 팔 자체 접힘 간섭
+툴 (2026-11-08): 단계 5 (J6 출력) 에 툴 모듈 전체 (퀵체인저 ~ 가위 날 끝) 를 넣어 A·B 에 함께 건다 (check_pose tool=True).
 합격 기준: 최소 거리 ≥ 15 mm (케이블·커버 여유)
+
+구매품 외형 (WBS D11, 2026-11-06): 팔 단계 형상과 J1 정적부에 모터 후면 브레이크·드라이버·커넥터
+(wrist_joint.rear_stack, shoulder_joint.make_motor_driver) 가 들어 있어 위 거리에 함께 반영된다.
+NEMA23 (J1~J3) 브레이크는 모터 형상 (shoulder_joint.make_nema23) 에 붙어 있다. 보고서 머리에 외형 부품을 적는다.
 """
 
 from __future__ import annotations
@@ -45,6 +50,10 @@ def static_shapes() -> Dict[str, cq.Shape]:
     for ch in j1.children:
         shp = ch.obj.val() if isinstance(ch.obj, cq.Workplane) else ch.obj
         out[f"J1:{ch.name}"] = shp
+    # F11 배치 부품 (제어함·배터리·받침·버튼·경광등) 과 J1 커버 (2026-11-07)
+    from orchard_rover import enclosure as en
+    out.update({f"enc:{n}": s for n, s in en.static_shapes().items()})
+    out["enc:J1_motor_cover"] = en.make_j1_cover(p).val()
     return out
 
 
@@ -67,8 +76,20 @@ def gas_spring_posed(q: Dict[str, float]) -> cq.Shape:
     return spring.translate(cq.Vector(*J2_ORIGIN))
 
 
-def posed_arm_shapes(q: Dict[str, float]) -> Dict[int, cq.Shape]:
-    staged = pose_arm(q)
+def posed_arm_shapes(q: Dict[str, float], covers: bool = True, tool: bool = True) -> Dict[int, cq.Shape]:
+    """단계별 자세 형상 (구동체 좌표). covers: 팔 커버 (enclosure.arm_covers, I2) 를 덮는 모터 단계에 더한다.
+    tool: 툴 모듈 (tool_module.build_tool, 가위 날 끝까지) 을 단계 5 에 더한다 (2026-11-08, 운용 기본)."""
+    staged = {st: list(shapes) for st, shapes in pose_arm(q).items()}
+    if tool:
+        from orchard_rover.arm_pose_render import place
+        from orchard_rover.tool_module import STAGE, tool_compound
+        staged.setdefault(STAGE, []).append(place(tool_compound(), STAGE, q))
+    if covers:
+        from orchard_rover.arm_pose_render import place, stage_of
+        from orchard_rover.enclosure import arm_covers
+        for n, s in arm_covers().items():
+            st = stage_of(n)
+            staged.setdefault(st, []).append(place(s.val(), st, q))
     out = {}
     for st, shapes in staged.items():
         if shapes:
@@ -76,8 +97,8 @@ def posed_arm_shapes(q: Dict[str, float]) -> Dict[int, cq.Shape]:
     return out
 
 
-def check_pose(q: Dict[str, float], statics: Dict[str, cq.Shape]) -> Dict[str, object]:
-    arm = posed_arm_shapes(q)
+def check_pose(q: Dict[str, float], statics: Dict[str, cq.Shape], tool: bool = True) -> Dict[str, object]:
+    arm = posed_arm_shapes(q, tool=tool)
     spring = gas_spring_posed(q)
     results: List[Tuple[str, str, float]] = []
     moving = {st: s for st, s in arm.items() if st >= 1}
@@ -116,7 +137,11 @@ def main(out: Path) -> List[Dict[str, object]]:
     out.mkdir(parents=True, exist_ok=True)
     statics = static_shapes()
     rows = []
-    lines = ["=== 운반 자세 간섭 검토 (최소 거리 mm, 합격 ≥ 15) ===",
+    from orchard_rover.arm_assembly import build_arm
+    env = sorted(n for n in [c.name for c in build_arm(j2_adapter=False).children] + list(statics)
+                 if "brake" in n or "driver" in n)
+    lines = ["=== 운반 자세 간섭 검토 (최소 거리 mm, 합격 ≥ 15, 툴 장착: 단계 5 에 가위 날 끝까지) ===",
+             f"구매품 외형 {len(env)} 개 포함: " + ", ".join(env),
              f"{'자세':14s} {'J1':>4s} {'J2':>4s} {'J3':>5s} {'J5':>4s} | {'min':>6s}  최악 쌍{'':22s} | {'Xmax':>6s} {'Zmax':>6s} {'Y반폭':>6s}  판정"]
     for name, q in CANDIDATES.items():
         r = check_pose(q, statics)

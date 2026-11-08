@@ -13,7 +13,8 @@ cq = pytest.importorskip("cadquery")
 from orchard_rover.arm_pose_render import place, stage_of  # noqa: E402
 from orchard_rover.motion_check import LIMITS, load_parts  # noqa: E402
 from orchard_rover.transport_check import J2_ORIGIN  # noqa: E402
-from orchard_rover.urdf_export import LINKS, PKG, export, link_shapes  # noqa: E402
+from orchard_rover.urdf_export import LINKS, PKG, VELOCITY, export, link_shapes  # noqa: E402
+from orchard_rover.arm_check import JOINT_DRIVES  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -106,6 +107,12 @@ def test_fk_matches_cad_pose(urdf, q) -> None:
     assert checked == 9
 
 
+def test_velocity_limits_match_drives_and_s4() -> None:
+    """URDF 속도 한계 = 구동부 사양, J2 단독 팁 속도 = S4 0.5 m/s 이내 (리치 1.05 m)."""
+    assert VELOCITY == {j: float(d.speed_deg_s) for j, d in JOINT_DRIVES.items()}
+    assert math.radians(VELOCITY["J2"]) * 1.05 <= 0.5
+
+
 def test_srdf_group_and_poses(pkg) -> None:
     s = ET.parse(pkg / "srdf" / "orchard_rover.srdf").getroot()
     chain = s.find("group[@name='arm']/chain")
@@ -113,3 +120,11 @@ def test_srdf_group_and_poses(pkg) -> None:
     poses = {g.get("name"): {j.get("name"): float(j.get("value")) for j in g} for g in s.findall("group_state")}
     assert set(poses) == {"home", "transport"}
     assert poses["transport"]["J3"] == pytest.approx(math.radians(-120))
+
+
+def test_effort_matches_drive_capacity() -> None:
+    """URDF effort = arm_check 용량 (24 V 레일, 소수 첫째 자리)."""
+    from orchard_rover.urdf_export import EFFORT
+
+    for j, d in JOINT_DRIVES.items():
+        assert EFFORT[j] == pytest.approx(d.capacity(), abs=0.05), j

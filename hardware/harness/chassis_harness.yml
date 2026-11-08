@@ -1,0 +1,278 @@
+# 생성 파일. hardware/harness/chassis_harness.py로 다시 만든다. 직접 고치지 않는다.
+# 길이는 enclosure.py (F11 배치, 잠정) 경유점 직선 x 1.10 + 끝 처리 100 mm, 휠은 harness_margin 피벗 루프 포함.
+metadata:
+  title: "Orchard rover chassis harness (first draft, tentative)"
+
+connectors:
+  PACK:
+    type: "Pack connector 175 A class (IP67 or covered), battery rear face (E2)"
+    pinlabels: ["B+", "B-"]
+    notes: "10S6P 30-42 V. FU0 125 A in box"
+
+  PACK_CHG:
+    type: "BMS charge input 2P (tentative)"
+    pinlabels: ["CHG+", "CHG-"]
+    notes: "Separate charge port of BMS"
+
+  DU_FL:
+    type: "Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "front wheel L. Pivot slack loops per harness-list 2 and 6"
+
+  VESC_FL:
+    type: "Wheel controller in box (DR-13, F5)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "Brake via KB3/KB4 and FU-BW 2 A"
+
+  DU_ML:
+    type: "Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "mid wheel L. Pivot slack loops per harness-list 2 and 6"
+
+  VESC_ML:
+    type: "Wheel controller in box (DR-13, F5)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "Brake via KB3/KB4 and FU-BW 2 A"
+
+  DU_RL:
+    type: "Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "rear wheel L. Pivot slack loops per harness-list 2 and 6"
+
+  VESC_RL:
+    type: "Wheel controller in box (DR-13, F5)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "Brake via KB3/KB4 and FU-BW 2 A"
+
+  DU_FR:
+    type: "Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "front wheel R. Pivot slack loops per harness-list 2 and 6"
+
+  VESC_FR:
+    type: "Wheel controller in box (DR-13, F5)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "Brake via KB3/KB4 and FU-BW 2 A"
+
+  DU_MR:
+    type: "Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "mid wheel R. Pivot slack loops per harness-list 2 and 6"
+
+  VESC_MR:
+    type: "Wheel controller in box (DR-13, F5)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "Brake via KB3/KB4 and FU-BW 2 A"
+
+  DU_RR:
+    type: "Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "rear wheel R. Pivot slack loops per harness-list 2 and 6"
+
+  VESC_RR:
+    type: "Wheel controller in box (DR-13, F5)"
+    pinlabels: ["U", "V", "W", "SHLD", "H1", "H2", "H3", "+5V", "GND", "TEMP", "BRK+", "BRK-"]
+    notes: "Brake via KB3/KB4 and FU-BW 2 A"
+
+  ARM_BASE:
+    type: "Arm base bulkhead (arm_harness X_BASE)"
+    pinlabels: ["+24V_A", "0V_A", "+36V_T", "0V_T", "+BUS_J2", "0V_BUS_J2", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN", "IO_GND", "GMSL2"]
+    notes: "Under base plate, crossmember_r. See arm_harness"
+
+  CHOP:
+    type: "Chopper resistor IP65 Al, DTP 2P"
+    pinlabels: ["R+", "R-"]
+    notes: "Outside box rear (-X) wall on thermal spacer"
+
+  ESTOP_L:
+    type: "E-stop mushroom 2NC IP65, M12 A 5P"
+    pinlabels: ["CH1a", "CH1b", "CH2a", "CH2b"]
+    notes: "Rear post L rear face, Z 600"
+
+  ESTOP_R:
+    type: "E-stop mushroom 2NC IP65, M12 A 5P"
+    pinlabels: ["CH1a", "CH1b", "CH2a", "CH2b"]
+    notes: "Rear post R rear face, Z 600"
+
+  BEACON:
+    type: "Beacon + buzzer IP65, M12 A 4P"
+    pinlabels: ["+24V", "0V"]
+    notes: "Left rear post top"
+
+  CHG_PORT:
+    type: "Charge inlet IP67 2P with tethered cap"
+    pinlabels: ["CHG+", "CHG-"]
+    notes: "Rear top cross, Y -250"
+
+  KEY:
+    type: "Reset button + key switch IP65"
+    pinlabels: ["RST_a", "RST_b", "KEY_a", "KEY_b"]
+    notes: "Rear top cross, Y +250"
+
+  SR:
+    type: "Safety relay / MCU inputs in box"
+    pinlabels: ["CH1a", "CH1b", "CH2a", "CH2b", "RST_a", "RST_b", "KEY_a", "KEY_b", "+24V", "0V"]
+    notes: "safety-circuit.md"
+
+  BUS:
+    type: "Main bus / power distribution in box"
+    pinlabels: ["B+", "B-", "R+", "R-", "+24V_A", "0V_A", "+36V_T", "0V_T", "+BUS_J2", "0V_BUS_J2"]
+    notes: "power-architecture.md"
+
+  MCU:
+    type: "MCU / SBC signal side in box"
+    pinlabels: ["CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN", "IO_GND", "GMSL2"]
+    notes: "CAN term 120R at MCU end"
+
+cables:
+  H-C1_FL:
+    category: bundle
+    length: 0.950
+    wirecount: 12
+    wirelabels: ["2.5 BK", "2.5 BK", "2.5 BK", "SHLD", "0.25 WH", "0.25 GN", "0.25 BU", "0.25 RD", "0.25 BK", "0.25 YE", "0.5 VT", "0.5 GY"]
+    notes: "Front wheel motor phase + hall/temp/brake L"
+
+  H-C2_ML:
+    category: bundle
+    length: 1.350
+    wirecount: 12
+    wirelabels: ["2.5 BK", "2.5 BK", "2.5 BK", "SHLD", "0.25 WH", "0.25 GN", "0.25 BU", "0.25 RD", "0.25 BK", "0.25 YE", "0.5 VT", "0.5 GY"]
+    notes: "Mid wheel motor phase + hall/temp/brake L"
+
+  H-C3_RL:
+    category: bundle
+    length: 1.350
+    wirecount: 12
+    wirelabels: ["2.5 BK", "2.5 BK", "2.5 BK", "SHLD", "0.25 WH", "0.25 GN", "0.25 BU", "0.25 RD", "0.25 BK", "0.25 YE", "0.5 VT", "0.5 GY"]
+    notes: "Rear wheel motor phase + hall/temp/brake L"
+
+  H-C1_FR:
+    category: bundle
+    length: 0.950
+    wirecount: 12
+    wirelabels: ["2.5 BK", "2.5 BK", "2.5 BK", "SHLD", "0.25 WH", "0.25 GN", "0.25 BU", "0.25 RD", "0.25 BK", "0.25 YE", "0.5 VT", "0.5 GY"]
+    notes: "Front wheel motor phase + hall/temp/brake R"
+
+  H-C2_MR:
+    category: bundle
+    length: 1.350
+    wirecount: 12
+    wirelabels: ["2.5 BK", "2.5 BK", "2.5 BK", "SHLD", "0.25 WH", "0.25 GN", "0.25 BU", "0.25 RD", "0.25 BK", "0.25 YE", "0.5 VT", "0.5 GY"]
+    notes: "Mid wheel motor phase + hall/temp/brake R"
+
+  H-C3_RR:
+    category: bundle
+    length: 1.350
+    wirecount: 12
+    wirelabels: ["2.5 BK", "2.5 BK", "2.5 BK", "SHLD", "0.25 WH", "0.25 GN", "0.25 BU", "0.25 RD", "0.25 BK", "0.25 YE", "0.5 VT", "0.5 GY"]
+    notes: "Rear wheel motor phase + hall/temp/brake R"
+
+  H-C5:
+    category: bundle
+    length: 0.850
+    wirecount: 6
+    wirelabels: ["4.0 RD", "4.0 BK", "4.0 OG", "4.0 BK", "1.5 PK", "1.5 BK"]
+    notes: "Box to arm base power"
+
+  H-C6:
+    category: bundle
+    length: 0.850
+    wirecount: 8
+    wirelabels: ["0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX"]
+    notes: "Box to arm base signal"
+
+  H-C7:
+    category: bundle
+    length: 0.250
+    wirecount: 2
+    wirelabels: ["50 RD", "50 BK"]
+    notes: "Pack to box main"
+
+  H-C8:
+    category: bundle
+    length: 0.350
+    wirecount: 2
+    wirelabels: ["4.0 BN", "4.0 BN"]
+    notes: "Chopper resistor"
+
+  H-C9_L:
+    category: bundle
+    length: 0.950
+    wirecount: 4
+    wirelabels: ["0.5 BN", "0.5 WH", "0.5 BU", "0.5 BK"]
+    notes: "E-stop L"
+
+  H-C9_R:
+    category: bundle
+    length: 0.950
+    wirecount: 4
+    wirelabels: ["0.5 BN", "0.5 WH", "0.5 BU", "0.5 BK"]
+    notes: "E-stop R"
+
+  H-C10:
+    category: bundle
+    length: 1.050
+    wirecount: 2
+    wirelabels: ["0.5 RD", "0.5 BK"]
+    notes: "Beacon and buzzer"
+
+  H-C11:
+    category: bundle
+    length: 0.850
+    wirecount: 2
+    wirelabels: ["4.0 RD", "4.0 BK"]
+    notes: "Charge port to BMS charge input"
+
+  H-C12:
+    category: bundle
+    length: 1.050
+    wirecount: 4
+    wirelabels: ["0.5 BN", "0.5 WH", "0.5 BU", "0.5 BK"]
+    notes: "Reset button and key switch"
+
+connections:
+  - - VESC_FL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - H-C1_FL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - DU_FL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  - - VESC_ML: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - H-C2_ML: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - DU_ML: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  - - VESC_RL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - H-C3_RL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - DU_RL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  - - VESC_FR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - H-C1_FR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - DU_FR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  - - VESC_MR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - H-C2_MR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - DU_MR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  - - VESC_RR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - H-C3_RR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    - DU_RR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  - - BUS: [5, 6, 7, 8, 9, 10]
+    - H-C5: [1, 2, 3, 4, 5, 6]
+    - ARM_BASE: [1, 2, 3, 4, 5, 6]
+  - - MCU: [1, 2, 3, 4, 5, 6, 7, 8]
+    - H-C6: [1, 2, 3, 4, 5, 6, 7, 8]
+    - ARM_BASE: [7, 8, 9, 10, 11, 12, 13, 14]
+  - - PACK: [1, 2]
+    - H-C7: [1, 2]
+    - BUS: [1, 2]
+  - - BUS: [3, 4]
+    - H-C8: [1, 2]
+    - CHOP: [1, 2]
+  - - ESTOP_L: [1, 2, 3, 4]
+    - H-C9_L: [1, 2, 3, 4]
+    - SR: [1, 2, 3, 4]
+  - - ESTOP_R: [1, 2, 3, 4]
+    - H-C9_R: [1, 2, 3, 4]
+    - SR: [1, 2, 3, 4]
+  - - SR: [9, 10]
+    - H-C10: [1, 2]
+    - BEACON: [1, 2]
+  - - CHG_PORT: [1, 2]
+    - H-C11: [1, 2]
+    - PACK_CHG: [1, 2]
+  - - KEY: [1, 2, 3, 4]
+    - H-C12: [1, 2, 3, 4]
+    - SR: [5, 6, 7, 8]

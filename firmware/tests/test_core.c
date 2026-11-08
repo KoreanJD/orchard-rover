@@ -1,0 +1,1582 @@
+/*
+ * test_core.c - host unit tests for the portable safety core (WBS G3, G11, G12, F6).
+ *
+ * Build: gcc -std=c99 -Wall -Wextra -Werror -I../core/include ../core/src/(all).c test_core.c -lm
+ * Run:   ./test_core            -> PASS/FAIL lines, TIMING lines, summary; exit code = failures
+ *        ./test_core --dump     -> JSON lines (message table + sample frames) for the pytest DBC check
+ *
+ * TIMING <name> <measured_ms> <limit_ms> lines are parsed by tests/test_firmware_core.py.
+ * measured values are simulated time of this core plus the hardware budget items named in the
+ * line (docs/safety-circuit.md 5); hardware items are estimates until J7 measurements.
+ */
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "orc_codec.h"
+#include "orc_gateway.h"
+#include "orc_log.h"
+#include "orc_safety.h"
+#include "sim.h"
+
+static int g_fail, g_checks;
+static const char *g_test;
+
+#define CHECK(cond)                                                                    \
+    do {                                                                               \
+        g_checks++;                                                                    \
+        if (!(cond)) {                                                                 \
+            g_fail++;                                                                  \
+            printf("  FAIL %s:%d in %s: %s\n", __FILE__, __LINE__, g_test, #cond);     \
+        }                                                                              \
+    } while (0)
+
+#define CHECK_EQ(a, b)                                                                  \
+    do {                                                                                \
+        g_checks++;                                                                     \
+        long _a = (long)(a), _b = (long)(b);                                            \
+        if (_a != _b) {                                                                 \
+            g_fail++;                                                                   \
+            printf("  FAIL %s:%d in %s: %s == %ld, expected %s == %ld\n", __FILE__,      \
+                   __LINE__, g_test, #a, _a, #b, _b);                                   \
+        }                                                                               \
+    } while (0)
+
+#define RUN(fn)                                                         \
+    do {                                                                \
+        g_test = #fn;                                                   \
+        int _f0 = g_fail;                                               \
+        fn();                                                           \
+        printf("%s %s\n", g_fail == _f0 ? "PASS" : "FAIL", #fn);        \
+    } while (0)
+
+static void timing(const char *name, uint32_t measured, uint32_t limit)
+{
+    printf("TIMING %s %u %u\n", name, (unsigned)measured, (unsigned)limit);
+    g_checks++;
+    if (measured > limit) {
+        g_fail++;
+        printf("  FAIL timing %s: %u > %u ms\n", name, (unsigned)measured, (unsigned)limit);
+    }
+}
+
+/* ---- predicates ---- */
+static bool p_safe_stop(const sim_t *s)
+{
+    return s->o->state == ORC_ST_SAFE_STOP_CAT0 || s->o->state == ORC_ST_SAFE_STOP_CAT1;
+}
+static bool p_fault(const sim_t *s) { return s->o->state == ORC_ST_FAULT; }
+static bool p_wheel_braking(const sim_t *s) { return s->o->vesc_brake && !s->o->wheel_brake_release; }
+static bool p_arm_brake_engaged(const sim_t *s) { return !s->o->arm_brake_release; }
+static bool p_arm_power_off(const sim_t *s) { return !s->o->arm_power_enable; }
+static bool p_tool_off(const sim_t *s) { return !s->o->tool_enable; }
+static bool p_not_tool(const sim_t *s) { return s->o->state != ORC_ST_TOOL; }
+
+static void to_drive(sim_t *s)
+{
+    sim_to_ready(s);
+    sim_request(s, ORC_REQ_DRIVE);
+    s->op.deadman = true;
+    s->op.v_mmps = 500;
+    sim_run(s, 600);
+}
+
+static void to_arm(sim_t *s)
+{
+    sim_to_ready(s);
+    sim_request(s, ORC_REQ_ARM);
+    s->arm_motion = true;
+    orc_arm_cmd_t cmd = {{0, 7000, -11000, 0, 5000, 0}};
+    CHECK(orc_rx_arm_cmd(&s->c, &cmd, s->now));
+    sim_run(s, 200);
+}
+
+static void to_tool(sim_t *s)
+{
+    to_arm(s);
+    s->op.tool_hold = true;
+    sim_request(s, ORC_REQ_TOOL);
+}
+
+/* ===================================================================================== */
+static void test_power_on_default_inoperable(void) /* SF-11 */
+{
+    sim_t s;
+    sim_init(&s);
+    sim_run(&s, 50);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    CHECK_EQ(s.o->lamp, ORC_LAMP_OFF);
+    CHECK(!s.o->k1_coil && !s.o->k2_precharge && !s.o->wheel_brake_release && !s.o->arm_brake_release);
+    CHECK(!s.o->arm_power_enable && !s.o->tool_enable);
+    /* a request held since power-on is not an edge: it must not enable */
+    sim_t t;
+    sim_init(&t);
+    t.op.request = ORC_REQ_ENABLE;
+    sim_run(&t, 200);
+    CHECK_EQ(t.o->state, ORC_ST_INOPERABLE);
+}
+
+static void test_enable_and_precharge(void)
+{
+    sim_t s;
+    sim_init(&s);
+    sim_to_ready(&s);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+    CHECK(s.o->k1_coil && !s.o->k2_precharge);
+    CHECK(s.in.k1_closed);
+    CHECK(!s.o->wheel_brake_release && !s.o->arm_brake_release); /* READY keeps brakes engaged */
+    CHECK_EQ(s.o->lamp, ORC_LAMP_READY);
+    sim_request(&s, ORC_REQ_DISABLE);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    CHECK(!s.o->k1_coil);
+}
+
+static void test_enable_guards(void)
+{
+    sim_t s;
+    sim_init(&s);
+    s.in.sr_drive_closed = false; /* chain open */
+    sim_run(&s, 100);
+    sim_request(&s, ORC_REQ_ENABLE);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    s.in.sr_drive_closed = true;
+    s.in.indicator_ok = false; /* SF-11: no active state with a broken lamp */
+    sim_request(&s, ORC_REQ_ENABLE);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    s.in.indicator_ok = true;
+    s.in.charger_connected = true; /* SF-06 */
+    sim_request(&s, ORC_REQ_ENABLE);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    s.in.charger_connected = false;
+    s.feed[ORC_SRC_SBC_HB] = false;
+    sim_run(&s, 100);
+    sim_request(&s, ORC_REQ_ENABLE);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    s.feed[ORC_SRC_SBC_HB] = true;
+    sim_run(&s, 40);
+    sim_request(&s, ORC_REQ_ENABLE);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+}
+
+static void test_transition_table(void)
+{
+    /* expected edges; everything else forbidden */
+    static const uint8_t exp[ORC_ST_COUNT][ORC_ST_COUNT] = {
+        /*            INOP RDY DRV ARM TOOL SS0 SS1 FLT */
+        /* INOP */ {0, 1, 0, 0, 0, 0, 0, 1},
+        /* RDY  */ {1, 0, 1, 1, 0, 1, 1, 1},
+        /* DRV  */ {0, 1, 0, 0, 0, 1, 1, 1},
+        /* ARM  */ {0, 1, 0, 0, 1, 1, 1, 1},
+        /* TOOL */ {0, 0, 0, 1, 0, 1, 1, 1},
+        /* SS0  */ {0, 1, 0, 0, 0, 0, 0, 1},
+        /* SS1  */ {0, 1, 0, 0, 0, 1, 0, 1},
+        /* FLT  */ {1, 0, 0, 0, 0, 0, 0, 0},
+    };
+    for (int a = 0; a < ORC_ST_COUNT; a++) {
+        for (int b = 0; b < ORC_ST_COUNT; b++) {
+            CHECK_EQ(orc_transition_allowed((orc_state_t)a, (orc_state_t)b), exp[a][b]);
+        }
+    }
+    /* no direct path from a stop or INOPERABLE into motion */
+    for (int m = ORC_ST_DRIVE; m <= ORC_ST_TOOL; m++) {
+        CHECK(!orc_transition_allowed(ORC_ST_INOPERABLE, (orc_state_t)m));
+        CHECK(!orc_transition_allowed(ORC_ST_SAFE_STOP_CAT0, (orc_state_t)m));
+        CHECK(!orc_transition_allowed(ORC_ST_SAFE_STOP_CAT1, (orc_state_t)m));
+        CHECK(!orc_transition_allowed(ORC_ST_FAULT, (orc_state_t)m));
+    }
+}
+
+static void test_request_edge_only(void)
+{
+    sim_t s;
+    sim_init(&s);
+    sim_to_ready(&s);
+    s.op.request = ORC_REQ_DRIVE; /* held */
+    sim_run(&s, 100);
+    CHECK_EQ(s.o->state, ORC_ST_DRIVE);
+    sim_t *p = &s;
+    p->op.request = ORC_REQ_NONE;
+    sim_run(p, 30);
+    sim_request(p, ORC_REQ_IDLE);
+    CHECK_EQ(p->o->state, ORC_ST_READY);
+    /* invalid request in this state is rejected and logged */
+    sim_request(p, ORC_REQ_TOOL);
+    CHECK_EQ(p->o->state, ORC_ST_READY);
+    orc_log_entry_t e;
+    CHECK(orc_log_get(&p->log.events, (uint16_t)(p->log.events.count - 1u), &e));
+    CHECK_EQ(e.kind, ORC_LOG_REJECT);
+}
+
+/* ---- SF-02 / G11 ------------------------------------------------------------------ */
+static void link_loss_case(uint8_t age_ms, const char *label)
+{
+    sim_t s;
+    sim_init(&s);
+    s.op.age_ms = age_ms;
+    to_drive(&s);
+    CHECK_EQ(s.o->state, ORC_ST_DRIVE);
+    CHECK(s.o->wheel_brake_release && !s.o->vesc_brake);
+    CHECK(s.o->wheel_erpm_cmd[0] > 0);
+    s.op_feed = false; /* radio link lost right after the last frame */
+    uint32_t t_loss = s.last_op_origin;
+    uint32_t t_brake = sim_until(&s, p_wheel_braking, 1000);
+    CHECK(t_brake != UINT32_MAX);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    CHECK_EQ(s.o->cause, ORC_C_OP_LINK_LOSS);
+    CHECK(!s.o->tool_enable);
+    uint32_t sw = t_brake - t_loss;
+    char name[96];
+    snprintf(name, sizeof name, "SF-02_link_loss_to_electric_brake_cmd_%s", label);
+    timing(name, sw + ORC_CIR_CAN_FRAME_MS, ORC_REQ_LINK_LOSS_TO_BRAKE_MS);
+    snprintf(name, sizeof name, "SF-02_link_loss_to_spring_brake_engaged_%s", label);
+    timing(name, sw + ORC_CIR_BRAKE_SWITCH_MS + ORC_CIR_WHEEL_BRAKE_ENGAGE_MS, ORC_REQ_LINK_LOSS_TO_BRAKE_MS);
+}
+
+static void test_sf02_link_loss_drive(void)
+{
+    link_loss_case(0, "age0");
+    link_loss_case(30, "age30"); /* operator packet forwarded 30 ms late by the SBC */
+}
+
+static void test_sf02_stale_age_does_not_refresh(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_drive(&s);
+    s.op.age_ms = ORC_OP_LINK_TIMEOUT_MS; /* SBC keeps sending, but the operator data is old */
+    uint32_t t0 = s.last_op_origin;
+    uint32_t t = sim_until(&s, p_safe_stop, 500);
+    CHECK(t != UINT32_MAX);
+    timing("SF-02_stale_operator_data_to_stop", t - t0, ORC_REQ_LINK_LOSS_TO_BRAKE_MS);
+}
+
+static void test_sf02_reconnect_does_not_resume(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_drive(&s);
+    s.op_feed = false;
+    sim_run(&s, 300);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    /* link returns with RESUME already held: not an edge -> stays stopped */
+    s.op.request = ORC_REQ_RESUME;
+    s.op_feed = true;
+    sim_run(&s, 300);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    CHECK(s.o->stop_complete);
+    /* deliberate re-operation: release, press again -> READY (never straight back to DRIVE) */
+    sim_request(&s, ORC_REQ_RESUME);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+    CHECK(!s.o->wheel_brake_release);
+}
+
+static void test_sf02_arm_cat1_ramp(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_arm(&s);
+    CHECK_EQ(s.o->state, ORC_ST_ARM);
+    CHECK(s.o->arm_power_enable && s.o->arm_brake_release);
+    CHECK_EQ(s.o->arm_mode, ORC_ARM_TRACK);
+    s.op_feed = false;
+    uint32_t t_loss = s.last_op_origin;
+    uint32_t t_stop = sim_until(&s, p_safe_stop, 500);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    CHECK_EQ(s.o->arm_mode, ORC_ARM_RAMP);
+    CHECK(s.o->arm_brake_release && s.o->arm_power_enable);
+    uint16_t sp0 = s.o->arm_speed_permille;
+    sim_run(&s, 50);
+    CHECK(s.o->arm_speed_permille < sp0); /* ramping down */
+    uint32_t t_brake = sim_until(&s, p_arm_brake_engaged, 500);
+    uint32_t t_off = sim_until(&s, p_arm_power_off, 500);
+    CHECK(t_off - t_brake >= ORC_CIR_ARM_BRAKE_ENGAGE_MS); /* D9: DRV_EN held until the brake grips */
+    timing("SF-02_arm_link_loss_to_ramp_start", t_stop - t_loss, ORC_REQ_LINK_LOSS_TO_BRAKE_MS);
+    timing("CAT1_arm_brake_engaged_inside_SR_delay", (t_brake - t_stop) + ORC_CIR_ARM_BRAKE_ENGAGE_MS,
+           ORC_CIR_SR_ARM_DELAY_MS);
+    sim_run(&s, 100);
+    CHECK(s.o->stop_complete);
+}
+
+/* ---- SF-03 / G3 ------------------------------------------------------------------- */
+static uint32_t source_loss(orc_src_t src, int mode)
+{
+    sim_t s;
+    sim_init(&s);
+    if (mode == 0) to_drive(&s);
+    else if (mode == 1) to_arm(&s);
+    else to_tool(&s);
+    CHECK(s.o->state == ORC_ST_DRIVE || s.o->state == ORC_ST_ARM || s.o->state == ORC_ST_TOOL);
+    s.feed[src] = false;
+    uint32_t t0 = s.last_rx[src];
+    uint32_t t = sim_until(&s, p_safe_stop, 1000);
+    CHECK(t != UINT32_MAX);
+    return t - t0;
+}
+
+static void test_sf03_internal_comm_loss(void)
+{
+    uint32_t worst = 0;
+    char name[64];
+    for (int src = 0; src < ORC_SRC_COUNT; src++) {
+        if (src == ORC_SRC_POWER_BUS) {
+            continue; /* data freshness only (100 ms period), covered below */
+        }
+        int mode = (src == ORC_SRC_TOOL) ? 2 : (src >= ORC_SRC_MKS0 ? 1 : 0);
+        uint32_t t = source_loss((orc_src_t)src, mode);
+        snprintf(name, sizeof name, "SF-03_comm_loss_src%02d_to_safe_stop", src);
+        timing(name, t, ORC_REQ_COMM_LOSS_TO_SAFESTOP_MS);
+        if (t > worst) worst = t;
+    }
+    timing("SF-03_comm_loss_worst_to_safe_stop", worst, ORC_REQ_COMM_LOSS_TO_SAFESTOP_MS);
+    /* every configured timeout leaves room for one tick inside G3 */
+    for (int src = 0; src < ORC_SRC_COUNT; src++) {
+        if (src != ORC_SRC_POWER_BUS) {
+            CHECK(orc_src_timeout_ms((orc_src_t)src) + ORC_TICK_MS < ORC_REQ_COMM_LOSS_TO_SAFESTOP_MS);
+        }
+    }
+}
+
+static void test_sf03_mks_loss_is_cat0(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_arm(&s);
+    s.feed[ORC_SRC_MKS2] = false;
+    sim_until(&s, p_safe_stop, 500);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT0);
+    CHECK_EQ(s.o->cause, ORC_C_MKS_TIMEOUT);
+    CHECK_EQ(s.o->cause_detail, 2);
+    CHECK(!s.o->arm_brake_release); /* brakes immediately: arm cannot be ramped without its bus */
+    CHECK(s.o->arm_power_enable);   /* drivers hold until the brake grips */
+    sim_run(&s, ORC_ARM_POWER_OFF_AFTER_BRAKE_MS + 2);
+    CHECK(!s.o->arm_power_enable);
+}
+
+static void test_sf03_cat1_escalates_to_cat0(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_arm(&s);
+    s.op_feed = false;
+    sim_until(&s, p_safe_stop, 500);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    s.in.position_trust_ok = false; /* encoder fault during the ramp */
+    sim_run(&s, 2);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT0);
+    CHECK(!s.o->arm_brake_release);
+}
+
+static void test_sf03_watchdog_pulse(void)
+{
+    sim_t s;
+    sim_init(&s);
+    orc_wd_register(&s.c, ORC_TASK_CAN_RX, 20, 0);
+    /* healthy: KW toggles every 5 ms, IWDG fed */
+    int toggles = 0;
+    bool prev = false;
+    for (int i = 0; i < 100; i++) {
+        orc_wd_checkin(&s.c, ORC_TASK_CAN_RX, s.now);
+        sim_tick(&s);
+        if (i && s.o->kw_pulse != prev) toggles++;
+        prev = s.o->kw_pulse;
+        CHECK(s.o->iwdg_feed);
+    }
+    CHECK(toggles >= 18 && toggles <= 20);
+    /* CAN RX task stalls: last check-in now */
+    uint32_t t_stall = s.now;
+    uint32_t t_last_toggle = s.now;
+    bool level = s.o->kw_pulse;
+    bool fed = true;
+    for (int i = 0; i < 100; i++) {
+        sim_tick(&s);
+        if (s.o->kw_pulse != level) {
+            level = s.o->kw_pulse;
+            t_last_toggle = s.now;
+        }
+        if (!s.o->iwdg_feed) fed = false;
+    }
+    CHECK(!fed);
+    CHECK_EQ(s.o->state, ORC_ST_FAULT);
+    CHECK_EQ(s.c.cause, ORC_C_WATCHDOG);
+    /* KW relay opens 20 ms after the last edge [CIR]; SR then cuts */
+    timing("SF-03_task_stall_to_SR_open", (t_last_toggle - t_stall) + ORC_CIR_KW_EXPIRY_MS + ORC_CIR_SR_RESPONSE_MS,
+           ORC_REQ_COMM_LOSS_TO_SAFESTOP_MS);
+}
+
+static void test_sf03_loop_overrun_and_bad_time(void)
+{
+    sim_t s;
+    sim_init(&s);
+    sim_to_ready(&s);
+    s.now += 10; /* missed 10 ticks */
+    sim_tick(&s);
+    sim_tick(&s);
+    CHECK_EQ(s.o->state, ORC_ST_FAULT);
+    CHECK_EQ(s.c.cause, ORC_C_LOOP_OVERRUN);
+
+    sim_t t;
+    sim_init(&t);
+    sim_to_ready(&t);
+    orc_step(&t.c, &t.in, t.now - 5); /* clock went backwards */
+    sim_tick(&t);
+    CHECK_EQ(t.o->state, ORC_ST_FAULT);
+    CHECK_EQ(t.c.cause, ORC_C_BAD_TIME);
+}
+
+/* ---- SF-01 (MCU mirror of the hard-wired chain) ----------------------------------- */
+static void test_sf01_estop_chain_mirror(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_arm(&s);
+    s.in.sr_drive_closed = false; /* undelayed SR outputs open, delayed arm outputs still closed */
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_safe_stop, 100);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    CHECK_EQ(s.o->cause, ORC_C_ESTOP_CHAIN);
+    CHECK(p_wheel_braking(&s));
+    timing("SF-01_chain_open_to_MCU_stop_entry", t - t0, 10);
+    uint32_t tb = sim_until(&s, p_arm_brake_engaged, 500);
+    timing("SF-01_cat1_arm_brake_engaged_before_SR_delay", (tb - t0) + ORC_CIR_ARM_BRAKE_ENGAGE_MS,
+           ORC_CIR_SR_ARM_DELAY_MS);
+    s.in.sr_arm_closed = false; /* delayed output opens at 250 ms */
+    sim_run(&s, 300);
+    CHECK(!s.o->k1_coil); /* SR open: precharge sequencer off */
+    /* body reset closes the chain; still needs a deliberate RESUME */
+    s.in.sr_drive_closed = s.in.sr_arm_closed = true;
+    sim_run(&s, 100);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    sim_request(&s, ORC_REQ_RESUME);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+    /* hardware budget from safety-circuit 5 (not this firmware): */
+    timing("S19_button_to_brake_start_hw_budget", 5 + ORC_CIR_SR_RESPONSE_MS + ORC_CIR_BRAKE_SWITCH_MS +
+           ORC_CIR_WHEEL_BRAKE_ENGAGE_MS, ORC_REQ_ESTOP_TO_BRAKE_START_MS);
+}
+
+/* ---- SF-04 ------------------------------------------------------------------------- */
+static void test_sf04_undervoltage(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_drive(&s);
+    s.in.v_pack_cv = 2900;
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_safe_stop, 500);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT0);
+    CHECK_EQ(s.o->cause, ORC_C_UNDERVOLTAGE);
+    CHECK(p_wheel_braking(&s));
+    timing("SF-04_undervoltage_judgement", t - t0, ORC_UNDERVOLT_MS + ORC_TICK_MS + 1);
+    timing("SF-04_undervoltage_to_brake_engaged", (t - t0) + ORC_CIR_BRAKE_SWITCH_MS + ORC_CIR_WHEEL_BRAKE_ENGAGE_MS,
+           ORC_REQ_SF04_BRAKE_MS);
+    /* short dip below 100 ms is tolerated */
+    sim_t u;
+    sim_init(&u);
+    to_drive(&u);
+    u.in.v_pack_cv = 2900;
+    sim_run(&u, 80);
+    u.in.v_pack_cv = 3700;
+    sim_run(&u, 100);
+    CHECK_EQ(u.o->state, ORC_ST_DRIVE);
+}
+
+/* ---- SF-05 ------------------------------------------------------------------------- */
+static void set_tilt_deg(sim_t *s, double deg)
+{
+    double r = deg * 3.14159265358979 / 180.0;
+    s->in.acc_mmps2[0] = (int32_t)(9810.0 * sin(r));
+    s->in.acc_mmps2[1] = 0;
+    s->in.acc_mmps2[2] = (int32_t)(9810.0 * cos(r));
+}
+
+static void test_sf05_tilt(void)
+{
+    int32_t a[3] = {0, 0, 9810};
+    CHECK_EQ(orc_tilt_cdeg(a), 0);
+    a[0] = 2539; a[2] = 9476; /* 15 deg */
+    CHECK(orc_tilt_cdeg(a) >= 1495 && orc_tilt_cdeg(a) <= 1505);
+    a[0] = 0; a[2] = 100;
+    CHECK_EQ(orc_tilt_cdeg(a), -1); /* implausible magnitude = IMU fault */
+
+    sim_t s;
+    sim_init(&s);
+    to_arm(&s);
+    set_tilt_deg(&s, 13.5);
+    sim_run(&s, 300);
+    CHECK_EQ(s.o->state, ORC_ST_ARM);
+    CHECK(s.o->status_flags & ORC_SF_TILT_WARN);
+    set_tilt_deg(&s, 16.0);
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_safe_stop, 1000);
+    CHECK_EQ(s.o->cause, ORC_C_TILT_ARM);
+    timing("SF-05_tilt15_persist_plus_response", t - t0, ORC_TILT_PERSIST_MS + ORC_REQ_SF05_RESPONSE_MS);
+    CHECK(t - t0 >= ORC_TILT_PERSIST_MS); /* not before the 200 ms persistence */
+
+    /* fold-only: ARM request on the slope is allowed, but only toward the transport pose */
+    sim_run(&s, 300);
+    sim_request(&s, ORC_REQ_RESUME);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+    s.in.joint_pos_cdeg[1] = 3000; /* J2 deployed at 30 deg (stow 80) */
+    sim_request(&s, ORC_REQ_ARM);
+    CHECK_EQ(s.o->state, ORC_ST_ARM);
+    CHECK(s.c.stow_only);
+    orc_arm_cmd_t away = {{0, 2000, -12000, 0, 6000, 0}};
+    orc_arm_cmd_t fold = {{0, 5000, -12000, 0, 6000, 0}};
+    CHECK(!orc_rx_arm_cmd(&s.c, &away, s.now));
+    CHECK(orc_rx_arm_cmd(&s.c, &fold, s.now));
+    sim_request(&s, ORC_REQ_TOOL);
+    CHECK_EQ(s.o->state, ORC_ST_ARM); /* no tool on a slope */
+
+    /* drive keeps going at 17 deg, stops above 18 deg */
+    sim_t d;
+    sim_init(&d);
+    to_drive(&d);
+    set_tilt_deg(&d, 17.0);
+    sim_run(&d, 400);
+    CHECK_EQ(d.o->state, ORC_ST_DRIVE);
+    set_tilt_deg(&d, 19.0);
+    t0 = d.now;
+    t = sim_until(&d, p_safe_stop, 1000);
+    CHECK_EQ(d.o->cause, ORC_C_TILT_DRIVE);
+    timing("SF-05_tilt18_drive_persist_plus_response", t - t0, ORC_TILT_PERSIST_MS + ORC_REQ_SF05_RESPONSE_MS);
+
+    /* IMU frames stop: arm deploy forbidden -> stop inside G3 */
+    sim_t i;
+    sim_init(&i);
+    to_arm(&i);
+    i.feed[ORC_SRC_IMU] = false;
+    t0 = i.last_rx[ORC_SRC_IMU];
+    t = sim_until(&i, p_safe_stop, 500);
+    timing("SF-05_imu_loss_to_stop", t - t0, ORC_REQ_COMM_LOSS_TO_SAFESTOP_MS);
+}
+
+/* ---- SF-06 ------------------------------------------------------------------------- */
+static void test_sf06_charger(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_drive(&s);
+    s.in.charger_connected = true;
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_wheel_braking, 500);
+    CHECK_EQ(s.o->cause, ORC_C_CHARGER);
+    timing("SF-06_charger_to_drive_permit_off", t - t0, ORC_REQ_SF06_RESPONSE_MS);
+    sim_t r;
+    sim_init(&r);
+    sim_to_ready(&r);
+    r.in.charger_connected = true;
+    sim_run(&r, 3);
+    CHECK_EQ(r.o->state, ORC_ST_INOPERABLE);
+    CHECK(!r.o->k1_coil);
+}
+
+/* ---- SF-07 ------------------------------------------------------------------------- */
+static void test_sf07_joint_limits(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_arm(&s);
+    orc_arm_cmd_t bad = {{0, 9500, -11000, 0, 5000, 0}}; /* J2 95 deg > 90 */
+    orc_arm_cmd_t good = {{1000, 8900, -11900, 17900, -10900, -17900}};
+    uint32_t rej0 = s.c.arm_cmd_rejects;
+    CHECK(!orc_rx_arm_cmd(&s.c, &bad, s.now));
+    CHECK_EQ(s.c.arm_cmd_rejects, rej0 + 1u);
+    sim_tick(&s);
+    CHECK_EQ(s.o->arm_target_cdeg[1], 7000); /* last valid target kept in the same cycle */
+    CHECK(orc_rx_arm_cmd(&s.c, &good, s.now));
+    sim_tick(&s);
+    CHECK_EQ(s.o->arm_target_cdeg[1], 8900);
+    timing("SF-07_reject_within_one_cycle", ORC_TICK_MS, 10);
+    CHECK(!orc_joint_target_ok(0, 18001) && orc_joint_target_ok(0, 18000));
+    CHECK(!orc_joint_target_ok(1, -2001) && orc_joint_target_ok(1, -2000));
+    CHECK(!orc_joint_target_ok(4, 11001) && !orc_joint_target_ok(6, 0));
+}
+
+/* ---- SF-08 ------------------------------------------------------------------------- */
+static void test_sf08_drive_needs_stow(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_drive(&s);
+    s.in.arm_stowed = false;
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_wheel_braking, 500);
+    CHECK_EQ(s.o->cause, ORC_C_ARM_NOT_STOWED);
+    timing("SF-08_unstowed_to_drive_cmd_zero", t - t0, ORC_REQ_SF08_RESPONSE_MS);
+    for (int i = 0; i < 6; i++) CHECK_EQ(s.o->wheel_erpm_cmd[i], 0);
+    sim_run(&s, 300);
+    sim_request(&s, ORC_REQ_RESUME);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+    sim_request(&s, ORC_REQ_DRIVE);
+    CHECK_EQ(s.o->state, ORC_ST_READY); /* rejected while not stowed */
+}
+
+/* ---- SF-09 ------------------------------------------------------------------------- */
+static void test_sf09_tool_hold_to_run(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_tool(&s);
+    CHECK_EQ(s.o->state, ORC_ST_TOOL);
+    CHECK(s.o->tool_enable);
+    CHECK_EQ(s.o->lamp, ORC_LAMP_TOOL);
+    s.op.tool_hold = false; /* operator lets go: next frame carries it */
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_tool_off, 500);
+    CHECK_EQ(s.o->state, ORC_ST_ARM);
+    timing("SF-09_hold_release_to_tool_power_off", t - t0, ORC_REQ_SF09_RESPONSE_MS);
+    s.op.tool_hold = true;
+    sim_run(&s, 100);
+    CHECK_EQ(s.o->state, ORC_ST_ARM); /* no automatic restart */
+
+    sim_t l;
+    sim_init(&l);
+    to_tool(&l);
+    l.op_feed = false;
+    t0 = l.last_op_origin;
+    t = sim_until(&l, p_not_tool, 500);
+    CHECK(!l.o->tool_enable);
+    timing("SF-09_link_loss_to_tool_power_off", t - t0, ORC_REQ_SF09_RESPONSE_MS);
+}
+
+/* ---- SF-10 ------------------------------------------------------------------------- */
+static void test_sf10_position_trust(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_arm(&s);
+    s.in.position_trust_ok = false;
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_arm_brake_engaged, 200);
+    CHECK_EQ(s.o->state, ORC_ST_SAFE_STOP_CAT0);
+    CHECK_EQ(s.o->cause, ORC_C_POSITION_TRUST);
+    timing("SF-10_trust_loss_to_joint_stop", t - t0, ORC_REQ_SF10_RESPONSE_MS);
+    sim_request(&s, ORC_REQ_RESUME);
+    sim_request(&s, ORC_REQ_ARM);
+    CHECK(s.o->state != ORC_ST_ARM); /* ARM refused until trust restored (homing) */
+}
+
+/* ---- SF-11 ------------------------------------------------------------------------- */
+static void test_sf11_lamp_per_state(void)
+{
+    sim_t s;
+    sim_init(&s);
+    CHECK_EQ(s.c.state, ORC_ST_INOPERABLE);
+    to_drive(&s);
+    CHECK_EQ(s.o->lamp, ORC_LAMP_ACTIVE);
+    s.op_feed = false;
+    sim_run(&s, 100);
+    CHECK_EQ(s.o->lamp, ORC_LAMP_STOP);
+    CHECK(s.o->fault_flags & ORC_FF_OP_LINK);
+    CHECK(!(s.o->status_flags & ORC_SF_OP_LINK_OK));
+    /* every cause maps to one heartbeat fault bit group: operator can tell the type apart */
+    CHECK_EQ(ORC_STATUS_PERIOD_MS <= ORC_REQ_SF11_DISPLAY_MS, 1);
+    timing("SF-11_status_frame_period", ORC_STATUS_PERIOD_MS + ORC_TICK_MS, ORC_REQ_SF11_DISPLAY_MS);
+}
+
+/* ---- SF-12 ------------------------------------------------------------------------- */
+static void test_sf12_electrical(void)
+{
+    struct {
+        const char *name;
+        int what;
+    } cases[] = {{"SF-12_overvoltage", 0}, {"SF-12_overcurrent", 1}, {"SF-12_overtemp_fet", 2},
+                 {"SF-12_driver_fault", 3}, {"SF-12_power_board_fault", 4}};
+    for (unsigned k = 0; k < sizeof cases / sizeof cases[0]; k++) {
+        sim_t s;
+        sim_init(&s);
+        to_drive(&s);
+        uint32_t t0 = s.now;
+        switch (cases[k].what) {
+        case 0: s.in.v_pack_cv = ORC_OVERVOLT_CV + 100; break;
+        case 1: s.in.i_bus_da = ORC_OVERCURRENT_DA + 10; break;
+        case 2: s.in.vesc_temp_fet_dc[3] = ORC_TEMP_FET_MAX_DC + 10; break;
+        case 3: s.in.driver_fault_mask = 0x40; break;
+        default: s.in.power_fault_flags = 0x01; break;
+        }
+        uint32_t t = sim_until(&s, p_fault, 500);
+        CHECK(t != UINT32_MAX);
+        timing(cases[k].name, t - t0, ORC_REQ_SF12_RESPONSE_MS);
+        CHECK(p_wheel_braking(&s));
+        sim_run(&s, 2);
+        CHECK(!s.o->k1_coil);
+        /* KW pulse stops in FAULT -> SR opens through KW, IWDG still fed (CPU healthy) */
+        bool level = s.o->kw_pulse;
+        bool toggled = false;
+        for (int i = 0; i < 50; i++) {
+            sim_tick(&s);
+            if (s.o->kw_pulse != level) toggled = true;
+            CHECK(s.o->iwdg_feed);
+        }
+        CHECK(!toggled);
+        /* RESET refused while the condition persists, accepted after it clears */
+        sim_request(&s, ORC_REQ_RESET);
+        CHECK_EQ(s.o->state, ORC_ST_FAULT);
+        orc_inputs_t fresh = s.in;
+        fresh.v_pack_cv = 3700;
+        fresh.i_bus_da = 0;
+        fresh.vesc_temp_fet_dc[3] = 400;
+        fresh.driver_fault_mask = 0;
+        fresh.power_fault_flags = 0;
+        s.in = fresh;
+        sim_run(&s, 200);
+        sim_request(&s, ORC_REQ_RESET);
+        CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    }
+}
+
+/* ---- residual voltage, K1, precharge, safe-stop timeout ------------------------------ */
+static void test_residual_voltage_monitors(void)
+{
+    /* brake rail stays live after release was withdrawn (shorted functional switch) */
+    sim_t s;
+    sim_init(&s);
+    to_drive(&s);
+    s.plant_rails = false;
+    s.in.rail_cv[ORC_RAIL_WHEEL_BRAKE] = 2400;
+    s.op_feed = false; /* any stop withdraws wheel brake release */
+    uint32_t t0 = sim_until(&s, p_wheel_braking, 500);
+    uint32_t t = sim_until(&s, p_fault, 500);
+    CHECK_EQ(s.c.cause, ORC_C_RESIDUAL_VOLTAGE);
+    CHECK_EQ(s.c.cause_detail, ORC_RAIL_WHEEL_BRAKE);
+    timing("residual_brake_rail_judgement", t - t0, ORC_RESIDUAL_BRAKE_MS + 2);
+
+    /* hold-up bank discharges in 0.78 s: normal, no fault (1.0 s judgement) */
+    sim_t b;
+    sim_init(&b);
+    to_arm(&b);
+    b.in.sr_arm_closed = false;
+    b.in.sr_drive_closed = false;
+    sim_run(&b, 1500);
+    CHECK(b.o->state != ORC_ST_FAULT);
+    /* bleed open: bank stays above 5 V -> fault at 1.0 s */
+    sim_t c;
+    sim_init(&c);
+    to_arm(&c);
+    c.plant_rails = false;
+    memset(c.in.rail_cv, 0, sizeof c.in.rail_cv);
+    c.in.rail_cv[ORC_RAIL_24VA_BANK] = 1800;
+    c.in.sr_arm_closed = false;
+    c.in.sr_drive_closed = false;
+    t0 = c.now;
+    t = sim_until(&c, p_fault, 2000);
+    CHECK_EQ(c.c.cause, ORC_C_RESIDUAL_VOLTAGE);
+    CHECK_EQ(c.c.cause_detail, ORC_RAIL_24VA_BANK);
+    CHECK(t - t0 >= ORC_RESIDUAL_BANK_MS);
+    timing("residual_bank_judgement", t - t0, ORC_RESIDUAL_BANK_MS + 2);
+}
+
+static void test_k1_stuck_and_precharge(void)
+{
+    sim_t s;
+    sim_init(&s);
+    sim_to_ready(&s);
+    s.skip_plant_k1 = true;
+    s.in.k1_closed = true; /* welded */
+    sim_request(&s, ORC_REQ_DISABLE);
+    sim_run(&s, 100);
+    CHECK_EQ(s.c.state, ORC_ST_FAULT);
+    CHECK_EQ(s.c.cause, ORC_C_K1_STUCK);
+
+    sim_t p;
+    sim_init(&p);
+    p.in.v_pack_cv = 3700;
+    sim_run(&p, 120);
+    p.skip_plant_k1 = true;
+    p.plant_rails = true;
+    /* precharge never reaches 90 % (open K2 path): emulate by forcing v_after_k1 low each tick */
+    p.op.request = ORC_REQ_NONE;
+    sim_run(&p, 25);
+    p.op.request = ORC_REQ_ENABLE;
+    for (int i = 0; i < 2500 && p.c.state != ORC_ST_FAULT; i++) {
+        p.now += 1;
+        for (int k = 0; k < ORC_SRC_COUNT; k++)
+            if (p.now % p.period[k] == 0u) orc_rx(&p.c, (orc_src_t)k, p.now);
+        if (p.now % 20u == 0u) orc_rx_operator(&p.c, &p.op, p.now);
+        if (i == 30) p.op.request = ORC_REQ_NONE;
+        p.in.v_after_k1_cv = 1000;
+        p.in.k1_closed = false;
+        p.o = orc_step(&p.c, &p.in, p.now);
+    }
+    CHECK_EQ(p.c.state, ORC_ST_FAULT);
+    CHECK_EQ(p.c.cause, ORC_C_PRECHARGE_TIMEOUT);
+}
+
+static void test_safe_stop_timeout(void)
+{
+    sim_t s;
+    sim_init(&s);
+    to_drive(&s);
+    s.op_feed = false;
+    s.stuck_erpm = 800; /* wheels keep turning (brake failed) */
+    sim_until(&s, p_safe_stop, 500);
+    uint32_t t0 = s.now;
+    uint32_t t = sim_until(&s, p_fault, 5000);
+    CHECK_EQ(s.c.cause, ORC_C_SAFE_STOP_TIMEOUT);
+    CHECK(t - t0 >= ORC_SAFE_STOP_TIMEOUT_MS);
+}
+
+/* ---- drive control loop ------------------------------------------------------------- */
+static void test_drive_kinematics_and_slew(void)
+{
+    sim_t s;
+    sim_init(&s);
+    sim_to_ready(&s);
+    sim_request(&s, ORC_REQ_DRIVE);
+    s.op.deadman = true;
+    s.op.v_mmps = 1000;
+    sim_run(&s, 500);
+    int32_t half = s.o->wheel_erpm_cmd[0];
+    sim_run(&s, 600);
+    int32_t full = s.o->wheel_erpm_cmd[0];
+    /* 1 m/s: 1000/125 rad/s * 60/2pi * 32 * 4 = 9778 erpm */
+    CHECK(full >= 9770 && full <= 9786);
+    CHECK(half > 4000 && half < 5200); /* slew 1 m/s^2 */
+    s.op.v_mmps = 3000; /* over limit -> clamped */
+    sim_run(&s, 2500);
+    CHECK(s.o->wheel_erpm_cmd[0] <= 9786);
+    s.op.v_mmps = 0;
+    s.op.w_mradps = 1000; /* spin: left back, right forward */
+    sim_run(&s, 2000);
+    CHECK(s.o->wheel_erpm_cmd[0] < 0 && s.o->wheel_erpm_cmd[3] > 0);
+    CHECK_EQ(s.o->wheel_erpm_cmd[0], -s.o->wheel_erpm_cmd[5]);
+    s.op.deadman = false; /* released: commands slew to zero, no state change */
+    sim_run(&s, 1200);
+    CHECK_EQ(s.o->wheel_erpm_cmd[3], 0);
+    CHECK_EQ(s.o->state, ORC_ST_DRIVE);
+}
+
+/* ---- G12 logging --------------------------------------------------------------------- */
+static void test_log_ring_and_restore(void)
+{
+    static orc_log_t log;
+    orc_log_init(&log, false);
+    for (int i = 0; i < 200; i++) {
+        orc_log_entry_t e;
+        memset(&e, 0, sizeof e);
+        e.t_ms = (uint32_t)(1000 + i);
+        e.kind = ORC_LOG_FAULT;
+        e.cause = (uint8_t)(i % 30);
+        orc_log_put(&log, &e);
+    }
+    CHECK_EQ(log.events.count, ORC_LOG_EVENTS);
+    CHECK_EQ(log.events.overwritten, 200 - ORC_LOG_EVENTS);
+    orc_log_entry_t first, last;
+    CHECK(orc_log_get(&log.events, 0, &first));
+    CHECK(orc_log_get(&log.events, (uint16_t)(ORC_LOG_EVENTS - 1u), &last));
+    CHECK_EQ(first.seq, 200 - ORC_LOG_EVENTS);
+    CHECK_EQ(last.seq, 199);
+    CHECK_EQ(last.t_ms, 1199);
+    CHECK(orc_log_entry_valid(&first));
+    /* corrupt one entry in RAM, then warm restart */
+    log.events.e[5].cause ^= 0x55;
+    orc_log_init(&log, true);
+    CHECK_EQ(log.boot_count, 1);
+    CHECK_EQ(log.events.count, ORC_LOG_EVENTS - 1);
+    CHECK_EQ(log.corrupt_dropped, 1);
+    CHECK(orc_log_get(&log.events, 0, &first));
+    CHECK_EQ(first.seq, 200 - ORC_LOG_EVENTS); /* order kept after rotation */
+    for (uint16_t i = 1; i < log.events.count; i++) {
+        orc_log_entry_t a, b;
+        orc_log_get(&log.events, (uint16_t)(i - 1u), &a);
+        orc_log_get(&log.events, i, &b);
+        CHECK(b.seq > a.seq);
+    }
+    orc_log_entry_t n;
+    memset(&n, 0, sizeof n);
+    n.kind = ORC_LOG_BOOT;
+    orc_log_put(&log, &n);
+    orc_log_get(&log.events, (uint16_t)(log.events.count - 1u), &n);
+    CHECK_EQ(n.boot, 1);
+    /* garbage magic -> clean start */
+    log.magic = 0;
+    orc_log_init(&log, true);
+    CHECK_EQ(log.events.count, 0);
+    CHECK_EQ(log.boot_count, 0);
+}
+
+static void test_log_records_g12_fields(void)
+{
+    sim_t s;
+    sim_init(&s);
+    s.in.i_bus_da = 234;
+    s.in.vesc_temp_motor_dc[2] = 612;
+    to_drive(&s);
+    s.op_feed = false;
+    sim_run(&s, 200);
+    bool found = false;
+    for (uint16_t i = 0; i < s.log.events.count; i++) {
+        orc_log_entry_t e;
+        orc_log_get(&s.log.events, i, &e);
+        CHECK(orc_log_entry_valid(&e));
+        if (e.kind == ORC_LOG_TRANSITION && e.cause == ORC_C_OP_LINK_LOSS) {
+            found = true;
+            CHECK_EQ(e.state, ORC_ST_SAFE_STOP_CAT1);
+            CHECK_EQ(e.v_bus_cv, 3700);   /* voltage */
+            CHECK_EQ(e.i_bus_da, 234);    /* current */
+            CHECK_EQ(e.temp_c, 61);       /* hottest temperature */
+            CHECK(e.t_ms > 600 && e.t_ms < s.now); /* timestamp */
+        }
+    }
+    CHECK(found);
+    CHECK(s.log.snaps.count >= 1);
+    orc_log_entry_t snap;
+    CHECK(orc_log_get(&s.log.snaps, 0, &snap));
+    CHECK_EQ(snap.kind, ORC_LOG_SNAPSHOT);
+    CHECK_EQ(snap.t_ms % ORC_LOG_SNAPSHOT_PERIOD_MS, 0);
+    /* periodic snapshots never push fault events out */
+    sim_run(&s, 200000);
+    CHECK_EQ(s.log.snaps.count, ORC_LOG_SNAPSHOTS);
+    found = false;
+    for (uint16_t i = 0; i < s.log.events.count; i++) {
+        orc_log_entry_t e;
+        orc_log_get(&s.log.events, i, &e);
+        if (e.cause == ORC_C_OP_LINK_LOSS) found = true;
+    }
+    CHECK(found);
+}
+
+/* ---- codec ------------------------------------------------------------------------- */
+static void test_codec_frames(void)
+{
+    orc_frame_t f;
+    orc_enc_vesc_rpm(&f, 5, -1000);
+    CHECK(f.ext && f.id == ((3u << 8) | 16u) && f.dlc == 4);
+    CHECK(f.data[0] == 0xFF && f.data[1] == 0xFF && f.data[2] == 0xFC && f.data[3] == 0x18);
+    orc_enc_mks_f7(&f, 0);
+    CHECK_EQ(f.id, 0x101);
+    CHECK(f.dlc == 2 && f.data[0] == 0xF7 && f.data[1] == (uint8_t)(0x101 + 0xF7));
+    orc_enc_mks_f6(&f, 0, true, 320, 2);
+    CHECK(f.data[1] == 0x81 && f.data[2] == 0x40 && f.data[3] == 0x02);
+    /* manual example uses ID 1: 01 F6 81 40 02 BA -> our checksum differs only by the ID */
+    CHECK_EQ(f.data[4], (uint8_t)(0xBA - 1 + 0x101));
+    orc_enc_mks_f5(&f, 0, 600, 2, 0x4000);
+    CHECK(f.data[0] == 0xF5 && f.data[1] == 0x02 && f.data[2] == 0x58 && f.data[3] == 0x02);
+    CHECK(f.data[4] == 0x00 && f.data[5] == 0x40 && f.data[6] == 0x00);
+    CHECK_EQ(f.data[7], (uint8_t)(0x92 - 1 + 0x101));
+
+    /* E2E */
+    orc_frame_t g;
+    memset(&g, 0, sizeof g);
+    g.id = ORC_ID_SBC_OP_DRIVE;
+    g.dlc = 8;
+    g.data[0] = 7;
+    g.data[1] = 0x13; /* DRIVE request + deadman */
+    g.data[2] = 0xF4; g.data[3] = 0x01; /* 500 mm/s */
+    orc_e2e_seal(&g);
+    orc_e2e_t st;
+    memset(&st, 0, sizeof st);
+    CHECK(orc_e2e_accept(&st, &g));
+    CHECK(!orc_e2e_accept(&st, &g)); /* same counter: frozen sender */
+    CHECK_EQ(st.repeat_errors, 1);
+    g.data[0] = 8;
+    g.data[3] ^= 1; /* corrupted payload, stale CRC */
+    CHECK(!orc_e2e_accept(&st, &g));
+    CHECK_EQ(st.crc_errors, 1);
+    orc_e2e_seal(&g);
+    CHECK(orc_e2e_accept(&st, &g));
+    g.id = ORC_ID_SBC_OP_ARM_A; /* same bytes on another ID: CRC includes the ID */
+    g.data[0] = 9;
+    orc_e2e_seal(&g);
+    g.id = ORC_ID_SBC_OP_DRIVE;
+    CHECK(!orc_e2e_accept(&st, &g));
+    orc_op_cmd_t cmd;
+    g.data[1] = 0x13;
+    CHECK(orc_dec_op_drive(&g, &cmd));
+    CHECK(cmd.request == ORC_REQ_DRIVE && cmd.deadman && !cmd.tool_hold);
+
+    /* decode int48 negative MKS 31H */
+    orc_frame_t m;
+    memset(&m, 0, sizeof m);
+    m.id = 0x103;
+    m.dlc = 8;
+    m.data[0] = 0x31;
+    int64_t v = -16384;
+    for (int i = 6; i >= 1; i--) { m.data[i] = (uint8_t)(v & 0xFF); v >>= 8; }
+    uint32_t sum = m.id;
+    for (int i = 0; i < 7; i++) sum += m.data[i];
+    m.data[7] = (uint8_t)sum;
+    uint8_t j;
+    int64_t counts;
+    CHECK(orc_dec_mks_31(&m, &j, &counts));
+    CHECK(j == 2 && counts == -16384);
+}
+
+/* ===================================================================================== */
+/* ---- gateway: SBC targets -> driver frames, driver feedback -> SBC (orc_gateway.c) ---- */
+static void test_gateway_conversions(void)
+{
+    orc_gw_t g;
+    orc_gw_init(&g);
+    /* J1 90 deg: 9000 x 45 x 16384 / 36000 = 184320 counts */
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 0, 9000), 184320);
+    CHECK_EQ(orc_gw_joint_cdeg(&g.cfg, 0, 184320), 9000);
+    /* J2 ratio 250: -20 deg */
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 1, -2000), -227556);
+    CHECK_EQ(orc_gw_joint_cdeg(&g.cfg, 1, -227556), -2000);
+    /* motor sign and zero offset are applied only here: ROS angle + -> motor counts - */
+    g.cfg.joint_sign[2] = -1;
+    g.cfg.joint_offset_cdeg[2] = 500;
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 2, 1500), -(1000 * 45 * 16384 + 18000) / 36000);
+    CHECK_EQ(orc_gw_joint_cdeg(&g.cfg, 2, orc_gw_joint_counts(&g.cfg, 2, 1500)), 1500);
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 2, 500), 0);
+    /* 24 bit clamp */
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 1, 100000), 8388607);
+    /* wheels: forward (+) on both sides; the right motors are mirrored */
+    orc_gw_init(&g);
+    CHECK_EQ(orc_gw_wheel_motor_erpm(&g.cfg, 0, 9778), 9778);
+    CHECK_EQ(orc_gw_wheel_motor_erpm(&g.cfg, 3, 9778), -9778);
+    /* 9778 erpm = 1 m/s = 8 rad/s at r 125 mm, ratio 32, 4 pole pairs */
+    CHECK_EQ(orc_gw_wheel_mradps(&g.cfg, 0, 9778), 8000);
+    CHECK_EQ(orc_gw_wheel_mradps(&g.cfg, 4, -9778), 8000);
+    CHECK_EQ(orc_gw_wheel_mradps(&g.cfg, 5, 9778), -8000);
+    CHECK_EQ(orc_gw_wheel_mradps(&g.cfg, 0, 2000000), INT16_MAX);
+}
+
+typedef struct {
+    sim_t s;
+    orc_gw_t g;
+    uint8_t cnt_op, cnt_a, cnt_b;
+    orc_tx_t tx[ORC_GW_TX_MAX];
+    size_t ntx;
+    bool op_via_sbc;   /* operator frames through the gateway every 20 ms */
+} gwsim_t;
+
+static void gw_put16(uint8_t *p, int16_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)((uint16_t)v >> 8); }
+
+static void gw_send_op(gwsim_t *x)
+{
+    orc_frame_t f;
+    memset(&f, 0, sizeof f);
+    f.id = ORC_ID_SBC_OP_DRIVE;
+    f.dlc = 8;
+    f.data[0] = x->cnt_op++;
+    f.data[1] = (uint8_t)((x->s.op.request & 0x0Fu) | (x->s.op.deadman ? 0x10u : 0u) | (x->s.op.tool_hold ? 0x20u : 0u));
+    gw_put16(&f.data[2], x->s.op.v_mmps);
+    gw_put16(&f.data[4], x->s.op.w_mradps);
+    f.data[6] = x->s.op.age_ms;
+    orc_e2e_seal(&f);
+    CHECK(orc_gw_rx_sbc(&x->g, &x->s.c, &f, x->s.now));
+}
+
+static void gw_arm_frame(orc_frame_t *f, uint8_t half, uint8_t counter, const int16_t t[6])
+{
+    memset(f, 0, sizeof *f);
+    f->id = half ? ORC_ID_SBC_OP_ARM_B : ORC_ID_SBC_OP_ARM_A;
+    f->dlc = 8;
+    f->data[0] = counter;
+    for (int i = 0; i < 3; i++) gw_put16(&f->data[1 + 2 * i], t[3 * half + i]);
+    orc_e2e_seal(f);
+}
+
+static void gw_send_arm(gwsim_t *x, const int16_t t[6])
+{
+    orc_frame_t f;
+    gw_arm_frame(&f, 0, x->cnt_a++, t);
+    CHECK(orc_gw_rx_sbc(&x->g, &x->s.c, &f, x->s.now));
+    gw_arm_frame(&f, 1, x->cnt_b++, t);
+    CHECK(orc_gw_rx_sbc(&x->g, &x->s.c, &f, x->s.now));
+}
+
+/* one ms: frames delivered before the call carry the previous ms as receive time */
+static void gw_tick(gwsim_t *x)
+{
+    if (x->op_via_sbc && x->s.now % ORC_OP_FRAME_PERIOD_MS == 0u) {
+        gw_send_op(x);
+    }
+    sim_tick(&x->s);
+    x->ntx = orc_gw_schedule(&x->g, &x->s.c, x->s.o, &x->s.in, x->s.now, NULL, x->tx);
+}
+
+static const orc_frame_t *gw_find(const gwsim_t *x, orc_bus_t bus, uint32_t id)
+{
+    for (size_t i = 0; i < x->ntx; i++) {
+        if (x->tx[i].bus == bus && x->tx[i].f.id == id) return &x->tx[i].f;
+    }
+    return NULL;
+}
+
+static int32_t f5_counts(const orc_frame_t *f)
+{
+    int32_t a = (f->data[4] << 16) | (f->data[5] << 8) | f->data[6];
+    return (a & 0x800000) ? a - 0x1000000 : a;
+}
+
+static int32_t vesc_erpm(const orc_frame_t *f)
+{
+    return (int32_t)(((uint32_t)f->data[0] << 24) | ((uint32_t)f->data[1] << 16) | ((uint32_t)f->data[2] << 8) |
+                     f->data[3]);
+}
+
+static void gw_init(gwsim_t *x)
+{
+    memset(x, 0, sizeof *x);
+    sim_init(&x->s);
+    orc_gw_init(&x->g);
+}
+
+static void gw_to_arm(gwsim_t *x)
+{
+    gw_init(x);
+    to_arm(&x->s);          /* requests through the sim's operator path */
+    x->s.op_feed = false;   /* from here on the operator arrives as SBC_OP_DRIVE frames */
+    x->op_via_sbc = true;
+    for (int i = 0; i < 200; i++) gw_tick(x);
+}
+
+static void test_gateway_arm_forwarding(void)
+{
+    gwsim_t x;
+    gw_to_arm(&x);
+    CHECK_EQ(x.s.o->state, ORC_ST_ARM);
+    x.g.cfg.joint_sign[2] = -1; /* J3 mirrored motor: ROS + must become motor - */
+    const int16_t t[6] = {1000, 7500, -10000, 500, 4000, -900};
+    gw_send_arm(&x, t);
+    CHECK_EQ(x.g.arm_forwarded, 1);
+    int seen = 0;
+    for (int ms = 0; ms < 10; ms++) {
+        gw_tick(&x);
+        uint32_t slot = x.s.now % 10u;
+        if (slot < 6u) {
+            const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 1u + slot);
+            CHECK(f != NULL && f->data[0] == 0xF5);
+            if (f) {
+                CHECK_EQ(f5_counts(f), orc_gw_joint_counts(&x.g.cfg, (uint8_t)slot, t[slot]));
+                CHECK_EQ((f->data[1] << 8) | f->data[2], x.g.cfg.joint_speed_rpm[slot]);
+                seen++;
+            }
+        }
+    }
+    CHECK_EQ(seen, 6);
+    CHECK(orc_gw_joint_counts(&x.g.cfg, 2, -10000) > 0); /* J3 -100 deg -> motor counts + */
+    /* SF-07: outside motion_check.LIMITS -> whole command rejected, drivers keep the last target */
+    const int16_t bad[6] = {1000, 9500, -10000, 500, 4000, -900};
+    gw_send_arm(&x, bad);
+    CHECK_EQ(x.g.arm_rejected, 1);
+    for (int ms = 0; ms < 10; ms++) {
+        gw_tick(&x);
+        const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 2u);
+        if (f) CHECK_EQ(f5_counts(f), orc_gw_joint_counts(&x.g.cfg, 1, 7500));
+        const orc_frame_t *d = gw_find(&x, ORC_BUS_SBC, ORC_ID_MCU_DRIVER);
+        if (d) CHECK_EQ(d->data[6], (uint8_t)x.s.c.arm_cmd_rejects); /* reported to the SBC */
+    }
+    /* corrupted CRC, or B without A: ignored */
+    orc_frame_t f;
+    const int16_t t2[6] = {2000, 7500, -10000, 500, 4000, -900};
+    gw_arm_frame(&f, 0, x.cnt_a++, t2);
+    f.data[2] ^= 0x01;
+    orc_gw_rx_sbc(&x.g, &x.s.c, &f, x.s.now);
+    gw_arm_frame(&f, 1, x.cnt_b++, t2);
+    orc_gw_rx_sbc(&x.g, &x.s.c, &f, x.s.now);
+    CHECK_EQ(x.g.arm_forwarded, 1);
+    CHECK_EQ(x.s.c.arm_cmd.target_cdeg[0], 1000);
+    /* operator STOP through the SBC frame: CAT1 ramp, then HOLD (F6) or OFF, never F5 again */
+    x.s.op.request = ORC_REQ_NONE;
+    for (int ms = 0; ms < 25; ms++) gw_tick(&x);
+    x.s.op.request = ORC_REQ_STOP;
+    for (int ms = 0; ms < 25; ms++) gw_tick(&x);
+    CHECK_EQ(x.s.o->state, ORC_ST_SAFE_STOP_CAT1);
+    for (int ms = 0; ms < 300; ms++) gw_tick(&x);
+    for (int ms = 0; ms < 10; ms++) {
+        gw_tick(&x);
+        const orc_frame_t *m = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 1u + (x.s.now % 10u));
+        CHECK(m == NULL || m->data[0] == 0xF6);
+    }
+}
+
+static void test_gateway_drive_forwarding(void)
+{
+    gwsim_t x;
+    gw_init(&x);
+    to_drive(&x.s);
+    x.s.op_feed = false;
+    x.op_via_sbc = true;
+    for (int i = 0; i < 1200; i++) gw_tick(&x); /* v 500 mm/s, slewed */
+    CHECK_EQ(x.s.o->state, ORC_ST_DRIVE);
+    int checked = 0;
+    for (int ms = 0; ms < 10; ms++) {
+        gw_tick(&x);
+        uint32_t slot = x.s.now % 10u;
+        if (slot >= 6u) continue;
+        const orc_frame_t *f = gw_find(&x, ORC_BUS_CHASSIS, (3u << 8) | (ORC_VESC_ID0 + slot));
+        CHECK(f != NULL && f->ext);
+        if (f) {
+            int32_t e = vesc_erpm(f);
+            CHECK(slot < 3u ? e > 4000 : e < -4000); /* forward: left motors +, right motors - */
+            checked++;
+        }
+    }
+    CHECK_EQ(checked, 6);
+    /* feedback to the SBC uses the ROS sign again (+ on both sides) */
+    for (uint8_t i = 0; i < 6u; i++) x.s.in.wheel_erpm[i] = orc_gw_wheel_motor_erpm(&x.g.cfg, i, 4889);
+    x.s.stuck_erpm = 0;
+    int fb = 0;
+    for (int ms = 0; ms < 10; ms++) {
+        x.ntx = orc_gw_schedule(&x.g, &x.s.c, x.s.o, &x.s.in, x.s.now + 1u + (uint32_t)ms, NULL, x.tx);
+        const orc_frame_t *w = gw_find(&x, ORC_BUS_SBC, ORC_ID_MCU_WHEEL_B);
+        if (w) {
+            CHECK_EQ((int16_t)(w->data[1] | (w->data[2] << 8)), 4000); /* FR 4 rad/s = 0.5 m/s */
+            fb++;
+        }
+    }
+    CHECK_EQ(fb, 1);
+    /* deadman released through the SBC frame: wheels slew to 0, SET_RPM 0, state stays DRIVE */
+    x.s.op.deadman = false;
+    for (int i = 0; i < 700; i++) gw_tick(&x);
+    for (int ms = 0; ms < 10; ms++) {
+        gw_tick(&x);
+        const orc_frame_t *f = gw_find(&x, ORC_BUS_CHASSIS, (3u << 8) | (ORC_VESC_ID0 + 4u));
+        if (f) CHECK_EQ(vesc_erpm(f), 0);
+    }
+    CHECK_EQ(x.s.o->state, ORC_ST_DRIVE);
+    /* SBC frames stop: operator link loss -> VESC brake frames within G11 */
+    x.op_via_sbc = false;
+    uint32_t t0 = x.s.now;
+    uint32_t t_brake = 0;
+    for (int ms = 0; ms < 200 && !t_brake; ms++) {
+        gw_tick(&x);
+        if (gw_find(&x, ORC_BUS_CHASSIS, (2u << 8) | (ORC_VESC_ID0 + (x.s.now % 10u)))) t_brake = x.s.now;
+    }
+    CHECK(t_brake != 0);
+    timing("GW_sbc_frames_stop_to_vesc_brake_frame", t_brake - t0, ORC_REQ_LINK_LOSS_TO_BRAKE_MS);
+}
+
+/* SBC -> MCU -> driver: latency the gateway adds, worst over arrival phase and joint */
+static void test_gateway_latency(void)
+{
+    uint32_t worst_arm = 0, worst_drive = 0, worst_fb = 0;
+    for (uint32_t phase = 0; phase < 10u; phase++) {
+        gwsim_t x;
+        gw_to_arm(&x);
+        while (x.s.now % 10u != phase) gw_tick(&x);
+        const int16_t t[6] = {1500, 7000, -11000, 300, 5000, 200};
+        gw_send_arm(&x, t);
+        uint32_t t_rx = x.s.now;
+        bool done[6] = {false, false, false, false, false, false};
+        for (int ms = 0; ms < 30; ms++) {
+            gw_tick(&x);
+            for (uint8_t j = 0; j < 6u; j++) {
+                const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 1u + j);
+                if (!done[j] && f && f->data[0] == 0xF5 && f5_counts(f) == orc_gw_joint_counts(&x.g.cfg, j, t[j])) {
+                    done[j] = true;
+                    if (x.s.now - t_rx > worst_arm) worst_arm = x.s.now - t_rx;
+                }
+            }
+        }
+        for (int j = 0; j < 6; j++) CHECK(done[j]);
+        /* feedback: a new joint position reaches the next MCU_JOINT frame */
+        x.s.in.joint_pos_cdeg[4] = 5123;
+        uint32_t t_in = x.s.now;
+        bool fb = false;
+        for (int ms = 0; ms < 20 && !fb; ms++) {
+            gw_tick(&x);
+            const orc_frame_t *f = gw_find(&x, ORC_BUS_SBC, ORC_ID_MCU_JOINT_B);
+            if (f && (int16_t)(f->data[3] | (f->data[4] << 8)) == 5123) {
+                fb = true;
+                if (x.s.now - t_in > worst_fb) worst_fb = x.s.now - t_in;
+            }
+        }
+        CHECK(fb);
+        /* drive */
+        gwsim_t d;
+        gw_init(&d);
+        to_drive(&d.s);
+        d.s.op_feed = false;
+        d.op_via_sbc = true;
+        d.s.op.v_mmps = 0;
+        for (int i = 0; i < 800; i++) gw_tick(&d);
+        while (d.s.now % 10u != phase) gw_tick(&d);
+        d.s.op.v_mmps = 800;
+        gw_send_op(&d);
+        uint32_t t_op = d.s.now;
+        bool ok = false;
+        for (int ms = 0; ms < 30 && !ok; ms++) {
+            gw_tick(&d);
+            const orc_frame_t *f = gw_find(&d, ORC_BUS_CHASSIS, (3u << 8) | (ORC_VESC_ID0 + (d.s.now % 10u)));
+            if (f && vesc_erpm(f) != 0) {
+                ok = true;
+                if (d.s.now - t_op > worst_drive) worst_drive = d.s.now - t_op;
+            }
+        }
+        CHECK(ok);
+    }
+    printf("GATEWAY worst: SBC arm cmd -> MKS frame %u ms, SBC drive cmd -> VESC frame %u ms, "
+           "driver feedback -> MCU_JOINT %u ms\n", (unsigned)worst_arm, (unsigned)worst_drive, (unsigned)worst_fb);
+    /* budget: one 100 Hz period plus one 1 ms tick [FW] */
+    timing("GW_sbc_arm_cmd_to_mks_frame", worst_arm, ORC_CMD_PERIOD_MS + ORC_TICK_MS);
+    timing("GW_sbc_drive_cmd_to_vesc_frame", worst_drive, ORC_CMD_PERIOD_MS + ORC_TICK_MS);
+    timing("GW_driver_feedback_to_sbc_frame", worst_fb, ORC_FB_PERIOD_MS + ORC_TICK_MS);
+}
+
+static void test_gateway_driver_status(void)
+{
+    gwsim_t x;
+    gw_to_arm(&x);
+    x.s.in.vesc_temp_fet_dc[4] = 812;
+    x.s.in.driver_fault_mask = 0x04u;
+    orc_drv_status_t d;
+    orc_gw_driver_status(&x.s.c, &x.s.in, x.s.now, &d);
+    CHECK_EQ(d.joint_stale, 0);
+    CHECK_EQ(d.wheel_stale, 0);
+    CHECK_EQ(d.hot_wheel, 5);
+    CHECK_EQ(d.temp_fet_max_c, 81);
+    CHECK_EQ(d.joint_fault, 0x04);
+    CHECK_EQ(d.wheel_fault, 0);
+    x.s.in.driver_fault_mask = 0x40u;
+    orc_gw_driver_status(&x.s.c, &x.s.in, x.s.now, &d);
+    CHECK_EQ(d.wheel_fault, 0x3F);
+    /* J4 driver silent: stale bit after ORC_TO_MKS_MS (same judgement as the core's G3 timeout) */
+    orc_ctx_t c = x.s.c;
+    uint32_t last = c.rx[ORC_SRC_MKS3].last_ms;
+    orc_gw_driver_status(&c, &x.s.in, last + ORC_TO_MKS_MS - 1u, &d);
+    CHECK_EQ(d.joint_stale & 0x08, 0);
+    orc_gw_driver_status(&c, &x.s.in, last + ORC_TO_MKS_MS, &d);
+    CHECK_EQ(d.joint_stale & 0x08, 0x08);
+    /* every SBC feedback frame is E2E sealed with its own rolling counter */
+    orc_e2e_t st[5];
+    memset(st, 0, sizeof st);
+    int frames = 0;
+    for (int ms = 0; ms < 40; ms++) {
+        gw_tick(&x);
+        for (size_t i = 0; i < x.ntx; i++) {
+            uint32_t id = x.tx[i].f.id;
+            if (x.tx[i].bus == ORC_BUS_SBC && id >= ORC_ID_MCU_JOINT_A && id <= ORC_ID_MCU_DRIVER) {
+                CHECK(orc_e2e_accept(&st[id - ORC_ID_MCU_JOINT_A], &x.tx[i].f));
+                frames++;
+            }
+        }
+    }
+    CHECK_EQ(frames, 20); /* 5 frames x 100 Hz x 40 ms */
+}
+
+static void hex(const orc_frame_t *f, char *out)
+{
+    for (int i = 0; i < f->dlc; i++) sprintf(out + 2 * i, "%02X", f->data[i]);
+    out[2 * f->dlc] = 0;
+}
+
+static void dump_frame(const char *msg, const orc_frame_t *f, const char *expect_json)
+{
+    char h[17];
+    hex(f, h);
+    printf("{\"frame\":\"%s\",\"id\":%u,\"ext\":%s,\"dlc\":%u,\"data\":\"%s\",\"expect\":%s}\n", msg,
+           (unsigned)f->id, f->ext ? "true" : "false", f->dlc, h, expect_json);
+}
+
+static int dump(void)
+{
+    for (size_t i = 0; i < orc_msg_count; i++) {
+        const orc_msg_def_t *d = &orc_msg_table[i];
+        printf("{\"table\":\"%s\",\"id\":%u,\"ext\":%s,\"dlc\":%u,\"bus\":%u,\"tx\":%s,\"dbc\":\"%s\"}\n", d->name,
+               (unsigned)d->id, d->ext ? "true" : "false", d->dlc, d->bus_mask, d->mcu_tx ? "true" : "false", d->dbc);
+    }
+    printf("{\"const\":\"ORC_OP_LINK_TIMEOUT_MS\",\"value\":%u}\n", ORC_OP_LINK_TIMEOUT_MS);
+    printf("{\"const\":\"ORC_TO_SBC_HB_MS\",\"value\":%u}\n", ORC_TO_SBC_HB_MS);
+    printf("{\"const\":\"ORC_TO_POWER_HB_MS\",\"value\":%u}\n", ORC_TO_POWER_HB_MS);
+    printf("{\"const\":\"ORC_TO_IMU_MS\",\"value\":%u}\n", ORC_TO_IMU_MS);
+    printf("{\"const\":\"ORC_TO_VESC_MS\",\"value\":%u}\n", ORC_TO_VESC_MS);
+    printf("{\"const\":\"ORC_TO_MKS_MS\",\"value\":%u}\n", ORC_TO_MKS_MS);
+    printf("{\"const\":\"ORC_TO_TOOL_MS\",\"value\":%u}\n", ORC_TO_TOOL_MS);
+
+    orc_frame_t f, b;
+    orc_outputs_t o;
+    memset(&o, 0, sizeof o);
+    o.state = ORC_ST_SAFE_STOP_CAT1;
+    o.fault_flags = ORC_FF_OP_LINK | ORC_FF_ESTOP;
+    o.cause = ORC_C_OP_LINK_LOSS;
+    o.cause_detail = 3;
+    o.status_flags = ORC_SF_COMM_OK | ORC_SF_STOP_COMPLETE;
+    o.lamp = ORC_LAMP_STOP;
+    orc_enc_safety_heartbeat(&f, 42, &o);
+    dump_frame("SAFETY_HEARTBEAT", &f, "{\"hb_counter\":42,\"robot_state\":6,\"fault_flags\":5}");
+    orc_enc_mcu_status(&f, 17, &o, 1234);
+    dump_frame("MCU_STATUS", &f,
+               "{\"counter\":17,\"state\":6,\"cause\":4,\"cause_detail\":3,\"comm_ok\":1,\"stop_complete\":1,"
+               "\"op_link_ok\":0,\"lamp\":4,\"tilt\":12.3}");
+    orc_enc_mcu_snapshot(&f, 3712, -56, 48, 3698);
+    dump_frame("MCU_SNAPSHOT", &f, "{\"v_bus\":37.12,\"i_bus\":-5.6,\"temp_max\":48,\"v_after_k1\":36.98}");
+    orc_log_entry_t e;
+    memset(&e, 0, sizeof e);
+    e.seq = 513;
+    e.t_ms = 123456789u;
+    e.state = ORC_ST_FAULT;
+    e.cause = ORC_C_OVERTEMP;
+    e.kind = ORC_LOG_FAULT;
+    e.boot = 3;
+    e.detail = 9;
+    e.temp_c = -12;
+    e.v_bus_cv = 3712;
+    e.i_bus_da = -345;
+    orc_enc_mcu_log(&f, &b, &e);
+    dump_frame("MCU_LOG_A", &f, "{\"seq\":513,\"t_ms\":123456789,\"state\":7,\"cause\":14}");
+    dump_frame("MCU_LOG_B", &b, "{\"seq\":513,\"kind\":2,\"boot\":3,\"detail\":9,\"temp\":-12,\"v_bus\":37.0,\"i_bus\":-34.5}");
+    orc_enc_tool_cmd(&f, 9, true, false, 150);
+    dump_frame("TOOL_CMD", &f, "{\"tool_counter\":9,\"tool_enable\":1,\"tool_trigger\":0,\"tool_speed\":75.0}");
+    orc_enc_vesc_rpm(&f, 0, 9167);
+    dump_frame("VESC_FL_SET_RPM", &f, "{\"erpm\":9167}");
+    orc_enc_vesc_brake(&f, 4, 20000);
+    dump_frame("VESC_MR_SET_CURRENT_BRAKE", &f, "{\"brake_current\":20.0}");
+    orc_enc_mks_f5(&f, 1, 600, 2, -16384);
+    dump_frame("MKS_J2", &f, "{\"mks_code\":245,\"f5_speed\":600,\"f5_acc\":2,\"f5_abs_axis\":-16384}");
+    orc_enc_mks_f6(&f, 2, true, 320, 2);
+    dump_frame("MKS_J3", &f, "{\"mks_code\":246,\"f6_dir\":1,\"f6_speed\":320,\"f6_acc\":2}");
+    const int16_t jp[3] = {-17999, 8950, 12};
+    orc_enc_mcu_joint(&f, 0, 77, jp);
+    dump_frame("MCU_JOINT_A", &f, "{\"counter\":77,\"j1_pos\":-179.99,\"j2_pos\":89.5,\"j3_pos\":0.12}");
+    const int16_t wv[3] = {4000, -1270, 32767};
+    orc_enc_mcu_wheel(&f, 1, 3, wv);
+    dump_frame("MCU_WHEEL_B", &f, "{\"counter\":3,\"fr_vel\":4.0,\"mr_vel\":-1.27,\"rr_vel\":32.767}");
+    orc_drv_status_t ds = {0x08u, 0x21u, 5u, 0x3Fu, 0x15u, -7, 200u};
+    orc_enc_mcu_driver(&f, 250, &ds);
+    dump_frame("MCU_DRIVER", &f,
+               "{\"counter\":250,\"joint_stale\":8,\"wheel_stale\":33,\"hot_wheel\":5,\"joint_fault\":63,"
+               "\"wheel_fault\":21,\"temp_fet_max\":-7,\"arm_rejects\":200}");
+
+    /* decoders: the pytest side encodes with cantools and checks these decoded values */
+    printf("{\"decode_check\":\"ready\"}\n");
+    return 0;
+}
+
+/* --decode <name> <hex>: decode a frame made by cantools and print the result as JSON */
+static int hexval(char c) { return (c >= '0' && c <= '9') ? c - '0' : ((c | 32) - 'a' + 10); }
+
+static int decode(const char *name, const char *hx)
+{
+    orc_frame_t f;
+    memset(&f, 0, sizeof f);
+    f.dlc = (uint8_t)(strlen(hx) / 2);
+    for (int i = 0; i < f.dlc; i++) f.data[i] = (uint8_t)(hexval(hx[2 * i]) * 16 + hexval(hx[2 * i + 1]));
+    for (size_t i = 0; i < orc_msg_count; i++) {
+        if (strcmp(orc_msg_table[i].name, name) == 0) {
+            f.id = orc_msg_table[i].id;
+            f.ext = orc_msg_table[i].ext;
+        }
+    }
+    orc_e2e_t st;
+    memset(&st, 0, sizeof st);
+    if (strcmp(name, "SBC_OP_DRIVE") == 0) {
+        orc_op_cmd_t c;
+        bool e2e = orc_e2e_accept(&st, &f);
+        if (!orc_dec_op_drive(&f, &c)) return 2;
+        printf("{\"e2e\":%d,\"request\":%u,\"deadman\":%d,\"tool_hold\":%d,\"v\":%d,\"w\":%d,\"op_age\":%u}\n", e2e,
+               c.request, c.deadman, c.tool_hold, c.v_mmps, c.w_mradps, c.age_ms);
+    } else if (strcmp(name, "SBC_OP_ARM_A") == 0 || strcmp(name, "SBC_OP_ARM_B") == 0) {
+        uint8_t j0;
+        int16_t t[3];
+        bool e2e = orc_e2e_accept(&st, &f);
+        if (!orc_dec_op_arm(&f, &j0, t)) return 2;
+        printf("{\"e2e\":%d,\"first\":%u,\"t0\":%d,\"t1\":%d,\"t2\":%d}\n", e2e, j0, t[0], t[1], t[2]);
+    } else if (strcmp(name, "SBC_HEARTBEAT") == 0) {
+        uint8_t ss;
+        bool e2e = orc_e2e_accept(&st, &f);
+        if (!orc_dec_sbc_heartbeat(&f, &ss)) return 2;
+        printf("{\"e2e\":%d,\"sbc_state\":%u}\n", e2e, ss);
+    } else if (strcmp(name, "SBC_LOG_REQ") == 0) {
+        uint8_t ring, count;
+        uint16_t from;
+        if (!orc_dec_log_req(&f, &ring, &from, &count)) return 2;
+        printf("{\"ring\":%u,\"from_seq\":%u,\"count\":%u}\n", ring, from, count);
+    } else if (strncmp(name, "VESC_", 5) == 0 && strstr(name, "_STATUS_4")) {
+        uint8_t w;
+        int16_t tf, tm;
+        if (!orc_dec_vesc_status4(&f, &w, &tf, &tm)) return 2;
+        printf("{\"wheel\":%u,\"temp_fet\":%d,\"temp_motor\":%d}\n", w, tf, tm);
+    } else if (strncmp(name, "VESC_", 5) == 0 && strstr(name, "_STATUS_5")) {
+        uint8_t w;
+        int16_t v;
+        if (!orc_dec_vesc_status5(&f, &w, &v)) return 2;
+        printf("{\"wheel\":%u,\"v_in\":%d}\n", w, v);
+    } else if (strncmp(name, "VESC_", 5) == 0 && strstr(name, "_STATUS")) {
+        uint8_t w;
+        int32_t erpm;
+        int16_t cur;
+        if (!orc_dec_vesc_status(&f, &w, &erpm, &cur)) return 2;
+        printf("{\"wheel\":%u,\"erpm\":%d,\"current\":%d}\n", w, erpm, cur);
+    } else if (strcmp(name, "SAFETY_POWER_HB") == 0) {
+        bool es, k1;
+        uint8_t ff;
+        if (!orc_dec_power_hb(&f, &es, &k1, &ff)) return 2;
+        printf("{\"estop_chain_ok\":%d,\"k1_closed\":%d,\"fault_flags\":%u}\n", es, k1, ff);
+    } else if (strcmp(name, "POWER_BUS") == 0) {
+        uint16_t v;
+        int16_t i, t;
+        uint8_t ff;
+        if (!orc_dec_power_bus(&f, &v, &i, &t, &ff)) return 2;
+        printf("{\"v_bus\":%u,\"i_bus\":%d,\"t_batt\":%d,\"fault_flags\":%u}\n", v, i, t, ff);
+    } else if (strcmp(name, "POWER_BRANCH") == 0) {
+        int16_t t;
+        if (!orc_dec_power_branch(&f, &t)) return 2;
+        printf("{\"t_box\":%d}\n", t);
+    } else if (strcmp(name, "IMU_ACCEL") == 0) {
+        int32_t a[3];
+        if (!orc_dec_imu_accel(&f, a)) return 2;
+        printf("{\"ax\":%d,\"ay\":%d,\"az\":%d}\n", a[0], a[1], a[2]);
+    } else if (strcmp(name, "TOOL_STATUS") == 0) {
+        uint8_t s, ff;
+        int16_t t;
+        if (!orc_dec_tool_status(&f, &s, &t, &ff)) return 2;
+        printf("{\"tool_state\":%u,\"tool_temp\":%d,\"fault_flags\":%u}\n", s, t, ff);
+    } else if (strncmp(name, "MKS_J", 5) == 0) {
+        uint8_t j;
+        int64_t c;
+        if (!orc_dec_mks_31(&f, &j, &c)) return 2;
+        printf("{\"joint\":%u,\"r31_value\":%lld}\n", j, (long long)c);
+    } else {
+        return 3;
+    }
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc > 1 && strcmp(argv[1], "--dump") == 0) {
+        return dump();
+    }
+    if (argc > 3 && strcmp(argv[1], "--decode") == 0) {
+        /* --decode NAME HEX [NAME HEX ...]: one JSON line per pair */
+        for (int i = 2; i + 1 < argc; i += 2) {
+            int rc = decode(argv[i], argv[i + 1]);
+            if (rc != 0) printf("{\"error\":%d}\n", rc);
+        }
+        return 0;
+    }
+    RUN(test_power_on_default_inoperable);
+    RUN(test_enable_and_precharge);
+    RUN(test_enable_guards);
+    RUN(test_transition_table);
+    RUN(test_request_edge_only);
+    RUN(test_sf02_link_loss_drive);
+    RUN(test_sf02_stale_age_does_not_refresh);
+    RUN(test_sf02_reconnect_does_not_resume);
+    RUN(test_sf02_arm_cat1_ramp);
+    RUN(test_sf03_internal_comm_loss);
+    RUN(test_sf03_mks_loss_is_cat0);
+    RUN(test_sf03_cat1_escalates_to_cat0);
+    RUN(test_sf03_watchdog_pulse);
+    RUN(test_sf03_loop_overrun_and_bad_time);
+    RUN(test_sf01_estop_chain_mirror);
+    RUN(test_sf04_undervoltage);
+    RUN(test_sf05_tilt);
+    RUN(test_sf06_charger);
+    RUN(test_sf07_joint_limits);
+    RUN(test_sf08_drive_needs_stow);
+    RUN(test_sf09_tool_hold_to_run);
+    RUN(test_sf10_position_trust);
+    RUN(test_sf11_lamp_per_state);
+    RUN(test_sf12_electrical);
+    RUN(test_residual_voltage_monitors);
+    RUN(test_k1_stuck_and_precharge);
+    RUN(test_safe_stop_timeout);
+    RUN(test_drive_kinematics_and_slew);
+    RUN(test_log_ring_and_restore);
+    RUN(test_log_records_g12_fields);
+    RUN(test_codec_frames);
+    RUN(test_gateway_conversions);
+    RUN(test_gateway_arm_forwarding);
+    RUN(test_gateway_drive_forwarding);
+    RUN(test_gateway_latency);
+    RUN(test_gateway_driver_status);
+    printf("SUMMARY checks=%d failures=%d\n", g_checks, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

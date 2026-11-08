@@ -1,0 +1,126 @@
+/*
+ * nucleo_g474re bring-up mapping for the orchard rover MCU (F3 board not drawn yet).
+ * Pins are provisional (잠정); the F7 board will replace this overlay.
+ *
+ * FDCAN1 PA11/PA12  chassis bus (VESC x6, power board, IMU)
+ * FDCAN2 PB12/PB13  arm bus (MKS J1..J6, tool node)        - spi2 disabled
+ * FDCAN3 PA8/PA15   SBC link                                - spi3 disabled
+ * ADC1   7 rails through dividers (24V_BRK, 24V_WBRK, 24V_A pre/bank, J2 pre/bank, bus after K1)
+ */
+#include <zephyr/dt-bindings/adc/adc.h>
+
+/ {
+	zephyr,user {
+		/* functional switches, in series with the safety relay contacts */
+		kw-gpios = <&gpioc 6 GPIO_ACTIVE_HIGH>;          /* KW dynamic pulse, 10 ms period */
+		k1-gpios = <&gpioc 7 GPIO_ACTIVE_HIGH>;
+		k2-gpios = <&gpioc 8 GPIO_ACTIVE_HIGH>;
+		wheel-brake-gpios = <&gpioc 9 GPIO_ACTIVE_HIGH>; /* high = release */
+		arm-brake-gpios = <&gpiob 14 GPIO_ACTIVE_HIGH>;  /* high = release */
+		drv-en-gpios = <&gpiob 15 GPIO_ACTIVE_HIGH>;
+		tool-en-gpios = <&gpioc 10 GPIO_ACTIVE_HIGH>;
+		/* read-only safety chain state */
+		sr-drive-gpios = <&gpioc 11 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+		sr-arm-gpios = <&gpioc 12 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+		k1-aux-gpios = <&gpiod 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+		charger-gpios = <&gpiob 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;     /* fail-safe: open = connected */
+		indicator-ok-gpios = <&gpiob 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+		io-channels = <&adc1 6>, <&adc1 7>, <&adc1 8>, <&adc1 9>, <&adc1 2>, <&adc1 15>, <&adc1 1>;
+	};
+};
+
+&spi2 {
+	status = "disabled";
+};
+
+&spi3 {
+	status = "disabled";
+};
+
+&fdcan1 {
+	bitrate = <1000000>;
+	status = "okay";
+};
+
+&fdcan2 {
+	clocks = <&rcc STM32_CLOCK(APB1, 25)>,
+		 <&rcc STM32_SRC_HSE FDCAN_SEL(0)>;
+	pinctrl-0 = <&fdcan2_rx_pb12 &fdcan2_tx_pb13>;
+	pinctrl-names = "default";
+	bitrate = <1000000>;
+	status = "okay";
+};
+
+&fdcan3 {
+	clocks = <&rcc STM32_CLOCK(APB1, 25)>,
+		 <&rcc STM32_SRC_HSE FDCAN_SEL(0)>;
+	pinctrl-0 = <&fdcan3_rx_pa8 &fdcan3_tx_pa15>;
+	pinctrl-names = "default";
+	bitrate = <1000000>;
+	status = "okay";
+};
+
+&adc1 {
+	pinctrl-0 = <&adc1_in1_pa0 &adc1_in2_pa1 &adc1_in6_pc0 &adc1_in7_pc1
+		     &adc1_in8_pc2 &adc1_in9_pc3 &adc1_in15_pb0>;
+	pinctrl-names = "default";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@6 {
+		reg = <6>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@7 {
+		reg = <7>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@8 {
+		reg = <8>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@9 {
+		reg = <9>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@f {
+		reg = <15>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};

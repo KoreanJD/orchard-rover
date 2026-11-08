@@ -1,0 +1,48 @@
+=== 팔 기본 시나리오 (G6, orchard_rover/sim_arm.py, 100 Hz 운동학) ===
+[통과] 팔 작업 사이클: 2903 주기 (29.0 s), 최고 감시점 속도 0.500 m/s, 관절 속도/최고 1.00, 금지 구역 진입 0
+   OK BOOT → IDLE
+   OK REQUEST_ARM 수락
+   OK front_mid 도달
+   OK left_mid 도달
+   OK top_2m 도달
+   OK 팔 정지 후 REQUEST_IDLE 수락
+   OK 팔 전개 중 REQUEST_DRIVE 거부 (S9)
+   OK REQUEST_STOW 수락
+   OK 복귀 경로 계획
+   OK 복귀 후 자동 IDLE
+   OK 운반 자세 ±0.5°
+   OK REQUEST_DRIVE 수락
+   OK 금지 구역 진입 0
+   OK 감시점 속도 ≤ 0.5 m/s
+   OK 관절 속도 ≤ 최고 속도
+   ·    0.10s REQUEST_ARM: 수락 → ARM_WORK
+   ·   22.18s REQUEST_IDLE: 수락 → IDLE
+   ·   22.20s REQUEST_DRIVE: REQUEST_DRIVE: 팔이 운반 자세가 아님 (S9)
+   ·   22.22s REQUEST_STOW: 수락 → ARM_STOW
+   ·   29.02s REQUEST_DRIVE: 수락 → DRIVE
+[통과] 통신 끊김 (G11): 518 주기 (5.2 s), 최고 감시점 속도 0.500 m/s, 관절 속도/최고 0.84, 금지 구역 진입 0
+   OK SAFE_STOP 진입 150 ms ≤ 200 ms
+   OK 팔 정지 0.30 s ≤ 3 s
+   OK RESUME → IDLE
+   OK REQUEST_STOW 수락
+   OK 정지 자세에서 복귀 계획
+   OK 복귀 후 IDLE
+   OK 금지 구역 진입 0
+   OK 감시점 속도 ≤ 0.5 m/s
+   OK 관절 속도 ≤ 최고 속도
+   ·    0.10s REQUEST_ARM: 수락 → ARM_WORK
+   ·    2.62s RESUME: 수락 → IDLE
+   ·    2.64s REQUEST_STOW: 수락 → ARM_STOW
+[통과] 드라이버 고장: 427 주기 (4.3 s), 최고 감시점 속도 0.500 m/s, 관절 속도/최고 0.80, 금지 구역 진입 0
+   OK FAULT 진입 20 ms ≤ 40 ms
+   OK FAULT 에서 팔 허가 없음
+   OK 정지 유지
+   OK 고장 남은 RESET 거부
+   OK 고장 해소 후 RESET → BOOT → IDLE
+   OK 금지 구역 진입 0
+   OK 감시점 속도 ≤ 0.5 m/s
+   OK 관절 속도 ≤ 최고 속도
+   ·    0.10s REQUEST_ARM: 수락 → ARM_WORK
+   ·    3.64s RESET: RESET: 고장이 해소되지 않음
+   ·    4.16s RESET: 수락 → BOOT
+시나리오 3, 통과 3

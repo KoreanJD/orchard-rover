@@ -4,12 +4,13 @@ CAD 부품을 체인 단계(arm_pose_render.stage_of, motion_check 와 동일)�
 관절 축·부호는 arm_pose_render.place() 와 같게 둔다 (같은 관절각이면 같은 자세).
 
 링크 (구동체 좌표, X 전방 / Y 좌측 / Z 상방):
-  base_link     구동체 + J1 고정부 (베이스 플레이트·크로스멤버·구동부·크로스롤러), 지면 원점
-  j1_link       터릿·J1 브라켓·가스 스프링 클레비스 + J2 고정부 (모터·링 하우징 등)   ← J1 (Z)
+  base_link     구동체 + J1 고정부 (베이스 플레이트·크로스멤버·모터·브레이크·드라이버·링·디스크·크로스롤러), 지면 원점
+  j1_link       터릿·J1 브라켓·가스 스프링 클레비스·J1 출력 플랜지·출력축 (motion_check.J1_ROTATING)
+                + J2 고정부 (모터·드라이버·링 하우징 등)                                ← J1 (Z)
   upper_arm     J2 출력 플랜지·상완 레일·측판·J3 출력 플랜지                            ← J2 (−Y)
-  forearm_root  J3 모터·링·전완판·연결 브라켓·J4 하우징                                ← J3 (−Y)
-  forearm_tube  전완 튜브·J5 요크·J5 모터                                               ← J4 (X)
-  wrist         손목 블록·J6 모터·감속기·카메라                                         ← J5 (−Y)
+  forearm_root  J3 모터·드라이버·링·전완판·연결 브라켓·J4 하우징·J4 모터·브레이크·드라이버  ← J3 (−Y)
+  forearm_tube  전완 튜브·J5 요크·J5 모터·브레이크·드라이버                             ← J4 (X)
+  wrist         손목 블록·J6 모터·브레이크·드라이버·감속기·카메라                       ← J5 (−Y)
   flange        ISO 9409 플랜지                                                         ← J6 (X)
   tool0         플랜지 면 (고정)
 
@@ -42,9 +43,11 @@ PKG = "orchard_rover_description"
 DENSITY = 2700.0                         # kg/m³ (Al 6061)
 LINKS = ["base_link", "j1_link", "upper_arm", "forearm_root", "forearm_tube", "wrist", "flange"]
 STAGE_LINK = {0: "j1_link", 1: "upper_arm", 2: "forearm_root", 3: "forearm_tube", 4: "wrist", 5: "flange"}
-# 관절 출력 토크(N·m)·속도(°/s) — docs/robot-arm-spec.md 액추에이터 표
-EFFORT = {"J1": 24.0, "J2": 80.0, "J3": 54.0, "J4": 11.5, "J5": 11.5, "J6": 3.6}
-VELOCITY = {"J1": 45.0, "J2": 30.0, "J3": 30.0, "J4": 45.0, "J5": 45.0, "J6": 60.0}
+# 관절 출력 토크(N·m)·속도(°/s) — docs/robot-arm-spec.md 액추에이터 표 (= arm_check.JOINT_DRIVES 용량).
+# J1 은 2026-11-06 사이클로이드 1:45 로 24 → 48, J2 는 주 버스 36 V 직결 드라이버 (2026-11-06 결정) 라 112.8 유지
+# J4·J5 는 2026-11-06 결정 1 (17HS24-2104D-B025 0.65 N·m + 1:45) 로 11.5 → 10.4
+EFFORT = {"J1": 48.0, "J2": 112.8, "J3": 54.0, "J4": 10.4, "J5": 10.4, "J6": 3.6}
+VELOCITY = {"J1": 45.0, "J2": 27.0, "J3": 30.0, "J4": 45.0, "J5": 45.0, "J6": 60.0}
 
 
 def joint_frames() -> List[Tuple[str, str, str, Tuple[float, float, float], Tuple[float, float, float]]]:

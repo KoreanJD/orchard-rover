@@ -3,7 +3,12 @@
 팔 좌표계 (X 전개 방향, Y 관절 피치 축, Z 상방). J3 축 X=500 기준으로 체인:
   J3 출력 측판 → J4 하우징(고정) | J4 출력 → 전완 튜브(회전) → J5 요크 → J5 출력 → 손목 블록
   → J6 모터 → ISO 플랜지 (X = 1050)
-NEMA17 (42×42×48) + 플랜지형 유성감속기(Ø42) 구매품, 하우징/요크/블록은 Al 가공.
+J4·J5 는 NEMA17 브레이크 일체형 17HS24-2104D-B025 (42×42×60, 2026-11-06 결정 1 `잠정`), J6 은 42×42×40.
+플랜지형 유성감속기(Ø42) 구매품, 하우징/요크/블록은 Al 가공.
+
+모터 후면 적층 (2026-11-06, WBS D11 구매품 외형): 모터 | 무여자 브레이크 | 폐루프 드라이버·엔코더 + 커넥터.
+J4·J5 브레이크는 모터 일체형 0.25 N·m (goods-753), J6 은 NEMA17 0.24 N·m (oyostepper goods-392). 외형 치수는 판매처 페이지에서 확인하지 못해
+NEMA17 사각 × BRAKE_LEN 으로 둔 잠정 외형이다. 드라이버·커넥터도 품번 미선정 (F4) 잠정 외형.
 """
 
 from __future__ import annotations
@@ -15,10 +20,19 @@ from typing import Dict, Tuple
 import cadquery as cq
 
 NEMA17 = 42.3
+# J4·J5 모터 (2026-11-06 결정 1, `잠정`): 브레이크 달린 0.8 N·m NEMA17 은 시판품이 없다. 그래서
+# 17HS24-2104D-B025 (0.65 N·m, 브레이크 0.25 N·m, 몸통 60, oyostepper goods-753) 로 바꾸고 감속비를 1:45 로 올렸다.
+# 브레이크 길이는 판매처 미기재라 후면 적층의 NEMA17_BRAKE_LEN 30 외형을 그대로 둔다 (보수).
+NEMA17_J45_LEN = 60.0
+# 구매품 외형 (잠정, 치수 미확인 — 품번 확정 후 도면 값으로 교체)
+NEMA17_BRAKE_LEN = 30.0          # NEMA17 무여자 브레이크 0.24 N·m (goods-392), 모터 후면 이중축 체결
+NEMA17_DRIVER_LEN = 20.0         # 모터 후면 폐루프 드라이버·엔코더 캡
+CONN_BOX = (16.0, 20.0, 12.0)    # 드라이버 측면 커넥터 + 케이블 굽힘 시작부 (축 방향, 폭, 돌출)
 COL = {
     "motor": cq.Color(0.2, 0.2, 0.25), "gear": cq.Color(0.35, 0.35, 0.4),
     "housing": cq.Color(0.6, 0.6, 0.63), "tube": cq.Color(0.7, 0.7, 0.72),
     "rotor": cq.Color(0.85, 0.3, 0.3), "flange": cq.Color(0.2, 0.5, 0.85),
+    "brake": cq.Color(0.15, 0.15, 0.15), "driver": cq.Color(0.1, 0.35, 0.2),
 }
 
 
@@ -26,12 +40,17 @@ COL = {
 class WristParams:
     x_j3: float = 500.0
     x_flange: float = 1050.0
-    j4_offset: float = 120.0         # J3 축 → J4 하우징 후단 (J3 링 r75.5 + J4 모터 후방 돌출 38 + 여유)
-    j4_housing_len: float = 80.0     # 전완 루트, 고정부 (NEMA17 + 유성 1:36 수납)
+    # J3 축 → J4 하우징 후단. J4 후면 적층 (모터 후방 돌출 + 브레이크 30 + 드라이버 20) 이 J3 링 (r75.5) 밖에서
+    # 끝나도록 120 → 170 (2026-11-06, 브레이크 CAD 반영) → 182 (모터 48 → 60, 결정 1). 적층 끝 X 582 는 그대로다.
+    # 플랜지 X 는 그대로라 전완 튜브가 짧아진다
+    j4_offset: float = 182.0
+    j4_housing_len: float = 80.0     # 전완 루트, 고정부 (NEMA17 + 유성 1:45 수납)
     j4_housing_d: float = 76.0       # 롤 베어링 6810 OD 65 시트 + 벽 5.5
     tube_d: float = 50.0
     tube_t: float = 2.0
-    j5_yoke_len: float = 85.0        # 요크 뒷판이 J5 ±110° 에서 손목 블록·카메라 회전 반경(r≈56) 밖
+    # 요크 뒷판 (J5 축에서 yoke_len − 24) 이 J5 회전부 반경 밖. J6 후면 적층 (브레이크·드라이버·커넥터) 끝 r≈67
+    # 이라 85 (r 61) → 96 (r 72, 여유 5) (2026-11-06)
+    j5_yoke_len: float = 96.0
     wrist_block: Tuple[float, float, float] = (50.0, 60.0, 60.0)   # X, Y, Z
     j6_len: float = 60.0             # NEMA17 + 1:20 유성 (블록 안쪽 일부 수납)
     flange_d: float = 63.0
@@ -60,6 +79,66 @@ def _planetary_x(length: float, d: float = 42.0) -> cq.Workplane:
     return g.union(cq.Workplane("YZ").circle(4).extrude(length + 15))
 
 
+def rear_stack(axis: str, sign: float, start: float, side: str, frame: float = NEMA17,
+               brake_len: float = NEMA17_BRAKE_LEN, driver_len: float = NEMA17_DRIVER_LEN,
+               conn: Tuple[float, float, float] = CONN_BOX) -> Tuple[cq.Workplane, cq.Workplane]:
+    """모터 후면 적층 (브레이크, 드라이버 + 커넥터) 외형. 축 axis ("X"·"Y"), 후면 좌표 start 에서 sign 방향으로 쌓는다.
+
+    두 축 외 좌표는 0 (모터 중심). 커넥터는 드라이버 측면 side ("+Y", "+Z", "-X" …) 에 붙는다.
+    반환: (브레이크, 드라이버+커넥터), 모서리 모따기 4 (모터와 같음).
+    """
+    def block(a0: float, a1: float, sx: float, sy: float, sz: float, c=(0.0, 0.0, 0.0)) -> cq.Workplane:
+        lo, hi = min(a0, a1), max(a0, a1)
+        dims = {"X": (hi - lo, sy, sz), "Y": (sx, hi - lo, sz)}[axis]
+        ctr = {"X": ((lo + hi) / 2, 0.0, 0.0), "Y": (0.0, (lo + hi) / 2, 0.0)}[axis]
+        return cq.Workplane("XY").box(*dims).translate(tuple(a + b for a, b in zip(ctr, c)))
+
+    a_b = start + sign * brake_len
+    a_d = a_b + sign * driver_len
+    brake = block(start, a_b, frame, frame, frame).edges(f"|{axis}").chamfer(4)
+    drv = block(a_b, a_d, frame, frame, frame).edges(f"|{axis}").chamfer(4)
+    ca, cw, ch = conn
+    mid = (a_b + a_d) / 2
+    sgn, ax_c = (1.0 if side[0] == "+" else -1.0), side[1]
+    off = sgn * (frame / 2 + ch / 2)
+    if ax_c == "Z":
+        sizes, c = (cw, cw, ch), (0.0, 0.0, off)
+    elif ax_c == "Y":          # 축 X 일 때만
+        sizes, c = (cw, ch, cw), (0.0, off, 0.0)
+    else:                      # "X", 축 Y 일 때만
+        sizes, c = (ch, cw, cw), (off, 0.0, 0.0)
+    ca_lo, ca_hi = mid - ca / 2, mid + ca / 2
+    con = block(ca_lo, ca_hi, *sizes, c=c)
+    return brake, drv.union(con)
+
+
+def j4_window_x(w: WristParams) -> float:
+    """전완판·연결 브라켓의 J4 후면 적층 통과 창 시작 X (적층 끝 − 여유 2)."""
+    return w.x_j3 + w.j4_offset + 10 - NEMA17_J45_LEN - NEMA17_BRAKE_LEN - NEMA17_DRIVER_LEN - 2
+
+
+# J4 앞끝 래버린스 스커트 (2026-11-07 채택: TC 립 씰 대신 6810-2RZ + 스커트, sealing-design 4.3·5.3·13절 13번, 잠정).
+# 회전 튜브에 붙은 원판 (하우징 앞면에서 축방향 J4_SKIRT_AXIAL_GAP) + 하우징 외경을 덮는 립 (반경 간극 J4_SKIRT_GAP).
+J4_SKIRT_GAP = 0.75          # 립 안지름 ↔ 하우징 외경 반경 간극 (J2·J3 캡 스커트와 같음)
+J4_SKIRT_AXIAL_GAP = 1.0     # 원판 ↔ 하우징 앞면
+J4_SKIRT_T = 2.0             # 원판·립 두께
+J4_SKIRT_OVERLAP = 5.0       # 립이 하우징 외경을 덮는 길이
+J5_POCKET_WALL = 1.0         # J5 −Y 요크 6001 포켓 바깥 막힘 두께
+J5_CHEEK_WINDOW = (-60.0, -24.0, 18.0)   # 요크 치크 창 (J5 축 기준 X 시작, 끝, Z 반높이), 2026-11-08 `잠정`
+
+
+def j4_skirt(w: WristParams, x_housing: float) -> cq.Workplane:
+    """J4 회전부 (전완 튜브) 앞끝 래버린스 스커트. x_housing = J4 하우징 후단 X. 튜브와 한 몸 (일체 가공 또는 압입)."""
+    r_lip_in = w.j4_housing_d / 2 + J4_SKIRT_GAP
+    r_out = r_lip_in + J4_SKIRT_T
+    x_face = x_housing + w.j4_housing_len            # 하우징 앞면
+    x0 = x_face + J4_SKIRT_AXIAL_GAP
+    disc = (cq.Workplane("YZ").circle(r_out).circle(w.tube_d / 2 - 0.01).extrude(J4_SKIRT_T).translate((x0, 0, 0)))
+    lip = (cq.Workplane("YZ").circle(r_out).circle(r_lip_in)
+           .extrude(J4_SKIRT_OVERLAP + J4_SKIRT_AXIAL_GAP).translate((x_face - J4_SKIRT_OVERLAP, 0, 0)))
+    return disc.union(lip)
+
+
 def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     """손목 체인 형상 dict (팔 좌표계)."""
     s: Dict[str, Tuple[cq.Workplane, cq.Color]] = {}
@@ -75,7 +154,11 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     for d, u0, u1 in ((58.0, -1, u_gear0), (42.0, u_gear0, u_gear1), (46.0, u_gear1, u_brg), (65.0, u_brg, L + 1)):
         hous = hous.cut(cq.Workplane("YZ").circle(d / 2).extrude(u1 - u0).translate((u0, 0, 0)))
     s["j4_housing"] = (hous.translate((x, 0, 0)), COL["housing"])
-    s["j4_motor"] = (_nema17_x(48).translate((x + 10, 0, 0)), COL["motor"])          # 감속기 후면 체결
+    s["j4_motor"] = (_nema17_x(NEMA17_J45_LEN).translate((x + 10, 0, 0)), COL["motor"])          # 감속기 후면 체결
+    # 모터 후면 브레이크·드라이버: 커넥터는 +Y (전완판 −Y 쪽 창과 J3 링을 피함)
+    b4, d4 = rear_stack("X", -1, x + 10 - NEMA17_J45_LEN, "+Y")
+    s["j4_motor_brake"] = (b4, COL["brake"])
+    s["j4_motor_driver"] = (d4, COL["driver"])
     s["j4_gear"] = (_planetary_x(w.gear_len).translate((x + 10, 0, 0)), COL["gear"])
     x_tube0 = x + L
     x_brg = x + u_brg
@@ -85,7 +168,7 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
             .extrude(x_tube1 - x_tube0).translate((x_tube0, 0, 0)))
     hub = (cq.Workplane("YZ").circle(w.tube_d / 2).extrude(x_tube0 + 10 - x_brg).translate((x_brg, 0, 0))
            .cut(cq.Workplane("YZ").circle(4).extrude(10).translate((x_brg, 0, 0))))
-    s["forearm_tube"] = (tube.union(hub), COL["tube"])
+    s["forearm_tube"] = (tube.union(hub).union(j4_skirt(w, x)), COL["tube"])
     # 롤 베어링 (6810 류, 50×65×7) 하우징 전단 시트
     s["j4_bearing"] = (cq.Workplane("YZ").circle(32.5).circle(25).extrude(7).translate((x_brg, 0, 0)),
                        cq.Color(0.8, 0.8, 0.8))
@@ -102,18 +185,27 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
                  .edges("|Y").fillet(8)
                  .translate((0, y0, 0)))
         yoke = yoke.union(cheek)
-    # 반대편(−Y) 치크에 지지 베어링(6001, OD 28) 자리, +Y 치크에 감속기 출력축 Ø12 여유 홀
-    yoke = yoke.cut(cq.Workplane("XZ").circle(14).extrude(arm_w + 2)
+    # 반대편(−Y) 치크에 지지 베어링(6001, OD 28) 자리, +Y 치크에 감속기 출력축 Ø12 여유 홀.
+    # 베어링 포켓은 바깥 면 1 mm 를 남긴 막힘 (sealing-design 4.4·13절 7번, 2026-11-07): 밖에서 베어링이 보이지 않는다
+    yoke = yoke.cut(cq.Workplane("XZ").circle(14).extrude(arm_w + 2 - J5_POCKET_WALL - 1)
                     .translate((xc5, -(w.wrist_block[1] / 2 + 2) + 1, 0)))
     yoke = yoke.cut(cq.Workplane("XZ").circle(7).extrude(-(arm_w + 2))
                     .translate((xc5, w.wrist_block[1] / 2 + 1, 0)))
+    # 치크 경량화 창 (2026-11-08 `잠정`, D8 J3 여유): 튜브 끝 ~ J5 베어링 포켓 (r 14) 앞 10, Z ±18 (위아래 띠 12).
+    # 창 안은 J6 후면 적층 (j6 커버가 덮음). 치크 굽힘은 손목 하중 수 N·m 라 띠 2 개로 충분 (arm_check 범위 밖, 잠정)
+    x0w, x1w, hzw = J5_CHEEK_WINDOW
+    yoke = yoke.cut(cq.Workplane("XZ").center(xc5 + (x0w + x1w) / 2, 0).rect(x1w - x0w, 2 * hzw)
+                    .extrude(100, both=True).edges("|Y").fillet(6))
     s["j5_yoke"] = (yoke, COL["housing"])
     # J5 모터: 요크 한쪽 바깥에 Y 방향, 감속기 출력이 축 핀
-    m5 = (cq.Workplane("XZ").rect(NEMA17, NEMA17).extrude(-48)          # Y 0→+48
+    m5 = (cq.Workplane("XZ").rect(NEMA17, NEMA17).extrude(-NEMA17_J45_LEN)   # Y 0→+60
           .translate((xc5, w.wrist_block[1] / 2 + 2 + arm_w + w.gear_len, 0)))
     g5 = (cq.Workplane("XZ").circle(21).extrude(-w.gear_len)
           .translate((xc5, w.wrist_block[1] / 2 + 2 + arm_w, 0)))
     s["j5_motor"] = (m5, COL["motor"])
+    b5, d5 = rear_stack("Y", +1, w.wrist_block[1] / 2 + 2 + arm_w + w.gear_len + NEMA17_J45_LEN, "-X")
+    s["j5_motor_brake"] = (b5.translate((xc5, 0, 0)), COL["brake"])
+    s["j5_motor_driver"] = (d5.translate((xc5, 0, 0)), COL["driver"])
     s["j5_gear"] = (g5, COL["gear"])
     # 반대편 지지 베어링 (6001)
     s["j5_bearing"] = (cq.Workplane("XZ").circle(14).circle(6).extrude(8)
@@ -134,6 +226,10 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     stub_n = cq.Workplane("XZ").center(xc5, 0).circle(6).extrude(10).translate((0, -y_side, 0))
     s["wrist_block"] = (blk.union(stub_p).union(stub_n), COL["rotor"])
     s["j6_motor"] = (_nema17_x(40).translate((x6 - wall, 0, 0)), COL["motor"])   # 블록 포켓, 앞벽 체결
+    # J6 후면 적층은 블록 뒤 (요크 안)로 나온다. 커넥터 +Z. J5 회전 반경 → j5_yoke_len
+    b6, d6 = rear_stack("X", -1, x6 - wall - 40, "+Z")
+    s["j6_motor_brake"] = (b6, COL["brake"])
+    s["j6_motor_driver"] = (d6, COL["driver"])
     x_fl = w.x_flange - w.flange_t
     s["j6_gear"] = (_planetary_x(x_fl - x6 - 15, 42).translate((x6, 0, 0)), COL["gear"])   # 출력축이 플랜지 허브로
     s["iso_flange"] = (iso9409_flange(w.flange_d, w.flange_t).translate((x_fl, 0, 0)), COL["flange"])

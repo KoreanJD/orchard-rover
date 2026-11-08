@@ -1,0 +1,10 @@
+(version 1)
+(rule "iso_C1"
+  (condition "A.NetClass == 'C1' && B.NetClass != 'C1' && A.Type != 'Pad'")
+  (constraint clearance (min 2.0mm)))
+(rule "iso_C2"
+  (condition "A.NetClass == 'C2' && B.NetClass != 'C2' && A.Type != 'Pad'")
+  (constraint clearance (min 2.0mm)))
+(rule "iso_default"
+  (condition "A.NetClass == 'Default' && B.NetClass != 'Default' && B.NetClass != '' && A.Type != 'Pad'")
+  (constraint clearance (min 2.0mm)))

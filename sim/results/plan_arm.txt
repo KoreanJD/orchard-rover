@@ -1,0 +1,51 @@
+=== 팔 대표 궤적 계획 시험 (G5, orchard_rover/plan_arm.py) ===
+제약: 관절 한계, 금지 구역 KF·KR (motion_check.keep_out), 계획 여유 2°, 지면 30 mm, 차체 상자 +50 mm, 끝 속도 0.5 m/s
+궤적 29, 계획 성공 29 (100.0 %)
+구간: 직선 보간 41, RRT-Connect 0, 툴 직선 24
+검사 자세 26892 (0.25° 간격): 금지 구역 진입 0, 제약 위반 0
+최소 여유: KF 28.6° (전완 앙각 −90° 경계까지), KR 103 mm
+최고 감시점 속도 0.500 m/s, 전체 계획 시간 206.8 s
+
+OK   task:front_mid                             unfold direct 1구간 5.7s, approach ik-line 20구간 0.6s, retreat ik-line 20구간 0.6s, stow direct 1구간 5.7s
+OK   task:front_high                            unfold direct 1구간 5.5s, approach ik-line 21구간 0.9s, retreat ik-line 21구간 0.9s, stow direct 1구간 5.5s
+OK   task:top_2m                                unfold direct 1구간 6.7s, approach ik-line 21구간 1.0s, retreat ik-line 21구간 1.0s, stow direct 1구간 6.7s
+OK   task:left_mid                              unfold direct 1구간 2.7s, approach ik-line 20구간 0.5s, retreat ik-line 20구간 0.5s, stow direct 1구간 2.7s
+OK   task:right_low                             unfold direct 1구간 7.5s, approach ik-line 20구간 0.5s, retreat ik-line 20구간 0.5s, stow direct 1구간 7.5s
+OK   task:left_front_high                       unfold direct 1구간 4.1s, approach ik-line 20구간 0.8s, retreat ik-line 20구간 0.8s, stow direct 1구간 4.1s
+OK   task:right_front_low                       unfold direct 1구간 6.4s, approach ik-line 21구간 0.5s, retreat ik-line 21구간 0.5s, stow direct 1구간 6.4s
+OK   task:left_high                             unfold direct 1구간 3.1s, approach ik-line 21구간 1.1s, retreat ik-line 21구간 1.1s, stow direct 1구간 3.1s
+OK   task:rear_left                             unfold direct 1구간 1.8s, approach ik-line 20구간 0.6s, retreat ik-line 20구간 0.6s, stow direct 1구간 1.8s
+OK   task:rear_mid                              unfold direct 1구간 1.5s, approach ik-line 20구간 0.4s, retreat ik-line 20구간 0.4s, stow direct 1구간 1.5s
+OK   task:right_rear_mid                        unfold direct 1구간 8.6s, approach ik-line 21구간 0.5s, retreat ik-line 21구간 0.5s, stow direct 1구간 8.6s
+OK   task:front_down_cut                        unfold direct 1구간 5.2s, approach ik-line 20구간 0.5s, retreat ik-line 20구간 0.5s, stow direct 1구간 5.2s
+OK   move:front_mid->front_high                 move direct 1구간 1.0s
+OK   move:front_high->top_2m                    move direct 1구간 4.0s
+OK   move:top_2m->left_mid                      move direct 1구간 4.7s
+OK   move:left_mid->right_low                   move direct 1구간 5.4s
+OK   move:right_low->left_front_high            move direct 1구간 4.5s
+OK   move:left_front_high->right_front_low      move direct 1구간 3.3s
+OK   move:right_front_low->left_high            move direct 1구간 4.6s
+OK   move:left_high->rear_left                  move direct 1구간 1.4s
+OK   move:rear_left->rear_mid                   move direct 1구간 8.9s
+OK   move:rear_mid->right_rear_mid              move direct 1구간 1.8s
+OK   move:right_rear_mid->front_down_cut        move direct 1구간 4.2s
+OK   fold:T3_transport->home                    fold direct 1구간 7.5s
+OK   fold:home->T3_transport                    fold direct 1구간 7.5s
+OK   fold:T3_transport->T1_fold_fwd             fold direct 1구간 4.7s
+OK   fold:T1_fold_fwd->T3_transport             fold direct 1구간 4.7s
+OK   fold:T3_transport->T5_side                 fold direct 1구간 2.3s
+OK   fold:T5_side->T1_fold_fwd                  fold direct 1구간 2.2s
+
+[계획기 시험] 직선 보간이 막힌 임의 자세 쌍 12: 성공 12 (100.0 %), RRT-Connect 12, 검사 자세 7097, 금지 구역 진입 0, 제약 위반 0
+OK   stress:00    rrt 경유점 3 2.8s
+OK   stress:01    rrt 경유점 3 4.1s
+OK   stress:02    rrt 경유점 3 3.1s
+OK   stress:03    rrt 경유점 3 4.0s
+OK   stress:04    rrt 경유점 3 4.1s
+OK   stress:05    rrt 경유점 3 6.7s
+OK   stress:06    rrt 경유점 3 5.7s
+OK   stress:07    rrt 경유점 3 4.3s
+OK   stress:08    rrt 경유점 3 4.9s
+OK   stress:09    rrt 경유점 3 5.9s
+OK   stress:10    rrt 경유점 3 6.5s
+OK   stress:11    rrt 경유점 3 4.6s

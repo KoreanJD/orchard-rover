@@ -1,0 +1,5 @@
+<library path="orchard_hw">
+  <class name="orchard_hw/OrchardSystem" type="orchard_hw::OrchardSystem" base_class_type="hardware_interface::SystemInterface">
+    <description>Orchard rover arm (MKS SERVO CAN) and 6WD (VESC CAN) system interface with mock bus.</description>
+  </class>
+</library>
