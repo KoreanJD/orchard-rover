@@ -43,7 +43,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "x"
+   "axis": "x",
+   "pts": []
   },
   {
    "key": "boss",
@@ -69,7 +70,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "through",
@@ -95,7 +97,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "pilot",
@@ -121,7 +124,8 @@
    "depth": 0.0,
    "cad": 40.05,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "thick",
@@ -147,7 +151,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "boss_h",
@@ -173,7 +178,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "pilot_depth",
@@ -199,7 +205,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "m5_top",
@@ -222,7 +229,8 @@
    "depth": 10.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "m5_bottom",
@@ -245,7 +253,8 @@
    "depth": 10.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "coax",
@@ -268,7 +277,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "parallel",
@@ -291,7 +301,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   }
  ]
 }

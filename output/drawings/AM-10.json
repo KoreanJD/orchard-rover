@@ -1,0 +1,314 @@
+{
+ "id": "AM-10",
+ "joint": "J4",
+ "name": "J4 하우징",
+ "bom_item": "J4 하우징",
+ "bom_part": "Al 6061-T6 CNC",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹 (시트·인로 마스킹)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-10.pdf",
+  "AM-10.step"
+ ],
+ "bodies": [
+  "J4 하우징"
+ ],
+ "dims": [
+  {
+   "key": "flange",
+   "kind": "bbox",
+   "nominal": 90.0,
+   "label": "90 □ 플랜지 (R8)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 76.0,
+   "label": "Ø76",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    8.0,
+    80.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "motor",
+   "kind": "dia",
+   "nominal": 58.0,
+   "label": "Ø58 (모터 여유)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "pilot",
+   "kind": "dia",
+   "nominal": 42.0,
+   "label": "Ø42 H7",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (유성 감속기 Ø42 몸통, 품번 미선정)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    12.0,
+    60.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "clear",
+   "kind": "dia",
+   "nominal": 46.0,
+   "label": "Ø46 (축 여유)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    60.0,
+    71.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat",
+   "kind": "dia",
+   "nominal": 65.0,
+   "label": "Ø65 H7",
+   "tol": "+0.030 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (6810-2RZ 외륜 정지 하중, sealing 4.3)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    71.0,
+    80.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 80.0,
+   "label": "80",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    80.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange_t",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "8",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat_floor",
+   "kind": "len",
+   "nominal": 71.0,
+   "label": "시트 어깨 71",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정 (6810 축방향 위치 = 어깨)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    71.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "시트 ↔ 인로 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "플랜지 면 ↔ 시트 축 직각도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

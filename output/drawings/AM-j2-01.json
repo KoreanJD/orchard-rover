@@ -43,7 +43,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "seat_wall_od",
@@ -69,7 +70,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "bore",
@@ -95,7 +97,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "lip_bore",
@@ -121,7 +124,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "seat",
@@ -147,7 +151,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "height",
@@ -173,7 +178,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "cavity",
@@ -199,7 +205,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "seat_floor",
@@ -225,7 +232,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "step",
@@ -251,7 +259,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "pin_pockets",
@@ -274,7 +283,8 @@
    "depth": 24.2,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "m5",
@@ -297,7 +307,8 @@
    "depth": 9.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "pin_position",
@@ -320,7 +331,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "seat_coax",
@@ -343,7 +355,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "seat_perp",
@@ -366,7 +379,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "face_a_flat",
@@ -389,7 +403,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   }
  ]
 }

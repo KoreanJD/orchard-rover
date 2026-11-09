@@ -127,7 +127,7 @@ def _cycloid_rows(j: str, cad_prefix: str, stage: int, big: bool) -> List[Row]:
            "Ø8 m6 다월 핀 (ISO 8734)" if big else "Ø8 h6 다월 핀", EST, 1_500, PROVISIONAL, stage,
            "2026-11-08 M3: 강 부시 안에 고정제 끼움, 죔새 10 µm 이하 (reducer-design 13.1)" if big else "",
            cad=((f"{p}output_flange_pins", 8),), refs=(f"{j}_output_pins",)),
-        _r(f"AM-{k}-10", ARM_MACH, f"{j} 캠 베어링", 2, BUY, "6202-2RS" if big else "6002-2RS", EST, 4_000,
+        _r(f"AM-{k}-10", ARM_MACH, f"{j} 캠 베어링", 2, BUY, "6202-2Z 또는 개방형 (2RS 금지, D6)" if big else "6002-2Z 또는 개방형 (2RS 금지, D6)", EST, 4_000,
            PROVISIONAL, stage, cad=((f"{p}cam_bearing", 2),), refs=(f"{j}_cam_bearings",)),
         _r(f"AM-{k}-11", ARM_MACH, f"{j} 캠 지지 베어링", 2, BUY, "6901 (61901-2Z)", EST, 4_000, PROVISIONAL, stage,
            cad=((f"{p}cam_support_[ab]", 1),), refs=(f"{j}_cam_supports",)),
@@ -233,7 +233,7 @@ def _rows() -> List[Row]:
          cad="J1/base_plate", refs=("J1_base_plate",)))
     a(_r("AM-18", ARM_MACH, "J1 크로스롤러 베어링", 1, BUY, "RB8016 80×120×16 (호환품)", EST, 70_000, PROVISIONAL, 3,
          "THK 정품은 약 20만 원대 (기억값). 호환품 정격 확인 필요", cad="J1/cross_roller", refs=("J1_cross_roller",)))
-    a(_r("AM-19", ARM_MACH, "J1 터릿", 1, MAKE, "Al 6061-T6 12t + 허브 선반, 모서리 포켓 (−19 %)", EST, 55_000, PROVISIONAL, 3,
+    a(_r("AM-19", ARM_MACH, "J1 터릿", 1, MAKE, "Al 6061-T6 블록 30t 일체 (판 12 + 허브 18 + 래버린스 링), 모서리 포켓 (−19 %)", EST, 55_000, PROVISIONAL, 3,
          cad="J1/turret", refs=("J1_turret",)))
     a(_r("AM-20", ARM_MACH, "어깨 브라켓 + 거셋 ×2", 1, MAKE,
          "Al 6061-T6 10t·12t 워터젯, 브라켓 창 126×85 + 바닥 창, 거셋 삼각 구멍", EST, 50_000, PROVISIONAL, 3,
@@ -339,7 +339,7 @@ def _rows() -> List[Row]:
          PROVISIONAL, 2, "P2: 6004ZZ 바깥 베어링 압입 보스", cad="rover/bogie_outer_plate"))
     a(_r("CH-10", BODY, "전방 포크 (외측)", 2, MAKE, "Al 6061-T6 12t 워터젯", f"{RBS} BOM 원가 (포크+스탠드오프 8만)",
          17_000, PROVISIONAL, 2, cad="rover/fork_F"))
-    a(_r("CH-11", BODY, "포크 스탠드오프", 8, MAKE, "Al 선반 + 탭", f"{RBS} BOM 원가", 4_000, PROVISIONAL, 2,
+    a(_r("CH-11", BODY, "포크 스탠드오프", 8, MAKE, "Al 선반, M10 관통", f"{RBS} BOM 원가", 4_000, PROVISIONAL, 2,
          cad="rover/standoff_F[01](_in)?"))
     a(_r("CH-12", BODY, "보기 스탠드오프", 4, MAKE, "Al 선반 + 탭", EST, 4_000, PROVISIONAL, 2,
          cad="rover/bogie_standoff[01]"))
@@ -368,7 +368,7 @@ def _rows() -> List[Row]:
               ("rover/diff_spacer(_top)?", 1))))
     a(_r("CH-23", BODY, "차동 포스트 (핀 Ø12 포함)", 1, MAKE, "Al + S45C 핀", f"{RBS} BOM 원가 (바·포스트 5만)", 25_000,
          PROVISIONAL, 2, cad="rover/diff_post"))
-    a(_r("CH-24", BODY, "차동 바 770", 1, MAKE, "HFS5-4040 가공품", f"{RBS} BOM 원가", 30_000, PROVISIONAL, 2,
+    a(_r("CH-24", BODY, "차동 바 770", 1, MAKE, "Al 판 워터젯 + 탭 (diff_bar.dxf)", f"{RBS} BOM 원가", 30_000, PROVISIONAL, 2,
          cad="rover/diff_bar"))
     a(_r("CH-25", BODY, "차동 핀 스냅링", 1, BUY, "MISUMI STWN12", f"{RBS} BOM 원가", 1_800, PROVISIONAL, 2,
          cad="rover/diff_ring"))

@@ -43,7 +43,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "recess",
@@ -69,7 +70,8 @@
    "depth": 0.0,
    "cad": 38.2,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "lip_bore",
@@ -95,7 +97,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "seat",
@@ -121,7 +124,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "height",
@@ -147,7 +151,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "recess_depth",
@@ -173,7 +178,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "lip_top",
@@ -199,7 +205,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "seat_coax",
@@ -222,7 +229,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "recess_coax",
@@ -245,7 +253,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   }
  ]
 }

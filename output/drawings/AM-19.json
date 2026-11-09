@@ -1,0 +1,437 @@
+{
+ "id": "AM-19",
+ "joint": "J1",
+ "name": "J1 터릿",
+ "bom_item": "J1 터릿",
+ "bom_part": "Al 6061-T6 블록 30t 일체 (판 12 + 허브 18 + 래버린스 링), 모서리 포켓 (−19 %)",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹 (허브 끼움면 마스킹)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-19.pdf",
+  "AM-19.step"
+ ],
+ "bodies": [
+  "터릿"
+ ],
+ "dims": [
+  {
+   "key": "side",
+   "kind": "bbox",
+   "nominal": 180.0,
+   "label": "180 □ (모서리 R15)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    18.0,
+    30.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "hub",
+   "kind": "dia",
+   "nominal": 80.0,
+   "label": "허브 Ø80 h6",
+   "tol": "0 / -0.019",
+   "status": "잠정",
+   "basis": "도면 선정 (크로스롤러 내륜 ID 80, 품번 미선정)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 79.98,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "center",
+   "kind": "dia",
+   "nominal": 14.1,
+   "label": "Ø14.1 관통",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    30.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lab_od",
+   "kind": "dia",
+   "nominal": 142.0,
+   "label": "링 Ø142",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "sealing-design 4.2 래버린스 (반경 간극 1.5)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    3.0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lab_id",
+   "kind": "dia",
+   "nominal": 128.0,
+   "label": "링 안 Ø128",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "sealing-design 4.2 래버린스",
+   "critical": false,
+   "body": 0,
+   "z": [
+    3.0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 30.0,
+   "label": "30",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    30.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "hub_h",
+   "kind": "len",
+   "nominal": 18.0,
+   "label": "허브 18",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (크로스롤러 W16 + 2, 내륜 체결면)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "plate",
+   "kind": "len",
+   "nominal": 12.0,
+   "label": "판 12",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    18.0,
+    30.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "ring",
+   "kind": "len",
+   "nominal": 15.0,
+   "label": "링 15",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    3.0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "pocket",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "포켓 깊이 8 (아래면에서)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    18.0,
+    26.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "m6",
+   "kind": "pattern",
+   "nominal": 6.6,
+   "label": "6× Ø6.6 관통 + 자리파기 Ø11 깊이 4 (M6 저두, J1 출력축), PCD 40, 위상 30°",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 6,
+   "pcd": 40.0,
+   "phase": 30.0,
+   "depth": 26.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "m6_cb",
+   "kind": "pattern",
+   "nominal": 11.0,
+   "label": "자리파기 Ø11 깊이 4 (윗면)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 6,
+   "pcd": 40.0,
+   "phase": 30.0,
+   "depth": 4.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "brg",
+   "kind": "pattern",
+   "nominal": 4.4,
+   "label": "8× Ø4.4 관통, PCD 90, 위상 22.5° (크로스롤러 내륜 체결, 나사 규격 미정)",
+   "tol": "",
+   "status": "잠정",
+   "basis": "크로스롤러 품번 미선정",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 90.0,
+   "phase": 22.5,
+   "depth": 12.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "hub_perp",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "허브 축 ↔ 판 윗면 직각도",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "hub_runout",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "허브 원주 흔들림",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "top_flat",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "판 윗면 (브라켓 체결면) 평탄도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

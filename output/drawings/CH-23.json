@@ -1,0 +1,371 @@
+{
+ "id": "CH-23",
+ "joint": "피벗",
+ "name": "차동 포스트 (핀 Ø12 포함)",
+ "bom_item": "차동 포스트 (핀 Ø12 포함)",
+ "bom_part": "Al + S45C 핀",
+ "stage": 2,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6 + S45C 핀 (잠정)",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹 / 핀: 무전해 니켈 10~15 µm (노출 강 부품, sealing-design 12절, 잠정). 끼워맞춤 치수는 도금 후 값",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "CH-23.pdf",
+  "CH-23.step"
+ ],
+ "bodies": [
+  "차동 포스트"
+ ],
+ "dims": [
+  {
+   "key": "base_x",
+   "kind": "bbox",
+   "nominal": 80.0,
+   "label": "80 (X)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    10.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "base_y",
+   "kind": "bbox",
+   "nominal": 120.0,
+   "label": "120 (Y)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y",
+   "pts": []
+  },
+  {
+   "key": "col",
+   "kind": "dia",
+   "nominal": 32.0,
+   "label": "기둥 Ø32",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    10.0,
+    47.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "pin",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "핀 Ø12 h6",
+   "tol": "0 / -0.011",
+   "status": "잠정",
+   "basis": "도면 선정 (6001 내륜 정지 하중, 홀더 안)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    47.5,
+    78.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "groove",
+   "kind": "dia",
+   "nominal": 11.5,
+   "label": "Ø11.5",
+   "tol": "0 / -0.11",
+   "status": "잠정",
+   "basis": "rocker-bogie-suspension (STWN12 홈 Ø11.5 × 1.15, MISUMI 확인 전)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    75.5,
+    76.65
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "base_t",
+   "kind": "len",
+   "nominal": 10.0,
+   "label": "베이스 10",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    10.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "col_h",
+   "kind": "len",
+   "nominal": 47.5,
+   "label": "기둥 47.5",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    47.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 78.5,
+   "label": "핀 끝 78.5",
+   "tol": "±0.1",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    78.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "groove_z",
+   "kind": "len",
+   "nominal": 75.5,
+   "label": "홈 75.5",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (홀더 윗면 위 1)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    75.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "groove_w",
+   "kind": "len",
+   "nominal": 1.15,
+   "label": "홈 폭 1.15",
+   "tol": "+0.14 / 0",
+   "status": "잠정",
+   "basis": "rocker-bogie-suspension STWN12",
+   "critical": true,
+   "body": 0,
+   "z": [
+    75.5,
+    76.65
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "m5",
+   "kind": "holes",
+   "nominal": 5.5,
+   "label": "8× Ø5.5 관통 (M5 + HNTT5-5), X ±10 · Y ±50·±25",
+   "tol": "",
+   "status": "확정",
+   "basis": "rocker-bogie-suspension C5 (크로스멤버 윗면 홈 2 줄)",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 10.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": [
+    [
+     10.0,
+     50.0
+    ],
+    [
+     10.0,
+     -50.0
+    ],
+    [
+     -10.0,
+     50.0
+    ],
+    [
+     -10.0,
+     -50.0
+    ],
+    [
+     10.0,
+     25.0
+    ],
+    [
+     10.0,
+     -25.0
+    ],
+    [
+     -10.0,
+     25.0
+    ],
+    [
+     -10.0,
+     -25.0
+    ]
+   ]
+  },
+  {
+   "key": "pin_perp",
+   "kind": "gtol",
+   "nominal": 0.05,
+   "label": "핀 축 ↔ 베이스 아랫면 직각도",
+   "tol": "0.05",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

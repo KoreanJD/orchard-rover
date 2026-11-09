@@ -44,7 +44,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "a_big",
@@ -70,7 +71,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "a_bore",
@@ -96,7 +98,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "a_t",
@@ -122,7 +125,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "a_step",
@@ -148,7 +152,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "b_big",
@@ -174,7 +179,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "b_small",
@@ -200,7 +206,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "b_bore",
@@ -226,7 +233,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "b_t",
@@ -252,7 +260,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "b_step",
@@ -278,7 +287,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "ecc_a",
@@ -301,7 +311,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 18.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "ecc_b",
@@ -324,7 +335,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 18.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "faces_parallel",
@@ -347,7 +359,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   }
  ]
 }

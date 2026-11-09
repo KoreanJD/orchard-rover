@@ -43,7 +43,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "bush_id",
@@ -69,7 +70,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "bush_l",
@@ -95,7 +97,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   },
   {
    "key": "coax",
@@ -118,7 +121,8 @@
    "depth": 0.0,
    "cad": null,
    "ref_d": 0.0,
-   "axis": "z"
+   "axis": "z",
+   "pts": []
   }
  ]
 }

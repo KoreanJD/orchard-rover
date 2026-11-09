@@ -1,0 +1,284 @@
+{
+ "id": "DR-08",
+ "joint": "구동",
+ "name": "휠축 베어링 하우징 (6005)",
+ "bom_item": "휠축 베어링 하우징",
+ "bom_part": "Al 7075-T6 CNC, 경질 아노다이징",
+ "stage": 2,
+ "qty_per_set": 12,
+ "material": "Al 7075-T6 (잠정)",
+ "treatment": "경질 아노다이징 25~50 µm (잠정). 끼워맞춤면은 처리 후 치수 (가공 여유는 업체 지정) 또는 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "DR-08.pdf",
+  "DR-08.step"
+ ],
+ "bodies": [
+  "하우징"
+ ],
+ "dims": [
+  {
+   "key": "body",
+   "kind": "dia",
+   "nominal": 60.0,
+   "label": "Ø60 g6",
+   "tol": "-0.010 / -0.029",
+   "status": "잠정",
+   "basis": "도면 선정 (판 구멍 H7, rocker_bogie_cad._wheel_seat)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange",
+   "kind": "dia",
+   "nominal": 80.0,
+   "label": "Ø80",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    12.0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lip",
+   "kind": "dia",
+   "nominal": 38.0,
+   "label": "립 안지름 Ø38",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat",
+   "kind": "dia",
+   "nominal": 47.0,
+   "label": "Ø47 K7",
+   "tol": "+0.007 / -0.018",
+   "status": "잠정",
+   "basis": "도면 선정 (6005 외륜 정지 하중, Al 하우징 -10~50 °C 헐거움 보정, drive-unit-design 14.3 확인)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    3.0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "height",
+   "kind": "len",
+   "nominal": 18.0,
+   "label": "18",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "body_t",
+   "kind": "len",
+   "nominal": 12.0,
+   "label": "12",
+   "tol": "",
+   "status": "확정",
+   "basis": "판 두께 plate_t 12 (보기 판은 10 + 자리 스페이서 2)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lip_t",
+   "kind": "len",
+   "nominal": 3.0,
+   "label": "립 3",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정 (6005 축방향 위치)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "m5",
+   "kind": "pattern",
+   "nominal": 5.5,
+   "label": "4× Ø5.5 관통 (M5), PCD 70, 위상 45°",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 70.0,
+   "phase": 45.0,
+   "depth": 6.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "시트 ↔ 몸통 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "플랜지 면 ↔ 시트 축 직각도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

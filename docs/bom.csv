@@ -20,7 +20,7 @@ AM-j2-06,팔 가공,J2 사이클로이드 디스크,2,make,"SUJ2 와이어 컷 +
 AM-j2-07,팔 가공,J2 출력 플랜지,1,make,Al 7075-T651 CNC,추정 (견적 없음),60000,60000,잠정,0.391,1,arm/J2_output_flange,
 AM-j2-08,팔 가공,J2 출력 칼라,1,make,Al 7075-T651 CNC,추정 (견적 없음),20000,20000,잠정,,1,arm/J2_output_flange_collar,
 AM-j2-09,팔 가공,J2 출력 핀 Ø8,8,buy,Ø8 m6 다월 핀 (ISO 8734),추정 (견적 없음),1500,12000,잠정,0.016,1,arm/J2_output_flange_pins x8,"2026-11-08 M3: 강 부시 안에 고정제 끼움, 죔새 10 µm 이하 (reducer-design 13.1)"
-AM-j2-10,팔 가공,J2 캠 베어링,2,buy,6202-2RS,추정 (견적 없음),4000,8000,잠정,0.048,1,arm/J2_cam_bearing x2,
+AM-j2-10,팔 가공,J2 캠 베어링,2,buy,"6202-2Z 또는 개방형 (2RS 금지, D6)",추정 (견적 없음),4000,8000,잠정,0.048,1,arm/J2_cam_bearing x2,
 AM-j2-11,팔 가공,J2 캠 지지 베어링,2,buy,6901 (61901-2Z),추정 (견적 없음),4000,8000,잠정,0.016,1,arm/J2_cam_support_[ab],
 AM-j2-12,팔 가공,J2 출력 베어링 (비접촉 씰),1,buy,61816-2RZ,추정 (견적 없음),40000,40000,잠정,0.222,1,arm/J2_output_bearing,"sealing-design.md 4.1·5절: 2RS1 이면 D8 미달 → 2RZ (SKF 품번 유통 확인, RS 2076989). 2RS1 로 바꿔 끼우지 말 것"
 AM-j2-13,팔 가공,J2 출력 핀 부시,8,make,"SUJ2 담금질·연삭, 바깥 Ø10 k6 / 안 Ø8 +0.005/+0.015 × 13.5",추정 (견적 없음),3000,24000,잠정,0.003,1,arm/J2_output_flange_bushes x8,Al 구멍 Ø10 H7 깊이 13.5 에 Loctite 638 압입 뒤 저널 마무리. 단가 어림
@@ -33,7 +33,7 @@ AM-j3-06,팔 가공,J3 사이클로이드 디스크,2,make,"SUJ2 와이어 컷 +
 AM-j3-07,팔 가공,J3 출력 플랜지,1,make,Al 7075-T651 CNC,추정 (견적 없음),50000,50000,잠정,0.218,1,arm/J3_output_flange,
 AM-j3-08,팔 가공,J3 출력 칼라,1,make,Al 7075-T651 CNC,추정 (견적 없음),18000,18000,잠정,,1,arm/J3_output_flange_collar,
 AM-j3-09,팔 가공,J3 출력 핀 Ø8,8,buy,Ø8 h6 다월 핀,추정 (견적 없음),1500,12000,잠정,0.014,1,arm/J3_output_flange_pins x8,
-AM-j3-10,팔 가공,J3 캠 베어링,2,buy,6002-2RS,추정 (견적 없음),4000,8000,잠정,0.044,1,arm/J3_cam_bearing x2,
+AM-j3-10,팔 가공,J3 캠 베어링,2,buy,"6002-2Z 또는 개방형 (2RS 금지, D6)",추정 (견적 없음),4000,8000,잠정,0.044,1,arm/J3_cam_bearing x2,
 AM-j3-11,팔 가공,J3 캠 지지 베어링,2,buy,6901 (61901-2Z),추정 (견적 없음),4000,8000,잠정,0.016,1,arm/J3_cam_support_[ab],
 AM-j3-12,팔 가공,J3 출력 베어링 (비접촉 씰),1,buy,61812-2RZ,추정 (견적 없음),25000,25000,잠정,0.153,1,arm/J3_output_bearing,"sealing-design.md 4.1·5절: 2RS1 이면 D8 미달 → 2RZ (SKF 품번 유통 확인, RS 0461962). 2RS1 로 바꿔 끼우지 말 것"
 AM-j1-01,팔 가공,J1 링 하우징,1,make,"Al 6061-T6 CNC, 황산 아노다이징",추정 (견적 없음),70000,70000,잠정,0.453,3,J1/j1_ring,온라인 CNC 기준. 견적 차이가 가장 큰 항목
@@ -45,7 +45,7 @@ AM-j1-06,팔 가공,J1 사이클로이드 디스크,2,make,"SUJ2 와이어 컷 +
 AM-j1-07,팔 가공,J1 출력 플랜지,1,make,Al 7075-T651 CNC,추정 (견적 없음),50000,50000,잠정,0.218,3,J1/j1_output_flange,
 AM-j1-08,팔 가공,J1 출력 칼라,1,make,Al 7075-T651 CNC,추정 (견적 없음),18000,18000,잠정,,3,J1/j1_output_flange_collar,
 AM-j1-09,팔 가공,J1 출력 핀 Ø8,8,buy,Ø8 h6 다월 핀,추정 (견적 없음),1500,12000,잠정,0.014,3,J1/j1_output_flange_pins x8,
-AM-j1-10,팔 가공,J1 캠 베어링,2,buy,6002-2RS,추정 (견적 없음),4000,8000,잠정,0.044,3,J1/j1_cam_bearing x2,
+AM-j1-10,팔 가공,J1 캠 베어링,2,buy,"6002-2Z 또는 개방형 (2RS 금지, D6)",추정 (견적 없음),4000,8000,잠정,0.044,3,J1/j1_cam_bearing x2,
 AM-j1-11,팔 가공,J1 캠 지지 베어링,2,buy,6901 (61901-2Z),추정 (견적 없음),4000,8000,잠정,0.016,3,J1/j1_cam_support_[ab],
 AM-j1-12,팔 가공,J1 출력 베어링 (접촉 씰),1,buy,61812-2RS1,추정 (견적 없음),25000,25000,잠정,0.153,3,J1/j1_output_bearing,sealing-design.md 4.1 기본안: J1 은 2RS1
 AM-01,팔 가공,J2 유성 전단 어댑터,1,make,Al 6061-T6 CNC,추정 (견적 없음),28000,28000,잠정,0.329,1,arm/J2_prestage_adapter,
@@ -66,7 +66,7 @@ AM-15,팔 가공,손목 블록,1,make,Al 6061-T6 CNC,추정 (견적 없음),3500
 AM-16,팔 가공,ISO 플랜지,1,make,Al 6061-T6 CNC,추정 (견적 없음),15000,15000,잠정,0.059,3,arm/iso_flange,
 AM-17,팔 가공,J1 베이스 판,1,make,"Al 6061-T6 170×820, 12 t, 바깥 10 t 면삭 (워터젯 + 가공)",추정 (견적 없음),60000,60000,잠정,2.950,3,J1/base_plate,"2026-11-08 R11·S4: 폭 200 → 170, 크로스롤러 장착면 보스 r 80 만 12 t"
 AM-18,팔 가공,J1 크로스롤러 베어링,1,buy,RB8016 80×120×16 (호환품),추정 (견적 없음),70000,70000,잠정,0.700,3,J1/cross_roller,THK 정품은 약 20만 원대 (기억값). 호환품 정격 확인 필요
-AM-19,팔 가공,J1 터릿,1,make,"Al 6061-T6 12t + 허브 선반, 모서리 포켓 (−19 %)",추정 (견적 없음),55000,55000,잠정,1.111,3,J1/turret,
+AM-19,팔 가공,J1 터릿,1,make,"Al 6061-T6 블록 30t 일체 (판 12 + 허브 18 + 래버린스 링), 모서리 포켓 (−19 %)",추정 (견적 없음),55000,55000,잠정,1.111,3,J1/turret,
 AM-20,팔 가공,어깨 브라켓 + 거셋 ×2,1,make,"Al 6061-T6 10t·12t 워터젯, 브라켓 창 126×85 + 바닥 창, 거셋 삼각 구멍",추정 (견적 없음),50000,50000,잠정,1.438,3,J1/shoulder_bracket,
 AM-21,팔 가공,가스 스프링 베이스 클레비스,1,make,Al 가공,추정 (견적 없음),15000,15000,잠정,0.060,3,J1/gs_clevis,
 AM-22,팔 가공,J1 감속기 마운트판,1,make,"Al 6061-T6 10t 164×150 (2026-11-08, 이전 180×150)",추정 (견적 없음),35000,35000,잠정,0.618,3,J1/j1_mount,
@@ -110,7 +110,7 @@ CH-07,차체,로커 판,2,make,Al 6061-T6 12t 워터젯 + 탭,rocker-bogie-suspe
 CH-08,차체,보기 판,2,make,Al 7075-T651 12t 워터젯 + 탭,rocker-bogie-suspension.md BOM 원가 (7075 상향 어림),55000,110000,잠정,,2,rover/bogie_plate,
 CH-09,차체,보기 외측 판 (B 보스 Ø70),2,make,Al 7075-T651 12t 워터젯 + 보스 가공,추정 (견적 없음),50000,100000,잠정,,2,rover/bogie_outer_plate,P2: 6004ZZ 바깥 베어링 압입 보스
 CH-10,차체,전방 포크 (외측),2,make,Al 6061-T6 12t 워터젯,rocker-bogie-suspension.md BOM 원가 (포크+스탠드오프 8만),17000,34000,잠정,,2,rover/fork_F,
-CH-11,차체,포크 스탠드오프,8,make,Al 선반 + 탭,rocker-bogie-suspension.md BOM 원가,4000,32000,잠정,,2,rover/standoff_F[01](_in)?,
+CH-11,차체,포크 스탠드오프,8,make,"Al 선반, M10 관통",rocker-bogie-suspension.md BOM 원가,4000,32000,잠정,,2,rover/standoff_F[01](_in)?,
 CH-12,차체,보기 스탠드오프,4,make,Al 선반 + 탭,추정 (견적 없음),4000,16000,잠정,,2,rover/bogie_standoff[01],
 CH-13,차체,스윙 멈춤 핀 Ø10,6,buy,평행 핀 Ø10 (MISUMI 상당),추정 (견적 없음),2000,12000,잠정,,2,rover/rocker_stop_pin[01]; rover/bogie_stop_pin,
 CH-14,차체,피벗 클램프 (레일 아래 감쌈),2,make,"Al 7075-T651 밀링, 약 0.57 kg",rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08),60000,120000,잠정,,2,rover/pivot_clamp,SHF20·스토퍼 블록 대체. 레일 접촉 강도 시험 필요 (C6)
@@ -123,7 +123,7 @@ CH-20,차체,"보기 축 (로커 판·바깥 판 압입, 중공)",2,make,"SCM440
 CH-21,차체,보기 베어링,4,buy,6004ZZ,rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08) (카탈로그 미확인),3000,12000,잠정,,2,rover/bogie_bearing; rover/bogie_bearing_out,
 CH-22,차체,피벗 스페이서 (로커·보기·차동),10,make,S45C/Al 선반,추정 (견적 없음),2500,25000,잠정,,2,rover/rocker_spacer; rover/bogie_spacer(_mid|_out)?; rover/diff_spacer(_top)?,
 CH-23,차체,차동 포스트 (핀 Ø12 포함),1,make,Al + S45C 핀,rocker-bogie-suspension.md BOM 원가 (바·포스트 5만),25000,25000,잠정,,2,rover/diff_post,
-CH-24,차체,차동 바 770,1,make,HFS5-4040 가공품,rocker-bogie-suspension.md BOM 원가,30000,30000,잠정,,2,rover/diff_bar,
+CH-24,차체,차동 바 770,1,make,Al 판 워터젯 + 탭 (diff_bar.dxf),rocker-bogie-suspension.md BOM 원가,30000,30000,잠정,,2,rover/diff_bar,
 CH-25,차체,차동 핀 스냅링,1,buy,MISUMI STWN12,rocker-bogie-suspension.md BOM 원가,1800,1800,잠정,,2,rover/diff_ring,
 CH-26,차체,차동 바 끝 구면 베어링,2,buy,GE8E 상당,추정 (견적 없음),6000,12000,잠정,,2,rover/diff_eye,정격·치수 미확인 (rocker-bogie 미결)
 CH-27,차체,차동 링크 (M8 나사봉 + 로드엔드),2,buy,PHS8 상당 ×2 + 나사봉,추정 (견적 없음),25000,50000,잠정,,2,rover/link,

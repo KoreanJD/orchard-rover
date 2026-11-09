@@ -1,0 +1,538 @@
+{
+ "id": "CH-22",
+ "joint": "피벗",
+ "name": "피벗 스페이서 (로커·보기·차동)",
+ "bom_item": "피벗 스페이서 (로커·보기·차동)",
+ "bom_part": "S45C/Al 선반",
+ "stage": 2,
+ "qty_per_set": 10,
+ "material": "S45C / Al 6061-T6 (잠정)",
+ "treatment": "무전해 니켈 10~15 µm (노출 강 부품, sealing-design 12절, 잠정). 끼워맞춤 치수는 도금 후 값 / Al: 황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "CH-22.pdf",
+  "CH-22.step"
+ ],
+ "bodies": [
+  "로커 (32005X 내륜 사이) ×2 (S45C)",
+  "보기 안쪽 ×2 (Al)",
+  "보기 가운데 ×2 (Al)",
+  "보기 바깥 ×2 (Al)",
+  "차동 아래 ×1 (S45C)",
+  "차동 위 ×1 (S45C)"
+ ],
+ "dims": [
+  {
+   "key": "od_0",
+   "kind": "dia",
+   "nominal": 30.0,
+   "label": "Ø30",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    19.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_0",
+   "kind": "dia",
+   "nominal": 25.0,
+   "label": "Ø25 F7",
+   "tol": "+0.041 / +0.020",
+   "status": "잠정",
+   "basis": "도면 선정 (축에 미끄럼, 내륜만 누름)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    19.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 25.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_0",
+   "kind": "len",
+   "nominal": 19.0,
+   "label": "길이 19",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정 (축 위 적층)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    19.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "od_1",
+   "kind": "dia",
+   "nominal": 24.0,
+   "label": "Ø24",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 1,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_1",
+   "kind": "dia",
+   "nominal": 20,
+   "label": "Ø20 F7",
+   "tol": "+0.041 / +0.020",
+   "status": "잠정",
+   "basis": "도면 선정 (축에 미끄럼, 내륜만 누름)",
+   "critical": true,
+   "body": 1,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 20.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_1",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "길이 8",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (축 위 적층)",
+   "critical": true,
+   "body": 1,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "od_2",
+   "kind": "dia",
+   "nominal": 24.0,
+   "label": "Ø24",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 2,
+   "z": [
+    0,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_2",
+   "kind": "dia",
+   "nominal": 20,
+   "label": "Ø20 F7",
+   "tol": "+0.041 / +0.020",
+   "status": "잠정",
+   "basis": "도면 선정 (축에 미끄럼, 내륜만 누름)",
+   "critical": true,
+   "body": 2,
+   "z": [
+    0,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 20.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_2",
+   "kind": "len",
+   "nominal": 2.0,
+   "label": "길이 2",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (축 위 적층)",
+   "critical": true,
+   "body": 2,
+   "z": [
+    0,
+    2.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "od_3",
+   "kind": "dia",
+   "nominal": 24.0,
+   "label": "Ø24",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 3,
+   "z": [
+    0,
+    98.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_3",
+   "kind": "dia",
+   "nominal": 20,
+   "label": "Ø20 F7",
+   "tol": "+0.041 / +0.020",
+   "status": "잠정",
+   "basis": "도면 선정 (축에 미끄럼, 내륜만 누름)",
+   "critical": true,
+   "body": 3,
+   "z": [
+    0,
+    98.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 20.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_3",
+   "kind": "len",
+   "nominal": 98.0,
+   "label": "길이 98",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (축 위 적층)",
+   "critical": true,
+   "body": 3,
+   "z": [
+    0,
+    98.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "od_4",
+   "kind": "dia",
+   "nominal": 16.0,
+   "label": "Ø16",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 4,
+   "z": [
+    0,
+    4.85
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_4",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "Ø12 F7",
+   "tol": "+0.034 / +0.016",
+   "status": "잠정",
+   "basis": "도면 선정 (축에 미끄럼, 내륜만 누름)",
+   "critical": true,
+   "body": 4,
+   "z": [
+    0,
+    4.85
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 12.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_4",
+   "kind": "len",
+   "nominal": 4.85,
+   "label": "길이 4.85",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정 (축 위 적층)",
+   "critical": true,
+   "body": 4,
+   "z": [
+    0,
+    4.85
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "od_5",
+   "kind": "dia",
+   "nominal": 16.0,
+   "label": "Ø16",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 5,
+   "z": [
+    0,
+    3.85
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_5",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "Ø12 F7",
+   "tol": "+0.034 / +0.016",
+   "status": "잠정",
+   "basis": "도면 선정 (축에 미끄럼, 내륜만 누름)",
+   "critical": true,
+   "body": 5,
+   "z": [
+    0,
+    3.85
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 12.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_5",
+   "kind": "len",
+   "nominal": 3.85,
+   "label": "길이 3.85",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정 (축 위 적층)",
+   "critical": true,
+   "body": 5,
+   "z": [
+    0,
+    3.85
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "parallel",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "양 끝면 평행도 (로커 스페이서 0.01)",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

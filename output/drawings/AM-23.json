@@ -1,0 +1,128 @@
+{
+ "id": "AM-23",
+ "joint": "J1",
+ "name": "J1 스탠드오프 (×4)",
+ "bom_item": "J1 스탠드오프 세트",
+ "bom_part": "Al 선반",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-23.pdf",
+  "AM-23.step"
+ ],
+ "bodies": [
+  "스탠드오프 ×4"
+ ],
+ "dims": [
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 16.0,
+   "label": "Ø16",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    49.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore",
+   "kind": "dia",
+   "nominal": 5.5,
+   "label": "Ø5.5 관통 (M5)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    49.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L",
+   "kind": "len",
+   "nominal": 49.0,
+   "label": "길이 49",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (마운트판 ↔ 크로스멤버 하면, 감속기 높이)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    49.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "parallel",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "양 끝면 평행도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

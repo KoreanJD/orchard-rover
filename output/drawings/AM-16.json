@@ -1,0 +1,227 @@
+{
+ "id": "AM-16",
+ "joint": "J6",
+ "name": "ISO 플랜지 (ISO 9409-1-50-4-M6)",
+ "bom_item": "ISO 플랜지",
+ "bom_part": "Al 6061-T6 CNC",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-16.pdf",
+  "AM-16.step"
+ ],
+ "bodies": [
+  "ISO 플랜지"
+ ],
+ "dims": [
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 63.0,
+   "label": "Ø63",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "recess",
+   "kind": "dia",
+   "nominal": 31.5,
+   "label": "Ø31.5 H7",
+   "tol": "+0.025 / 0",
+   "status": "확정",
+   "basis": "ISO 9409-1-50 센터링 Ø31.5 H7",
+   "critical": true,
+   "body": 0,
+   "z": [
+    5.0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "t",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "8",
+   "tol": "±0.05",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "recess_h",
+   "kind": "len",
+   "nominal": 3.0,
+   "label": "인로 깊이 3",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    5.0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "m6",
+   "kind": "pattern",
+   "nominal": 5.0,
+   "label": "4× M6 관통 탭 (하지 Ø5), PCD 50, 위상 45°",
+   "tol": "6H",
+   "status": "확정",
+   "basis": "ISO 9409-1-50-4-M6",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 50.0,
+   "phase": 45.0,
+   "depth": 8.0,
+   "cad": 5.0,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "pin",
+   "kind": "pattern",
+   "nominal": 6.0,
+   "label": "Ø6 H7 깊이 6 (위치 핀), PCD 50, 180°",
+   "tol": "+0.012 / 0",
+   "status": "확정",
+   "basis": "ISO 9409-1-50 위치 핀 Ø6 H7",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 1,
+   "pcd": 50.0,
+   "phase": 180.0,
+   "depth": 6.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "face_flat",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "툴 체결면 평탄도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "recess_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "인로 ↔ PCD 위치도 Ø",
+   "tol": "0.02",
+   "status": "확정",
+   "basis": "ISO 9409-1",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

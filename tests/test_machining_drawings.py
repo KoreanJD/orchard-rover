@@ -1,9 +1,10 @@
-"""K2 가공 도면 (J2·J3 감속기 세트) 검증.
+"""K2 가공 도면 (1단계 J2·J3 감속기, 2단계 구동 유닛·서스펜션 피벗, 3단계 J1·손목) 검증.
 
-- `자동` 기준: 도면에 적은 핵심 치수가 CAD 형상과 같다. CAD 는 shoulder_joint 의 make_* 로 이 시험에서 다시 만들고,
-  원통면 지름·축 위치, Z 평면 위치, 구멍 수·PCD·위상·깊이, 외형 범위를 형상에서 직접 잰다.
+- `자동` 기준: 도면에 적은 핵심 치수가 CAD 형상과 같다. CAD 는 shoulder_joint·rocker_bogie_cad·base_joint·
+  wrist_joint 의 make_* 로 이 시험에서 다시 만들고 (축을 Z 로 돌리는 것도 이 시험이 따로 한다), 원통면 지름·축 위치,
+  Z 평면 위치, 구멍 수·PCD·위상·깊이, 외형 범위를 형상에서 직접 잰다.
 - output/drawings 의 PDF·STEP·JSON 이 지금 파라미터로 만든 것과 같다 (재생성 누락 검출).
-- 1단계 BOM 가공 줄은 모두 도면 또는 판재 DXF 가 있다. 남은 줄은 machining_drawings.NOT_DRAWN 에 이유와 함께 있다.
+- 1~3단계 BOM 가공 줄은 모두 도면 또는 판재 DXF 가 있다. 남은 줄은 machining_drawings.NOT_DRAWN 에 이유와 함께 있다.
 """
 
 from __future__ import annotations
@@ -17,15 +18,19 @@ import cadquery as cq
 import pytest
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 
+from orchard_rover import base_joint as bj
 from orchard_rover import bom
 from orchard_rover import machining_drawings as md
+from orchard_rover import rocker_bogie_cad as rbc
 from orchard_rover import shoulder_joint as sj
+from orchard_rover import wrist_joint as wj
+from orchard_rover.rocker_bogie_params import ROCKER_TRB, SuspensionParams
 
 TOL = 1e-3
 # CAD 는 조립 간섭을 피하려고 끼워맞춤 기준 지름에서 반경 0.01 이하를 더하거나 뺀다 (보어 +0.02, 디스크 보어 −0.01)
 CAD_FIT_OFFSET = 0.021
 # 그보다 크게 다른 곳: 도면은 끼워맞춤 의도를 따르고 CAD 는 간극으로 그렸다. CAD 수정 제안 항목 (docs/machining-drawings.md)
-KNOWN_CAD_OFFSETS = {("AM-j2-03", "recess"), ("AM-j3-03", "recess"), ("AM-01", "pilot")}
+KNOWN_CAD_OFFSETS = {("AM-j2-03", "recess"), ("AM-j3-03", "recess"), ("AM-j1-03", "recess"), ("AM-01", "pilot")}
 
 
 @pytest.fixture(scope="module")
@@ -40,13 +45,90 @@ def _solids(wp: cq.Workplane) -> List[cq.Shape]:
     return sorted(out, key=lambda s: s.BoundingBox().zmin)
 
 
+O = cq.Vector(0, 0, 0)
+
+
+def _ax(wp, axis: str, origin=(0.0, 0.0, 0.0), spin: float = 0.0) -> cq.Shape:
+    """CAD 부품 축을 Z 로: y 축은 X 둘레 +90° ((x, y, z) → (x, −z, y)), x 축은 Y 둘레 −90° ((x, y, z) → (−z, y, x))."""
+    vals = wp.vals() if isinstance(wp, cq.Workplane) else [wp]
+    s = vals[0] if len(vals) == 1 else cq.Compound.makeCompound(vals)
+    s = s.translate(cq.Vector(*(-c for c in origin)))
+    if axis == "y":
+        s = s.rotate(O, cq.Vector(1, 0, 0), 90)
+    elif axis == "x":
+        s = s.rotate(O, cq.Vector(0, 1, 0), -90)
+    return s.rotate(O, cq.Vector(0, 0, 1), spin) if spin else s
+
+
+def stage23_bodies(pid: str) -> List[cq.Shape]:
+    """2·3단계 부품 CAD (축을 Z 로 돌린 것, Z 이동 전)."""
+    p = SuspensionParams()
+    d = p.derived
+    if pid == "DR-06":
+        return [_ax(rbc.make_wheel_shaft(p, rbc.wheel_shaft_span(p, k)[1]), "y", spin=90.0) for k in ("F", "M")]
+    if pid == "DR-08":
+        return [_ax(rbc.make_wheel_bearing_housing(p), "y")]
+    if pid == "DR-09":
+        return [_ax(rbc.make_wheel_spacer(p, L), "y") for L in (22.0, 36.0)]
+    if pid == "CH-14":
+        return [_ax(rbc.make_pivot_clamp(p), "y")]
+    if pid == "CH-15":
+        return [_ax(rbc.make_spindle(p), "y")]
+    if pid == "CH-20":
+        return [_ax(rbc.make_bogie_shaft(p), "y")]
+    if pid == "CH-22":
+        g, tw = p.pivot_geometry(), ROCKER_TRB["width"]
+        l12 = rbc.BEARING_HOLDERS[12]["l"]
+        y_box = d["y_inner_fork_in"] + p.plate_t
+        rings = [(25.02, 30.0, g["y_trb_out"] - g["y_trb_in"] - tw), (20.02, 24.0, d["y_bogie_in"] - d["y_rocker_in"] - 12),
+                 (20.02, 24.0, d["y_inner_fork_in"] - d["y_bogie_in"] - 12), (20.02, 24.0, d["y_fork_in"] - 2 - y_box)]
+        out = [_ax(rbc.make_ring(a, b, L), "y") for a, b, L in rings]
+        return out + [_ax(rbc.make_spacer(p, L, 12, 16.0), "y") for L in (2 + l12, l12 + 1)]
+    if pid == "CH-11":
+        return [_ax(rbc.make_standoff(p), "y"),
+                _ax(rbc.make_standoff(p, d["y_inner_fork_in"] - (d["y_rocker_in"] + p.plate_t)), "y")]
+    if pid == "CH-12":
+        return [_ax(rbc.make_standoff(p, p.bogie_standoff_len, p.bogie_standoff_d), "y")]
+    if pid == "CH-34":
+        return [_ax(rbc.make_standoff(p, d["y_inner_fork_in"] - (d["y_rocker_in"] + p.plate_t)), "y")]
+    if pid == "CH-35":
+        return [_ax(rbc.make_seat_spacer(p), "y")]
+    if pid == "CH-23":
+        return [_ax(rbc.make_diff_post(p), "z")]
+    b, p1 = bj.BaseJointParams(), sj.j1_params()
+    z = bj.j1_drive_z(b, p, p1)
+    if pid == "AM-19":
+        return [_ax(bj.make_turret(b), "z")]
+    if pid == "AM-24":
+        return [_ax(bj.make_j1_output_shaft(b, p1, z["hub_bottom"] - z["cap_top"]), "z")]
+    if pid == "AM-23":
+        x, y = bj.standoff_points(b)[0]
+        sols = bj.make_j1_standoffs(b, z["crossmember_bottom"] - z["mount_top"]).val().Solids()
+        sol = min(sols, key=lambda s: (s.Center() - cq.Vector(x, y, s.Center().z)).Length)
+        return [sol.translate(cq.Vector(-x, -y, 0))]
+    w = wj.WristParams(x_j3=500.0, x_flange=1050.0)        # arm_assembly: UPPER_LEN 500, + FORE_LEN 450 + 100
+    s = wj.build_wrist(w)
+    x_h = w.x_j3 + w.j4_offset
+    if pid == "AM-10":
+        return [_ax(s["j4_housing"][0], "x", (x_h, 0, 0))]
+    if pid == "AM-11":
+        return [_ax(s["forearm_tube"][0], "x", (x_h + w.j4_housing_len - 9.0, 0, 0))]   # 6810 자리 (u_brg = L − 9)
+    if pid == "AM-15":
+        return [_ax(s["wrist_block"][0], "y", (wj.wrist_axes(w)["J5_pitch_x"], 0, 0))]
+    if pid == "AM-16":
+        return [_ax(s["iso_flange"][0], "x", (w.x_flange - w.flange_t, 0, 0))]
+    raise KeyError(pid)
+
+
 def cad_bodies(pid: str) -> List[cq.Shape]:
     """도면과 독립으로 CAD 를 다시 만들고, 몸체마다 가장 낮은 면을 Z 0 으로 옮긴다 (도면 기준면)."""
+    if not pid.startswith("AM-j") and pid not in ("AM-01", "AM-02"):
+        return [s.translate(cq.Vector(0, 0, -s.BoundingBox().zmin)) for s in stage23_bodies(pid)]
     if pid in ("AM-01", "AM-02"):
         p = sj.ShoulderParams()
         wp = sj.make_prestage_adapter(p) if pid == "AM-01" else sj.make_input_sleeve(p)
     else:
-        p = sj.ShoulderParams() if pid.startswith("AM-j2") else sj.elbow_params()
+        p = {"j2": sj.ShoulderParams, "j3": sj.elbow_params, "j1": sj.j1_params}[pid[3:5]]()
         c = p.cyc
         if pid.endswith("-13"):                       # 핀 부시 단품 (축을 원점으로)
             b = sj.make_pin_bushes(c, p).val().Solids()[0]
@@ -68,13 +150,14 @@ def cad_bodies(pid: str) -> List[cq.Shape]:
 
 
 def cylinders(shape: cq.Shape) -> List[Tuple[float, float, float, float, float]]:
-    """(지름, 축 x, 축 y, zmin, zmax). 축은 모두 Z 방향이어야 한다."""
+    """(지름, 축 x, 축 y, zmin, zmax) — Z 축 원통면만 (손목 블록·클램프 모서리 R 처럼 다른 축은 뺀다)."""
     out = []
     for f in shape.Faces():
         if f.geomType() != "CYLINDER":
             continue
         cyl = BRepAdaptor_Surface(f.wrapped).Cylinder()
-        assert abs(abs(cyl.Axis().Direction().Z()) - 1) < 1e-9
+        if abs(abs(cyl.Axis().Direction().Z()) - 1) > 1e-9:
+            continue
         loc, bb = cyl.Location(), f.BoundingBox()
         out.append((2 * cyl.Radius(), loc.X(), loc.Y(), bb.zmin, bb.zmax))
     return out
@@ -117,6 +200,14 @@ def check_dim(d: md.Dim, body: cq.Shape) -> None:
         if d.depth:
             span = max(h[4] for h in hits) - min(h[3] for h in hits)
             assert abs(span - d.depth) < TOL, f"{d.key}: 깊이 {span:.3f} ≠ 도면 {d.depth}"
+    elif d.kind == "holes":
+        hits = [c for c in cylinders(body) if abs(c[0] - v) < TOL]
+        centers = {(round(c[1], 3), round(c[2], 3)) for c in hits}
+        want = {(round(x, 3), round(y, 3)) for x, y in d.pts}
+        assert centers == want, f"{d.key}: 구멍 {sorted(centers)} ≠ 도면 {sorted(want)}"
+        if d.depth:
+            span = max(h[4] for h in hits) - min(h[3] for h in hits)
+            assert abs(span - d.depth) < TOL, f"{d.key}: 깊이 {span:.3f} ≠ 도면 {d.depth}"
     elif d.kind == "ecc":
         hits = [c for c in cylinders(body) if abs(c[0] - d.ref_d) < TOL and abs(c[2]) < TOL]
         xs = {round(c[1], 4) for c in hits}
@@ -131,8 +222,8 @@ def check_dim(d: md.Dim, body: cq.Shape) -> None:
         got = max(rs) if d.axis == "max" else min(rs)
         assert abs(got - d.nominal) < 0.02, f"{d.key}: 치형 Ø{got:.3f} ≠ 도면 {d.nominal}"
     elif d.kind == "plane":
-        ps = planes(body, d.axis)
-        want = [v] if d.axis == "x" else [v, -v]
+        ps = planes(body, d.axis[0])
+        want = [v] if d.axis in ("x", "y1") else [v, -v]
         for w in want:
             assert any(abs(w - q) < TOL for q in ps), f"{d.key}: {d.axis} = {w} 평면 없음"
     else:
@@ -169,8 +260,9 @@ def test_fit_nominal_equals_cad_value(parts) -> None:
 
 def test_tolerance_table_is_iso286() -> None:
     """공차역 표가 ISO 286 의 IT 폭과 맞는다 (표 오기 방지)."""
-    it = {("6", 10): 9, ("6", 18): 11, ("6", 50): 16, ("6", 80): 19, ("7", 6): 12, ("7", 10): 15, ("7", 18): 18,
-          ("7", 30): 21, ("7", 50): 25, ("7", 80): 30, ("7", 120): 35, ("8", 180): 63, ("5", 18): 8, ("9", 6): 30}
+    it = {("6", 10): 9, ("6", 18): 11, ("6", 30): 13, ("6", 50): 16, ("6", 80): 19, ("7", 6): 12, ("7", 10): 15,
+          ("7", 18): 18, ("7", 30): 21, ("7", 50): 25, ("7", 80): 30, ("7", 120): 35, ("8", 180): 63, ("5", 18): 8,
+          ("5", 50): 11, ("9", 6): 30, ("9", 10): 36}
     for (code, size), (hi, lo) in md.FIT_UM.items():
         grade = re.sub(r"\D", "", code)
         upper = min(u for g, u in it if g == grade and u >= size)
@@ -179,7 +271,8 @@ def test_tolerance_table_is_iso286() -> None:
 
 def test_outputs_current(parts) -> None:
     """output/drawings 가 지금 파라미터로 만든 것과 같다 (python -m orchard_rover.machining_drawings)."""
-    assert (md.OUT / md.SET_PDF).stat().st_size > 100_000
+    for f in md.SET_PDFS.values():
+        assert (md.OUT / f).stat().st_size > 100_000, f
     for pid, part in parts.items():
         for f in part.manifest()["files"]:
             assert (md.OUT / f).stat().st_size > 1000, f
@@ -195,7 +288,7 @@ def test_title_block_content(parts) -> None:
     for pid, part in parts.items():
         m = part.manifest()
         r = part.row
-        assert m["qty_per_set"] == r.qty and r.stage == 1
+        assert m["qty_per_set"] == r.qty and r.stage in md.SET_PDFS
         assert m["material"] and m["treatment"] and m["general_tolerance"] == "KS B ISO 2768-mK"
         crit = [d for d in part.dims if d.critical]
         assert crit, pid
@@ -208,6 +301,9 @@ def test_title_block_content(parts) -> None:
         # BOM 재질 문자열과 어긋나지 않는다 (강 부품은 BOM 이 '강' 만 적음)
         base = part.material.split()[0]
         assert base in r.part or r.part.startswith("강"), (pid, part.material, r.part)
+        # 재질·처리가 확정 출처 없이 정해진 곳은 잠정 표시 (2·3단계는 모두 견적 전)
+        if r.stage > 1:
+            assert "잠정" in part.material + part.treatment or part.material in (md.AL6061, md.AL7075), pid
 
 
 def test_doc_values_on_drawings(parts) -> None:
@@ -235,19 +331,55 @@ def test_doc_values_on_drawings(parts) -> None:
         assert next(d for d in parts[f"AM-{j}-04"].dims if d.key == "ecc").nominal == 1.0
 
 
-def test_every_stage1_machined_row_has_drawing(parts) -> None:
-    """1단계 가공 (make) 줄은 모두 도면이나 판재 DXF 가 있다. 견적 4번 (AM-j2-*, AM-j3-*) 은 모두 도면."""
+def test_every_machined_row_has_drawing(parts) -> None:
+    """1~3단계 가공 (make) 줄은 모두 도면이나 판재 DXF 가 있다. 감속기 (AM-j1·j2·j3-*) 는 모두 도면.
+    남은 줄은 NOT_DRAWN 에 이유와 함께 있고, 그 목록이 늘면 이 시험이 실패한다."""
     for r in bom.ROWS:
-        if re.match(r"AM-j[23]-", r.id) and r.make_buy == bom.MAKE:
+        if re.match(r"AM-j[123]-", r.id) and r.make_buy == bom.MAKE:
             assert r.id in parts, r.id
-        if r.stage != 1 or r.make_buy != bom.MAKE:
+        if r.make_buy != bom.MAKE:
             continue
         if r.id in parts:
             assert (md.OUT / f"{r.id}.pdf").exists(), r.id
         elif r.id in md.PLATE_DXF:
             assert (bom.ROOT / "output" / "dxf" / md.PLATE_DXF[r.id]).exists(), r.id
         else:
-            assert r.id in md.NOT_DRAWN, f"{r.id} {r.item}: 1단계 가공품인데 도면 없음"
-    assert set(md.NOT_DRAWN) == {"AM-06"}
+            assert r.id in md.NOT_DRAWN, f"{r.id} {r.item}: {r.stage}단계 가공품인데 도면 없음"
+    assert set(md.NOT_DRAWN) == {"AM-06", "AM-13", "AM-21", "AM-26", "AM-32", "DR-05", "DR-10", "DR-14", "CH-29",
+                                 "CH-32", "EL-33", "EL-40", "TL-02"}
+    assert not set(md.NOT_DRAWN) & (set(parts) | set(md.PLATE_DXF))
     for pid in parts:
         assert next(r for r in bom.ROWS if r.id == pid).make_buy == bom.MAKE, pid
+
+
+def test_stage23_doc_values(parts) -> None:
+    """2·3단계 도면이 설계 문서·파라미터 값을 그대로 쓴다."""
+    p = SuspensionParams()
+    dim = lambda pid, key: next(d for d in parts[pid].dims if d.key == key)
+    # 휠축 Ø25 중공 Ø10 (drive-unit-design 14절 R6), 키 8×7 t1 4.0, 전방·보기 길이 178 / 158, 바깥 끝 = 전폭 끝
+    assert dim("DR-06", "od_F").nominal == p.wheel_shaft_d == 25.0 and dim("DR-06", "bore_M").nominal == 10.0
+    assert dim("DR-06", "key_t1_F").nominal == 8.5 and "N9" in dim("DR-06", "key_w_M").label
+    assert (dim("DR-06", "L_F").nominal, dim("DR-06", "L_M").nominal) == (178.0, 158.0)
+    # 하우징 6005 시트 Ø47, 몸통 Ø60 g6 (판 H7), PCD 70
+    assert dim("DR-08", "seat").nominal == 47.0 and dim("DR-08", "m5").pcd == 70.0
+    # 스페이서 수량 합 = BOM
+    assert sum(md._wheel_spacer_lengths(p).values()) == parts["DR-09"].qty == 12
+    assert sum(s[4] for s in md._pivot_spacer_specs(p)) == parts["CH-22"].qty == 10
+    # P2 피벗: 축 Ø36/Ø32/Ø25 중공 Ø10 길이 89, 클램프 M5 ×8 + 핀 Ø5 ×2, 보기 축 Ø20 × 158
+    assert [dim("CH-15", k).nominal for k in ("head", "root", "journal", "bore", "total")] == [36, 32, 25, 10, 89]
+    assert dim("CH-14", "m5").n == 8 and dim("CH-14", "pins").n == 2 and dim("CH-14", "rail_w").nominal == 40
+    assert dim("CH-20", "od").nominal == 20 and dim("CH-20", "total").nominal == 158
+    # J1: 감속부 = J3 (같은 치수), 플랜지 토크 J3 값 준용
+    for k in ("01", "03", "04", "05", "06", "07", "08"):
+        a = {d.key: d.nominal for d in parts[f"AM-j1-{k}"].dims}
+        b = {d.key: d.nominal for d in parts[f"AM-j3-{k}"].dims}
+        assert a == b, k
+    assert dim("AM-j1-07", "torque").nominal == md.TORQUE["J3"]
+    assert dim("AM-24", "m6").pcd == sj.j1_params().flange_bolt_pcd
+    # 손목: 6810 시트 Ø65, ISO 9409-1-50-4-M6
+    assert dim("AM-10", "seat").nominal == 65.0 and dim("AM-16", "m6").pcd == 50.0
+    assert dim("AM-16", "recess").nominal == 31.5
+    # 모두 새 개정 A
+    for pid, part in parts.items():
+        if part.stage > 1:
+            assert (part.rev, part.date) == (md.REV23, md.DATE23), pid

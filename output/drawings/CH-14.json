@@ -1,0 +1,578 @@
+{
+ "id": "CH-14",
+ "joint": "피벗",
+ "name": "로커 피벗 클램프",
+ "bom_item": "피벗 클램프 (레일 아래 감쌈)",
+ "bom_part": "Al 7075-T651 밀링, 약 0.57 kg",
+ "stage": 2,
+ "qty_per_set": 2,
+ "material": "Al 7075-T651",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "CH-14.pdf",
+  "CH-14.step"
+ ],
+ "bodies": [
+  "클램프"
+ ],
+ "dims": [
+  {
+   "key": "len_x",
+   "kind": "bbox",
+   "nominal": 120.0,
+   "label": "120 (레일 방향)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    76.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "head",
+   "kind": "dia",
+   "nominal": 36.0,
+   "label": "Ø36 H7 깊이 8",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (축 머리 h6, 빠짐 방지)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    47.99,
+    56.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "root",
+   "kind": "dia",
+   "nominal": 32.0,
+   "label": "Ø32 H7",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (축 뿌리 p6 압입, rocker-bogie-suspension P2)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    56.0,
+    76.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "boss",
+   "kind": "dia",
+   "nominal": 64.0,
+   "label": "보스 Ø64",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    56.0,
+    76.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 76.0,
+   "label": "76",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    76.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "rail_w",
+   "kind": "len",
+   "nominal": 40.0,
+   "label": "레일 폭 자리 40",
+   "tol": "+0.1 / 0",
+   "status": "잠정",
+   "basis": "rocker-bogie-suspension P2 (받침·립 틈 0.1 이하, 심 조정)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    8.0,
+    48.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "web",
+   "kind": "len",
+   "nominal": 28.0,
+   "label": "웹 28",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    48.0,
+    76.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "web_in",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "안쪽 층 8",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    48.0,
+    56.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat_bot",
+   "kind": "plane",
+   "nominal": 22.0,
+   "label": "받침 아랫면 (축 아래 22)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y1",
+   "pts": []
+  },
+  {
+   "key": "rail_bot",
+   "kind": "plane",
+   "nominal": 10.0,
+   "label": "레일 받침 면 (축 아래 10)",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (레일 아랫면 접촉)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y1",
+   "pts": []
+  },
+  {
+   "key": "lip_top",
+   "kind": "plane",
+   "nominal": 2.0,
+   "label": "립 윗면 (축 아래 2)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y1",
+   "pts": []
+  },
+  {
+   "key": "stop",
+   "kind": "plane",
+   "nominal": 9.0,
+   "label": "로커 멈춤 면 (축 아래 9)",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "rocker-bogie-suspension 로커 멈춤 ±14°",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y1",
+   "pts": []
+  },
+  {
+   "key": "top",
+   "kind": "plane",
+   "nominal": -30.0,
+   "label": "윗면 (축 위 30)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y1",
+   "pts": []
+  },
+  {
+   "key": "m5",
+   "kind": "holes",
+   "nominal": 5.5,
+   "label": "8× Ø5.5 관통 (M5 + HNTT5-5) + 자리파기 Ø9.5 깊이 5.5, X ±25·±52, 축 높이·축 위 20",
+   "tol": "",
+   "status": "확정",
+   "basis": "rocker-bogie-suspension P2 (레일 홈 2 줄)",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 22.5,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": [
+    [
+     25.0,
+     -0.0
+    ],
+    [
+     25.0,
+     -20.0
+    ],
+    [
+     -25.0,
+     -0.0
+    ],
+    [
+     -25.0,
+     -20.0
+    ],
+    [
+     52.0,
+     -0.0
+    ],
+    [
+     52.0,
+     -20.0
+    ],
+    [
+     -52.0,
+     -0.0
+    ],
+    [
+     -52.0,
+     -20.0
+    ]
+   ]
+  },
+  {
+   "key": "m5_cb",
+   "kind": "holes",
+   "nominal": 9.5,
+   "label": "8× 자리파기 Ø9.5 깊이 5.5 (바깥 면)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 8,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 5.5,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": [
+    [
+     25.0,
+     -0.0
+    ],
+    [
+     25.0,
+     -20.0
+    ],
+    [
+     -25.0,
+     -0.0
+    ],
+    [
+     -25.0,
+     -20.0
+    ],
+    [
+     52.0,
+     -0.0
+    ],
+    [
+     52.0,
+     -20.0
+    ],
+    [
+     -52.0,
+     -0.0
+    ],
+    [
+     -52.0,
+     -20.0
+    ]
+   ]
+  },
+  {
+   "key": "pins",
+   "kind": "holes",
+   "nominal": 5.0,
+   "label": "2× Ø5 H7 관통 (평행 핀, 레일 가운데 리브), X ±51",
+   "tol": "+0.012 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (전후력을 핀이 받음, 프레임 구멍과 같은 위치)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 2,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 28.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": [
+    [
+     51.0,
+     -10.0
+    ],
+    [
+     -51.0,
+     -10.0
+    ]
+   ]
+  },
+  {
+   "key": "bore_coax",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "머리 ↔ 뿌리 구멍 동축도 Ø",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "구멍 축 ↔ 면 A (레일 바깥 면 접촉) 직각도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "face_a_flat",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "면 A·레일 받침 면 평탄도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

@@ -48,6 +48,7 @@ SLOW_TESTS = {
     "test_mass_budget.py": {"test_cad_masses_match_current_geometry"},  # 11초
     "test_drive_unit.py": {"test_envelope_model_matches_cad"},          # CAD 거리 3 자세
     "test_tip_speed.py": {"test_worst_case_within_s4"},                 # 4.7초
+    "test_homing.py": {"test_homing_collision_free_from_all_sampled_starts"},  # 목표별 약 10초
 }
 
 

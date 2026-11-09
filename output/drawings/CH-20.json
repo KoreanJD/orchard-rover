@@ -1,0 +1,128 @@
+{
+ "id": "CH-20",
+ "joint": "피벗",
+ "name": "보기 축 Ø20 중공",
+ "bom_item": "보기 축 (로커 판·바깥 판 압입, 중공)",
+ "bom_part": "SCM440 조질 Ø20 × 158, 구멍 선반",
+ "stage": 2,
+ "qty_per_set": 2,
+ "material": "SCM440 조질 (잠정)",
+ "treatment": "무전해 니켈 10~15 µm (노출 강 부품, sealing-design 12절, 잠정). 끼워맞춤 치수는 도금 후 값",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "CH-20.pdf",
+  "CH-20.step"
+ ],
+ "bodies": [
+  "보기 축"
+ ],
+ "dims": [
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 20,
+   "label": "Ø20 h6",
+   "tol": "0 / -0.013",
+   "status": "잠정",
+   "basis": "도면 선정 (판 구멍 N7 압입 + 6004 내륜 정지 하중, rocker-bogie-suspension 'N7 / h6 상당' 준용)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    158.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore",
+   "kind": "dia",
+   "nominal": 10.0,
+   "label": "Ø10 관통",
+   "tol": "",
+   "status": "잠정",
+   "basis": "rocker-bogie-suspension P2 중공",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    158.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 158.0,
+   "label": "전장 158",
+   "tol": "0 / -0.2",
+   "status": "잠정",
+   "basis": "도면 선정 (바깥 끝 = 전폭 끝 Y 591)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    158.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "runout",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "원주 흔들림 (압입 두 자리 공통 축)",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

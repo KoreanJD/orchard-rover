@@ -1,0 +1,263 @@
+{
+ "id": "AM-11",
+ "joint": "J4",
+ "name": "전완 관·허브",
+ "bom_item": "전완 관·허브",
+ "bom_part": "Al 6061-T6 CNC, 씰 궤도 경질 아노다이징",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "경질 아노다이징 (씰 궤도) + 황산 아노다이징 (잠정)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-11.pdf",
+  "AM-11.step"
+ ],
+ "bodies": [
+  "전완 관"
+ ],
+ "dims": [
+  {
+   "key": "seat",
+   "kind": "dia",
+   "nominal": 50.0,
+   "label": "Ø50 k5 (6810 자리)",
+   "tol": "+0.013 / +0.002",
+   "status": "잠정",
+   "basis": "도면 선정 (6810 내륜 회전 하중, 자리 0~7 에만 적용)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    83.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore",
+   "kind": "dia",
+   "nominal": 46.0,
+   "label": "관 안 Ø46 (두께 2)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    19.0,
+    83.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "hub_bore",
+   "kind": "dia",
+   "nominal": 8.0,
+   "label": "Ø8 H7",
+   "tol": "+0.015 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J4 감속기 출력축 Ø8, 체결 방식 미정)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0.0,
+    10.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lip_id",
+   "kind": "dia",
+   "nominal": 77.5,
+   "label": "스커트 안 Ø77.5",
+   "tol": "+0.1 / 0",
+   "status": "잠정",
+   "basis": "sealing-design 4.3 래버린스 (반경 간극 0.75)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    4.0,
+    10.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "skirt_od",
+   "kind": "dia",
+   "nominal": 81.5,
+   "label": "Ø81.5",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    4.0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 83.0,
+   "label": "전장 83",
+   "tol": "±0.1",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    83.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "hub_solid",
+   "kind": "len",
+   "nominal": 19.0,
+   "label": "허브 19",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    19.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "disc",
+   "kind": "len",
+   "nominal": 2.0,
+   "label": "원판 2",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "sealing-design 4.3 (하우징 앞면과 축방향 1)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    10.0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "runout",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "6810 자리 ↔ 출력축 보어 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}
