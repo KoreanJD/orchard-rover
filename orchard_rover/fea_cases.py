@@ -40,14 +40,14 @@ C7_SF = 2.5
 DIFF_LIMIT = 0.15        # 손계산과 15 % 넘게 다르면 원인 기록 (C7 검토)
 REAL_CASE = "6wd-real-arm"
 # gates.toml 을 못 읽을 때의 값 (2026-11-07 기준, 같은 케이스)
-_REAL_FALLBACK = {"drive_config": "6WD", "robot_mass_kg": 103.20, "arm_mass_kg": 32.52, "arm_cg_reach": 237.1}
+_REAL_FALLBACK = {"drive_config": "6WD", "robot_mass_kg": 103.97, "arm_mass_kg": 32.52, "arm_cg_reach": 237.1}
 
 
 LIMIT_MASS_KG = 140.0    # S11 한도 (2026-11-08 사용자 결정). 질량에 민감한 서스펜션 FEA 는 이 질량에서도 판정
 
 
 def real_params() -> SuspensionParams:
-    """calc-gate 6wd-real-arm 케이스의 SuspensionParams (구동체 103.20 kg, 팔 32.52 kg, 6WD)."""
+    """calc-gate 6wd-real-arm 케이스의 SuspensionParams (구동체 103.97 kg, 팔 32.52 kg, 6WD)."""
     try:
         case = tomllib.loads(GATES.read_text(encoding="utf-8"))["cases"][REAL_CASE]
         over = {k: v for k, v in case.items() if k != "note"}

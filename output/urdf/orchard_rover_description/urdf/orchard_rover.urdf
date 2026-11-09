@@ -3,9 +3,9 @@
   <!-- orchard_rover.urdf_export 생성. 단위 m, 메시는 mm STL × 0.001 -->
   <link name="base_link">
     <inertial>
-      <origin xyz="-0.0173748289 0.0013340201 0.294193179" rpy="0 0 0"/>
-      <mass value="122.353722"/>
-      <inertia ixx="24.9414684" ixy="0.0926768253" ixz="0.0184487319" iyy="19.088192" iyz="-0.0745148036" izz="32.9796795"/>
+      <origin xyz="-0.0252889268 0.00130797557 0.296050457" rpy="0 0 0"/>
+      <mass value="124.79004"/>
+      <inertia ixx="24.9674039" ixy="0.0913850678" ixz="0.110501683" iyy="19.50496" iyz="-0.0742116543" izz="33.374698"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>

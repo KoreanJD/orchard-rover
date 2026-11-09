@@ -46,9 +46,9 @@ def test_csv_matches_generator() -> None:
 
 def test_s21_allocation_parsed() -> None:
     alloc = bom.s21_allocation()
-    assert sum(alloc.values()) == 2060                       # S21 한도 (2026-11-09)
+    assert sum(alloc.values()) == 2070                       # S21 한도 (2026-11-09, 10S6P 반영)
     assert set(bom.GROUPS) | {bom.RESERVE} == set(alloc)
-    assert alloc[bom.RESERVE] >= 0.15 * 2060
+    assert alloc[bom.RESERVE] >= 0.15 * 2070
 
 
 def test_mass_sheet_purchased_items_in_bom() -> None:

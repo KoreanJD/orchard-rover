@@ -65,7 +65,7 @@ def test_clearances_at_least_15mm() -> None:
 
 
 def test_mass_summary_electrics_now_budgeted() -> None:
-    """F11 결과 (전장·배터리 미반영) 를 2026-11-08 통합에서 반영: 게이트 구동체 질량 = CAD 합계 (103.20 kg),
+    """F11 결과 (전장·배터리 미반영) 를 2026-11-08 통합에서 반영: 게이트 구동체 질량 = CAD 합계 (103.97 kg, 2026-11-09 10S6P),
     가정값 여분이 전장 질량과 같다 (반올림 0.01 kg 안)."""
     ms = en.mass_summary()
     assert ms["assumed_slack_kg"] > 0
@@ -166,14 +166,15 @@ def test_chassis_harness_yaml_matches_generator() -> None:
 
 # --- 2026-11-08 경감 묶음 (R8·R9·R10·K2·S1) ---
 def test_reduction_package_parameters() -> None:
-    """함 몸통·뚜껑 2 mm (R8), 받침 판 2 mm + 리브 3 mm (R10), 핀 36 (R9), 팔 DC-DC 1.15 kg (K2), 배터리 5P (S1)."""
+    """함 몸통·뚜껑 2 mm (R8), 받침 판 2 mm + 리브 3 mm (R10), 핀 36 (R9), 팔 DC-DC 1.15 kg (K2). 배터리 S1 (5P) 은
+    2026-11-09 사용자 결정으로 6P 로 되돌림."""
     from orchard_rover import power_budget as pb
 
     e = en.EnclosureParams()
     assert (e.box_wall, e.lid_t, e.tray_t, e.rib_t, e.fin_depth) == (2.0, 2.0, 2.0, 3.0, 36.0)
     assert any(v == pytest.approx(1.15) for k, v in en.BOX_CONTENTS_KG.items() if "팔 DC-DC" in k)
     assert pb.SINK_REQUIRED_K_W == pytest.approx(0.33)
-    assert pb.BATTERIES[pb.SELECTED_BATTERY].parallel == 5
+    assert pb.BATTERIES[pb.SELECTED_BATTERY].parallel == 6
 
 
 def test_tray_with_2mm_plate_passes_strength_and_deflection() -> None:

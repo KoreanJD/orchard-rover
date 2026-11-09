@@ -409,14 +409,14 @@ PB = SuspensionParams.for_drive("6WD", robot_mass_kg=85.52, arm_mass_kg=32.0, ar
 
 
 def test_drive_config_mass_and_default() -> None:
-    """기본값은 2WD 78 kg 유지. 6WD 는 CAD 롤업 구동부 뺀 80.28 + 구동 유닛 6 × 3.82 (브레이크 포함) = 103.20 kg (2026-11-08).
+    """기본값은 2WD 78 kg 유지. 6WD 는 CAD 롤업 구동부 뺀 81.05 + 구동 유닛 6 × 3.82 (브레이크 포함) = 103.97 kg (2026-11-08).
     2WD·4WD 는 구동 유닛 없는 휠에 휠 브레이크 1 kg."""
     d = SuspensionParams()
     assert d.drive_config == "2WD" and d.robot_mass_kg == pytest.approx(60.0) and d.total_mass_kg == pytest.approx(78.0)
     assert P6.driven_wheels == ("front", "mid", "rear")
     assert P94.robot_mass_kg == pytest.approx(76.0) and P94.total_mass_kg == pytest.approx(94.0)
-    assert P6.robot_mass_kg == pytest.approx(80.28 + 6 * 3.82)
-    assert SuspensionParams.for_drive("2WD").robot_mass_kg == pytest.approx(80.28 + 2 * 3.82 + 4 * 1.0)
+    assert P6.robot_mass_kg == pytest.approx(81.05 + 6 * 3.82)
+    assert SuspensionParams.for_drive("2WD").robot_mass_kg == pytest.approx(81.05 + 2 * 3.82 + 4 * 1.0)
     assert PB.robot_mass_kg == pytest.approx(85.52) and PB.total_mass_kg == pytest.approx(120.52)
     with pytest.raises(ValueError):
         SuspensionParams(drive_config="3WD")

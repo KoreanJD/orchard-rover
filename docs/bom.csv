@@ -95,9 +95,9 @@ DR-11,구동,평행 키 8×7×30 + 스냅링,6,buy,"S45C 키, 축용 C형 멈춤
 DR-12,구동,휠축 V링,12,buy,VA-25,drive-unit-design.md 4절 (a) 밀봉,1500,18000,잠정,,2,,
 DR-13,구동,"주행 컨트롤러 (VESC형, CAN)",6,buy,Flipsky 75100,공식 몰 $65~85 (drive-unit-candidates.md 6절),105000,630000,잠정,,2,,"하드웨어 enable 없으면 EL-05 KH 필요. 상전류 제한 모터 1.375 N·m (PLE060 보호, F5)"
 DR-14,구동,감속기 IP54 보강 커버 (어댑터 링 안쪽·감속기 둘레),6,make,Al 1 t 판금 또는 ASA + 개스킷,추정 (견적 없음),15000,90000,잠정,,2,,2026-11-08 R7: PLE060 IP54 → sealing-design Z8. 형상 CAD 미반영
-BT-01,배터리,셀 21700 5 Ah 고방전 (10S5P),50,buy,Molicel INR-21700-P50B (연속 60 A),"parts-candidates.md 3절 (US$7 어림, P50B 단가 미확인), mass-reduction.md S1",9800,490000,잠정,0.071,2,,"2026-11-08 S1: 10S6P 50S ×60 → 10S5P P50B ×50, 900 Wh. 국내 유통 구매 전제 (항공 위험물)"
+BT-01,배터리,셀 21700 5 Ah 고방전 (10S6P),60,buy,Molicel INR-21700-P50B (연속 60 A),"parts-candidates.md 3절 (US$7 어림, P50B 단가 미확인), mass-reduction.md S1",9800,588000,잠정,0.071,2,,"2026-11-08 S1 10S5P ×50 → 2026-11-09 사용자 결정 10S6P P50B ×60, 1,080 Wh. 국내 유통 구매 전제 (항공 위험물)"
 BT-02,배터리,BMS 10S 150 A급 CAN,1,buy,Daly 또는 JK 10S 150 A CAN,parts-candidates.md 3절,120000,120000,잠정,,2,,150 A CAN 품번 미확인 (40 A 품번만 확인)
-BT-03,배터리,팩 조립 + IP65 외함 + ePTFE 벤트,1,buy,국내 팩 업체 의뢰,parts-candidates.md 3절,150000,150000,잠정,,2,,"sealing-design 9절. 10S5P 팩 6.17 kg (power_budget, 2026-11-08)"
+BT-03,배터리,팩 조립 + IP65 외함 + ePTFE 벤트,1,buy,국내 팩 업체 의뢰,parts-candidates.md 3절,150000,150000,잠정,,2,,"sealing-design 9절. 10S6P 팩 7.0 kg (power_budget, 2026-11-09)"
 BT-04,배터리,충전기 42 V 5 A,1,buy,10S Li-ion 충전기,추정 (견적 없음),50000,50000,잠정,,2,,
 BT-05,배터리,충전구 IP67 + 캡,1,buy,IP67 2P 소켓,sealing-design.md 9절,15000,15000,잠정,,2,,
 CH-01,차체,프레임 프로파일 1000,4,buy,MISUMI HFS5-4040-1000,output/robot/frame_cut_list.txt,17000,68000,잠정,1.280,2,rover/frame_rail_(low|top),

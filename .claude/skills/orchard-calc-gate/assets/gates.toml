@@ -12,9 +12,9 @@ drive_config = "6WD"
 robot_mass_kg = 76.0
 
 [cases.6wd-real-arm]
-note = "6WD + 질량 시트의 팔: 구동체 103.20 kg은 enclosure.mass_summary() CAD 롤업 (구조 + 전장·배터리 80.28 + 구동 유닛 6 × 3.82, 피벗 P2 포함), 팔 질량·CG는 mass_budget.py 기준 (툴 제외)"
+note = "6WD + 질량 시트의 팔: 구동체 103.97 kg은 enclosure.mass_summary() CAD 롤업 (구조 + 전장·배터리 81.05 + 구동 유닛 6 × 3.82, 피벗 P2 포함), 팔 질량·CG는 mass_budget.py 기준 (툴 제외)"
 drive_config = "6WD"
-robot_mass_kg = 103.20  # 2026-11-08: SuspensionParams.for_drive("6WD") = CAD 롤업 (잠정). 이전 85.52 는 전장·배터리를 뺀 가정값
+robot_mass_kg = 103.97  # 2026-11-08: SuspensionParams.for_drive("6WD") = CAD 롤업 (잠정). 이전 85.52 는 전장·배터리를 뺀 가정값
 arm_mass_kg = 32.52   # 2026-11-08 경감 R11·R12·R13·S4·M3, J5 요크 창, 커버 J2~J6 0.30 kg 포함 (잠정). 이전: 2026-11-06 J2 유성 전단, 6202 (→ 30.17), J1 사이클로이드와 J4~J6 브레이크 (→ 34.26), 구매품 외형·J1 모터 교체 (→ 34.12), J3 57×113·J4/J5 60 mm 모터·상완 레일 310 (→ 34.69)
 arm_cg_reach = 237.1  # 2026-11-08 (커버 포함). 완전 전개 팔(툴 제외) 모멘트 / 팔 질량. 차체 고정 베이스판까지 포함한 등가 거리
 

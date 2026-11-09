@@ -101,9 +101,9 @@ DRIVE_CONFIGS: Dict[str, Tuple[str, ...]] = {
 BASE_ROBOT_MASS_2WD_KG = 60.0     # 구동체 전방 2WD (허브 모터 시절 가정값, 잠정: 질량 시트 D8 전). 코드 기본값
 # 구동부를 뺀 구동체 (6 휠 아이들러 기준): 2WD 60 − 전방 허브 모터 휠 2 × 4 kg (아이들러 대비 증가분 가정) = 52 kg (잠정)
 BASE_CHASSIS_KG = 52.0
-# 2026-11-08 통합 (잠정): enclosure.mass_summary() CAD 롤업 구동체 103.20 kg (구조 54.60 + 전장·배터리 25.69 + 구동
-# 유닛 6 × 3.82). 구동 유닛 뺀 몫 80.28 이 보강·주행부·전장을 모두 품으므로 reinforce_added_kg 는 0 으로 둔다.
-BASE_CHASSIS_KG = 80.28
+# 2026-11-08 통합 (잠정): enclosure.mass_summary() CAD 롤업 구동체 103.97 kg (구조 54.60 + 전장·배터리 26.46 (2026-11-09 10S6P) + 구동
+# 유닛 6 × 3.82). 구동 유닛 뺀 몫 81.05 이 보강·주행부·전장을 모두 품으므로 reinforce_added_kg 는 0 으로 둔다.
+BASE_CHASSIS_KG = 81.05
 BRAKED_WHEELS = 6                 # 스프링 체결 브레이크는 구동 구성과 무관하게 6 휠 모두 (C9 결정 6A, 확정)
 
 
@@ -280,12 +280,13 @@ class SuspensionParams:
     diff_travel_deg: float = 15.0     # 로커 스윙: 링크 기울기 계산 (test_differential 범위와 같음)
     # 하중 높이: 구동체 CG 는 arm_check.tipover 의 base_cg_z 450 (어림, 보수). F11 배치 (enclosure.mass_summary,
     # 2026-11-07, 잠정) 의 CAD 값은 전장 포함 약 297, 전장 없이 244 로 이보다 낮다. 전장·배터리 질량 (약 28 kg) 이
-    # 구동체 가정 85.52 kg 에 없었다. 2026-11-08 통합으로 게이트 구동체가 CAD 롤업 103.20 kg (전장 포함, CG Z 291) 이
+    # 구동체 가정 85.52 kg 에 없었다. 2026-11-08 통합으로 게이트 구동체가 CAD 롤업 103.97 kg (전장 포함, CG Z 291) 이
     # 됐지만, 횡경사·제동 하중 이동에 보수적인 450 을 그대로 둔다 (잠정).
     # 팔·툴 CG 는 J2 축 높이 958 (transport_check.J2_ORIGIN, 수평 전개 기준)
     body_cg_z: float = 450.0
     arm_cg_z: float = 958.0
     # 구동체 CG X·Y (2026-11-08, 잠정): enclosure 롤업 (−18, 1, 292) 의 X·Y. Z 는 위 body_cg_z 450 (보수) 그대로.
+    # 2026-11-09 10S6P 로 롤업 X 는 −23.8 로 뒤로 갔다 (권장 −30 쪽). −18 은 그보다 보수 쪽이라 그대로 둔다.
     # 이전 가정은 (0, 0). 질량에 따라 바뀌므로 F11 배치·실측으로 확정 (docs/drive-sim.md 는 −30 을 권장)
     body_cg_x: float = -18.0
     body_cg_y: float = 1.0
@@ -501,7 +502,7 @@ class SuspensionParams:
     #   차동 포스트 +0.04 → +0.1. 합계 3.8 kg (잠정). 휠축·베어링·하우징·커플링은 drive_unit_mass_kg 에 있음
     # + 팔 34.69 kg 대응 (2026-11-07, CAD 체적): 로커 전방 암 100 → 103 ×2 +0.155, 차동 바 770 → 782 (상방 암·포스트)
     #   +0.026 → +0.18, 올림 0.2. 합계 4.0 kg (잠정)
-    # 2026-11-08: 위 보강분은 이제 CAD 롤업 (BASE_CHASSIS_KG 80.28) 안에 있다
+    # 2026-11-08: 위 보강분은 이제 CAD 롤업 (BASE_CHASSIS_KG 81.05) 안에 있다
     reinforce_added_kg: float = 0.0
 
     derived: Dict[str, float] = field(default_factory=dict, init=False)
@@ -561,7 +562,7 @@ class SuspensionParams:
         """구동 구성별 파라미터. 구동체 질량 = 구동부 뺀 구동체 BASE_CHASSIS_KG + 구동 휠 수 × drive_unit_mass_kg
         (브레이크 포함) + 구동 유닛 없는 휠 수 × brake_mass_kg + 보강·주행부 reinforce_added_kg.
 
-        for_drive("6WD") 은 80.28 + 6 × 3.82 + 0 + 0 = 103.20 kg (2026-11-08 CAD 롤업, 잠정).
+        for_drive("6WD") 은 81.05 + 6 × 3.82 + 0 + 0 = 103.97 kg (2026-11-08 CAD 롤업, 잠정).
         """
         unit = overrides.get("drive_unit_mass_kg", cls.drive_unit_mass_kg)
         brake = overrides.get("brake_mass_kg", cls.brake_mass_kg)

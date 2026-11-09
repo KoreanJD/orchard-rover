@@ -74,7 +74,7 @@ def test_brake_coils_in_aux_budget():
 
 
 def test_drive_loss_model_efficiency():
-    """손실 모델의 실효 효율: 15° 등판 1 m/s 약 0.75, 평지 1 m/s(구름 0.10)는 고정 손실 때문에 약 0.67 (감속비 32, 138.7 kg)."""
+    """손실 모델의 실효 효율: 15° 등판 1 m/s 약 0.75, 평지 1 m/s(구름 0.10)는 고정 손실 때문에 약 0.67 (감속비 32, 139.5 kg)."""
     assert pb.drive_eff() == pytest.approx(0.746, abs=0.005)
     assert pb.drive_eff(grade_deg=0.0, crr=pb.CRR_SOFT) == pytest.approx(0.668, abs=0.005)
     assert pb.drive_input_w(-5.0, 76.4) == pytest.approx(pb.drive_input_w(0.0, 76.4))
@@ -82,10 +82,10 @@ def test_drive_loss_model_efficiency():
 
 def test_transit_average_runtime():
     """이동 위주 평균은 400 W를 넘는다 (남은 위험). 구동 유닛 전환으로 626 → 568 W, 게이트 질량을 CAD 롤업
-    (138.7 kg, 2026-11-08) 으로 바꿔 607 W. 10S5P 900 Wh (S1) 로 약 1.48 h, 140 kg 이면 약 610 W."""
-    assert pb.average_power_w("6WD", "이동 위주") == pytest.approx(607.0, abs=10.0)   # 질량 갱신에 따라 조금 움직임
+    (139.5 kg, 2026-11-09) 으로 바꿔 608 W. 10S6P 1,080 Wh 로 약 1.78 h (10S5P 900 Wh 는 1.48 h), 140 kg 이면 약 610 W."""
+    assert pb.average_power_w("6WD", "이동 위주") == pytest.approx(608.0, abs=10.0)   # 질량 갱신에 따라 조금 움직임
     assert pb.average_power_w("6WD", "전정 작업") < pb.S14_AVG_W
-    assert pb.scenario_runtime_h() == pytest.approx(1.48, abs=0.04)
+    assert pb.scenario_runtime_h() == pytest.approx(1.78, abs=0.04)
     assert pb.limit_mass_summary()["transit_w_at_mass"] == pytest.approx(610.0, abs=10.0)
     assert pb.scenario_runtime_h() < pb.S14_HOURS
 
@@ -130,21 +130,21 @@ def test_runtime_usable_fraction_has_no_slack():
 
 
 def test_selected_pack_meets_s14_with_margin():
-    """2026-11-08 S1: 10S5P Molicel P50B 900 Wh, 400 W에서 2.25 h (S14 ≥ 2). 90%면 2.03 h, 80%면 1.80 h (남은 위험).
-    이전 10S6P 1,080 Wh 는 2.70 h."""
+    """2026-11-09 사용자 결정: 10S6P Molicel P50B 1,080 Wh, 400 W에서 2.70 h (S14 ≥ 2). 80%여도 2.16 h.
+    2026-11-08 S1 10S5P 900 Wh 는 2.25 h (80%면 1.80 h 로 미달)."""
     b = pb.BATTERIES[pb.SELECTED_BATTERY]
-    assert pb.SELECTED_BATTERY == "liion_10s5p_p50b"
-    assert b.energy_wh == pytest.approx(900.0)
+    assert pb.SELECTED_BATTERY == "liion_10s6p_p50b"
+    assert b.energy_wh == pytest.approx(1080.0) and b.mass_kg == pytest.approx(7.0)
     assert b.series * 4.2 == pytest.approx(pb.V_FULL_PACK)
     assert b.series * 3.0 == pytest.approx(pb.V_LOW)
-    assert pb.runtime_h() == pytest.approx(2.25)
-    assert pb.runtime_h(usable_fraction=0.9) >= pb.S14_HOURS
-    assert pb.runtime_h(usable_fraction=0.8) < pb.S14_HOURS
-    assert pb.runtime_h("liion_10s6p") == pytest.approx(2.70)
+    assert pb.runtime_h() == pytest.approx(2.70)
+    assert pb.runtime_h(usable_fraction=0.8) >= pb.S14_HOURS
+    assert pb.runtime_h("liion_10s5p_p50b") == pytest.approx(2.25)
+    assert pb.runtime_h("liion_10s5p_p50b", usable_fraction=0.8) < pb.S14_HOURS
 
 
 def test_pack_cell_current_within_class():
-    """보조 포함 피크를 5병렬이 나눈다. 셀당 약 17 A, P50B 연속 60 A (25 A급 기준으로도 안)."""
+    """보조 포함 피크를 6병렬이 나눈다. 셀당 약 14 A, P50B 연속 60 A (25 A급 기준으로도 안)."""
     b = pb.BATTERIES[pb.SELECTED_BATTERY]
     assert pb.peak_current_a(include_aux=True) / b.parallel < 25.0
     assert pb.peak_current_a(include_aux=True) / b.parallel < pb.CELL_CONT_A
@@ -284,7 +284,7 @@ def test_gate_exprs_evaluate_like_calc_gate():
     values = {e: float(eval(prefix + e, {"math": math}, {})) for e in  # noqa: S307
               ("runtime_h()", "runtime_h('m18_12ah_2s2p')", "e3_max_drop_pct()",
                "e4_overvolt_ratio()", "e4_overvolt_ratio(rating_v=50.0)", "e7_margin_c()")}
-    assert values["runtime_h()"] == pytest.approx(2.25)
+    assert values["runtime_h()"] == pytest.approx(2.70)                # 10S6P P50B (2026-11-09)
     assert values["runtime_h('m18_12ah_2s2p')"] == pytest.approx(2.16)
     assert values["e3_max_drop_pct()"] <= 3.0
     assert values["e4_overvolt_ratio()"] == pytest.approx(0.734, abs=0.002)

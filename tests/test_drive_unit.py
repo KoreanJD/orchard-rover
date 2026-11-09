@@ -20,10 +20,10 @@ P_HIST = dataclasses.replace(P, robot_mass_kg=85.52, arm_mass_kg=34.69, arm_cg_r
 
 
 def test_gate_case_matches_toml_and_for_drive() -> None:
-    """게이트 케이스 구동체 질량 = for_drive("6WD") (CAD 롤업 80.28 + 6 × 3.82), 팔은 질량 시트 32.52 kg."""
+    """게이트 케이스 구동체 질량 = for_drive("6WD") (CAD 롤업 81.05 + 6 × 3.82), 팔은 질량 시트 32.52 kg."""
     assert P.drive_config == "6WD"
     six = SuspensionParams.for_drive("6WD").robot_mass_kg
-    assert six == pytest.approx(80.28 + 6 * 3.82)
+    assert six == pytest.approx(81.05 + 6 * 3.82)
     assert P.robot_mass_kg == pytest.approx(six)
     assert P.total_mass_kg == pytest.approx(six + P.arm_mass_kg + 3.0)
     assert P.arm_mass_kg == pytest.approx(32.52)
@@ -47,7 +47,7 @@ def test_climb_requirement_hand_calc() -> None:
     th = math.radians(15.0)
     force = m * 9.81 * (math.sin(th) + 0.08 * math.cos(th)) * share
     assert row["torque_nm"] == pytest.approx(force * 0.125)
-    assert 9.0 < row["torque_nm"] < 12.0          # 2026-11-08 구동체 CAD 롤업 103.2 kg: 11.3
+    assert 9.0 < row["torque_nm"] < 12.0          # 2026-11-08 구동체 CAD 롤업 103.97 kg: 11.3
 
 
 def test_step_torque_is_between_100mm_and_full_push() -> None:
