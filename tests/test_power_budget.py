@@ -51,11 +51,11 @@ def test_mass_reads_gate_case():
 
 
 def test_peak_figures():
-    """구동 유닛 243 W × 6 + 팔 DC-DC 입력 444 W + J2 주 버스 직결 159 W + 툴 360 W."""
-    assert pb.ARM_PEAK_W == pytest.approx(400.0 / 0.90)
+    """구동 유닛 243 W × 6 + 팔 DC-DC 입력 560 W (SD-500L-24 504 W ÷ 0.9) + J2 주 버스 직결 159 W + 툴 360 W."""
+    assert pb.ARM_PEAK_W == pytest.approx(504.0 / 0.90)
     assert pb.j2_peak_w() == pytest.approx(1.2 * 1125.0 * 2 * 3.141592653589793 / 60 + 16.0 + 2.0)
-    assert pb.rated_peak_w("6WD") == pytest.approx(6 * pb.DRIVE_RATED_W + 400.0 / 0.9 + pb.j2_peak_w() + 360.0)
-    assert pb.rated_peak_w("6WD") == pytest.approx(2423.0, abs=1.0)
+    assert pb.rated_peak_w("6WD") == pytest.approx(6 * pb.DRIVE_RATED_W + 504.0 / 0.9 + pb.j2_peak_w() + 360.0)
+    assert pb.rated_peak_w("6WD") == pytest.approx(2539.0, abs=1.0)
     assert pb.peak_current_a("6WD") == pytest.approx(pb.rated_peak_w("6WD") / 30.0)
 
 
@@ -82,10 +82,10 @@ def test_drive_loss_model_efficiency():
 
 def test_transit_average_runtime():
     """이동 위주 평균은 400 W를 넘는다 (남은 위험). 구동 유닛 전환으로 626 → 568 W, 게이트 질량을 CAD 롤업
-    (139.5 kg, 2026-11-09) 으로 바꿔 608 W. 10S6P 1,080 Wh 로 약 1.78 h (10S5P 900 Wh 는 1.48 h), 140 kg 이면 약 610 W."""
-    assert pb.average_power_w("6WD", "이동 위주") == pytest.approx(608.0, abs=10.0)   # 질량 갱신에 따라 조금 움직임
+    (139.5 kg, 2026-11-09) 으로 바꿔 608 W, 135.1 kg (2026-11-13 휠·베이스판) 에서 598 W, 약 1.81 h. 10S6P 1,080 Wh 로 약 1.78 h (10S5P 900 Wh 는 1.48 h), 140 kg 이면 약 610 W."""
+    assert pb.average_power_w("6WD", "이동 위주") == pytest.approx(598.0, abs=10.0)   # 질량 갱신에 따라 조금 움직임
     assert pb.average_power_w("6WD", "전정 작업") < pb.S14_AVG_W
-    assert pb.scenario_runtime_h() == pytest.approx(1.78, abs=0.04)
+    assert pb.scenario_runtime_h() == pytest.approx(1.81, abs=0.04)
     assert pb.limit_mass_summary()["transit_w_at_mass"] == pytest.approx(610.0, abs=10.0)
     assert pb.scenario_runtime_h() < pb.S14_HOURS
 
@@ -130,11 +130,11 @@ def test_runtime_usable_fraction_has_no_slack():
 
 
 def test_selected_pack_meets_s14_with_margin():
-    """2026-11-09 사용자 결정: 10S6P Molicel P50B 1,080 Wh, 400 W에서 2.70 h (S14 ≥ 2). 80%여도 2.16 h.
+    """2026-11-09 사용자 결정: 10S6P Molicel P50B 1,080 Wh, 400 W에서 2.70 h (S14 ≥ 2). 80%여도 2.16 h. 팩 질량 6.3 kg (2026-11-14 항목 합, 이전 7.0).
     2026-11-08 S1 10S5P 900 Wh 는 2.25 h (80%면 1.80 h 로 미달)."""
     b = pb.BATTERIES[pb.SELECTED_BATTERY]
     assert pb.SELECTED_BATTERY == "liion_10s6p_p50b"
-    assert b.energy_wh == pytest.approx(1080.0) and b.mass_kg == pytest.approx(7.0)
+    assert b.energy_wh == pytest.approx(1080.0) and b.mass_kg == pytest.approx(6.3)
     assert b.series * 4.2 == pytest.approx(pb.V_FULL_PACK)
     assert b.series * 3.0 == pytest.approx(pb.V_LOW)
     assert pb.runtime_h() == pytest.approx(2.70)
@@ -189,10 +189,23 @@ def test_current_arm_cable_fails_fuse():
 
 
 def test_arm_trunk_on_24v_rail():
+    """SD-500L-24 정격 21 A (2026-11-13): 퓨즈 30 A, 6 mm² (허용 35.5 A), 경로 강하 약 2.0%."""
     r = pb.distribution()["arm"]
-    assert r.branch.current_a == pytest.approx(400.0 / 24.0)
+    assert r.branch.current_a == pytest.approx(21.0)
     assert r.path_drop_pct == pytest.approx(100.0 * r.drop_v / 24.0)
-    assert r.mm2 == 4
+    assert r.mm2 == 6
+    assert r.fuse_a == 30
+    assert r.wire_ok and r.drop_ok
+
+
+def test_arm_trunk_4mm2_fails_at_21a():
+    """21 A면 4 mm²는 강하(약 2.9%)는 3% 안이지만 퓨즈 30 A > 허용 27.8 A라 E3 규칙 미달. 16.7 A 시절에는 통과."""
+    c = pb.arm_trunk_compare()
+    assert not c[4.0]["wire_ok"] and c[4.0]["drop_ok"]
+    assert c[4.0]["drop_pct"] == pytest.approx(2.92, abs=0.01)
+    assert c[6.0]["wire_ok"] and c[6.0]["drop_pct"] == pytest.approx(2.03, abs=0.01)
+    old = pb.arm_trunk_compare(current_a=400.0 / 24.0)
+    assert old[4.0]["wire_ok"] and old[4.0]["drop_pct"] == pytest.approx(2.32, abs=0.01)
 
 
 def test_precharge():
@@ -331,7 +344,7 @@ def test_brake_coil_reduction_restores_e7_margin():
 
 def test_report_runs_without_sim():
     text = pb.report(run_sim=False)
-    assert "2,423" in text and "1080" in text
+    assert "2,539" in text and "1080" in text
 
 
 def test_holdup_banks_charge_inrush_is_limited():
@@ -341,3 +354,42 @@ def test_holdup_banks_charge_inrush_is_limited():
         assert b[rail]["hold_s"] >= 0.1
         assert b[rail]["inrush_a"] <= 5.0
     assert b["24V_A"]["v_rating"] >= 1.25 * pb.ARM_CLAMP_V
+
+
+# --- W3-b (2026-11-13): 24V_A 6 mm² + 팔 본딩선, 본딩 브레이드 ---
+def _harness_module(name: str):
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "hardware" / "harness" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_arm_trunk_with_bond_conductor_fits_and_carries_21a():
+    """6 mm² 24V_A와 1.5 mm² 본딩선을 넣어도 주름관 70 %, 드럼 굽힘, 두 층 감김 여유, 3회로 묶음 보정 허용 전류를 지킨다."""
+    hm = _harness_module("harness_margin")
+    t = hm.trunk_bonding_check()
+    assert t["power_tube"] < t["tube_limit"] and t["signal_tube"] < t["tube_limit"]
+    assert all(r["ok"] for r in t["bends"])
+    assert t["outer_layer_min"] > 0.0
+    rows = {(r["section"], r["circuit"]): r for r in t["ampacity"]}
+    assert all(rows[(s, "24V_A")]["ok"] and rows[(s, "36V_T")]["ok"] for s in ("S1", "S2", "S3"))
+    assert not rows[("S1", "24V_A 4 mm² (이전)")]["ok"]
+    assert t["bond_r_ok"] and t["bond_r_075_ohm"] > 0.08          # 0.75 mm²는 기준 0.1 Ω에 여유가 거의 없다
+    assert t["bond_min_mm2"][30.0] <= hm.BOND_COND.mm2
+    yaml = hm.render_arm_yaml()
+    assert '"6.0 RD", "6.0 BK"' in yaml and "1.5 GNYE" in yaml and "TG_J6" in yaml
+
+
+def test_bonding_braids_meet_resistance_and_fault_size():
+    ch = _harness_module("chassis_harness")
+    plan = ch.bonding_plan()
+    assert sum(b["qty"] for b in plan) == 17
+    assert all(b["mm2"] >= 6.0 and b["r_mohm"] < 10.0 for b in plan)
+    hm = _harness_module("harness_margin")
+    assert hm.bond_min_mm2(125.0) <= ch.BRAID_MM2                # FU0 125 A 대용 I²t

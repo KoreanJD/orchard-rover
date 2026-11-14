@@ -30,16 +30,16 @@
   vehicle_only   60.0 kg CG( -18.0,   1.0)    90/ 102/ 102 |   90/ 102/ 102   wheel_shaft 6.60
   transport      78.0 kg CG(  10.6,  -3.2)   133/ 124/ 124 |  134/ 125/ 125   rocker_bearing 5.44
   transport_j1   78.0 kg CG(  69.2,   0.0)   167/ 108/ 108 |  167/ 108/ 108   rocker_bearing 4.84
-  reach_front    78.0 kg CG( 165.0,   0.8)   221/  81/  81 |  221/  81/  81   wheel_bearing 5.82
-  reach_diag     78.0 kg CG( 132.9,  78.3)   226/ 113/ 113 |  180/  67/  67   wheel_bearing 5.67
+  reach_front    78.0 kg CG( 165.0,   0.8)   221/  81/  81 |  221/  81/  81   wheel 5.17
+  reach_diag     78.0 kg CG( 132.9,  78.3)   226/ 113/ 113 |  180/  67/  67   wheel 5.07
   reach_side     78.0 kg CG(  55.4, 110.4)   191/ 144/ 144 |  127/  80/  80   bogie_bearing 5.51
   reach_rear     78.0 kg CG( -54.2,   0.8)    97/ 143/ 143 |   97/ 143/ 143   bogie_bearing 5.53
 
 [안전율 (전 케이스 최저, 동하중 ×3)]
-  wheel                   : 10.15
+  wheel                   :  5.07
   rocker_bending_inplane  :  7.92
   rocker_bending_outplane :  7.22
-  rocker_bending_outplane_net:  7.85
+  rocker_bending_outplane_net:  6.30
   fork_standoff           :  9.13
   fork_standoff_column    :  6.16
   wheel_seat              : 303.69

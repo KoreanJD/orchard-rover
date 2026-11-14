@@ -41,7 +41,11 @@ def test_vectors_cover_all_link_messages_and_zones() -> None:
     # orchard_sbc.dbc 의 모든 메시지 ID 가 기준 벡터에 있다 (SBC 가 쓰는 프레임 전부)
     ids = {int(r.split(",")[9], 16) for r in rows if not r.startswith(("twist", "cdeg"))}
     assert ids == {m.frame_id for m in load_sbc_database().messages}
-    # SBC 는 드라이버 프레임을 만들지 않는다 (MKS 0x101~0x106, VESC 확장 ID 없음)
+    # SBC 는 드라이버 프레임을 만들지 않는다 (MKS 0x101·0x103~0x106, J2 CANopen, VESC 확장 ID 없음)
     assert all(r.split(",")[10] == "0" for r in rows)
+    from orchard_rover.can_bus import load_database
+
+    driver_ids = {m.frame_id for m in load_database().messages}
+    assert not ids & driver_ids
     masks = [int(r.rsplit(",", 1)[1]) for r in (DATA / "keep_out_vectors.csv").read_text().splitlines()[1:]]
     assert masks.count(1) > 10 and masks.count(2) > 10 and masks.count(0) > 100

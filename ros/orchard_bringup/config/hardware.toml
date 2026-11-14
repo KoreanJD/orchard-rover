@@ -22,6 +22,8 @@ vel_window_cycles = 5     # 관절 속도 = 위치 차분 / 5 주기 (위치 분
 mock_operator = true      # 모의 버스에서만: 조작자 GPIO 를 아무도 안 쓰면 데드맨을 누른 것으로 친다
 
 # 관절: node = 관절 번호 (SBC_OP_ARM / MCU_JOINT 순서, MKS CAN ID − 0x100), ratio = arm_check.JOINT_DRIVES
+# J2 는 MKS 가 아니라 Leadshine DMA882-CAN (CANopen CiA 402, 노드 canopen_node, 위치 단위 10000 /rev 잠정).
+# 드라이버 프레임은 MCU 게이트웨이 몫이라 SBC 는 canopen_node 를 쓰지 않는다 (참고값, tests/test_ros_bringup.py)
 # mock_initial_deg = 모의 버스 시작 자세 (운반 자세 T3)
 [joints.J1]
 node = 1
@@ -33,6 +35,7 @@ mock_initial_deg = 180.0
 
 [joints.J2]
 node = 2
+canopen_node = 0x22
 ratio = 250.0
 sign = 1
 offset_deg = 0.0

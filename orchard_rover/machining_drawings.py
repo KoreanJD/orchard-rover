@@ -79,6 +79,9 @@ FIT_UM: Dict[Tuple[str, float], Tuple[int, int]] = {
     ("H7", 32.0): (25, 0), ("h6", 20.0): (0, -13), ("h6", 12.0): (0, -11), ("H7", 5.0): (12, 0),
     ("H7", 65.0): (30, 0), ("H7", 42.0): (25, 0), ("k5", 50.0): (13, 2),
     ("k5", 12.0): (9, 1), ("H7", 31.5): (25, 0), ("H7", 6.0): (12, 0),
+    # W3-c (2026-11-13): J1 출력축 인로, J5 요크 인로·6001 포켓, 손목 Ø8 D-보어
+    ("H7", 50.0): (25, 0), ("h6", 50.0): (0, -16), ("g6", 46.0): (-9, -25), ("H7", 46.0): (25, 0),
+    ("H7", 28.0): (21, 0), ("H7", 22.0): (21, 0),
 }
 
 
@@ -907,31 +910,47 @@ def rocker_spindle() -> Part:
 
 
 def bogie_shaft() -> Part:
-    """CH-20 보기 축 Ø20 중공 (로커 판·바깥 판 압입, 6004 ×2)."""
+    """CH-20 보기 축 Ø20 중공 (로커 판·바깥 판 압입, 6004 ×2). 2026-11-13 W3-c: 바깥 끝 머리 + 안쪽 끝 STW20 홈."""
     p = SuspensionParams()
     d, bw = p.derived, BOGIE_BEARING["width"]
     L = rbc.bogie_shaft_length(p)
-    y0 = d["y_rocker_in"]
+    y0 = rbc.bogie_shaft_y0(p)
+    zg0, zg1 = p.bogie_ring_land, p.bogie_ring_land + p.bogie_ring_groove_w   # 홈 (zg1 = 로커 판 안쪽 면)
+    ht = p.bogie_shaft_head_t
     z_bo = d["y_fork_in"] - 2.0 - y0                         # 바깥 6004 안쪽 면 (rocker_bogie_cad._side)
     dims = [
-        dia("od", p.bogie_shaft_d, (0, L), "h6", PROVISIONAL,
+        dia("od", p.bogie_shaft_d, (zg1, L - ht), "h6", PROVISIONAL,
             CHOSEN + f" (판 구멍 N7 압입 + 6004 내륜 정지 하중, {RBS} 'N7 / h6 상당' 준용)", True),
         dia("bore", p.bogie_shaft_bore, (0, L), status=PROVISIONAL, basis=f"{RBS} P2 중공", label=f"Ø{p.bogie_shaft_bore:g} 관통"),
-        length("total", 0, L, tol="0 / -0.2", status=PROVISIONAL, critical=True,
-               basis=CHOSEN + f" (바깥 끝 = 전폭 끝 Y {d['y_fork_in'] + p.plate_t:g})", label=f"전장 {L:g}"),
+        dia("head", p.bogie_shaft_head_d, (L - ht, L), status=PROVISIONAL, tol="±0.1",
+            basis=CHOSEN + " (6004 내륜 어깨 da 23.2~27.2 안, 외륜·실드에 닿지 않음)", label=f"머리 Ø{p.bogie_shaft_head_d:g}"),
+        dia("groove", p.bogie_ring_groove_d, (zg0, zg1), None, PROVISIONAL,
+            "JIS B 2804 STW20 홈 지름 (MISUMI 확인 전)", True, label=f"홈 Ø{p.bogie_ring_groove_d:g}", tol="0 / -0.21"),
+        length("total", 0, L, tol="±0.1", status=PROVISIONAL, basis=CHOSEN, label=f"전장 {L:g}"),
+        length("head_t", L - ht, L, tol="0 / -0.05", status=PROVISIONAL, critical=True,
+               basis=CHOSEN + f" (머리 바깥 면 = 전폭 끝 Y {d['y_fork_in'] + p.plate_t:g})", label=f"머리 {ht:g}"),
+        length("clamp", zg1, L - ht, tol="+0.15 / 0", status=PROVISIONAL, critical=True,
+               basis=CHOSEN + " (머리 밑 ↔ 홈 바깥 벽 = 로커 판·스페이서·6004·바깥 판·스페이서 관·6004 적층)",
+               label=f"머리 밑 ↔ 홈 벽 {L - ht - zg1:g}"),
+        length("groove_w", zg0, zg1, tol="+0.14 / 0", status=PROVISIONAL, critical=True,
+               basis="JIS B 2804 STW20 (t 1.2, 홈 폭 1.35, MISUMI 확인 전)", label=f"홈 폭 {p.bogie_ring_groove_w:g}"),
+        length("land", 0, zg0, label=f"살 {zg0:g} (n ≥ 1.5)"),
         gtol("runout", "원주 흔들림 (압입 두 자리 공통 축)", 0.01),
+        gtol("head_perp", "머리 밑면 ↔ 축 직각도", 0.02),
     ]
     notes = [
         f"재질 SCM440 조질 (σy {p.bogie_shaft_yield:g} 가정, {RBS} P2, 잠정).",
-        f"Z 위치 (로커 판 안쪽 면 = Z 0): 로커 판 압입 0~{p.plate_t:g}, 6004 {d['y_bogie_in'] - y0:g}~"
-        f"{d['y_bogie_in'] - y0 + bw:g}, 바깥 판 압입 {d['y_inner_fork_in'] - y0:g}~{d['y_inner_fork_in'] - y0 + p.plate_t:g}, "
-        f"6004 {z_bo:g}~{z_bo + bw:g}.",
-        f"STW20 멈춤링 홈 (6004 바깥 면 Z {z_bo + bw:g}) 은 " + MISSING + f". 축 끝까지 {L - z_bo - bw:g} 라 "
-        "홈 (폭 약 1.15) 바깥 살이 1 mm 미만 — 홈 위치 확인 필요 (열린 문제).",
-        "압입 두 곳은 같은 축 (바깥 판·로커 판 구멍을 함께 가공) 이어야 한다 (rocker-bogie P2 남은 일).",
+        f"Z 위치 (축 안쪽 끝 = Z 0, 로커 판 안쪽 면 = Z {zg1:g}): 로커 판 압입 {zg1:g}~{zg1 + p.plate_t:g}, 6004 "
+        f"{d['y_bogie_in'] - y0:g}~{d['y_bogie_in'] - y0 + bw:g}, 바깥 판 압입 {d['y_inner_fork_in'] - y0:g}~"
+        f"{d['y_inner_fork_in'] - y0 + p.plate_t:g}, 6004 {z_bo:g}~{z_bo + bw:g}, 머리 {L - ht:g}~{L:g}.",
+        "축방향 고정 (2026-11-13 W3-c, 잠정): 축을 바깥에서 끼워 머리가 바깥 6004 내륜 → 스페이서 관 (CH-22) → 바깥 판을 "
+        "누르고, 안쪽 끝 STW20 (CH-33) 이 로커 판 안쪽 면을 받는다. 이전 바깥 끝 STW20 홈은 축 끝까지 살 0.85 라 버림.",
+        "머리 밑 모서리는 R0.3 이하 또는 언더컷 (6004 내륜 모따기 r 0.6 과 닿지 않게). 머리는 소재 Ø28 이상에서 깎는다.",
+        "압입 두 곳은 같은 축 (바깥 판·로커 판 구멍을 함께 가공) 이어야 한다 (rocker-bogie P2 남은 일). "
+        "멈춤링 유격 (홈 폭 - 링 두께 0.15) 을 넘으면 스페이서 관 길이로 맞춘다.",
     ]
     return Part("CH-20", "피벗", "보기 축 Ø20 중공", "SCM440 조질 (잠정)", STEEL_EXPOSED, "선반 + 건드릴 + 연삭",
-                [("보기 축", _orient(rbc.make_bogie_shaft(p), "y"))], dims, notes, "A = 축 (압입 두 자리)",
+                [("보기 축", _orient(rbc.make_bogie_shaft(p), "y"))], dims, notes, "A = 축 (압입 두 자리), B = 머리 밑면",
                 rev=REV23, date=DATE23)
 
 
@@ -1094,7 +1113,13 @@ def j1_turret() -> Part:
             z=(hub, hub + tt), axis="x"),
         dia("hub", b.bearing[0], (0, hub), "h6", PROVISIONAL, CHOSEN + " (크로스롤러 내륜 ID 80, 품번 미선정)", True,
             cad=b.bearing[0] - 0.02, label=f"허브 Ø{b.bearing[0]:g} h6"),
-        dia("center", 14.1, (0, hub + tt), label="Ø14.1 관통"),
+        dia("center", 14.1, (b.out_register_h, hub + tt), label="Ø14.1 관통"),
+        dia("register", b.out_shaft_d, (0, b.out_register_h), "H7", PROVISIONAL,
+            CHOSEN + " (J1 출력축 AM-24 위끝 Ø50 h6 인로, 크로스롤러 쪽 한 곳)", True, cad=b.out_shaft_d + 0.02,
+            label=f"인로 Ø{b.out_shaft_d:g} H7 (허브 하면)"),
+        length("register_h", 0, b.out_register_h, tol="+0.05 / 0", status=PROVISIONAL, critical=True,
+               basis=CHOSEN + " (출력축 윗면이 바닥에 닿음, 크로스롤러·61812 축방향 사슬)",
+               label=f"인로 깊이 {b.out_register_h:g}"),
         dia("lab_od", 2 * r1, (hub - ring_h, hub), status=PROVISIONAL, basis=f"{SD} 4.2 래버린스 (반경 간극 1.5)",
             label=f"링 Ø{2 * r1:g}", tol="±0.1"),
         dia("lab_id", 2 * r0, (hub - ring_h, hub), status=PROVISIONAL, basis=f"{SD} 4.2 래버린스",
@@ -1106,7 +1131,7 @@ def j1_turret() -> Part:
         length("pocket", hub, hub + b.turret_pocket_depth, label=f"포켓 깊이 {b.turret_pocket_depth:g} (아래면에서)"),
         pattern("m6", b.turret_bolt_n, 6.6, b.turret_bolt_pcd,
                 f"{b.turret_bolt_n}× Ø6.6 관통 + 자리파기 Ø11 깊이 4 (M6 저두, J1 출력축), PCD {b.turret_bolt_pcd:g}, "
-                "위상 30°", phase=30.0, depth=hub + tt - 4.0),
+                "위상 30°", phase=30.0, depth=hub + tt - 4.0 - b.out_register_h),
         pattern("m6_cb", b.turret_bolt_n, 11.0, b.turret_bolt_pcd, "자리파기 Ø11 깊이 4 (윗면)", phase=30.0, depth=4.0),
         pattern("brg", 8, 4.4, 2 * bp, f"8× Ø4.4 관통, PCD {2 * bp:g}, 위상 22.5° (크로스롤러 내륜 체결, 나사 규격 "
                 "미정)", phase=22.5, depth=tt, status=PROVISIONAL, basis="크로스롤러 품번 미선정"),
@@ -1120,6 +1145,8 @@ def j1_turret() -> Part:
         f"래버린스 링 r {r0:g}~{r1:g} 은 베이스판 홈 (AM-17) 에 {b.lab_ring_engage:g} 들어간다 ({SD} 4.2, 13절 5번).",
         f"경량화 포켓 (R12): 모서리 r {b.turret_pocket_r:g} 밖, 아래면에서 깊이 {b.turret_pocket_depth:g}, -Y 쪽 관통. "
         "형상은 STEP 을 따른다.",
+        f"허브 하면 인로 Ø{b.out_shaft_d:g} H7 깊이 {b.out_register_h:g} (2026-11-13 W3-c): J1 출력축 (AM-24) 위끝이 "
+        "들어가 동심을 잡는다. M6 은 인로 바닥에서 출력축 탭으로.",
         "J2 브라켓 바닥 플랜지 M6 ×4 (X ±60, Y 20·40) 와 가스 스프링 클레비스 체결 탭은 " + MISSING + ".",
         "크로스롤러 내륜 체결 구멍 Ø4.4 는 품번 확정 뒤 나사 규격을 다시 정한다 (가공 보류).",
     ]
@@ -1132,14 +1159,19 @@ def j1_output_shaft() -> Part:
     """AM-24 J1 출력축 관 (출력 플랜지 캡 ↔ 터릿 허브)."""
     b, p, p1 = bj.BaseJointParams(), SuspensionParams(), sj.j1_params()
     z = bj.j1_drive_z(b, p, p1)
-    L = z["hub_bottom"] - z["cap_top"]
+    L0 = z["hub_bottom"] - z["cap_top"]
+    reg = b.out_register_h
+    L = L0 + reg
     t = b.out_flange_t
     dims = [
         dia("flange", b.out_flange_d, (0, t)),
-        dia("tube", b.out_shaft_d, (t, L)),
+        dia("tube", b.out_shaft_d, (t, L), "h6", PROVISIONAL,
+            CHOSEN + f" (인로: 위끝 {reg:g} 이 터릿 허브 자리파기 Ø{b.out_shaft_d:g} H7 에 들어감, 그 구간에만 적용)", True,
+            label=f"Ø{b.out_shaft_d:g} h6 (위끝 {reg:g} 인로)"),
         dia("bore", b.out_shaft_bore, (0, L)),
         length("total", 0, L, tol="±0.05", status=PROVISIONAL, critical=True,
-               basis=CHOSEN + " (캡 상면 ↔ 터릿 허브 하면, 크로스롤러·61812 축방향 사슬)", label=f"전장 {L:g}"),
+               basis=CHOSEN + f" (캡 상면 ↔ 터릿 인로 바닥 = 허브 하면 + {reg:g}, 크로스롤러·61812 축방향 사슬)",
+               label=f"전장 {L:g}"),
         length("flange_t", 0, t),
         pattern("m6", p1.flange_bolt_n, 6.6, p1.flange_bolt_pcd,
                 f"{p1.flange_bolt_n}× Ø6.6 관통 + 자리파기 Ø11 깊이 4 (M6 저두, 출력 플랜지 AM-j1-07), PCD "
@@ -1154,11 +1186,13 @@ def j1_output_shaft() -> Part:
     notes = [
         f"재질 {AL6061} 선반. 길이 {L:g} = 출력 플랜지 캡 상면 ~ 터릿 허브 하면 (base_joint.j1_drive_z).",
         "출력축은 61812 (감속기) 와 크로스롤러 (터릿) 를 강체로 잇는다. 동심 오차가 두 베어링에 하중을 만든다 "
-        "(reducer-design 11절, 잠정). 인로가 없어 볼트로 동심을 맞춘다 — 조립 때 다이얼 게이지 확인.",
+        f"(reducer-design 11절, 잠정). 인로는 위끝 한 곳 (Ø{b.out_shaft_d:g} h6 × {reg:g}, 터릿 AM-19 허브 H7, "
+        "2026-11-13 W3-c): 크로스롤러에 동심. 아래 플랜지는 Ø6.6 구멍 여유로 감속기 쪽 동심 오차를 흡수하고 조립 때 "
+        "다이얼 게이지로 확인한다 (양 끝 인로는 두 하우징 위치 오차를 베어링 하중으로 바꾼다).",
         f"M6 조임 토크는 출력 플랜지 쪽 {TORQUE['J1']:g} N·m 이하 (reducer-design 8절 J3 값 준용, 잠정).",
     ]
     return Part("AM-24", "J1", "J1 출력축 관", AL6061, AL_ANODIZE + " (나사부 마스킹)", "CNC 선반",
-                [("출력축", _orient(bj.make_j1_output_shaft(b, p1, L)))], dims, notes,
+                [("출력축", _orient(bj.make_j1_output_shaft(b, p1, L0)))], dims, notes,
                 "A = 플랜지 아랫면 (캡 체결면), B = 관 축", plan_from=1.0, rev=REV23, date=DATE23)
 
 
@@ -1201,8 +1235,10 @@ def j4_housing() -> Part:
         if c[0] < w.j4_housing_d - 1 and abs(c[1]) + abs(c[2]) < 1e-3:
             by_d.setdefault(c[0], []).extend(c[3:])
     bores = sorted(((k, min(v), max(v)) for k, v in by_d.items()), key=lambda b: b[1])
-    assert len(bores) == 4, bores                            # 모터 여유 | 감속기 인로 | 축 여유 | 6810 시트
-    (dm, _, _), (dg, g0, g1), (dc, _, _), (ds, s0, s1) = bores
+    assert len(bores) == 5, bores                            # 모터 여유 | 감속기 인로 | 받침 벽 | 축 여유 | 6810 시트
+    (dm, _, _), (dg, g0, g1), (dw, w0, w1), (dc, _, _), (ds, s0, s1) = bores
+    gp, gd, _, _ = wj.GEAR_SCREW
+    fb, fd = wj.J4_FLANGE_BOLT
     flange_t = _plane_zs(h)[1]                               # 플랜지 앞면 (Z 0 다음 평면)
     sq = h.BoundingBox().xlen
     dims = [
@@ -1216,13 +1252,27 @@ def j4_housing() -> Part:
         length("total", 0, L), length("flange_t", 0, flange_t),
         length("seat_floor", 0, s0, tol="±0.02", status=PROVISIONAL, critical=True,
                basis=CHOSEN + " (6810 축방향 위치 = 어깨)", label=f"시트 어깨 {s0:g}"),
+        dia("wall_bore", dw, (w0, w1), status=PROVISIONAL, basis=CHOSEN + " (감속기 출력 보스·축 여유, 품번 미선정)",
+            label=f"받침 벽 구멍 Ø{dw:g}"),
+        length("gear_face", 0, w0, tol="±0.05", status=PROVISIONAL, critical=True,
+               basis=CHOSEN + " (감속기 출력면 자리 = 감속기 축방향 위치, 2026-11-13 W3-c)", label=f"감속기 자리 {w0:g}"),
+        length("wall", w0, w1, label=f"받침 벽 {w1 - w0:g}"),
+        pattern("gear_m4", 4, gd, gp, f"4× Ø{gd:g} 관통 (M4, 감속기 출력면 탭에), PCD {gp:g}, 위상 45°", phase=45.0,
+                depth=w1 - w0, status=PROVISIONAL, basis="유성 감속기 Ø42 품번 미선정 — 출력면 체결 PCD 확인 후 확정",
+                critical=True, tol="±0.1"),
+        pattern("flange_m6", 4, fd, 2 * math.hypot(fb, fb),
+                f"4× Ø{fd:g} 관통 (M6, 연결 브라켓 AM-09 탭에), 플랜지 모서리 (±{fb:g}, ±{fb:g})", phase=45.0,
+                depth=flange_t, status=PROVISIONAL, basis=CHOSEN + " (볼트 머리가 몸통 Ø76 밖)", critical=True,
+                tol="±0.1"),
         gtol("seat_coax", "시트 ↔ 인로 동축도 Ø", 0.02),
         gtol("flange_perp", "플랜지 면 ↔ 시트 축 직각도", 0.02),
     ]
     notes = [
         f"재질 {AL6061}. 6810-2RZ (50×65×7) + 래버린스 스커트 (전완 관 AM-11) ({SD} 4.3·13절 13번).",
-        "플랜지 M6 ×4 (전완 연결 브라켓 AM-09), 감속기 체결 나사, 6810 외륜 멈춤 (멈춤링 홈 또는 누름판) 은 " + MISSING +
-        " — 확정 전 가공하지 않는다 (견적은 이 형상으로).",
+        f"2026-11-13 (W3-c): 감속기 받침 벽 {w1 - w0:g} (Ø{dw:g}) 에 감속기 출력면을 M4 ×4 (PCD {gp:g}) 로 붙인다 (앞에서 "
+        f"볼트, 머리는 허브 목 Ø{wj.J4_HUB_NECK[0]:g} 바깥). 플랜지 M6 ×4 는 모서리 (±{fb:g}) — 연결 브라켓 AM-09 "
+        "(-Y 귀 2 곳 추가) 탭에 체결.",
+        "6810 외륜 멈춤 (멈춤링 홈 또는 누름판) 은 " + MISSING + " — 확정 전 가공하지 않는다 (견적은 이 형상으로).",
         "보어 단 지름은 wrist_joint.build_wrist 지역 상수를 CAD 형상에서 잰 값이다.",
     ]
     return Part("AM-10", "J4", "J4 하우징", AL6061, AL_ANODIZE + " (시트·인로 마스킹)", "CNC 선반 + 머시닝",
@@ -1233,22 +1283,32 @@ def j4_housing() -> Part:
 def forearm_tube() -> Part:
     """AM-11 전완 관·허브 (회전): 롤 허브 + 관 Ø50 + 래버린스 스커트, 한 몸."""
     w, s = _wrist()
-    x_brg = s["j4_bearing"][0].val().BoundingBox().xmin       # 6810 내륜 자리 시작 = 부품 Z 0
-    t = _orient(s["forearm_tube"][0], "x", origin=(x_brg, 0, 0))
+    nd, nl = wj.J4_HUB_NECK
+    x_brg = s["j4_bearing"][0].val().BoundingBox().xmin       # 6810 내륜 자리 시작
+    x0 = x_brg - nl                                          # 허브 목 뒤끝 = 부품 Z 0
+    t = _orient(s["forearm_tube"][0], "x", origin=(x0, 0, 0))
     L = t.BoundingBox().zlen
     x_face = w.x_j3 + w.j4_offset + w.j4_housing_len
-    z_lip0 = x_face - wj.J4_SKIRT_OVERLAP - x_brg
-    z_disc = x_face + wj.J4_SKIRT_AXIAL_GAP - x_brg
+    z_lip0 = x_face - wj.J4_SKIRT_OVERLAP - x0
+    z_disc = x_face + wj.J4_SKIRT_AXIAL_GAP - x0
     r_lip = w.j4_housing_d / 2 + wj.J4_SKIRT_GAP
     d_in = w.tube_d - 2 * w.tube_t
-    small = [c for c in _cyl_faces(t) if c[0] < 20]          # 감속기 출력축 보어
+    small = [c for c in _cyl_faces(t) if c[0] < 10]          # 감속기 출력축 D-보어
     db, b0, b1 = small[0][0], min(c[3] for c in small), max(c[4] for c in small)
     z_in0 = _span(t, d_in)[0]
     dims = [
-        dia("seat", w.tube_d, (0, L), "k5", PROVISIONAL, CHOSEN + " (6810 내륜 회전 하중, 자리 0~7 에만 적용)", True,
-            label=f"Ø{w.tube_d:g} k5 (6810 자리)"),
-        dia("bore", d_in, (z_in0, L), label=f"관 안 Ø{d_in:g} (두께 {w.tube_t:g})"),
-        dia("hub_bore", db, (b0, b1), "H7", PROVISIONAL, CHOSEN + " (J4 감속기 출력축 Ø8, 체결 방식 미정)", True),
+        dia("seat", w.tube_d, (nl, L), "k5", PROVISIONAL, CHOSEN + f" (6810 내륜 회전 하중, 자리 {nl:g}~{nl + 7:g} 에만 적용)",
+            True, label=f"Ø{w.tube_d:g} k5 (6810 자리)"),
+        dia("bore", d_in, (z_in0, L), "H7", PROVISIONAL,
+            CHOSEN + f" (요크 AM-13 인로 Ø{d_in:g} g6, 앞끝 {wj.YOKE_SPIGOT[2]:g} 에만 적용)", True,
+            label=f"관 안 Ø{d_in:g} (두께 {w.tube_t:g}, 앞끝 H7)"),
+        dia("neck", nd, (0, nl), label=f"목 Ø{nd:g}"),
+        length("neck_l", 0, nl, label=f"목 {nl:g}"),
+        dia("hub_bore", db, (b0, b1), "H7", PROVISIONAL,
+            CHOSEN + " (J4 감속기 출력축 Ø8 D-컷 + Loctite 648, 2026-11-13 W3-c)", True,
+            label=f"Ø{db:g} H7 D-보어 깊이 {b1 - b0:g}"),
+        plane("hub_flat", "x", -wj.WRIST_FLAT, f"D-컷 평면 (축에서 {wj.WRIST_FLAT:g}, 맞변 {4 + wj.WRIST_FLAT:g})",
+              "+0.03 / 0", PROVISIONAL, CHOSEN + " (J1~J3 모터축 D-컷과 같은 형식)", True),
         dia("lip_id", 2 * r_lip, (z_lip0, z_disc), status=PROVISIONAL, tol="+0.1 / 0",
             basis=f"{SD} 4.3 래버린스 (반경 간극 {wj.J4_SKIRT_GAP:g})", label=f"스커트 안 Ø{2 * r_lip:g}"),
         dia("skirt_od", 2 * (r_lip + wj.J4_SKIRT_T), (z_lip0, z_disc + wj.J4_SKIRT_T)),
@@ -1262,8 +1322,11 @@ def forearm_tube() -> Part:
         f"재질 {AL6061}. 관 두께 {w.tube_t:g} (전완 관, D12 처짐 예산 대상).",
         f"씰 궤도 (Ø{w.tube_d:g}, 스커트 안쪽 띠) 는 경질 아노다이징 50 µm (BOM AM-11, {SD} 4.3, 잠정). 나머지 황산 "
         "아노다이징.",
-        "k5 는 6810 자리 (Z 0~7) 에만 적용, 나머지 Ø50 은 일반 공차.",
-        "J4 감속기 출력축 (Ø8) 체결 (키·D-컷·클램프) 과 J5 요크 (AM-13) 쪽 끝 체결은 " + MISSING + " (가공 보류).",
+        f"k5 는 6810 자리 (Z {nl:g}~{nl + 7:g}) 에만, 관 안 H7 은 앞끝 {wj.YOKE_SPIGOT[2]:g} 에만 적용, 나머지는 일반 공차.",
+        f"J4 감속기 출력축: Ø8 D-컷 보어 (평면 +Z 쪽, 와이어 또는 브로치) + Loctite 648. 허브는 6810 안이라 세트 스크루를 "
+        f"두지 않는다 (축방향은 6810). 감속기 축 물림 {wj.J4_HUB_NECK[1] + 4:g} 은 CAD 더미 축 15 기준 — 품번 확정 후 확인 (잠정).",
+        f"앞끝에서 {wj.YOKE_SCREW_X:g}: 4× Ø{wj.YOKE_SCREW_CLEAR:g} 반경 관통 (±Y·±Z) → 요크 인로 M4 탭. M4 저두 "
+        "(ISO 7380) + Loctite 243, 인로 면 Loctite 638. +Z 볼트는 J4 회전 케이블 클램프 (P-클립) 를 겸한다 (2026-11-13 W3-c, 잠정).",
     ]
     return Part("AM-11", "J4", "전완 관·허브", AL6061, "경질 아노다이징 (씰 궤도) + 황산 아노다이징 (잠정)",
                 "CNC 선반", [("전완 관", t)], dims, notes, "A = 6810 자리 축", plan_from=-1.0, rev=REV23, date=DATE23)
@@ -1275,7 +1338,8 @@ def wrist_block() -> Part:
     xc5 = wj.wrist_axes(w)["J5_pitch_x"]
     blk = _orient(s["wrist_block"][0], "y", origin=(xc5, 0, 0))
     bx, by, bz = w.wrist_block
-    stubs = [c for c in _cyl_faces(blk) if c[0] < 20 and abs(c[1]) + abs(c[2]) < 1e-3]
+    stubs = [c for c in _cyl_faces(blk) if 10 < c[0] < 20 and abs(c[1]) + abs(c[2]) < 1e-3]
+    sb = [c for c in _cyl_faces(blk) if abs(c[0] - wj.WRIST_SHAFT_D) < 1e-3 and abs(c[1]) + abs(c[2]) < 1e-3]
     n0, p1 = min(c[3] for c in stubs), max(c[4] for c in stubs)
     ds, n1 = next((c[0], c[4]) for c in stubs if c[3] < n0 + 1e-3)          # -Y 축 (6001)
     dp, p0 = next((c[0], c[3]) for c in stubs if c[4] > p1 - 1e-3)          # +Y 축 (감속기 쪽)
@@ -1287,8 +1351,13 @@ def wrist_block() -> Part:
             center=(round(blk.BoundingBox().center.x, 4), 0.0), axis="x"),
         dia("stub_n", ds, (n0, n1), "k5", PROVISIONAL, CHOSEN + " (6001 내륜 회전 하중, 요크 -Y 포켓)", True,
             label=f"-Y 축 Ø{ds:g} k5"),
-        dia("stub_p", dp, (p0, p1), status=PROVISIONAL, basis="CAD 표현 (J5 감속기 출력면까지, 연결 방식 미정)",
+        dia("stub_p", dp, (p0, p1), status=PROVISIONAL, basis="CAD 표현 (J5 감속기 출력면까지)",
             label=f"+Y 축 Ø{dp:g}"),
+        dia("stub_bore", wj.WRIST_SHAFT_D, (min(c[3] for c in sb), max(c[4] for c in sb)), "H7", PROVISIONAL,
+            CHOSEN + " (J5 감속기 출력축 Ø8 D-컷 + Loctite 648, 2026-11-13 W3-c)", True,
+            label=f"+Y 축 Ø{wj.WRIST_SHAFT_D:g} H7 D-보어 깊이 {wj.J5_STUB_BORE:g}"),
+        plane("stub_flat", "y1", -wj.WRIST_FLAT, f"D-컷 평면 (축에서 {wj.WRIST_FLAT:g})", "+0.03 / 0", PROVISIONAL,
+              CHOSEN + " (J1~J3 모터축 D-컷과 같은 형식)", True),
         length("total", 0, p1), length("block", z_b0, z_b0 + by, label=f"블록 {by:g}"),
         plane("front", "x", front, f"앞면 (J5 축에서 {front:g})"),
         plane("floor", "x", floor, f"포켓 바닥 (앞벽 {front - floor:g})", "±0.05", PROVISIONAL,
@@ -1299,12 +1368,80 @@ def wrist_block() -> Part:
     notes = [
         f"재질 {AL6061}. 도면 Z = J5 축 (원래 +Y), X = J6 축 방향 (앞면 X {front:g}).",
         f"J6 모터 포켓 (NEMA17 + 여유) 은 뒤가 열려 있다. 포켓 형상은 STEP 을 따른다.",
-        "앞벽 J6 모터 체결 (NEMA17 31 □ M3 ×4, 보스 Ø22), 카메라 자리, +Y 축과 J5 감속기 출력축 (Ø12) 의 체결은 " +
-        MISSING + " (가공 보류).",
+        f"앞벽 (두께 {front - floor:g}): NEMA17 보스 인로 Ø{wj.J6_PILOT_D:g} H7 ({fit_tol('H7', wj.J6_PILOT_D)}) 관통 + "
+        "31 □ (±15.5) 4× Ø3.4 관통 — J6 감속기 입력 플랜지 → 앞벽 → 모터 M3 탭 (2026-11-13 W3-c, 감속기 품번 미선정 잠정).",
+        "+Y 축 D-보어에 J5 감속기 출력축 (Ø8 D-컷, 물림 12) + Loctite 648. 축은 요크 치크 구멍 안이라 세트 스크루를 "
+        "두지 않는다 (축방향은 블록이 치크 사이에 갇힘). 카메라 자리는 " + MISSING + ".",
         "축 지름·앞벽 두께는 wrist_joint.build_wrist 지역 상수를 CAD 형상에서 잰 값이다.",
     ]
     return Part("AM-15", "J5", "손목 블록", AL6061, AL_ANODIZE + " (축 끼움부 마스킹)", "CNC 머시닝",
                 [("손목 블록", blk)], dims, notes, "A = J5 축 (양쪽 축), B = 앞면", plan_from=1.0,
+                rev=REV23, date=DATE23)
+
+
+def j5_yoke() -> Part:
+    """AM-13 J5 요크 (J4 회전부): 뒷판 + 치크 2 장 + 전완 관 인로, 한 몸. 도면 Z = J5 축 (원래 +Y), X = 원래 X - J5 축."""
+    w, s = _wrist()
+    xc5 = wj.wrist_axes(w)["J5_pitch_x"]
+    y = _orient(s["j5_yoke"][0], "y", origin=(xc5, 0, 0))
+    by = w.wrist_block[1]
+    arm_w = 12.0
+    zc = by / 2 + 2 + arm_w                                  # 원래 Y → 도면 Z 이동량 (-Y 바깥 면 = Z 0)
+    z_in_n, z_in_p = zc - by / 2 - 2, zc + by / 2 + 2       # 치크 안쪽 면
+    zt = 2 * zc
+    x_back = -(w.j5_yoke_len - 10)                           # 뒷판 뒷면 (관 끝) = J5 축 - (요크 길이 - 10)
+    x_front = x_back + wj.YOKE_PLATE_T
+    so, si, sl = wj.YOKE_SPIGOT
+    gp, gd, gcb, gch = wj.GEAR_SCREW
+    x0w, x1w, hzw = wj.J5_CHEEK_WINDOW
+    pk = _span(y, 28.0)
+    xl = y.BoundingBox().xlen
+    dims = [
+        Dim("len_x", "bbox", round(xl, 4), f"{xl:g} (X, 인로 끝 ~ 치크 앞끝)", "", CONFIRMED, CAD, False, z=(0.0, zt),
+            axis="x"),
+        dia("pocket", 28.0, pk, "H7", PROVISIONAL, CHOSEN + " (6001-2RS 외륜, AM-14)", True,
+            label="6001 포켓 Ø28 H7 (막힘)"),
+        dia("gear_hole", 14.0, _span(y, 14.0), status=PROVISIONAL, basis="CAD (J5 감속기 출력축·보스 여유, 품번 미선정)",
+            label="Ø14 관통 (감속기 출력)"),
+        pattern("gear_m4", 4, gd, gp, f"4× Ø{gd:g} 관통 (M4, J5 감속기 출력면 탭에), PCD {gp:g}, 위상 45°", phase=45.0,
+                depth=arm_w - gch, status=PROVISIONAL, basis="유성 감속기 Ø42 품번 미선정 — 출력면 체결 PCD 확인 후 확정",
+                critical=True, tol="±0.1"),
+        pattern("gear_m4_cb", 4, gcb, gp, f"자리파기 Ø{gcb:g} 깊이 {gch:g} (안쪽 면, 머리가 블록 쪽 간극 2 안으로 안 나옴)",
+                phase=45.0, depth=gch),
+        length("total", 0, zt, label=f"폭 {zt:g}"),
+        length("cheek_n", 0, z_in_n, label=f"치크 {arm_w:g}"),
+        length("gap", z_in_n, z_in_p, tol="+0.1 / 0", status=PROVISIONAL, critical=True,
+               basis=CHOSEN + f" (손목 블록 {by:g} + 양쪽 간극 2)", label=f"치크 사이 {z_in_p - z_in_n:g}"),
+        length("pocket_wall", 0, pk[0], tol="±0.1", status=PROVISIONAL, critical=True,
+               basis=f"{SD} 4.4·13절 7번 (막힘 포켓, 바깥 막힘 {wj.J5_POCKET_WALL:g})", label=f"막힘 {pk[0]:g}"),
+        plane("spigot_end", "x", round(x_back - sl, 4), f"인로 끝 (J5 축에서 {sl - x_back:g})"),
+        plane("plate_back", "x", round(x_back, 4), f"뒷판 뒷면 = 관 끝 맞닿음 (J5 축에서 {-x_back:g})", "±0.05",
+              PROVISIONAL, CHOSEN + " (J5 축 위치 = 전완 길이)", True),
+        plane("plate_front", "x", round(x_front, 4),
+              f"뒷판 앞면 (J5 축에서 {-x_front:g}, J5 회전부 r 67.8 과 12)"),
+        plane("win_x0", "x", x0w, f"창 시작 (J5 축에서 {-x0w:g})"),
+        plane("win_x1", "x", x1w, f"창 끝 (J5 축에서 {-x1w:g})"),
+        plane("win_z", "y", hzw, f"창 높이 ±{hzw:g} (위아래 띠 {30 - hzw:g})"),
+        Dim("spigot", "gtol", so, f"인로 Ø{so:g} g6 × {sl:g} (전완 관 AM-11 안 Ø{so:g} H7), 안 Ø{si:g} 관통",
+            fit_tol("g6", so), PROVISIONAL, CHOSEN + " (CAD 는 Ø45.98 로 그림)", True),
+        gtol("pocket_coax", "6001 포켓 ↔ 감속기 구멍 동축도 Ø (J5 축)", 0.02),
+        gtol("axis_perp", "J5 축 ↔ 뒷판 뒷면 평행도 (J4 축에 수직)", 0.02),
+        gtol("spigot_perp", "인로 축 ↔ 뒷판 뒷면 직각도", 0.02),
+    ]
+    notes = [
+        f"재질 {AL6061}. 한 덩어리 머시닝 (2026-11-13 W3-c): 이전 CAD 는 허브 원판 Ø50 과 치크 2 장이 떨어진 세 조각이었다. "
+        f"뒷판 {2 * zc:g} × {2 * wj.YOKE_PLATE_HZ:g} × {wj.YOKE_PLATE_T:g} (모서리 R6) 이 치크를 잇고, 가운데 Ø{si:g} 관통.",
+        "도면 Z = J5 축 (-Y 치크 바깥 면 Z 0), X = J5 축에서 앞 (+), 원래 Z → 도면 -Y. 단면 A–A 는 원래 Z = 0 면.",
+        f"인로 Ø{so:g} g6 × {sl:g}: 끝에서 {wj.YOKE_SCREW_X:g} 위치에 4× M4 반경 탭 (하지 Ø{wj.YOKE_SCREW_TAP:g}, ±Y·±Z) — "
+        "전완 관 (AM-11) Ø4.5 관통으로 체결. 인로 면 Loctite 638.",
+        f"치크 창 (경량화, 2026-11-08, 시작 -60 → {x0w:g} 로 늘림): X {x0w:g}~{x1w:g}, Z ±{hzw:g}, 모서리 R6. "
+        "6001 포켓 바깥 막힘 1.0 (밖에서 베어링이 보이지 않음).",
+        "+Y 치크 안쪽 면 자리파기에 M4 저두 볼트 머리가 들어간다 (손목 블록과 간극 2). 감속기 Ø42 의 출력 보스 인로는 "
+        "품번 확정 후 Ø14 구멍을 H7 인로로 바꿀 수 있다 (잠정).",
+        "J5 ±110° 회전 간섭 (손목 블록·J6 적층·J6 커버): 최소 간극 치크 축 구멍 1.0, 치크 안쪽 면 2, 뒷판 12 이상.",
+    ]
+    return Part("AM-13", "J5", "J5 요크", AL6061, AL_ANODIZE + " (포켓·인로·나사부 마스킹)", "CNC 머시닝 (5면)",
+                [("J5 요크", y)], dims, notes, "A = J5 축 (6001 포켓), B = 뒷판 뒷면", plan_from=1.0,
                 rev=REV23, date=DATE23)
 
 
@@ -1319,7 +1456,12 @@ def iso_flange() -> Part:
     iso = ISO9409
     pin = next(c for c in _cyl_faces(fl) if abs(c[0] - iso["pin_d"]) < 1e-3)
     pin_ang = math.degrees(math.atan2(pin[2], pin[1]))
+    rb = t - iso["recess_h"]
     dims = [
+        dia("hub_bore", wj.WRIST_SHAFT_D, (0, rb), "H7", PROVISIONAL,
+            CHOSEN + " (J6 감속기 출력축 Ø8 D-컷, 물림 5, 2026-11-13 W3-c)", True, label=f"Ø{wj.WRIST_SHAFT_D:g} H7 D-보어 관통"),
+        plane("hub_flat", "x", wj.WRIST_FLAT, f"D-컷 평면 (축에서 {wj.WRIST_FLAT:g}, 세트 스크루 쪽)", "+0.03 / 0",
+              PROVISIONAL, CHOSEN + " (J1~J3 모터축 D-컷과 같은 형식)", True),
         dia("od", w.flange_d, (0, t)),
         dia("recess", iso["recess_d"], (t - iso["recess_h"], t), "H7", CONFIRMED, "ISO 9409-1-50 센터링 Ø31.5 H7", True),
         length("t", 0, t, tol="±0.05"),
@@ -1334,7 +1476,8 @@ def iso_flange() -> Part:
     ]
     notes = [
         f"재질 {AL6061}. ISO 9409-1-50-4-M6 (Ø{w.flange_d:g} × {t:g}). 툴 체인저 (TL-02) 가 이 면에 붙는다.",
-        "J6 감속기 출력축 (Ø8) 과 플랜지의 체결 (허브 보어·키·클램프) 은 " + MISSING + " (가공 보류).",
+        f"J6 감속기 출력축: Ø8 D-컷 보어 (뒷면 ~ 인로 바닥) + Loctite 648, 뒷면에서 {wj.J6_SET_SCREW_X:g} 위치에 M4 세트 "
+        "스크루 탭 (하지 Ø3.3, 외경에서 D-컷 평면까지, 위치 핀 반대쪽 -Z). 토크 용량은 감속기 품번 확정 후 확인 (잠정).",
         "M6 탭은 아노다이징 뒤 재탭 또는 마스킹.",
     ]
     return Part("AM-16", "J6", "ISO 플랜지 (ISO 9409-1-50-4-M6)", AL6061, AL_ANODIZE, "CNC 선반 + 머시닝",
@@ -1359,8 +1502,8 @@ def all_parts() -> List[Part]:
     j1 = [f("J1") for f in REDUCER_PARTS]
     for prt in j1:
         prt.rev, prt.date = REV23, DATE23
-    parts += j1 + [j1_turret(), j1_output_shaft(), j1_standoffs(), j4_housing(), forearm_tube(), wrist_block(),
-                   iso_flange()]
+    parts += j1 + [j1_turret(), j1_output_shaft(), j1_standoffs(), j4_housing(), forearm_tube(), j5_yoke(),
+                   wrist_block(), iso_flange()]
     return parts
 
 
@@ -1372,7 +1515,6 @@ PLATE_DXF = {"AM-04": "upper_plate_J2.dxf", "AM-05": "upper_plate_J3.dxf", "AM-0
              "CH-10": "front_fork.dxf", "CH-24": "diff_bar.dxf", "CH-36": "rocker_box_plate.dxf"}
 NOT_DRAWN = {
     "AM-06": "가스 스프링 상완 앵커 — CAD 가 스페이서 + 핀 외형뿐 (나사 미정). 감속기 세트 밖",
-    "AM-13": "J5 요크 — CAD 가 세 조각 (허브 원판 Ø50 과 치크 2 장이 이어지지 않음, 뒷판 미모델). CAD 수정 뒤 도면",
     "AM-21": "가스 스프링 베이스 클레비스 — CAD 에 터릿 체결 구멍 없음, 핀 일체 표현. 앵커 설계 (AM-06) 와 같이 확정",
     "AM-26": "팔 모터 커버 — ASA 3D 프린트·사출 (가공품 아님)",
     "AM-32": "J4·J6 뒤판, J5 베어링 캡, J1 래버린스 링 — 형상 CAD 없음 (래버린스 링은 터릿 AM-19 일체로 반영)",

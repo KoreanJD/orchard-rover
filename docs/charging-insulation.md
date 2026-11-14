@@ -135,20 +135,20 @@
 
 BUS 영역 ADS1115(PSB U16)의 빈 채널로 **대칭 분압 감시**를 할 수 있다: BUS+ ─ 4.7 MΩ ─ 차체 ─ 4.7 MΩ ─ BUS−, 차체 전압을 BUS− 기준으로 잰다. 정상은 버스 전압의 절반, BUS+ 쪽 지락이면 올라가고 BUS− 쪽이면 내려간다. 감시 자체가 BUS ↔ 차체를 2.35 MΩ로 만드므로 측정 때 빼는 링크(J_ISO)를 둔다. 1차에는 넣지 않고 정기 측정(L2)으로 대신한다.
 
-## 5. 회로도·하네스·BOM 변경 제안 (KiCad 파일은 고치지 않음)
+## 5. 회로도·하네스·BOM 변경
 
-**MCB (`hardware/kicad/tools/boards/mcu_can.py`)**
+**MCB (`hardware/kicad/tools/boards/mcu_can.py`) — 2026-11-13 반영** (보드 재생성, ERC·DRC는 [보드 설계](board-design.md) 0절)
 
-1. 비상정지 사슬에 덮개 스위치 마디를 넣는다: 새 커넥터 `J_CHG` (Phoenix MC 1,5/6, 채널 1 입·출, 채널 2 입·출, CHG_DET, GND). 사슬 순서 S11 → 버튼 좌 → 버튼 우 → **덮개** → 수신기 → KW → S12, 채널 2 같음.
-2. 새 외부선 4개에 SMAJ33CA (기존 사슬 외부선과 같은 보호), 마디 읽기 100k/15k + BAT54S 2개 (채널마다 1개).
-3. `CHG_DET` 입력: 보조 NC 접점 → GND. MCU 쪽 10 kΩ 풀업(3.3 V) + 100 Ω 직렬 + BAT54S. 열림·단선 = 충전 중 (펌웨어 `nucleo_g474re.overlay`의 `charger-gpios` PB7 풀업, "open = connected"와 같은 극성). 핀은 PB7 제안, CubeMX로 대체 기능 충돌 확인 (mcu-board 2절 표에 PB7은 비어 있음).
-4. 사슬 마디 읽기 핀 2개 추가 (채널마다 1개). 빈 ADC·GPIO 핀은 CubeMX에서 정한다.
+1. 비상정지 사슬에 덮개 스위치 마디를 넣었다: 새 커넥터 **J13 `J_CHG`** (Phoenix MC 1,5/6: 1 E1_R, 2 E1_CH, 3 E2_R, 4 E2_CH, 5 CHG_DET, 6 GND). 사슬 순서 S11 → 버튼 좌 → 버튼 우 → **덮개** → 수신기 → KW → S12, 채널 2 같음. J10 `J_RX`의 입력 핀이 E1_R/E2_R에서 E1_CH/E2_CH로 바뀌었다. J_CHG는 아래 가장자리 왼쪽 (J_CHG → J_RX → J_KW 순서).
+2. 함 밖 선 E1_R, E2_R(기존 TVS), E1_CH, E2_CH, CHG_DET에 SMAJ33CA. 덮개 마디 읽기 100k/15k + BAT54S 채널마다 1개 (저항 팩이 4개 단위라 낱개 0603).
+3. `CHG_DET`: 보조 NC 접점 → GND. **커넥터 쪽 10 kΩ 풀업(+3V3) + 직렬 4.7 kΩ → PB7, MCU 쪽 BAT54S + 100 nF**. 제안의 "100 Ω 직렬"에서 바꿨다: 같은 6C 케이블에 24 V 사슬선이 있어 선간 단락이 나면 100 Ω으로는 BAT54S에 0.2 A(정격 한계)가 흐른다. 4.7 kΩ면 4.3 mA, 두 저항은 1206(0.25 W)으로 단락 때 소비 0.04·0.09 W다. 닫힘 = 낮음(충전 아님), 열림·단선 = 높음(충전 중). 펌웨어 `charger-gpios` PB7 "open = connected"와 같은 극성이라 펌웨어 변경 없음. 접점 전류는 0.33 mA라 금도금 보조 접점이 맞다 (EL-41 선정 조건).
+4. 덮개 마디 읽기 핀: T1_CH = PB2, T2_CH = PB9. 핀 근거와 남은 핀은 [MCU 보드](mcu-board.md) 2절.
 
-**PSB (`power_safety.py`)**: 바꿀 것 없음. (선택) 4.3절 감시 분압과 J_ISO 링크, U16 빈 채널.
+**PSB (`power_safety.py`)**: 충전 인터록 때문에 바꿀 것 없음 (CHG_DET는 MCB로만 간다). (선택) 4.3절 감시 분압과 J_ISO 링크, U16 빈 채널.
 
 **충전 입력 (보드 밖, 충전구 함 안)**: D_CH, R_BL, 방열판. F_CH는 팩 쪽 H-C11 끝 인라인 홀더.
 
-**하네스**: H-C11에 덮개 스위치선 추가 → 새 줄 **H-C13 충전 덮개 스위치 → 제어함 MCB `J_CHG`**, 6C×0.5 mm², 약 1,050 mm (H-C12와 같은 경로), M12 A 8P, IP67.
+**하네스 — 2026-11-13 반영**: 새 줄 **H-C13 충전 덮개 스위치 → 제어함 MCB `J_CHG`**, 6C×0.5 mm², 1,050 mm (`chassis_harness.py`, H-C12와 대칭 경로, 우측 글랜드), M12 A 8P, IP67. [하네스 목록](harness-list.md) 차체 표.
 
 **펌웨어**: 바꿀 것 없음. `ORC_C_CHARGER`, ENABLE 허가 조건(충전기 없음), SAFE_STOP_CAT1 배정이 이미 있다 (firmware-design 2절). MCB 앱 핀 매핑만 PB7 → `charger-gpios`로 둔다. (선택) BMS CAN 충전 상태를 두 번째 정보원으로 DBC에 추가.
 

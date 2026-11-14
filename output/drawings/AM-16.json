@@ -3,7 +3,7 @@
  "joint": "J6",
  "name": "ISO 플랜지 (ISO 9409-1-50-4-M6)",
  "bom_item": "ISO 플랜지",
- "bom_part": "Al 6061-T6 CNC",
+ "bom_part": "Al 6061-T6 CNC, Ø8 D-보어 + M4 세트 스크루",
  "stage": 3,
  "qty_per_set": 1,
  "material": "Al 6061-T6",
@@ -19,6 +19,57 @@
   "ISO 플랜지"
  ],
  "dims": [
+  {
+   "key": "hub_bore",
+   "kind": "dia",
+   "nominal": 8.0,
+   "label": "Ø8 H7 D-보어 관통",
+   "tol": "+0.015 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J6 감속기 출력축 Ø8 D-컷, 물림 5, 2026-11-13 W3-c)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    5.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "hub_flat",
+   "kind": "plane",
+   "nominal": 3.5,
+   "label": "D-컷 평면 (축에서 3.5, 세트 스크루 쪽)",
+   "tol": "+0.03 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J1~J3 모터축 D-컷과 같은 형식)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
   {
    "key": "od",
    "kind": "dia",

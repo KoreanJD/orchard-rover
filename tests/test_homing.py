@@ -63,7 +63,19 @@ def test_stow_poses_are_valid_and_t1_to_t3_is_clear():
         assert h.pose_ok(goal)
     p = h.plan_homing(h.STOW_T1, h.STOW_T3)
     assert p.ok and h.verify(p)["violations"] == 0
-    np.testing.assert_allclose(h.STOW_T1, [0, 80, -120, 0, 60, 0])     # firmware ORC_STOW_POSE_CDEG
+    np.testing.assert_allclose(h.STOW_FW, [180, 60, -120, 0, 60, 0])   # firmware ORC_STOW_POSE_CDEG (T3)
+
+
+def test_firmware_stow_pose_is_t3():
+    """펌웨어 운반 자세 (SF-08, SF-05 접기 전용) 는 사양서 기본 운반 자세 T3 와 같아야 한다."""
+    import re
+    from pathlib import Path
+
+    hdr = (Path(__file__).resolve().parent.parent / "firmware" / "core" / "include" / "orc_config.h").read_text(
+        encoding="utf-8")
+    m = re.search(r"#define ORC_STOW_POSE_CDEG\s+\{([^}]*)\}", hdr)
+    np.testing.assert_allclose([int(v) / 100 for v in m.group(1).split(",")], h.STOW_T3)
+    np.testing.assert_allclose(h.STOW_T3, [pa.TRANSPORT[j] for j in h.JOINTS])
 
 
 @pytest.mark.parametrize("goal_name", ["T1_fold_fwd", "T3_transport"])
@@ -94,11 +106,11 @@ def test_start_inside_keep_out_needs_manual_recovery():
 def test_homing_time_uses_reduced_speed():
     p = h.plan_homing(pa.NAMED_POSES["home"])
     t = h.homing_time_s(p)
-    d = np.abs(h.STOW_T1 - pa.NAMED_POSES["home"])
+    d = np.abs(h.STOW_FW - pa.NAMED_POSES["home"])
     v = np.array([h.JOINT_DRIVES[j].speed_deg_s for j in h.JOINTS]) * h.HOMING_SPEED_FRAC
     assert t >= float(np.max(d / v)) - 1e-9
 
 
 def test_arrival_tolerance():
-    assert h.arrived(h.STOW_T1 + 0.9)
-    assert not h.arrived(h.STOW_T1 + np.array([0, 0, 1.2, 0, 0, 0]))
+    assert h.arrived(h.STOW_FW + 0.9)
+    assert not h.arrived(h.STOW_FW + np.array([0, 0, 1.2, 0, 0, 0]))

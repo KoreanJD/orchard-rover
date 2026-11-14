@@ -3,7 +3,7 @@
  "joint": "J4",
  "name": "J4 하우징",
  "bom_item": "J4 하우징",
- "bom_part": "Al 6061-T6 CNC",
+ "bom_part": "Al 6061-T6 CNC, 감속기 받침 벽 4t (Ø28, M4 ×4 PCD 36) + 플랜지 M6 ×4 관통 (2026-11-13)",
  "stage": 3,
  "qty_per_set": 1,
  "material": "Al 6061-T6",
@@ -138,7 +138,7 @@
    "critical": false,
    "body": 0,
    "z": [
-    60.0,
+    64.0,
     71.0
    ],
    "center": [
@@ -257,6 +257,135 @@
    "pcd": 0.0,
    "phase": 0.0,
    "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "wall_bore",
+   "kind": "dia",
+   "nominal": 28.0,
+   "label": "받침 벽 구멍 Ø28",
+   "tol": "",
+   "status": "잠정",
+   "basis": "도면 선정 (감속기 출력 보스·축 여유, 품번 미선정)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    60.0,
+    64.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gear_face",
+   "kind": "len",
+   "nominal": 60.0,
+   "label": "감속기 자리 60",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (감속기 출력면 자리 = 감속기 축방향 위치, 2026-11-13 W3-c)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    60.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "wall",
+   "kind": "len",
+   "nominal": 4.0,
+   "label": "받침 벽 4",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    60.0,
+    64.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gear_m4",
+   "kind": "pattern",
+   "nominal": 4.5,
+   "label": "4× Ø4.5 관통 (M4, 감속기 출력면 탭에), PCD 36, 위상 45°",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "유성 감속기 Ø42 품번 미선정 — 출력면 체결 PCD 확인 후 확정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 36.0,
+   "phase": 45.0,
+   "depth": 4.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange_m6",
+   "kind": "pattern",
+   "nominal": 6.6,
+   "label": "4× Ø6.6 관통 (M6, 연결 브라켓 AM-09 탭에), 플랜지 모서리 (±36, ±36)",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "도면 선정 (볼트 머리가 몸통 Ø76 밖)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 101.8234,
+   "phase": 45.0,
+   "depth": 8.0,
    "cad": null,
    "ref_d": 0.0,
    "axis": "z",

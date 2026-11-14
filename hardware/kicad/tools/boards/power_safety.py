@@ -74,7 +74,7 @@ def build() -> Board:
     for n in ["GND_BUS", "B3V3", "B_ISO", "B_SDA", "B_SCL", "SH_P", "SH_N", "SH_PF", "SH_NF", "BUS_K1", "J2_G", "J2_BG",
               "J2_INH", "J2_INHD", "J2_SHDN", "ADC_BK1", "ADC_J2PRE", "ADC_J2BANK", "ADC_PACK"]:
         net(n, "BUS")
-    for n, cur, w in [("A_IN", 25, 0), ("A_BANK", 25, 0), ("A_BLEED", 12, 0), ("GND_A", 25, 0)]:
+    for n, cur, w in [("A_IN", 30, 0), ("A_BANK", 30, 0), ("A_BLEED", 12, 0), ("GND_A", 30, 0)]:
         net(n, "A", w, cur)   # 선폭 0 = 존(copper pour)으로 연결
     for n in ["A3V3", "A_ISO", "A_SDA", "A_SCL", "A_G", "A_G1", "A_G2", "A_SHDN", "A_BG", "A_INH", "A_INHD",
               "ADC_APRE", "ADC_ABANK", "ADC_ABLEED"]:
@@ -360,10 +360,10 @@ def build() -> Board:
     # ------------------------------------------------------------ 24V_A 홀드업
     b.group("A", "24V_A 홀드업: 팔 DC-DC → 이상적 다이오드 (LTC4359 + FET 2병렬) → 뱅크 141 mF (밖) → 트렁크. M5 러그")
     for ref, n, h in [("J14", "A_IN", "팔 DC-DC 출력 +"), ("J15", "A_BANK", "뱅크 + (47 mF ×3)"),
-                      ("J16", "A_BANK", "24V_A 트렁크 퓨즈 25 A로 (H-A1, H-C5)"), ("J17", "A_BLEED", "블리드 2.2 Ω 50 W 하단"),
+                      ("J16", "A_BANK", "24V_A 트렁크 퓨즈 30 A로 (H-A1, H-C5, 6 mm²)"), ("J17", "A_BLEED", "블리드 2.2 Ω 50 W 하단"),
                       ("J18", "GND_A", "팔 DC-DC 출력 -"), ("J19", "GND_A", "뱅크 -, 트렁크 0V_A")]:
         b.add(ref, "Connector_Generic:Conn_01x01", n, FP["LUG"], {1: n},
-              Vrated="100V", Vmax=VA, Irated="50A", Imax="16.7A", MPN="M5 링 단자 볼트 체결 (PCB 도금 패드)",
+              Vrated="100V", Vmax=VA, Irated="50A", Imax="21A", MPN="M5 링 단자 볼트 체결 (PCB 도금 패드)",
               Harness=h, Rating="잠정", in_bom=False)
     b.add("D?", "Device:D_TVS", "SMCJ36CA", FP["SMC"], {1: "A_IN", 2: "GND_A"},
           Vrated="36V", Vmax=VA, MPN="SMCJ36CA (Vc 58.1 V)", Rating="잠정")
@@ -375,8 +375,8 @@ def build() -> Board:
     b.R("10", "A_G", "A_G2")
     for q, g in [("Q13", "A_G1"), ("Q14", "A_G2")]:
         b.add(q, "Transistor_FET:BSC040N08NS5", "BSC040N08NS5", FP["TDSON"], {1: "A_IN", 4: g, 5: "A_BANK"},
-              Vrated="80V", Vmax=VAT, Irated="100A", Imax="8.4A", MPN="BSC040N08NS5", Rating="잠정",
-              Note="2병렬, 16.7 A")
+              Vrated="80V", Vmax=VAT, Irated="100A", Imax="10.5A", MPN="BSC040N08NS5", Rating="잠정",
+              Note="2병렬, 21 A (SD-500L-24 정격, 2026-11-13)")
     b.add("Q15", "Transistor_FET:BSC040N08NS5", "BSC040N08NS5", FP["TDSON"], {1: "GND_A", 4: "A_BG", 5: "A_BLEED"},
           Vrated="80V", Vmax=VAT, Irated="100A", Imax="10.7A", MPN="BSC040N08NS5", Rating="잠정",
           Note="블리드 스위치. 2.2 Ω 50 W (밖), 23.5 V에서 10.7 A")

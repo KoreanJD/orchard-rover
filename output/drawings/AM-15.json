@@ -3,7 +3,7 @@
  "joint": "J5",
  "name": "손목 블록",
  "bom_item": "손목 블록",
- "bom_part": "Al 6061-T6 CNC",
+ "bom_part": "Al 6061-T6 CNC, +Y 축 Ø8 D-보어, 앞벽 Ø22 H7 + M3 ×4",
  "stage": 3,
  "qty_per_set": 1,
  "material": "Al 6061-T6",
@@ -80,7 +80,7 @@
    "label": "+Y 축 Ø12",
    "tol": "",
    "status": "잠정",
-   "basis": "CAD 표현 (J5 감속기 출력면까지, 연결 방식 미정)",
+   "basis": "CAD 표현 (J5 감속기 출력면까지)",
    "critical": false,
    "body": 0,
    "z": [
@@ -98,6 +98,57 @@
    "cad": null,
    "ref_d": 0.0,
    "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "stub_bore",
+   "kind": "dia",
+   "nominal": 8.0,
+   "label": "+Y 축 Ø8 H7 D-보어 깊이 12",
+   "tol": "+0.015 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J5 감속기 출력축 Ø8 D-컷 + Loctite 648, 2026-11-13 W3-c)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    72.0,
+    84.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "stub_flat",
+   "kind": "plane",
+   "nominal": -3.5,
+   "label": "D-컷 평면 (축에서 3.5)",
+   "tol": "+0.03 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J1~J3 모터축 D-컷과 같은 형식)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y1",
    "pts": []
   },
   {

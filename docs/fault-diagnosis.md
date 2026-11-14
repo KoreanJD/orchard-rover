@@ -21,7 +21,7 @@ L4 QA는 `측정` "대표 고장 5종을 절차로 원인 분리"다. 이 문서
 | 1 | 키를 켰을 때 조작기·SBC가 켜지나 | 안 켜짐 → 2. 켜짐 → 4 |
 | 2 | 팩 커넥터, 팩 BMS 상태 (팩 LED 또는 BMS 앱). 팩 단자 전압 30~42 V | 0 V → BMS 차단(과방전·고장) → 충전 후 재시도, 안 되면 팩 업체. 정상 → 3 |
 | 3 | 보조 DC-DC 입력 FU4 7.5 A, 출력 +24 V (PSB 레일 시험점), PSB F1 10 A | 퓨즈 끊김 → 끊긴 분기의 단락을 찾은 뒤 교체. 입력 있음·출력 없음 → 보조 DC-DC(EL-02) 교체 |
-| 4 | 기록의 원인 코드 | `SELF_TEST_TIMEOUT` → 5. `ESTOP_CHAIN` → 6. `PRECHARGE_TIMEOUT` → 8. `K1_STUCK` → 9. `INDICATOR_FAULT` → 경고등·부저 배선(H-C10), MCB F1 2 A. `CHARGER` → 충전 덮개 닫힘, 덮개 스위치 보조 접점·H-C13. `SBC_TIMEOUT`, `OP_LINK_LOSS` → 조작기·무선 AP, SBC↔MCU CAN(FDCAN3) |
+| 4 | 기록의 원인 코드 | `SELF_TEST_TIMEOUT` → 5. `ESTOP_CHAIN` → 6 (세부 1·2·3 = 충전 덮개 채널 1·2·둘 다 열림: 덮개를 닫고 리셋. 세부 0 = 덮개 앞쪽 마디). `PRECHARGE_TIMEOUT` → 8. `K1_STUCK` → 9. `INDICATOR_FAULT` → 경고등·부저 배선(H-C10), MCB F1 2 A. `CHARGER` → 충전 덮개 닫힘, 덮개 스위치 보조 접점·H-C13 (세부 0 = 덮개 마디 T1_CH·T2_CH는 닫힘인데 CHG_DET만 열림: 보조 NC 접점 또는 CHG_DET 선 단선. 세부 1~3 = 덮개가 실제로 열림). `SBC_TIMEOUT`, `OP_LINK_LOSS` → 조작기·무선 AP, SBC↔MCU CAN(FDCAN3) |
 | 5 | 시동 점검 30 s 초과: I2C(PSB), SPI(IMU) 응답, POWER_HB 신선도 | 리본 J_IF(EL-36) 꽂힘·역삽입, PSB 3.3 V 레일 |
 | 6 | 리셋 버튼을 눌러도 SR이 안 닫힘: MCB 사슬 마디 읽기 (조작기 진단 화면, 채널 1·2의 좌·우·덮개·수신기·KW 뒤) | 처음으로 0 V가 되는 마디 앞의 접점이 열려 있다: 버튼 눌림, 덮개 열림, 무선 비상정지 눌림·수신기 링크 없음, KW 펄스 없음(→ 7). 두 채널 중 하나만 열림 → 그 채널 배선 단선 또는 접점 고장 (F-028), SR 교차 단락 감시 동작 가능 |
 | 7 | KW: MCB KW 시험점 1 kHz 펄스, KW_MON | 펄스 없음 → 펌웨어 `WATCHDOG`·FAULT 래치 → RESET. 펄스 있음·KW 안 붙음 → KW 릴레이(EL-08) 교체 |
@@ -89,4 +89,5 @@ J7·J8 시험 때 아래 고장을 하나씩 몰래 넣고 (넣는 사람과 진
 ## 7. 기록이 필요한 것 (펌웨어·SBC)
 
 - 원인 코드만으로 1절 6단계의 "처음 0 V가 되는 마디"를 알 수 있게, 조작기 진단 화면에 사슬 마디 8개(덮개 추가 시 10개)의 상태를 보이는 기능이 필요하다 (G11·G12, 펌웨어 담당에 제안).
-- DMA882-CAN(J2) 오류는 CANopen 비상 메시지로 온다. 지금 DBC는 J2를 MKS 프레임으로 적어 이 오류를 읽지 못한다 (F6, G3 담당에 제안. [전장 아키텍처](electrical-architecture.md) 9절).
+- 2026-11-13 펌웨어 반영: 덮개 마디 T1_CH(PB2)·T2_CH(PB9)를 읽어 `ESTOP_CHAIN`·`CHARGER`의 세부(cause_detail)에 넣는다 (비트 0 = 채널 1 덮개 열림, 비트 1 = 채널 2). 덮개만 열리면 T1_R·T2_R은 높게 남으므로 덮개로 좁혀진다. 나머지 마디 8개(PC0~PC3, PA0~PA3)는 아직 펌웨어가 읽지 않는다 (nucleo 시험 overlay에서 그 핀을 ADC 레일로 씀, MCB 핀 확정 뒤 옮김). 한 채널만 열리면 배선·덮개 접점 한쪽 고장이다.
+- DMA882-CAN(J2) 오류는 CANopen 비상 메시지(EMCY 0x0A2)와 TPDO1의 상태워드·오류 코드(0x603F)로 온다. 2026-11-13 DBC·게이트웨이에 반영: 팔 전원이 켜진 동안 오류면 `MCU_DRIVER.joint_fault` 비트 1, 원인 DRIVER_FAULT ([전장 아키텍처](electrical-architecture.md) 4.5절). 오류 코드 뜻은 DMA882-CAN 매뉴얼로 확인해야 한다 (`잠정`).

@@ -22,8 +22,8 @@ D10 QA: `검토` 원점 복귀 절차가 충돌 없이 성립, `측정` 반복 �
   H5 저속 이동: 관절 속도 HOMING_SPEED_FRAC × 사양, 감시점 HOMING_TIP_M_S 이하 (homing_time_s).
   H6 도착 확인: 출력각이 목표 ±ARRIVE_TOL_DEG 안이면 원점 확인 (homed) → 정상 속도 허가 (SF-10).
 
-목표 자세는 펌웨어 운반 자세 ORC_STOW_POSE_CDEG (T1_fold_fwd) 다. T3 (사양서 기본 운반 자세, SRDF transport) 로는
-T1 → T3 고정 경로 (검사함) 로 이어 간다.
+목표 자세는 펌웨어 운반 자세 ORC_STOW_POSE_CDEG = T3 (사양서 기본 운반 자세, SRDF transport, 2026-11-13 T1 에서
+바꿈) 다. T1_fold_fwd 는 비교용 후보로 남긴다 (T1 → T3 고정 경로도 검사함).
 """
 
 from __future__ import annotations
@@ -64,8 +64,9 @@ REPEAT_TERMS_DEG: Dict[str, Tuple[float, str]] = {
     "mount_play": (0.02, "자석 링·센서 브라켓 체결 미끄럼 (접착 + 핀, 재조립 없을 때)"),
 }
 
-STOW_T1 = pa.as_vec({"J1": 0.0, "J2": 80.0, "J3": -120.0, "J4": 0.0, "J5": 60.0, "J6": 0.0})   # ORC_STOW_POSE_CDEG
-STOW_T3 = pa.as_vec(pa.TRANSPORT)
+STOW_T1 = pa.as_vec({"J1": 0.0, "J2": 80.0, "J3": -120.0, "J4": 0.0, "J5": 60.0, "J6": 0.0})   # 예전 펌웨어 운반 자세
+STOW_T3 = pa.as_vec(pa.TRANSPORT)                                                               # = ORC_STOW_POSE_CDEG
+STOW_FW = STOW_T3                                                                               # 펌웨어 SF-08 기준
 TARGETS = {"T1_fold_fwd": STOW_T1, "T3_transport": STOW_T3}
 _IDX = {j: i for i, j in enumerate(JOINTS)}
 
@@ -232,7 +233,7 @@ def _dedupe(path: List[np.ndarray]) -> List[np.ndarray]:
     return out
 
 
-def plan_homing(q0: Sequence[float], goal: Sequence[float] = STOW_T1, seed: int = 0) -> HomingPlan:
+def plan_homing(q0: Sequence[float], goal: Sequence[float] = STOW_FW, seed: int = 0) -> HomingPlan:
     """H4: 시작 자세에서 목표까지 충돌 없는 저속 경로. 정해진 순서 → RRT-Connect (plan_arm, 씨앗 고정) → 수동.
 
     시작 자세가 허용이 아니면 (금지 구역 안, 지면·차체 상자 안, 한계 밖) 자동 복귀하지 않는다 (manual).
@@ -284,7 +285,7 @@ def homing_time_s(plan: HomingPlan, samples: int = 8) -> float:
     return t
 
 
-def arrived(q_meas: Sequence[float], goal: Sequence[float] = STOW_T1) -> bool:
+def arrived(q_meas: Sequence[float], goal: Sequence[float] = STOW_FW) -> bool:
     """H6: 출력단 각이 목표 ±ARRIVE_TOL_DEG 안."""
     return bool(np.all(np.abs(np.asarray(q_meas, float) - np.asarray(goal, float)) <= ARRIVE_TOL_DEG + 1e-9))
 
@@ -315,7 +316,7 @@ def start_poses(n_random: int = 120, seed: int = 2026) -> Dict[str, np.ndarray]:
     return {n: q for n, q in out.items() if pose_ok(q)}
 
 
-def coverage(goal: Sequence[float] = STOW_T1, n_random: int = 120, seed: int = 2026) -> Dict[str, object]:
+def coverage(goal: Sequence[float] = STOW_FW, n_random: int = 120, seed: int = 2026) -> Dict[str, object]:
     """표본 시작 자세 전부에서 복귀 계획·검사. ok 비율, 방법별 수, 금지 자세 진입 합, 최장 시간."""
     starts = start_poses(n_random, seed)
     methods: Dict[str, int] = {}

@@ -2,14 +2,16 @@ Id	Description	Qty	Unit	Designators
 1	Connector, Arm base bulkhead (arm_harness X_BASE), 14 pins	1		ARM_BASE
 2	Connector, BMS charge input 2P (tentative), 2 pins	1		PACK_CHG
 3	Connector, Beacon + buzzer IP65, M12 A 4P, 2 pins	1		BEACON
-4	Connector, Charge inlet IP67 2P with tethered cap, 2 pins	1		CHG_PORT
-5	Connector, Chopper resistor IP65 Al, DTP 2P, 2 pins	1		CHOP
-6	Connector, Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3), 12 pins	6		DU_FL, DU_FR, DU_ML, DU_MR, DU_RL, DU_RR
-7	Connector, E-stop mushroom 2NC IP65, M12 A 5P, 4 pins	2		ESTOP_L, ESTOP_R
-8	Connector, MCU / SBC signal side in box, 8 pins	1		MCU
-9	Connector, Main bus / power distribution in box, 10 pins	1		BUS
-10	Connector, Pack connector 175 A class (IP67 or covered), battery rear face (E2), 2 pins	1		PACK
-11	Connector, Reset button + key switch IP65, 4 pins	1		KEY
-12	Connector, Safety relay / MCU inputs in box, 10 pins	1		SR
-13	Connector, Wheel controller in box (DR-13, F5), 12 pins	6		VESC_FL, VESC_FR, VESC_ML, VESC_MR, VESC_RL, VESC_RR
-14	Wire	116.3	m	H-C10, H-C11, H-C12, H-C1_FL, H-C1_FR, H-C2_ML, H-C2_MR, H-C3_RL, H-C3_RR, H-C5, H-C6, H-C7, H-C8, H-C9_L, H-C9_R
+4	Connector, Charge cover safety switch, positive opening 2NC + 1NC, IP67, M12 A 8P (tentative), 6 pins	1		S_CH
+5	Connector, Charge inlet IP67 2P with tethered cap, 2 pins	1		CHG_PORT
+6	Connector, Chopper resistor IP65 Al, DTP 2P, 2 pins	1		CHOP
+7	Connector, Drive unit: DTP04-4P phase + DT04-8P hall/temp/brake (tentative, C3), 12 pins	6		DU_FL, DU_FR, DU_ML, DU_MR, DU_RL, DU_RR
+8	Connector, E-stop mushroom 2NC IP65, M12 A 5P, 4 pins	2		ESTOP_L, ESTOP_R
+9	Connector, MCB J_CHG Phoenix MC 1,5/6 (E1_R, E1_CH, E2_R, E2_CH, CHG_DET, GND), 6 pins	1		MCB_CHG
+10	Connector, MCU / SBC signal side in box, 8 pins	1		MCU
+11	Connector, Main bus / power distribution in box, 10 pins	1		BUS
+12	Connector, Pack connector 175 A class (IP67 or covered), battery rear face (E2), 2 pins	1		PACK
+13	Connector, Reset button + key switch IP65, 4 pins	1		KEY
+14	Connector, Safety relay / MCU inputs in box, 10 pins	1		SR
+15	Connector, Wheel controller in box (DR-13, F5), 12 pins	6		VESC_FL, VESC_FR, VESC_ML, VESC_MR, VESC_RL, VESC_RR
+16	Wire	122.6	m	H-C10, H-C11, H-C12, H-C13, H-C1_FL, H-C1_FR, H-C2_ML, H-C2_MR, H-C3_RL, H-C3_RR, H-C5, H-C6, H-C7, H-C8, H-C9_L, H-C9_R

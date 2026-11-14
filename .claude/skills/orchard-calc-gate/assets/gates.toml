@@ -12,18 +12,18 @@ drive_config = "6WD"
 robot_mass_kg = 76.0
 
 [cases.6wd-real-arm]
-note = "6WD + 질량 시트의 팔: 구동체 103.97 kg은 enclosure.mass_summary() CAD 롤업 (구조 + 전장·배터리 81.05 + 구동 유닛 6 × 3.82, 피벗 P2 포함), 팔 질량·CG는 mass_budget.py 기준 (툴 제외)"
+note = "6WD + 질량 시트의 팔: 구동체 99.05 kg은 enclosure.mass_summary() CAD 롤업 (구조 + 전장·배터리 76.13 + 구동 유닛 6 × 3.82, 피벗 P2 포함), 팔 질량·CG는 mass_budget.py 기준 (툴 제외)"
 drive_config = "6WD"
-robot_mass_kg = 103.97  # 2026-11-08: SuspensionParams.for_drive("6WD") = CAD 롤업 (잠정). 이전 85.52 는 전장·배터리를 뺀 가정값
-arm_mass_kg = 32.52   # 2026-11-08 경감 R11·R12·R13·S4·M3, J5 요크 창, 커버 J2~J6 0.30 kg 포함 (잠정). 이전: 2026-11-06 J2 유성 전단, 6202 (→ 30.17), J1 사이클로이드와 J4~J6 브레이크 (→ 34.26), 구매품 외형·J1 모터 교체 (→ 34.12), J3 57×113·J4/J5 60 mm 모터·상완 레일 310 (→ 34.69)
-arm_cg_reach = 237.1  # 2026-11-08 (커버 포함). 완전 전개 팔(툴 제외) 모멘트 / 팔 질량. 차체 고정 베이스판까지 포함한 등가 거리
+robot_mass_kg = 99.05  # 2026-11-14: 배터리 팩 6.3 kg 항목 합, R15 로커 포켓. 11-13: for_drive("6WD") = CAD 롤업 (휠 Tente 데이터시트 2.37 kg, R2 확대, 하네스 2.6, 본딩 0.25, 7075 밀도 보정, 잠정). 이전 104.24
+arm_mass_kg = 31.66   # 2026-11-13 mass_budget.totals(): R14 J1 베이스판 보스 밖 6 t (−1.01), W3-c, 24V_A 6 mm² (잠정). 이전 32.67
+arm_cg_reach = 245.8  # 2026-11-13. 완전 전개 팔(툴 제외) 모멘트 / 팔 질량 (mass_budget.moment_full). 베이스판 (x 0) 감량으로 CG 가 바깥으로. 이전 238.2
 
 [cases.6wd-limit-140]
-note = "S11 한도 140 kg (2026-11-08 사용자 결정) 에서의 판정. 팔 32.52 kg·CG 237.1 + 툴 3 kg, 구동체 = 140 − 32.52 − 3 = 104.48 kg (fea_cases.limit_params 와 같음). S11 판정 자체는 이 케이스에서 한도와 같다"
+note = "S11 한도 140 kg (2026-11-08 사용자 결정) 에서의 판정. 팔 31.66 kg·CG 245.8 + 툴 3 kg, 구동체 = 140 − 31.66 − 3 = 105.33 kg (2026-11-13) (fea_cases.limit_params 와 같음). S11 판정 자체는 이 케이스에서 한도와 같다"
 drive_config = "6WD"
-robot_mass_kg = 104.47  # 팔 시트 32.524 반올림 때문에 0.01 내림 (S11 = 140.00)
-arm_mass_kg = 32.52
-arm_cg_reach = 237.1
+robot_mass_kg = 105.33  # 140 − 팔 31.662 − 툴 3, 내림 (2026-11-13 휠·베이스판 감량 후)
+arm_mass_kg = 31.66
+arm_cg_reach = 245.8
 
 # --- 구조 안전율 (Q4) ---
 [[gate]]

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\orchard-rover\\hardware\\kicad\\mcu_can\\mcu_can.kicad_sch")
-		(date "2026-11-08T03:02:40")
+		(date "2026-11-13T10:46:21")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -2300,7 +2300,7 @@
 		)
 		(comp
 			(ref "C35")
-			(value "10n")
+			(value "100n")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -2366,7 +2366,7 @@
 		)
 		(comp
 			(ref "C36")
-			(value "100n")
+			(value "10n")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -2432,7 +2432,7 @@
 		)
 		(comp
 			(ref "C37")
-			(value "1u")
+			(value "100n")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -2564,13 +2564,13 @@
 		)
 		(comp
 			(ref "C39")
-			(value "100n")
+			(value "1u")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "Vrated") "16V")
 				(field
-					(name "Vmax") "5.5V")
+					(name "Vmax") "3.6V")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -2591,7 +2591,7 @@
 			)
 			(property
 				(name "Vmax")
-				(value "5.5V")
+				(value "3.6V")
 			)
 			(property
 				(name "Sheetname")
@@ -2680,6 +2680,72 @@
 				(tstamps "/")
 			)
 			(tstamps "af573fa7-fcd0-5935-87ce-1f43cb81d2a9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C41")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "Vrated") "16V")
+				(field
+					(name "Vmax") "5.5V")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Vrated")
+				(value "16V")
+			)
+			(property
+				(name "Vmax")
+				(value "5.5V")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "43b281f1-4f4e-5dda-b6c8-a0ac4f35f22c")
 			(units
 				(unit
 					(name "A")
@@ -3791,23 +3857,21 @@
 		)
 		(comp
 			(ref "D14")
-			(value "BAT54S")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(value "SMAJ33CA")
+			(footprint "Diode_SMD:D_SMA")
 			(fields
 				(field
-					(name "Vrated") "30V")
+					(name "Vrated") "33V")
 				(field
-					(name "Vmax") "3.6V")
+					(name "Vmax") "25.2V")
 				(field
-					(name "Irated") "0.2A")
-				(field
-					(name "Imax") "0.0005A")
-				(field
-					(name "MPN") "BAT54S")
+					(name "MPN") "SMAJ33CA")
 				(field
 					(name "Rating") "잠정")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+					(name "Note") "함 밖 케이블 서지")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA")
 				(field
 					(name "Datasheet")
 				)
@@ -3816,33 +3880,29 @@
 				)
 			)
 			(libsource
-				(lib "Diode")
-				(part "BAT54S")
-				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+				(lib "Device")
+				(part "D_TVS")
+				(description "Bidirectional transient-voltage-suppression diode")
 			)
 			(property
 				(name "Vrated")
-				(value "30V")
+				(value "33V")
 			)
 			(property
 				(name "Vmax")
-				(value "3.6V")
-			)
-			(property
-				(name "Irated")
-				(value "0.2A")
-			)
-			(property
-				(name "Imax")
-				(value "0.0005A")
+				(value "25.2V")
 			)
 			(property
 				(name "MPN")
-				(value "BAT54S")
+				(value "SMAJ33CA")
 			)
 			(property
 				(name "Rating")
 				(value "잠정")
+			)
+			(property
+				(name "Note")
+				(value "함 밖 케이블 서지")
 			)
 			(property
 				(name "Sheetname")
@@ -3854,11 +3914,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "schottky diode")
+				(value "diode TVS thyrector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOT?23*")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
 			)
 			(sheetpath
 				(names "/")
@@ -3873,9 +3933,6 @@
 							(num "1")
 						)
 						(pin
-							(num "3")
-						)
-						(pin
 							(num "2")
 						)
 					)
@@ -3884,23 +3941,21 @@
 		)
 		(comp
 			(ref "D15")
-			(value "BAT54S")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(value "SMAJ33CA")
+			(footprint "Diode_SMD:D_SMA")
 			(fields
 				(field
-					(name "Vrated") "30V")
+					(name "Vrated") "33V")
 				(field
-					(name "Vmax") "3.6V")
+					(name "Vmax") "25.2V")
 				(field
-					(name "Irated") "0.2A")
-				(field
-					(name "Imax") "0.0005A")
-				(field
-					(name "MPN") "BAT54S")
+					(name "MPN") "SMAJ33CA")
 				(field
 					(name "Rating") "잠정")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+					(name "Note") "함 밖 케이블 서지")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA")
 				(field
 					(name "Datasheet")
 				)
@@ -3909,33 +3964,29 @@
 				)
 			)
 			(libsource
-				(lib "Diode")
-				(part "BAT54S")
-				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+				(lib "Device")
+				(part "D_TVS")
+				(description "Bidirectional transient-voltage-suppression diode")
 			)
 			(property
 				(name "Vrated")
-				(value "30V")
+				(value "33V")
 			)
 			(property
 				(name "Vmax")
-				(value "3.6V")
-			)
-			(property
-				(name "Irated")
-				(value "0.2A")
-			)
-			(property
-				(name "Imax")
-				(value "0.0005A")
+				(value "25.2V")
 			)
 			(property
 				(name "MPN")
-				(value "BAT54S")
+				(value "SMAJ33CA")
 			)
 			(property
 				(name "Rating")
 				(value "잠정")
+			)
+			(property
+				(name "Note")
+				(value "함 밖 케이블 서지")
 			)
 			(property
 				(name "Sheetname")
@@ -3947,11 +3998,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "schottky diode")
+				(value "diode TVS thyrector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOT?23*")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
 			)
 			(sheetpath
 				(names "/")
@@ -3966,9 +4017,6 @@
 							(num "1")
 						)
 						(pin
-							(num "3")
-						)
-						(pin
 							(num "2")
 						)
 					)
@@ -3977,23 +4025,21 @@
 		)
 		(comp
 			(ref "D16")
-			(value "BAT54S")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(value "SMAJ33CA")
+			(footprint "Diode_SMD:D_SMA")
 			(fields
 				(field
-					(name "Vrated") "30V")
+					(name "Vrated") "33V")
 				(field
-					(name "Vmax") "3.6V")
+					(name "Vmax") "25.2V")
 				(field
-					(name "Irated") "0.2A")
-				(field
-					(name "Imax") "0.0005A")
-				(field
-					(name "MPN") "BAT54S")
+					(name "MPN") "SMAJ33CA")
 				(field
 					(name "Rating") "잠정")
 				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+					(name "Note") "함 밖 케이블 서지")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA")
 				(field
 					(name "Datasheet")
 				)
@@ -4002,33 +4048,29 @@
 				)
 			)
 			(libsource
-				(lib "Diode")
-				(part "BAT54S")
-				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+				(lib "Device")
+				(part "D_TVS")
+				(description "Bidirectional transient-voltage-suppression diode")
 			)
 			(property
 				(name "Vrated")
-				(value "30V")
+				(value "33V")
 			)
 			(property
 				(name "Vmax")
-				(value "3.6V")
-			)
-			(property
-				(name "Irated")
-				(value "0.2A")
-			)
-			(property
-				(name "Imax")
-				(value "0.0005A")
+				(value "25.2V")
 			)
 			(property
 				(name "MPN")
-				(value "BAT54S")
+				(value "SMAJ33CA")
 			)
 			(property
 				(name "Rating")
 				(value "잠정")
+			)
+			(property
+				(name "Note")
+				(value "함 밖 케이블 서지")
 			)
 			(property
 				(name "Sheetname")
@@ -4040,11 +4082,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "schottky diode")
+				(value "diode TVS thyrector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOT?23*")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
 			)
 			(sheetpath
 				(names "/")
@@ -4057,9 +4099,6 @@
 					(pins
 						(pin
 							(num "1")
-						)
-						(pin
-							(num "3")
 						)
 						(pin
 							(num "2")
@@ -4545,6 +4584,564 @@
 				(field
 					(name "Irated") "0.2A")
 				(field
+					(name "Imax") "0.0005A")
+				(field
+					(name "MPN") "BAT54S")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Diode")
+				(part "BAT54S")
+				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+			)
+			(property
+				(name "Vrated")
+				(value "30V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "Irated")
+				(value "0.2A")
+			)
+			(property
+				(name "Imax")
+				(value "0.0005A")
+			)
+			(property
+				(name "MPN")
+				(value "BAT54S")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "schottky diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d3cf58a4-8266-5452-aa92-09bc217e7e4a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D23")
+			(value "BAT54S")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "Vrated") "30V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "Irated") "0.2A")
+				(field
+					(name "Imax") "0.0005A")
+				(field
+					(name "MPN") "BAT54S")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Diode")
+				(part "BAT54S")
+				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+			)
+			(property
+				(name "Vrated")
+				(value "30V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "Irated")
+				(value "0.2A")
+			)
+			(property
+				(name "Imax")
+				(value "0.0005A")
+			)
+			(property
+				(name "MPN")
+				(value "BAT54S")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "schottky diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9f9d9635-0af9-5de3-ab5e-93902ddee15e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D24")
+			(value "BAT54S")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "Vrated") "30V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "Irated") "0.2A")
+				(field
+					(name "Imax") "0.0005A")
+				(field
+					(name "MPN") "BAT54S")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Diode")
+				(part "BAT54S")
+				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+			)
+			(property
+				(name "Vrated")
+				(value "30V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "Irated")
+				(value "0.2A")
+			)
+			(property
+				(name "Imax")
+				(value "0.0005A")
+			)
+			(property
+				(name "MPN")
+				(value "BAT54S")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "schottky diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c0d9ab7e-6553-504f-944b-50169069c667")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D25")
+			(value "BAT54S")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "Vrated") "30V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "Irated") "0.2A")
+				(field
+					(name "Imax") "0.0005A")
+				(field
+					(name "MPN") "BAT54S")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Diode")
+				(part "BAT54S")
+				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+			)
+			(property
+				(name "Vrated")
+				(value "30V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "Irated")
+				(value "0.2A")
+			)
+			(property
+				(name "Imax")
+				(value "0.0005A")
+			)
+			(property
+				(name "MPN")
+				(value "BAT54S")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "schottky diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3ab89831-20af-5ebf-bb0d-673902aa40e6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D26")
+			(value "BAT54S")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "Vrated") "30V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "Irated") "0.2A")
+				(field
+					(name "Imax") "0.0005A")
+				(field
+					(name "MPN") "BAT54S")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Diode")
+				(part "BAT54S")
+				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+			)
+			(property
+				(name "Vrated")
+				(value "30V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "Irated")
+				(value "0.2A")
+			)
+			(property
+				(name "Imax")
+				(value "0.0005A")
+			)
+			(property
+				(name "MPN")
+				(value "BAT54S")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "schottky diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "2d3624b6-061e-5ae6-b577-b0451bdc1549")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D27")
+			(value "BAT54S")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "Vrated") "30V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "Irated") "0.2A")
+				(field
+					(name "Imax") "0.005A")
+				(field
+					(name "MPN") "BAT54S")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Diode")
+				(part "BAT54S")
+				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+			)
+			(property
+				(name "Vrated")
+				(value "30V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "Irated")
+				(value "0.2A")
+			)
+			(property
+				(name "Imax")
+				(value "0.005A")
+			)
+			(property
+				(name "MPN")
+				(value "BAT54S")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "schottky diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "04a4b5dc-3c92-5379-bb96-899611b4f76f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D28")
+			(value "BAT54S")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "Vrated") "30V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "Irated") "0.2A")
+				(field
 					(name "Imax") "0.005A")
 				(field
 					(name "MPN") "BAT54S (펌프 다이오드 2개)")
@@ -4608,7 +5205,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d3cf58a4-8266-5452-aa92-09bc217e7e4a")
+			(tstamps "a70272a8-9819-5c2e-bb2b-00a18fd39fe9")
 			(units
 				(unit
 					(name "A")
@@ -4627,7 +5224,7 @@
 			)
 		)
 		(comp
-			(ref "D23")
+			(ref "D29")
 			(value "BAS16W")
 			(footprint "Package_TO_SOT_SMD:SOT-323_SC-70")
 			(fields
@@ -4701,7 +5298,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "9f9d9635-0af9-5de3-ab5e-93902ddee15e")
+			(tstamps "6a804574-98a9-50a1-bf8c-c4745210f3ba")
 			(units
 				(unit
 					(name "A")
@@ -4720,7 +5317,7 @@
 			)
 		)
 		(comp
-			(ref "D24")
+			(ref "D30")
 			(value "SMAJ33CA")
 			(footprint "Diode_SMD:D_SMA")
 			(fields
@@ -4782,7 +5379,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c0d9ab7e-6553-504f-944b-50169069c667")
+			(tstamps "65d95a60-31d6-56fb-8989-8ed8b85107b4")
 			(units
 				(unit
 					(name "A")
@@ -4798,7 +5395,7 @@
 			)
 		)
 		(comp
-			(ref "D25")
+			(ref "D31")
 			(value "SMAJ33CA")
 			(footprint "Diode_SMD:D_SMA")
 			(fields
@@ -4860,7 +5457,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3ab89831-20af-5ebf-bb0d-673902aa40e6")
+			(tstamps "04aa1b4b-7849-51f2-9788-735408167bf1")
 			(units
 				(unit
 					(name "A")
@@ -6513,6 +7110,114 @@
 						)
 						(pin
 							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J13")
+			(value "J_CHG")
+			(footprint "Connector_Phoenix_MC:PhoenixContact_MC_1,5_6-G-3.81_1x06_P3.81mm_Horizontal")
+			(fields
+				(field
+					(name "Vmax") "25.2V")
+				(field
+					(name "Imax") "0.1A")
+				(field
+					(name "Harness") "H-C13 충전구 덮개 스위치 S-CH (2NC 사슬 2채널 + 보조 NC, 6C×0.5, M12 A 8P)")
+				(field
+					(name "Vrated") "160V")
+				(field
+					(name "Irated") "8A")
+				(field
+					(name "MPN") "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Footprint") "Connector_Phoenix_MC:PhoenixContact_MC_1,5_6-G-3.81_1x06_P3.81mm_Horizontal")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector_Generic")
+				(part "Conn_01x06")
+				(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Vmax")
+				(value "25.2V")
+			)
+			(property
+				(name "Imax")
+				(value "0.1A")
+			)
+			(property
+				(name "Harness")
+				(value "H-C13 충전구 덮개 스위치 S-CH (2NC 사슬 2채널 + 보조 NC, 6C×0.5, M12 A 8P)")
+			)
+			(property
+				(name "Vrated")
+				(value "160V")
+			)
+			(property
+				(name "Irated")
+				(value "8A")
+			)
+			(property
+				(name "MPN")
+				(value "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "98b67fbd-b725-575e-ad67-48707d49e016")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
 						)
 					)
 				)
@@ -8425,7 +9130,7 @@
 		)
 		(comp
 			(ref "R29")
-			(value "4.7k")
+			(value "100k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -8479,7 +9184,7 @@
 		)
 		(comp
 			(ref "R30")
-			(value "47k")
+			(value "15k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -8587,7 +9292,7 @@
 		)
 		(comp
 			(ref "R32")
-			(value "10k")
+			(value "15k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -8641,11 +9346,17 @@
 		)
 		(comp
 			(ref "R33")
-			(value "100k")
-			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(value "10k")
+			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+					(name "Pmax") "0.043W")
+				(field
+					(name "Prated") "0.25W")
+				(field
+					(name "Note") "24 V 선간 단락 때 소비")
+				(field
+					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -8657,6 +9368,18 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
+			)
+			(property
+				(name "Pmax")
+				(value "0.043W")
+			)
+			(property
+				(name "Prated")
+				(value "0.25W")
+			)
+			(property
+				(name "Note")
+				(value "24 V 선간 단락 때 소비")
 			)
 			(property
 				(name "Sheetname")
@@ -8695,11 +9418,17 @@
 		)
 		(comp
 			(ref "R34")
-			(value "100k")
-			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(value "4.7k")
+			(footprint "Resistor_SMD:R_1206_3216Metric")
 			(fields
 				(field
-					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+					(name "Pmax") "0.088W")
+				(field
+					(name "Prated") "0.25W")
+				(field
+					(name "Note") "24 V 선간 단락 때 소비")
+				(field
+					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -8711,6 +9440,18 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
+			)
+			(property
+				(name "Pmax")
+				(value "0.088W")
+			)
+			(property
+				(name "Prated")
+				(value "0.25W")
+			)
+			(property
+				(name "Note")
+				(value "24 V 선간 단락 때 소비")
 			)
 			(property
 				(name "Sheetname")
@@ -8749,7 +9490,7 @@
 		)
 		(comp
 			(ref "R35")
-			(value "100k")
+			(value "4.7k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -8803,7 +9544,7 @@
 		)
 		(comp
 			(ref "R36")
-			(value "100k")
+			(value "47k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -8841,6 +9582,330 @@
 				(tstamps "/")
 			)
 			(tstamps "1e441ba4-a87b-58e0-9edc-d20b46b61f2a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R37")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c5ae7819-55d6-544b-b14b-06042d512339")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R38")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f399a3b7-08be-5309-bace-a22d529037a0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R39")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a4a7d4ee-0724-588f-941a-a318806090d1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R40")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c3322fc5-474d-55ed-9931-d9b5cf17dd23")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R41")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7834bfd6-7a51-5c01-8eac-e852e315cc02")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R42")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "76665a6b-4821-5ad6-9460-e8035b4b5128")
 			(units
 				(unit
 					(name "A")
@@ -10104,6 +11169,60 @@
 				(tstamps "/")
 			)
 			(tstamps "c6d50c5e-7547-5d62-a8d3-0b7b85d3900f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP19")
+			(value "CHG_DET")
+			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9fab8c2b-b55e-5b9a-a178-5ff243d846ef")
 			(units
 				(unit
 					(name "A")
@@ -13373,7 +14492,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C36")
+				(ref "C37")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -13390,24 +14509,6 @@
 			(node
 				(ref "C9")
 				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D14")
-				(pin "2")
-				(pinfunction "K_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D15")
-				(pin "2")
-				(pinfunction "K_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D16")
-				(pin "2")
-				(pinfunction "K_2")
 				(pintype "passive")
 			)
 			(node
@@ -13441,6 +14542,42 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "D22")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D23")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D24")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D25")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D26")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D27")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "FB1")
 				(pin "1")
 				(pintype "passive")
@@ -13449,6 +14586,11 @@
 				(ref "J2")
 				(pin "1")
 				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R33")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -13619,17 +14761,17 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C39")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
 				(ref "C4")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "C40")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C41")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -13707,13 +14849,13 @@
 			(name "/24V_EXT")
 			(class "Default")
 			(node
-				(ref "D24")
+				(ref "D30")
 				(pin "1")
 				(pinfunction "A1_1")
 				(pintype "passive")
 			)
 			(node
-				(ref "D25")
+				(ref "D31")
 				(pin "1")
 				(pinfunction "A1_1")
 				(pintype "passive")
@@ -13786,7 +14928,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D23")
+				(ref "D29")
 				(pin "3")
 				(pinfunction "K_3")
 				(pintype "passive")
@@ -13916,7 +15058,7 @@
 				(pintype "input")
 			)
 			(node
-				(ref "R36")
+				(ref "R42")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -13931,7 +15073,7 @@
 			(name "/BUZ_N")
 			(class "Default")
 			(node
-				(ref "D25")
+				(ref "D31")
 				(pin "2")
 				(pinfunction "A2_2")
 				(pintype "passive")
@@ -13954,7 +15096,7 @@
 			(name "/BUZ_ON")
 			(class "Default")
 			(node
-				(ref "R35")
+				(ref "R41")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -14392,6 +15534,66 @@
 		)
 		(net
 			(code "32")
+			(name "/CHG_DET")
+			(class "Default")
+			(node
+				(ref "D16")
+				(pin "1")
+				(pinfunction "A1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J13")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "R33")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R34")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP19")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "33")
+			(name "/CHG_DET_M")
+			(class "Default")
+			(node
+				(ref "C35")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D27")
+				(pin "3")
+				(pinfunction "COM_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R34")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "60")
+				(pinfunction "PB7_60")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "34")
 			(name "/DRV_EN_F")
 			(class "Default")
 			(node
@@ -14407,7 +15609,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "35")
 			(name "/DRV_EN_F_M")
 			(class "Default")
 			(node
@@ -14423,7 +15625,35 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "36")
+			(name "/E1_CH")
+			(class "Default")
+			(node
+				(ref "D11")
+				(pin "1")
+				(pinfunction "A1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J10")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J13")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R29")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "37")
 			(name "/E1_KW")
 			(class "Default")
 			(node
@@ -14452,7 +15682,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "38")
 			(name "/E1_L")
 			(class "Default")
 			(node
@@ -14481,7 +15711,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "39")
 			(name "/E1_R")
 			(class "Default")
 			(node
@@ -14491,7 +15721,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "J10")
+				(ref "J13")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -14510,7 +15740,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "40")
 			(name "/E1_RX")
 			(class "Default")
 			(node
@@ -14533,7 +15763,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "41")
 			(name "/E1_SRC")
 			(class "Default")
 			(node
@@ -14556,7 +15786,35 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "42")
+			(name "/E2_CH")
+			(class "Default")
+			(node
+				(ref "D15")
+				(pin "1")
+				(pinfunction "A1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J10")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J13")
+				(pin "4")
+				(pinfunction "Pin_4_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "R31")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "43")
 			(name "/E2_KW")
 			(class "Default")
 			(node
@@ -14585,11 +15843,11 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "44")
 			(name "/E2_L")
 			(class "Default")
 			(node
-				(ref "D12")
+				(ref "D13")
 				(pin "1")
 				(pinfunction "A1_1")
 				(pintype "passive")
@@ -14614,17 +15872,17 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "45")
 			(name "/E2_R")
 			(class "Default")
 			(node
-				(ref "D13")
+				(ref "D14")
 				(pin "1")
 				(pinfunction "A1_1")
 				(pintype "passive")
 			)
 			(node
-				(ref "J10")
+				(ref "J13")
 				(pin "3")
 				(pinfunction "Pin_3_3")
 				(pintype "passive")
@@ -14643,7 +15901,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "46")
 			(name "/E2_RX")
 			(class "Default")
 			(node
@@ -14666,11 +15924,11 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "47")
 			(name "/E2_SRC")
 			(class "Default")
 			(node
-				(ref "D11")
+				(ref "D12")
 				(pin "1")
 				(pinfunction "A1_1")
 				(pintype "passive")
@@ -14689,7 +15947,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "48")
 			(name "/GND")
 			(class "Default")
 			(node
@@ -14808,7 +16066,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C38")
+				(ref "C37")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -14824,6 +16082,11 @@
 			)
 			(node
 				(ref "C40")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C41")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -14884,20 +16147,20 @@
 			)
 			(node
 				(ref "D14")
-				(pin "1")
-				(pinfunction "A_1")
+				(pin "2")
+				(pinfunction "A2_2")
 				(pintype "passive")
 			)
 			(node
 				(ref "D15")
-				(pin "1")
-				(pinfunction "A_1")
+				(pin "2")
+				(pinfunction "A2_2")
 				(pintype "passive")
 			)
 			(node
 				(ref "D16")
-				(pin "1")
-				(pinfunction "A_1")
+				(pin "2")
+				(pinfunction "A2_2")
 				(pintype "passive")
 			)
 			(node
@@ -14932,6 +16195,42 @@
 			)
 			(node
 				(ref "D22")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D23")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D24")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D25")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D26")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D27")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D28")
 				(pin "1")
 				(pinfunction "A_1")
 				(pintype "passive")
@@ -15004,6 +16303,12 @@
 			)
 			(node
 				(ref "J10")
+				(pin "6")
+				(pinfunction "Pin_6_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "J13")
 				(pin "6")
 				(pinfunction "Pin_6_6")
 				(pintype "passive")
@@ -15126,22 +16431,32 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R33")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R34")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R35")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "R36")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R38")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R39")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R40")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R41")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R42")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -15385,7 +16700,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "49")
 			(name "/GND_C1")
 			(class "C1")
 			(node
@@ -15453,7 +16768,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "50")
 			(name "/GND_C2")
 			(class "C2")
 			(node
@@ -15521,7 +16836,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "51")
 			(name "/I2C_INT")
 			(class "Default")
 			(node
@@ -15543,7 +16858,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "52")
 			(name "/IMU_AUXPD")
 			(class "Default")
 			(node
@@ -15565,7 +16880,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "53")
 			(name "/IMU_CS")
 			(class "Default")
 			(node
@@ -15582,7 +16897,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "54")
 			(name "/IMU_INT1")
 			(class "Default")
 			(node
@@ -15599,7 +16914,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "55")
 			(name "/IMU_INT2")
 			(class "Default")
 			(node
@@ -15616,7 +16931,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "56")
 			(name "/IMU_MISO")
 			(class "Default")
 			(node
@@ -15633,7 +16948,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "57")
 			(name "/IMU_MOSI")
 			(class "Default")
 			(node
@@ -15650,7 +16965,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "58")
 			(name "/IMU_SCK")
 			(class "Default")
 			(node
@@ -15667,7 +16982,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "59")
 			(name "/K1_EN")
 			(class "Default")
 			(node
@@ -15683,7 +16998,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "60")
 			(name "/K1_EN_M")
 			(class "Default")
 			(node
@@ -15699,7 +17014,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "61")
 			(name "/K2_EN")
 			(class "Default")
 			(node
@@ -15715,7 +17030,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "62")
 			(name "/K2_EN_M")
 			(class "Default")
 			(node
@@ -15731,7 +17046,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "63")
 			(name "/KW_B")
 			(class "Default")
 			(node
@@ -15741,22 +17056,22 @@
 				(pintype "input")
 			)
 			(node
-				(ref "R29")
+				(ref "R35")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R30")
+				(ref "R36")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "60")
+			(code "64")
 			(name "/KW_COIL_N")
 			(class "Default")
 			(node
-				(ref "D23")
+				(ref "D29")
 				(pin "1")
 				(pinfunction "A_1")
 				(pintype "passive")
@@ -15774,7 +17089,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R31")
+				(ref "R37")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -15786,32 +17101,32 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "65")
 			(name "/KW_J")
 			(class "Default")
 			(node
-				(ref "C37")
+				(ref "C38")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "D22")
+				(ref "D28")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "62")
+			(code "66")
 			(name "/KW_MON")
 			(class "Default")
 			(node
-				(ref "R31")
+				(ref "R37")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R32")
+				(ref "R38")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -15823,11 +17138,11 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "67")
 			(name "/KW_PUMP")
 			(class "Default")
 			(node
-				(ref "C37")
+				(ref "C38")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -15839,22 +17154,22 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "68")
 			(name "/KW_X")
 			(class "Default")
 			(node
-				(ref "C38")
+				(ref "C39")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "D22")
+				(ref "D28")
 				(pin "2")
 				(pinfunction "K_2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R29")
+				(ref "R35")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -15872,7 +17187,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "69")
 			(name "/LAMP_G")
 			(class "Default")
 			(node
@@ -15882,7 +17197,7 @@
 				(pintype "input")
 			)
 			(node
-				(ref "R34")
+				(ref "R40")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -15893,11 +17208,11 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "70")
 			(name "/LAMP_N")
 			(class "Default")
 			(node
-				(ref "D24")
+				(ref "D30")
 				(pin "2")
 				(pinfunction "A2_2")
 				(pintype "passive")
@@ -15916,11 +17231,11 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "71")
 			(name "/LAMP_ON")
 			(class "Default")
 			(node
-				(ref "R33")
+				(ref "R39")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -15937,7 +17252,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "72")
 			(name "/LED_FLT")
 			(class "Default")
 			(node
@@ -15953,7 +17268,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "73")
 			(name "/LED_FLT_K")
 			(class "Default")
 			(node
@@ -15969,7 +17284,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "74")
 			(name "/LED_RUN")
 			(class "Default")
 			(node
@@ -15985,7 +17300,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "75")
 			(name "/LED_RUN_K")
 			(class "Default")
 			(node
@@ -16001,7 +17316,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "76")
 			(name "/NRST")
 			(class "Default")
 			(node
@@ -16029,7 +17344,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "77")
 			(name "/SCL")
 			(class "Default")
 			(node
@@ -16051,7 +17366,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "78")
 			(name "/SDA")
 			(class "Default")
 			(node
@@ -16073,7 +17388,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "79")
 			(name "/SWCLK")
 			(class "Default")
 			(node
@@ -16090,7 +17405,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "80")
 			(name "/SWDIO")
 			(class "Default")
 			(node
@@ -16107,7 +17422,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "81")
 			(name "/SWO")
 			(class "Default")
 			(node
@@ -16124,11 +17439,38 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "82")
+			(name "/T1_CH")
+			(class "Default")
+			(node
+				(ref "D25")
+				(pin "3")
+				(pinfunction "COM_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R29")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R30")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "26")
+				(pinfunction "PB2_26")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "83")
 			(name "/T1_KW")
 			(class "Default")
 			(node
-				(ref "D17")
+				(ref "D20")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16153,11 +17495,11 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "84")
 			(name "/T1_L")
 			(class "Default")
 			(node
-				(ref "D14")
+				(ref "D17")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16182,11 +17524,11 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "85")
 			(name "/T1_R")
 			(class "Default")
 			(node
-				(ref "D15")
+				(ref "D18")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16211,11 +17553,11 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "86")
 			(name "/T1_RX")
 			(class "Default")
 			(node
-				(ref "D16")
+				(ref "D19")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16240,11 +17582,38 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "87")
+			(name "/T2_CH")
+			(class "Default")
+			(node
+				(ref "D26")
+				(pin "3")
+				(pinfunction "COM_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R31")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R32")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "62")
+				(pinfunction "PB9_62")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "88")
 			(name "/T2_KW")
 			(class "Default")
 			(node
-				(ref "D21")
+				(ref "D24")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16269,11 +17638,11 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "89")
 			(name "/T2_L")
 			(class "Default")
 			(node
-				(ref "D18")
+				(ref "D21")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16298,11 +17667,11 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "90")
 			(name "/T2_R")
 			(class "Default")
 			(node
-				(ref "D19")
+				(ref "D22")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16327,11 +17696,11 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "91")
 			(name "/T2_RX")
 			(class "Default")
 			(node
-				(ref "D20")
+				(ref "D23")
 				(pin "3")
 				(pinfunction "COM_3")
 				(pintype "passive")
@@ -16356,7 +17725,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "92")
 			(name "/TOOL_EN_F")
 			(class "Default")
 			(node
@@ -16372,7 +17741,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "93")
 			(name "/TOOL_EN_F_M")
 			(class "Default")
 			(node
@@ -16388,7 +17757,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "94")
 			(name "/U1_BST")
 			(class "Default")
 			(node
@@ -16404,7 +17773,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "95")
 			(name "/U1_EN")
 			(class "Default")
 			(node
@@ -16425,7 +17794,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "96")
 			(name "/U1_FB")
 			(class "Default")
 			(node
@@ -16446,7 +17815,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "97")
 			(name "/U1_RON")
 			(class "Default")
 			(node
@@ -16462,7 +17831,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "98")
 			(name "/U1_SW")
 			(class "Default")
 			(node
@@ -16484,7 +17853,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "99")
 			(name "/UART_RX")
 			(class "Default")
 			(node
@@ -16501,7 +17870,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "100")
 			(name "/UART_TX")
 			(class "Default")
 			(node
@@ -16518,7 +17887,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "101")
 			(name "/V5_MON")
 			(class "Default")
 			(node
@@ -16539,7 +17908,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "102")
 			(name "/V24_MON")
 			(class "Default")
 			(node
@@ -16560,7 +17929,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "103")
 			(name "/WDI")
 			(class "Default")
 			(node
@@ -16583,11 +17952,11 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "104")
 			(name "/WD_CWD")
 			(class "Default")
 			(node
-				(ref "C35")
+				(ref "C36")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -16599,7 +17968,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "105")
 			(name "/XIN")
 			(class "Default")
 			(node
@@ -16621,7 +17990,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "106")
 			(name "/XOUT")
 			(class "Default")
 			(node
@@ -16643,18 +18012,18 @@
 			)
 		)
 		(net
-			(code "101")
-			(name "unconnected-(D23-NC-Pad2)")
+			(code "107")
+			(name "unconnected-(D29-NC-Pad2)")
 			(class "Default")
 			(node
-				(ref "D23")
+				(ref "D29")
 				(pin "2")
 				(pinfunction "NC_2")
 				(pintype "no_connect")
 			)
 		)
 		(net
-			(code "102")
+			(code "108")
 			(name "unconnected-(J1-Pin_16-Pad16)")
 			(class "Default")
 			(node
@@ -16665,7 +18034,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "109")
 			(name "unconnected-(J1-Pin_17-Pad17)")
 			(class "Default")
 			(node
@@ -16676,7 +18045,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "110")
 			(name "unconnected-(J1-Pin_18-Pad18)")
 			(class "Default")
 			(node
@@ -16687,7 +18056,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "111")
 			(name "unconnected-(J2-Pin_7-Pad7)")
 			(class "Default")
 			(node
@@ -16698,7 +18067,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "112")
 			(name "unconnected-(J2-Pin_8-Pad8)")
 			(class "Default")
 			(node
@@ -16709,7 +18078,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "113")
 			(name "unconnected-(U1-PGOOD-Pad6)")
 			(class "Default")
 			(node
@@ -16720,18 +18089,7 @@
 			)
 		)
 		(net
-			(code "108")
-			(name "unconnected-(U3-PB2-Pad26)")
-			(class "Default")
-			(node
-				(ref "U3")
-				(pin "26")
-				(pinfunction "PB2_26")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "109")
+			(code "114")
 			(name "unconnected-(U3-PB4-Pad57)")
 			(class "Default")
 			(node
@@ -16742,29 +18100,7 @@
 			)
 		)
 		(net
-			(code "110")
-			(name "unconnected-(U3-PB7-Pad60)")
-			(class "Default")
-			(node
-				(ref "U3")
-				(pin "60")
-				(pinfunction "PB7_60")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "111")
-			(name "unconnected-(U3-PB9-Pad62)")
-			(class "Default")
-			(node
-				(ref "U3")
-				(pin "62")
-				(pinfunction "PB9_62")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "112")
+			(code "115")
 			(name "unconnected-(U3-PC15-Pad4)")
 			(class "Default")
 			(node
@@ -16775,7 +18111,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "116")
 			(name "unconnected-(U4-NC-Pad2)")
 			(class "Default")
 			(node
@@ -16786,7 +18122,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "117")
 			(name "unconnected-(U4-VREF-Pad14)")
 			(class "C1")
 			(node
@@ -16797,7 +18133,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "118")
 			(name "unconnected-(U5-NC-Pad2)")
 			(class "Default")
 			(node
@@ -16808,7 +18144,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "119")
 			(name "unconnected-(U5-VREF-Pad14)")
 			(class "C2")
 			(node
@@ -16819,7 +18155,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "120")
 			(name "unconnected-(U7-OCS_AUX-Pad10)")
 			(class "Default")
 			(node
@@ -16830,7 +18166,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "121")
 			(name "unconnected-(U7-SDO_AUX-Pad11)")
 			(class "Default")
 			(node
@@ -16841,7 +18177,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "122")
 			(name "unconnected-(U8-CRST-Pad4)")
 			(class "Default")
 			(node
@@ -16852,7 +18188,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "123")
 			(name "unconnected-(U8-NC-Pad9)")
 			(class "Default")
 			(node

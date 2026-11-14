@@ -245,12 +245,14 @@ def test_dbc_messages_on_mcu_buses_are_all_handled(dump, dbs):
 
 
 @pytest.mark.parametrize("which", ["SAFETY_HEARTBEAT", "MCU_STATUS", "MCU_SNAPSHOT", "MCU_LOG_A", "MCU_LOG_B",
-                                   "TOOL_CMD", "VESC_FL_SET_RPM", "VESC_MR_SET_CURRENT_BRAKE", "MKS_J2", "MKS_J3",
+                                   "TOOL_CMD", "VESC_FL_SET_RPM", "VESC_MR_SET_CURRENT_BRAKE", "MKS_J1", "MKS_J3",
+                                   "J2_RPDO1", "J2_SDO_RX", "CANOPEN_NMT", "CANOPEN_SYNC", "MCU_CO_HEARTBEAT",
                                    "MCU_JOINT_A", "MCU_WHEEL_B", "MCU_DRIVER"])
 def test_firmware_encoded_frames_decode_with_cantools(dump, dbs, which):
     frames = {d["frame"]: d for d in dump if "frame" in d}
     f = frames[which]
-    db = dbs["orchard_sbc.dbc"] if which.startswith("MCU_") else dbs["orchard.dbc"]
+    sbc_names = {m.name for m in dbs["orchard_sbc.dbc"].messages}
+    db = dbs["orchard_sbc.dbc"] if which in sbc_names else dbs["orchard.dbc"]
     m = db.get_message_by_name(which)
     data = bytes.fromhex(f["data"])
     assert len(data) == f["dlc"]
@@ -309,6 +311,18 @@ def test_firmware_decoders_match_cantools_encoding(runner, dbs):
                                                       "fault_flags": 1}),
          {"tool_state": 2, "tool_temp": 410, "fault_flags": 1}),
     ]
+    # J2 CANopen (DMA882-CAN): cantools 인코딩 → 펌웨어 디코더
+    cases += [
+        ("J2_TPDO1", _encode(main, "J2_TPDO1", {"statusword": 0x1637, "position_actual": -416667,
+                                                "error_code": 0x2310}, False),
+         {"statusword": 0x1637, "position_actual": -416667, "error_code": 0x2310}),
+        ("J2_EMCY", _encode(main, "J2_EMCY", {"emcy_error_code": 0x7500, "emcy_error_register": 0x11}, False),
+         {"emcy_error_code": 0x7500, "emcy_error_register": 0x11}),
+        ("J2_HEARTBEAT", _encode(main, "J2_HEARTBEAT", {"nmt_state": 0x7F}, False), {"nmt_state": 0x7F}),
+        ("J2_SDO_TX", _encode(main, "J2_SDO_TX", {"sdo_cmd": 0x80, "sdo_index": 0x6060, "sdo_subindex": 0,
+                                                  "sdo_data": 0x06090030}, False),
+         {"sdo_cmd": 0x80, "sdo_index": 0x6060, "sdo_subindex": 0, "sdo_data": 0x06090030}),
+    ]
     mks = bytearray([0x31, 0xFF, 0xFF, 0xFF, 0xFF, 0xC0, 0x00, 0])
     mks[7] = (0x104 + sum(mks[:7])) & 0xFF
     cases.append(("MKS_J4", bytes(mks), {"joint": 3, "r31_value": -16384}))
@@ -353,7 +367,7 @@ def test_bus_load_three_bus_layout(dbs):
     single = can_bus.bus_load_percent()
     split = can_bus.split_bus_load()
     sbc = _sbc_load_percent(dbs["orchard_sbc.dbc"])
-    assert single == pytest.approx(38.95, abs=0.01)    # 기존 게이트 값, DBC 주기 프레임 변경 없음
+    assert single == pytest.approx(39.535, abs=0.001)  # 2026-11-13 J2 CANopen (MKS 때 38.95, +0.58)
     assert single <= can_bus.LOAD_LIMIT_PERCENT
     assert split["arm"] <= 25.0 and split["chassis"] <= 25.0
     assert sbc == pytest.approx(can_bus.sbc_bus_load_percent(), abs=1e-9)
@@ -382,6 +396,7 @@ def test_firmware_timeouts_vs_dbc_cycle_times(dump, dbs):
         ("ORC_TO_VESC_MS", main.get_message_by_name("VESC_FL_STATUS").cycle_time),
         ("ORC_TO_TOOL_MS", main.get_message_by_name("TOOL_STATUS").cycle_time),
         ("ORC_TO_MKS_MS", 10),  # TrafficSpec 31:8:100
+        ("ORC_TO_MKS_MS", main.get_message_by_name("J2_TPDO1").cycle_time),  # J2 = 관절 수신원 1
     ]
     for key, period in pairs:
         assert period and const[key] > period, key

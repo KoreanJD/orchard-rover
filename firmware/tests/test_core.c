@@ -517,13 +517,15 @@ static void test_sf05_tilt(void)
     sim_run(&s, 300);
     sim_request(&s, ORC_REQ_RESUME);
     CHECK_EQ(s.o->state, ORC_ST_READY);
-    s.in.joint_pos_cdeg[1] = 3000; /* J2 deployed at 30 deg (stow 80) */
+    s.in.joint_pos_cdeg[1] = 3000; /* J2 deployed at 30 deg (stow T3: 60) */
     sim_request(&s, ORC_REQ_ARM);
     CHECK_EQ(s.o->state, ORC_ST_ARM);
     CHECK(s.c.stow_only);
-    orc_arm_cmd_t away = {{0, 2000, -12000, 0, 6000, 0}};
-    orc_arm_cmd_t fold = {{0, 5000, -12000, 0, 6000, 0}};
+    orc_arm_cmd_t away = {{18000, 2000, -12000, 0, 6000, 0}};
+    orc_arm_cmd_t fold = {{18000, 5000, -12000, 0, 6000, 0}};
+    orc_arm_cmd_t j1_away = {{17000, 5000, -12000, 0, 6000, 0}}; /* J1 leaves T3's 180 deg */
     CHECK(!orc_rx_arm_cmd(&s.c, &away, s.now));
+    CHECK(!orc_rx_arm_cmd(&s.c, &j1_away, s.now));
     CHECK(orc_rx_arm_cmd(&s.c, &fold, s.now));
     sim_request(&s, ORC_REQ_TOOL);
     CHECK_EQ(s.o->state, ORC_ST_ARM); /* no tool on a slope */
@@ -569,6 +571,59 @@ static void test_sf06_charger(void)
     sim_run(&r, 3);
     CHECK_EQ(r.o->state, ORC_ST_INOPERABLE);
     CHECK(!r.o->k1_coil);
+    CHECK_EQ(r.o->cause_detail, 0); /* CHG_DET only, cover nodes closed: aux contact / line fault */
+    sim_request(&r, ORC_REQ_ENABLE);
+    CHECK_EQ(r.o->state, ORC_ST_INOPERABLE); /* enable refused while connected */
+    CHECK(!r.o->arm_power_enable && !r.o->tool_enable && !r.o->wheel_brake_release && !r.o->arm_brake_release);
+
+    /* ARM and TOOL: charger (cover opened, CHG_DET high) -> stop, drive/arm/tool enables off, brakes held */
+    for (int tool = 0; tool < 2; tool++) {
+        sim_t a;
+        sim_init(&a);
+        if (tool) to_tool(&a); else to_arm(&a);
+        a.in.charger_connected = true;
+        uint32_t ta = a.now;
+        uint32_t tt = sim_until(&a, p_safe_stop, 500);
+        CHECK_EQ(a.o->cause, ORC_C_CHARGER);
+        CHECK(!a.o->tool_enable);
+        timing(tool ? "SF-06_charger_to_stop_tool" : "SF-06_charger_to_stop_arm", tt - ta, ORC_REQ_SF06_RESPONSE_MS);
+        uint32_t tb = sim_until(&a, p_arm_brake_engaged, 500);
+        timing(tool ? "SF-06_charger_to_arm_brake_cmd_tool" : "SF-06_charger_to_arm_brake_cmd_arm", tb - ta,
+               ORC_CAT1_RAMP_MS + ORC_TICK_MS);
+        sim_run(&a, 500);
+        CHECK(!a.o->arm_power_enable && !a.o->wheel_brake_release && !a.o->arm_brake_release && !a.o->tool_enable);
+        sim_request(&a, ORC_REQ_RESUME);
+        CHECK(a.o->state != ORC_ST_ARM && a.o->state != ORC_ST_TOOL && a.o->state != ORC_ST_DRIVE);
+        sim_request(&a, ORC_REQ_ARM);
+        CHECK(a.o->state != ORC_ST_ARM);
+    }
+
+    /* chain-node diagnostics: the cover opens both channels -> SR open, ESTOP_CHAIN names the cover */
+    sim_t c;
+    sim_init(&c);
+    to_arm(&c);
+    c.in.chg_node_closed[0] = c.in.chg_node_closed[1] = false;
+    c.in.sr_drive_closed = false;
+    c.in.charger_connected = true;
+    sim_until(&c, p_safe_stop, 100);
+    CHECK_EQ(c.o->cause, ORC_C_ESTOP_CHAIN);
+    CHECK_EQ(c.o->cause_detail, ORC_CHAIN_D_COVER1 | ORC_CHAIN_D_COVER2);
+    /* chain opened elsewhere (button): cover nodes still closed -> detail 0 */
+    sim_t e;
+    sim_init(&e);
+    to_arm(&e);
+    e.in.sr_drive_closed = false;
+    sim_until(&e, p_safe_stop, 100);
+    CHECK_EQ(e.o->cause, ORC_C_ESTOP_CHAIN);
+    CHECK_EQ(e.o->cause_detail, 0);
+    /* one channel only (wiring / one cover contact): named */
+    sim_t h;
+    sim_init(&h);
+    to_arm(&h);
+    h.in.chg_node_closed[1] = false;
+    h.in.sr_arm_closed = false;
+    sim_until(&h, p_safe_stop, 100);
+    CHECK_EQ(h.o->cause_detail, ORC_CHAIN_D_COVER2);
 }
 
 /* ---- SF-07 ------------------------------------------------------------------------- */
@@ -956,6 +1011,50 @@ static void test_codec_frames(void)
     CHECK(f.data[4] == 0x00 && f.data[5] == 0x40 && f.data[6] == 0x00);
     CHECK_EQ(f.data[7], (uint8_t)(0x92 - 1 + 0x101));
 
+    /* CANopen J2 (CiA 301 / 402, little-endian) */
+    orc_enc_co_nmt(&f, ORC_NMT_START, ORC_CO_J2_NODE);
+    CHECK(f.id == 0 && f.dlc == 2 && f.data[0] == 0x01 && f.data[1] == 0x22);
+    /* MKS drivers take ID 0 as broadcast but check (0 + bytes) & 0xFF: no NMT command may pass */
+    const uint8_t nmt_cmds[5] = {ORC_NMT_START, ORC_NMT_STOP, ORC_NMT_PRE_OP, ORC_NMT_RESET_NODE, ORC_NMT_RESET_COMM};
+    for (int i = 0; i < 5; i++) {
+        orc_enc_co_nmt(&f, nmt_cmds[i], ORC_CO_J2_NODE);
+        CHECK(f.data[0] != f.data[1]);
+    }
+    orc_enc_co_sync(&f);
+    CHECK(f.id == 0x80 && f.dlc == 0 && !f.ext);
+    orc_enc_co_heartbeat(&f, ORC_CO_MASTER_NODE, ORC_NMT_ST_OPERATIONAL);
+    CHECK(f.id == 0x701 && f.dlc == 1 && f.data[0] == 0x05);
+    orc_enc_j2_rpdo1(&f, ORC_CW_ENABLE_OP, -123456);
+    CHECK(f.id == 0x222 && f.dlc == 6 && f.data[0] == 0x0F && f.data[1] == 0x00);
+    CHECK(f.data[2] == 0xC0 && f.data[3] == 0x1D && f.data[4] == 0xFE && f.data[5] == 0xFF); /* -123456 LE */
+    orc_enc_j2_sdo_write(&f, 0x6060, 0, 8, 1);
+    CHECK(f.id == 0x622 && f.dlc == 8);
+    CHECK(f.data[0] == 0x2F && f.data[1] == 0x60 && f.data[2] == 0x60 && f.data[3] == 0 && f.data[4] == 8);
+    orc_enc_j2_sdo_write(&f, 0x1016, 1, 0x00010064u, 4);
+    CHECK(f.data[0] == 0x23 && f.data[1] == 0x16 && f.data[2] == 0x10 && f.data[3] == 1);
+    CHECK(f.data[4] == 0x64 && f.data[5] == 0x00 && f.data[6] == 0x01 && f.data[7] == 0x00);
+    orc_enc_j2_sdo_write(&f, 0x1017, 0, 100, 2);
+    CHECK(f.data[0] == 0x2B && f.data[4] == 100 && f.data[5] == 0);
+    CHECK_EQ(orc_ds402_state(0x0250), ORC_DS_SWITCH_ON_DISABLED);
+    CHECK_EQ(orc_ds402_state(0x0231), ORC_DS_READY_TO_SWITCH_ON);
+    CHECK_EQ(orc_ds402_state(0x0233), ORC_DS_SWITCHED_ON);
+    CHECK_EQ(orc_ds402_state(0x1637), ORC_DS_OPERATION_ENABLED);
+    CHECK_EQ(orc_ds402_state(0x0217), ORC_DS_QUICK_STOP_ACTIVE);
+    CHECK_EQ(orc_ds402_state(0x021F), ORC_DS_FAULT_REACTION_ACTIVE);
+    CHECK_EQ(orc_ds402_state(0x0218), ORC_DS_FAULT);
+    CHECK_EQ(orc_ds402_state(0x0200), ORC_DS_NOT_READY);
+    /* 31H on ID 0x102 is not J2 any more */
+    orc_frame_t m2;
+    memset(&m2, 0, sizeof m2);
+    m2.id = 0x102;
+    m2.dlc = 8;
+    m2.data[0] = 0x31;
+    uint32_t sum2 = m2.id + 0x31u;
+    m2.data[7] = (uint8_t)sum2;
+    uint8_t j2i;
+    int64_t c2;
+    CHECK(!orc_dec_mks_31(&m2, &j2i, &c2));
+
     /* E2E */
     orc_frame_t g;
     memset(&g, 0, sizeof g);
@@ -1012,17 +1111,19 @@ static void test_gateway_conversions(void)
     /* J1 90 deg: 9000 x 45 x 16384 / 36000 = 184320 counts */
     CHECK_EQ(orc_gw_joint_counts(&g.cfg, 0, 9000), 184320);
     CHECK_EQ(orc_gw_joint_cdeg(&g.cfg, 0, 184320), 9000);
-    /* J2 ratio 250: -20 deg */
-    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 1, -2000), -227556);
-    CHECK_EQ(orc_gw_joint_cdeg(&g.cfg, 1, -227556), -2000);
+    /* J2 ratio 250, DMA882-CAN 10000 counts/rev (잠정): -20 deg = -20 / 360 x 250 x 10000 */
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 1, -2000), -138889);
+    CHECK_EQ(orc_gw_joint_cdeg(&g.cfg, 1, -138889), -2000);
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 1, 6000), 416667); /* T3 stow */
     /* motor sign and zero offset are applied only here: ROS angle + -> motor counts - */
     g.cfg.joint_sign[2] = -1;
     g.cfg.joint_offset_cdeg[2] = 500;
     CHECK_EQ(orc_gw_joint_counts(&g.cfg, 2, 1500), -(1000 * 45 * 16384 + 18000) / 36000);
     CHECK_EQ(orc_gw_joint_cdeg(&g.cfg, 2, orc_gw_joint_counts(&g.cfg, 2, 1500)), 1500);
     CHECK_EQ(orc_gw_joint_counts(&g.cfg, 2, 500), 0);
-    /* 24 bit clamp */
-    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 1, 100000), 8388607);
+    /* MKS 24 bit clamp (F5 absolute axis); J2 is int32 */
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 0, 1000000), 8388607);
+    CHECK_EQ(orc_gw_joint_counts(&g.cfg, 1, 100000), 6944444);
     /* wheels: forward (+) on both sides; the right motors are mirrored */
     orc_gw_init(&g);
     CHECK_EQ(orc_gw_wheel_motor_erpm(&g.cfg, 0, 9778), 9778);
@@ -1034,6 +1135,127 @@ static void test_gateway_conversions(void)
     CHECK_EQ(orc_gw_wheel_mradps(&g.cfg, 0, 2000000), INT16_MAX);
 }
 
+/* ---- J2 drive model: a CiA 301 / CiA 402 node as the gateway expects it (DMA882-CAN behaviour 잠정) ---- */
+typedef struct {
+    bool powered;           /* false: silent (no power, cable cut) */
+    uint8_t nmt;            /* ORC_NMT_ST_* */
+    uint16_t sw;            /* statusword */
+    int32_t pos;            /* open loop: follows the CSP set-point */
+    uint16_t cw_rx, cw_prev;
+    int32_t tgt_rx;
+    bool rpdo_new;
+    uint8_t mode;           /* 0x6060 written by SDO */
+    int sdo_count, abort_at;/* abort the n-th SDO (-1: never) */
+    bool fault_now;         /* inject a drive fault at the next SYNC */
+    uint32_t last_hb;
+    orc_frame_t out[8];
+    int nout;
+} j2sim_t;
+
+static void j2_out(j2sim_t *d, const orc_frame_t *f)
+{
+    if (d->nout < 8) d->out[d->nout++] = *f;
+}
+
+static void j2_frame(j2sim_t *d, uint32_t id, uint8_t dlc, const uint8_t *data)
+{
+    orc_frame_t f;
+    memset(&f, 0, sizeof f);
+    f.id = id;
+    f.dlc = dlc;
+    memcpy(f.data, data, dlc);
+    j2_out(d, &f);
+}
+
+static void j2_init(j2sim_t *d, int32_t pos)
+{
+    memset(d, 0, sizeof *d);
+    d->powered = true;
+    d->nmt = ORC_NMT_ST_PRE_OP;
+    d->sw = 0x0250; /* switch on disabled */
+    d->pos = pos;
+    d->abort_at = -1;
+}
+
+static void j2_boot(j2sim_t *d)
+{
+    d->nmt = ORC_NMT_ST_PRE_OP;
+    d->sw = 0x0250;
+    d->mode = 0;
+    d->sdo_count = 0;
+    uint8_t b = ORC_NMT_ST_BOOTUP;
+    j2_frame(d, ORC_ID_J2_HB, 1, &b);
+}
+
+/* CiA 402 device control: next statusword from controlword */
+static uint16_t j2_402(uint16_t sw, uint16_t cw, uint16_t cw_prev)
+{
+    orc_ds402_t st = orc_ds402_state(sw);
+    if (st == ORC_DS_FAULT) return ((cw & 0x80u) && !(cw_prev & 0x80u)) ? 0x0250 : sw;
+    if (!(cw & 0x02u)) return 0x0250;                          /* disable voltage */
+    if ((cw & 0x87u) == 0x06u) return 0x0231;                  /* shutdown */
+    switch (st) {
+    case ORC_DS_READY_TO_SWITCH_ON: return ((cw & 0x8Fu) == 0x07u || (cw & 0x8Fu) == 0x0Fu) ? 0x0233 : sw;
+    case ORC_DS_SWITCHED_ON: return ((cw & 0x8Fu) == 0x0Fu) ? 0x1637 : sw;
+    case ORC_DS_OPERATION_ENABLED:
+        if ((cw & 0x86u) == 0x02u) return 0x1617;               /* quick stop */
+        return ((cw & 0x8Fu) == 0x07u) ? 0x0233 : sw;
+    case ORC_DS_QUICK_STOP_ACTIVE: return ((cw & 0x8Fu) == 0x0Fu) ? 0x1637 : sw;
+    default: return sw;
+    }
+}
+
+/* one MCU frame on the arm bus reaches the drive */
+static void j2_rx(j2sim_t *d, const orc_frame_t *f, uint32_t now)
+{
+    if (!d->powered) return;
+    if (f->id == ORC_ID_CO_NMT && f->dlc == 2 && (f->data[1] == ORC_CO_J2_NODE || f->data[1] == 0)) {
+        switch (f->data[0]) {
+        case ORC_NMT_RESET_COMM:
+        case ORC_NMT_RESET_NODE: j2_boot(d); break;
+        case ORC_NMT_START: d->nmt = ORC_NMT_ST_OPERATIONAL; break;
+        case ORC_NMT_STOP: d->nmt = ORC_NMT_ST_STOPPED; break;
+        case ORC_NMT_PRE_OP: d->nmt = ORC_NMT_ST_PRE_OP; break;
+        default: break;
+        }
+    } else if (f->id == ORC_ID_J2_SDO_RX && f->dlc == 8 && d->nmt != ORC_NMT_ST_STOPPED) {
+        uint8_t r[8] = {0x60, f->data[1], f->data[2], f->data[3], 0, 0, 0, 0};
+        if (d->sdo_count++ == d->abort_at) {
+            r[0] = 0x80;
+            r[4] = 0x30; r[5] = 0x00; r[6] = 0x09; r[7] = 0x06; /* 0x06090030 value range exceeded */
+        } else if (f->data[1] == 0x60 && f->data[2] == 0x60) {
+            d->mode = f->data[4];
+        }
+        j2_frame(d, ORC_ID_J2_SDO_TX, 8, r);
+    } else if (f->id == ORC_ID_J2_RPDO1 && f->dlc == 6 && d->nmt == ORC_NMT_ST_OPERATIONAL) {
+        d->cw_rx = (uint16_t)(f->data[0] | (f->data[1] << 8));
+        d->tgt_rx = (int32_t)((uint32_t)f->data[2] | ((uint32_t)f->data[3] << 8) | ((uint32_t)f->data[4] << 16) |
+                              ((uint32_t)f->data[5] << 24));
+        d->rpdo_new = true;
+    } else if (f->id == ORC_ID_CO_SYNC && d->nmt == ORC_NMT_ST_OPERATIONAL) {
+        if (d->fault_now) {
+            d->fault_now = false;
+            d->sw = 0x0218;
+            uint8_t e[8] = {0x10, 0x23, 0x01, 0, 0, 0, 0, 0}; /* 0x2310 continuous over current */
+            j2_frame(d, ORC_ID_J2_EMCY, 8, e);
+        } else if (d->rpdo_new) {
+            d->sw = j2_402(d->sw, d->cw_rx, d->cw_prev);
+            d->cw_prev = d->cw_rx;
+            if (orc_ds402_state(d->sw) == ORC_DS_OPERATION_ENABLED && d->mode == 8) d->pos = d->tgt_rx;
+            d->rpdo_new = false;
+        }
+        uint8_t t[8] = {(uint8_t)d->sw, (uint8_t)(d->sw >> 8), (uint8_t)d->pos, (uint8_t)(d->pos >> 8),
+                        (uint8_t)(d->pos >> 16), (uint8_t)((uint32_t)d->pos >> 24),
+                        (uint8_t)(orc_ds402_state(d->sw) == ORC_DS_FAULT ? 0x10 : 0),
+                        (uint8_t)(orc_ds402_state(d->sw) == ORC_DS_FAULT ? 0x23 : 0)};
+        j2_frame(d, ORC_ID_J2_TPDO1, 8, t);
+    }
+    if (now - d->last_hb >= ORC_CO_J2_HB_MS) {
+        d->last_hb = now;
+        j2_frame(d, ORC_ID_J2_HB, 1, &d->nmt);
+    }
+}
+
 typedef struct {
     sim_t s;
     orc_gw_t g;
@@ -1041,6 +1263,9 @@ typedef struct {
     orc_tx_t tx[ORC_GW_TX_MAX];
     size_t ntx;
     bool op_via_sbc;   /* operator frames through the gateway every 20 ms */
+    j2sim_t j2;        /* J2 CANopen drive on the arm bus */
+    uint32_t j2_pos_reports;
+    uint32_t t_arm_power, t_j2_enabled; /* first ms with DRV_EN on, first ms J2 is operation enabled after it */
 } gwsim_t;
 
 static void gw_put16(uint8_t *p, int16_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)((uint16_t)v >> 8); }
@@ -1085,8 +1310,26 @@ static void gw_tick(gwsim_t *x)
     if (x->op_via_sbc && x->s.now % ORC_OP_FRAME_PERIOD_MS == 0u) {
         gw_send_op(x);
     }
+    /* J2 replies of the last ms -> gateway, as main.c handle_arm does */
+    for (int i = 0; i < x->j2.nout; i++) {
+        int32_t cdeg;
+        if (orc_gw_rx_arm(&x->g, &x->j2.out[i], x->s.now, &cdeg) == ORC_GW_RX_J2_POS) {
+            x->s.feed[ORC_SRC_MKS1] = false; /* from now on joint source 1 = J2 TPDO1 only */
+            x->s.in.joint_pos_cdeg[1] = (int16_t)cdeg;
+            orc_rx(&x->s.c, ORC_SRC_MKS1, x->s.now);
+            x->j2_pos_reports++;
+        }
+    }
+    x->j2.nout = 0;
+    x->s.in.driver_fault_mask = (uint8_t)((x->s.in.driver_fault_mask & ~0x02u) | (orc_gw_j2_fault(&x->g) ? 0x02u : 0u));
     sim_tick(&x->s);
     x->ntx = orc_gw_schedule(&x->g, &x->s.c, x->s.o, &x->s.in, x->s.now, NULL, x->tx);
+    for (size_t i = 0; i < x->ntx; i++) {
+        if (x->tx[i].bus == ORC_BUS_ARM) j2_rx(&x->j2, &x->tx[i].f, x->s.now);
+    }
+    if (!x->t_arm_power && x->s.o->arm_power_enable) x->t_arm_power = x->s.now;
+    if (x->t_arm_power && !x->t_j2_enabled && orc_ds402_state(x->j2.sw) == ORC_DS_OPERATION_ENABLED)
+        x->t_j2_enabled = x->s.now;
 }
 
 static const orc_frame_t *gw_find(const gwsim_t *x, orc_bus_t bus, uint32_t id)
@@ -1096,6 +1339,14 @@ static const orc_frame_t *gw_find(const gwsim_t *x, orc_bus_t bus, uint32_t id)
     }
     return NULL;
 }
+
+static int32_t rpdo_target(const orc_frame_t *f)
+{
+    return (int32_t)((uint32_t)f->data[2] | ((uint32_t)f->data[3] << 8) | ((uint32_t)f->data[4] << 16) |
+                     ((uint32_t)f->data[5] << 24));
+}
+
+static uint16_t rpdo_cw(const orc_frame_t *f) { return (uint16_t)(f->data[0] | (f->data[1] << 8)); }
 
 static int32_t f5_counts(const orc_frame_t *f)
 {
@@ -1114,6 +1365,7 @@ static void gw_init(gwsim_t *x)
     memset(x, 0, sizeof *x);
     sim_init(&x->s);
     orc_gw_init(&x->g);
+    j2_init(&x->j2, orc_gw_joint_counts(&x->g.cfg, 1, x->s.in.joint_pos_cdeg[1]));
 }
 
 static void gw_to_arm(gwsim_t *x)
@@ -1122,7 +1374,28 @@ static void gw_to_arm(gwsim_t *x)
     to_arm(&x->s);          /* requests through the sim's operator path */
     x->s.op_feed = false;   /* from here on the operator arrives as SBC_OP_DRIVE frames */
     x->op_via_sbc = true;
-    for (int i = 0; i < 200; i++) gw_tick(x);
+    /* J2: NMT reset, boot-up, 23 SDO writes at one per 10 ms, NMT start, CiA 402 enable */
+    for (int i = 0; i < 400; i++) gw_tick(x);
+}
+
+static bool j2_settled(gwsim_t *x, int32_t counts, int ms)
+{
+    for (int i = 0; i < ms; i++) {
+        gw_tick(x);
+        if (x->g.j2.sp == counts && x->g.j2.sp_v == 0 && x->j2.pos == counts) return true;
+    }
+    return false;
+}
+
+/* sim_request through gateway ticks (the J2 drive keeps answering SYNC) */
+static void gw_request(gwsim_t *x, orc_request_t req)
+{
+    x->s.op.request = ORC_REQ_NONE;
+    for (uint32_t i = 0; i < ORC_OP_FRAME_PERIOD_MS + 1u; i++) gw_tick(x);
+    x->s.op.request = (uint8_t)req;
+    for (uint32_t i = 0; i < ORC_OP_FRAME_PERIOD_MS + 1u; i++) gw_tick(x);
+    x->s.op.request = ORC_REQ_NONE;
+    for (uint32_t i = 0; i < ORC_OP_FRAME_PERIOD_MS + 5u; i++) gw_tick(x);
 }
 
 static void test_gateway_arm_forwarding(void)
@@ -1138,7 +1411,7 @@ static void test_gateway_arm_forwarding(void)
     for (int ms = 0; ms < 10; ms++) {
         gw_tick(&x);
         uint32_t slot = x.s.now % 10u;
-        if (slot < 6u) {
+        if (slot < 6u && slot != ORC_MKS_J2) {
             const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 1u + slot);
             CHECK(f != NULL && f->data[0] == 0xF5);
             if (f) {
@@ -1146,9 +1419,21 @@ static void test_gateway_arm_forwarding(void)
                 CHECK_EQ((f->data[1] << 8) | f->data[2], x.g.cfg.joint_speed_rpm[slot]);
                 seen++;
             }
+        } else if (slot == ORC_MKS_J2) {
+            /* J2: CANopen RPDO1, operation enabled, set-point moving toward the target */
+            CHECK(gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 2u) == NULL);
+            const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_J2_RPDO1);
+            CHECK(f != NULL && f->dlc == 6);
+            if (f) {
+                CHECK_EQ(rpdo_cw(f), ORC_CW_ENABLE_OP);
+                CHECK(rpdo_target(f) > orc_gw_joint_counts(&x.g.cfg, 1, 6000));
+                seen++;
+            }
         }
     }
     CHECK_EQ(seen, 6);
+    CHECK(j2_settled(&x, orc_gw_joint_counts(&x.g.cfg, 1, t[1]), 2000)); /* J2 reaches 75 deg exactly */
+    CHECK_EQ(x.s.in.joint_pos_cdeg[1], 7500);                            /* TPDO1 -> joint angle */
     CHECK(orc_gw_joint_counts(&x.g.cfg, 2, -10000) > 0); /* J3 -100 deg -> motor counts + */
     /* SF-07: outside motion_check.LIMITS -> whole command rejected, drivers keep the last target */
     const int16_t bad[6] = {1000, 9500, -10000, 500, 4000, -900};
@@ -1156,8 +1441,8 @@ static void test_gateway_arm_forwarding(void)
     CHECK_EQ(x.g.arm_rejected, 1);
     for (int ms = 0; ms < 10; ms++) {
         gw_tick(&x);
-        const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 2u);
-        if (f) CHECK_EQ(f5_counts(f), orc_gw_joint_counts(&x.g.cfg, 1, 7500));
+        const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_J2_RPDO1);
+        if (f) CHECK_EQ(rpdo_target(f), orc_gw_joint_counts(&x.g.cfg, 1, 7500));
         const orc_frame_t *d = gw_find(&x, ORC_BUS_SBC, ORC_ID_MCU_DRIVER);
         if (d) CHECK_EQ(d->data[6], (uint8_t)x.s.c.arm_cmd_rejects); /* reported to the SBC */
     }
@@ -1178,10 +1463,13 @@ static void test_gateway_arm_forwarding(void)
     for (int ms = 0; ms < 25; ms++) gw_tick(&x);
     CHECK_EQ(x.s.o->state, ORC_ST_SAFE_STOP_CAT1);
     for (int ms = 0; ms < 300; ms++) gw_tick(&x);
+    int32_t held = x.g.j2.sp;
     for (int ms = 0; ms < 10; ms++) {
         gw_tick(&x);
         const orc_frame_t *m = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 1u + (x.s.now % 10u));
         CHECK(m == NULL || m->data[0] == 0xF6);
+        const orc_frame_t *r = gw_find(&x, ORC_BUS_ARM, ORC_ID_J2_RPDO1);
+        if (r) CHECK_EQ(rpdo_target(r), held); /* J2 set-point frozen (HOLD) or power stage off (OFF) */
     }
 }
 
@@ -1249,14 +1537,25 @@ static void test_gateway_latency(void)
     for (uint32_t phase = 0; phase < 10u; phase++) {
         gwsim_t x;
         gw_to_arm(&x);
+        CHECK(j2_settled(&x, orc_gw_joint_counts(&x.g.cfg, 1, 7000), 2000)); /* to_arm target J2 70 deg */
         while (x.s.now % 10u != phase) gw_tick(&x);
-        const int16_t t[6] = {1500, 7000, -11000, 300, 5000, 200};
+        const int16_t t[6] = {1500, 8000, -11000, 300, 5000, 200};
         gw_send_arm(&x, t);
         uint32_t t_rx = x.s.now;
         bool done[6] = {false, false, false, false, false, false};
         for (int ms = 0; ms < 30; ms++) {
             gw_tick(&x);
             for (uint8_t j = 0; j < 6u; j++) {
+                if (j == ORC_MKS_J2) {
+                    /* CSP: the first RPDO1 whose set-point heads to the new target (80 > 70 deg) */
+                    const orc_frame_t *r = gw_find(&x, ORC_BUS_ARM, ORC_ID_J2_RPDO1);
+                    if (!done[j] && r && rpdo_cw(r) == ORC_CW_ENABLE_OP &&
+                        rpdo_target(r) > orc_gw_joint_counts(&x.g.cfg, 1, 7000)) {
+                        done[j] = true;
+                        if (x.s.now - t_rx > worst_arm) worst_arm = x.s.now - t_rx;
+                    }
+                    continue;
+                }
                 const orc_frame_t *f = gw_find(&x, ORC_BUS_ARM, ORC_ID_MKS_BASE + 1u + j);
                 if (!done[j] && f && f->data[0] == 0xF5 && f5_counts(f) == orc_gw_joint_counts(&x.g.cfg, j, t[j])) {
                     done[j] = true;
@@ -1350,6 +1649,172 @@ static void test_gateway_driver_status(void)
     CHECK_EQ(frames, 20); /* 5 frames x 100 Hz x 40 ms */
 }
 
+/* J2 DMA882-CAN over CANopen: boot, SDO setup, NMT, CiA 402 enable, CSP set-point, SYNC, heartbeat, faults */
+static void test_gateway_j2_canopen(void)
+{
+    gwsim_t x;
+    gw_init(&x);
+    sim_to_ready(&x.s);
+    /* 1. boot: NMT reset communication, then the SDO table in order, then NMT start */
+    int sdo = 0, nmt_reset = 0, nmt_start = 0, arm_per_ms_max = 0;
+    bool mode_csp = false, hb_consumer = false;
+    uint32_t t_start = 0, t_boot0 = x.s.now;
+    for (int ms = 0; ms < 600; ms++) {
+        gw_tick(&x);
+        int arm = 0;
+        for (size_t i = 0; i < x.ntx; i++) {
+            const orc_frame_t *f = &x.tx[i].f;
+            if (x.tx[i].bus != ORC_BUS_ARM) continue;
+            arm++;
+            if (f->id == ORC_ID_CO_NMT && f->data[0] == ORC_NMT_RESET_COMM) nmt_reset++;
+            if (f->id == ORC_ID_CO_NMT && f->data[0] == ORC_NMT_START) {
+                nmt_start++;
+                t_start = x.s.now;
+            }
+            if (f->id == ORC_ID_J2_SDO_RX) {
+                sdo++;
+                uint16_t idx = (uint16_t)(f->data[1] | (f->data[2] << 8));
+                if (idx == 0x6060 && f->data[4] == 8) mode_csp = true;
+                if (idx == 0x1016 && f->data[3] == 1 && f->data[6] == ORC_CO_MASTER_NODE &&
+                    (f->data[4] | (f->data[5] << 8)) == ORC_CO_J2_HB_CONSUMER_MS) hb_consumer = true;
+            }
+        }
+        if (arm > arm_per_ms_max) arm_per_ms_max = arm;
+    }
+    CHECK_EQ(nmt_reset, 1);
+    CHECK_EQ(sdo, (int)orc_gw_j2_setup_len());
+    CHECK(mode_csp && hb_consumer);
+    CHECK_EQ(nmt_start, 1);
+    CHECK_EQ(x.g.j2.phase, ORC_CO_RUN);
+    CHECK_EQ(x.j2.nmt, ORC_NMT_ST_OPERATIONAL);
+    CHECK(t_start > t_boot0 && t_start - t_boot0 < 400); /* reset + 23 SDO at 10 ms + start */
+    CHECK_EQ(arm_per_ms_max, 1); /* one arm frame per ms: FDCAN TX buffers never overflow */
+    CHECK(x.j2_pos_reports > 10); /* TPDO1 on every SYNC */
+    CHECK_EQ(orc_gw_j2_fault(&x.g), 0);
+
+    /* 2. schedule: SYNC every 10 ms in slot 9, MCU heartbeat every 20 ms in slot 8, RPDO1 in slot 1 */
+    int sync = 0, hb = 0, rpdo = 0;
+    for (int ms = 0; ms < 100; ms++) {
+        gw_tick(&x);
+        if (gw_find(&x, ORC_BUS_ARM, ORC_ID_CO_SYNC)) {
+            sync++;
+            CHECK_EQ(x.s.now % 10u, 9);
+        }
+        const orc_frame_t *h = gw_find(&x, ORC_BUS_ARM, ORC_ID_MCU_CO_HB);
+        if (h) {
+            hb++;
+            CHECK(x.s.now % 10u == 8u && h->data[0] == ORC_NMT_ST_OPERATIONAL);
+        }
+        if (gw_find(&x, ORC_BUS_ARM, ORC_ID_J2_RPDO1)) {
+            rpdo++;
+            CHECK_EQ(x.s.now % 10u, ORC_MKS_J2);
+        }
+    }
+    CHECK_EQ(sync, 10);
+    CHECK_EQ(hb, 5);
+    CHECK_EQ(rpdo, 10);
+    CHECK_EQ(x.g.j2.controlword, ORC_CW_SHUTDOWN); /* READY: arm unpowered, power stage off */
+
+    /* 3. ARM: CiA 402 enable inside the brake release delay, then CSP set-point within speed / accel limits */
+    gw_request(&x, ORC_REQ_ARM); /* through gw ticks: J2 keeps reporting (joint source 1) */
+    x.s.arm_motion = true;
+    for (int ms = 0; ms < 300 && !x.t_j2_enabled; ms++) gw_tick(&x);
+    uint32_t t_on = x.t_arm_power, t_en = x.t_j2_enabled;
+    CHECK(t_on && t_en && t_en > t_on);
+    timing("J2_canopen_enable_after_arm_power", t_en - t_on, ORC_CO_ENABLE_TIMEOUT_MS);
+    CHECK(t_en - t_on < ORC_ARM_BRAKE_RELEASE_DELAY_MS);
+    orc_arm_cmd_t cmd = {{18000, 9000, -12000, 0, 6000, 0}};
+    CHECK(orc_rx_arm_cmd(&x.s.c, &cmd, x.s.now));
+    const int32_t vmax = 1125 * 10000 / 6000; /* 1875 counts per 10 ms at the J2 spec speed */
+    int32_t prev = x.g.j2.sp, prev_v = 0, vpeak = 0;
+    bool limits_ok = true;
+    for (int ms = 0; ms < 3000; ms++) {
+        gw_tick(&x);
+        const orc_frame_t *r = gw_find(&x, ORC_BUS_ARM, ORC_ID_J2_RPDO1);
+        if (!r) continue;
+        int32_t v = rpdo_target(r) - prev;
+        if (v > vmax || v < -vmax || v - prev_v > ORC_CO_J2_ACC_COUNTS || prev_v - v > ORC_CO_J2_ACC_COUNTS)
+            limits_ok = false;
+        if (v > vpeak) vpeak = v;
+        prev = rpdo_target(r);
+        prev_v = v;
+    }
+    CHECK(limits_ok);
+    CHECK_EQ(vpeak, vmax);
+    CHECK_EQ(prev, orc_gw_joint_counts(&x.g.cfg, 1, 9000)); /* lands exactly on 90 deg */
+    CHECK_EQ(x.s.in.joint_pos_cdeg[1], 9000);
+    CHECK_EQ(x.s.o->state, ORC_ST_ARM);
+
+    /* 4. drive fault (EMCY + statusword fault) -> driver fault bit 1 -> core stop inside SF-12 */
+    x.j2.fault_now = true;
+    uint32_t t0 = x.s.now;
+    uint32_t t = UINT32_MAX;
+    for (int ms = 0; ms < 200 && t == UINT32_MAX; ms++) {
+        gw_tick(&x);
+        if (p_safe_stop(&x.s) || p_fault(&x.s)) t = x.s.now;
+    }
+    CHECK(t != UINT32_MAX);
+    CHECK(orc_gw_j2_fault(&x.g) & (ORC_J2F_DRIVE | ORC_J2F_EMCY));
+    CHECK_EQ(x.s.o->cause, ORC_C_DRIVER_FAULT);
+    timing("SF-12_j2_canopen_fault_to_stop", t - t0, ORC_REQ_SF12_RESPONSE_MS);
+    /* arm unpowered later: fault reset edge (0x80) is sent, fault bits clear */
+    bool reset_sent = false;
+    for (int ms = 0; ms < 2000; ms++) {
+        gw_tick(&x);
+        const orc_frame_t *r = gw_find(&x, ORC_BUS_ARM, ORC_ID_J2_RPDO1);
+        if (r && rpdo_cw(r) == ORC_CW_FAULT_RESET) reset_sent = true;
+    }
+    CHECK(reset_sent);
+    CHECK(orc_ds402_state(x.j2.sw) != ORC_DS_FAULT);
+    CHECK_EQ(orc_gw_j2_fault(&x.g), 0);
+
+    /* 5. J2 silent while the arm works (power / cable) -> joint source 1 stale -> CAT0 inside G3 */
+    gwsim_t y;
+    gw_to_arm(&y);
+    CHECK_EQ(y.s.o->state, ORC_ST_ARM);
+    CHECK(!y.s.feed[ORC_SRC_MKS1]);
+    y.j2.powered = false;
+    y.j2.nout = 0;
+    t0 = y.s.now;
+    t = UINT32_MAX;
+    for (int ms = 0; ms < 300 && t == UINT32_MAX; ms++) {
+        gw_tick(&y);
+        if (p_safe_stop(&y.s)) t = y.s.now;
+    }
+    CHECK_EQ(y.s.o->state, ORC_ST_SAFE_STOP_CAT0);
+    CHECK_EQ(y.s.o->cause, ORC_C_MKS_TIMEOUT);
+    CHECK_EQ(y.s.o->cause_detail, 1);
+    timing("SF-03_j2_tpdo_loss_to_safe_stop", t - t0, ORC_REQ_COMM_LOSS_TO_SAFESTOP_MS);
+    /* power back: boot-up heartbeat -> the gateway runs the whole setup again */
+    y.j2.powered = true;
+    j2_boot(&y.j2);
+    uint32_t boots = y.g.j2.boots;
+    for (int ms = 0; ms < 600; ms++) gw_tick(&y);
+    CHECK_EQ(y.g.j2.boots, boots + 1u);
+    CHECK_EQ(y.g.j2.phase, ORC_CO_RUN);
+    CHECK_EQ(y.j2.mode, 8);
+
+    /* 6. SDO abort during setup -> setup fault (not silently running unconfigured) */
+    gwsim_t z;
+    gw_init(&z);
+    z.j2.abort_at = 5; /* 0x6060 */
+    sim_to_ready(&z.s);
+    for (int ms = 0; ms < 400; ms++) gw_tick(&z);
+    CHECK_EQ(z.g.j2.phase, ORC_CO_SETUP_FAILED);
+    CHECK_EQ(z.g.j2.sdo_abort, 0x06090030u);
+    CHECK(orc_gw_j2_fault(&z.g) & ORC_J2F_SETUP);
+    CHECK(gw_find(&z, ORC_BUS_ARM, ORC_ID_J2_RPDO1) == NULL);
+
+    /* 7. no SDO reply at all -> retries, then setup fault */
+    gwsim_t w;
+    gw_init(&w);
+    sim_to_ready(&w.s);
+    for (int ms = 0; ms < 30; ms++) gw_tick(&w); /* boot-up seen */
+    w.j2.powered = false;
+    for (int ms = 0; ms < 600; ms++) gw_tick(&w);
+    CHECK_EQ(w.g.j2.phase, ORC_CO_SETUP_FAILED);
+}
+
 static void hex(const orc_frame_t *f, char *out)
 {
     for (int i = 0; i < f->dlc; i++) sprintf(out + 2 * i, "%02X", f->data[i]);
@@ -1417,8 +1882,18 @@ static int dump(void)
     dump_frame("VESC_FL_SET_RPM", &f, "{\"erpm\":9167}");
     orc_enc_vesc_brake(&f, 4, 20000);
     dump_frame("VESC_MR_SET_CURRENT_BRAKE", &f, "{\"brake_current\":20.0}");
-    orc_enc_mks_f5(&f, 1, 600, 2, -16384);
-    dump_frame("MKS_J2", &f, "{\"mks_code\":245,\"f5_speed\":600,\"f5_acc\":2,\"f5_abs_axis\":-16384}");
+    orc_enc_mks_f5(&f, 0, 600, 2, -16384);
+    dump_frame("MKS_J1", &f, "{\"mks_code\":245,\"f5_speed\":600,\"f5_acc\":2,\"f5_abs_axis\":-16384}");
+    orc_enc_j2_rpdo1(&f, ORC_CW_ENABLE_OP, -416667);
+    dump_frame("J2_RPDO1", &f, "{\"controlword\":15,\"target_position\":-416667}");
+    orc_enc_co_nmt(&f, ORC_NMT_START, ORC_CO_J2_NODE);
+    dump_frame("CANOPEN_NMT", &f, "{\"nmt_command\":1,\"nmt_node_id\":34}");
+    orc_enc_co_sync(&f);
+    dump_frame("CANOPEN_SYNC", &f, "{}");
+    orc_enc_co_heartbeat(&f, ORC_CO_MASTER_NODE, ORC_NMT_ST_OPERATIONAL);
+    dump_frame("MCU_CO_HEARTBEAT", &f, "{\"nmt_state\":5}");
+    orc_enc_j2_sdo_write(&f, 0x1016, 1, 0x00010064u, 4);
+    dump_frame("J2_SDO_RX", &f, "{\"sdo_cmd\":35,\"sdo_index\":4118,\"sdo_subindex\":1,\"sdo_data\":65636}");
     orc_enc_mks_f6(&f, 2, true, 320, 2);
     dump_frame("MKS_J3", &f, "{\"mks_code\":246,\"f6_dir\":1,\"f6_speed\":320,\"f6_acc\":2}");
     const int16_t jp[3] = {-17999, 8950, 12};
@@ -1517,6 +1992,27 @@ static int decode(const char *name, const char *hx)
         int16_t t;
         if (!orc_dec_tool_status(&f, &s, &t, &ff)) return 2;
         printf("{\"tool_state\":%u,\"tool_temp\":%d,\"fault_flags\":%u}\n", s, t, ff);
+    } else if (strcmp(name, "J2_TPDO1") == 0) {
+        uint16_t sw, ec;
+        int32_t pos;
+        if (!orc_dec_j2_tpdo1(&f, &sw, &pos, &ec)) return 2;
+        printf("{\"statusword\":%u,\"position_actual\":%d,\"error_code\":%u}\n", sw, pos, ec);
+    } else if (strcmp(name, "J2_EMCY") == 0) {
+        uint16_t ec;
+        uint8_t er;
+        if (!orc_dec_j2_emcy(&f, &ec, &er)) return 2;
+        printf("{\"emcy_error_code\":%u,\"emcy_error_register\":%u}\n", ec, er);
+    } else if (strcmp(name, "J2_HEARTBEAT") == 0) {
+        uint8_t nst;
+        if (!orc_dec_j2_heartbeat(&f, &nst)) return 2;
+        printf("{\"nmt_state\":%u}\n", nst);
+    } else if (strcmp(name, "J2_SDO_TX") == 0) {
+        uint8_t cmd, sub;
+        uint16_t idx;
+        uint32_t d;
+        if (!orc_dec_j2_sdo_reply(&f, &cmd, &idx, &sub, &d)) return 2;
+        printf("{\"sdo_cmd\":%u,\"sdo_index\":%u,\"sdo_subindex\":%u,\"sdo_data\":%lu}\n", cmd, idx, sub,
+               (unsigned long)d);
     } else if (strncmp(name, "MKS_J", 5) == 0) {
         uint8_t j;
         int64_t c;
@@ -1577,6 +2073,7 @@ int main(int argc, char **argv)
     RUN(test_gateway_drive_forwarding);
     RUN(test_gateway_latency);
     RUN(test_gateway_driver_status);
+    RUN(test_gateway_j2_canopen);
     printf("SUMMARY checks=%d failures=%d\n", g_checks, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

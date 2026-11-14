@@ -3,7 +3,7 @@
  "joint": "J1",
  "name": "J1 터릿",
  "bom_item": "J1 터릿",
- "bom_part": "Al 6061-T6 블록 30t 일체 (판 12 + 허브 18 + 래버린스 링), 모서리 포켓 (−19 %)",
+ "bom_part": "Al 6061-T6 블록 30t 일체 (판 12 + 허브 18 + 래버린스 링), 모서리 포켓 (−19 %), 허브 하면 인로 Ø50 H7 × 3",
  "stage": 3,
  "qty_per_set": 1,
  "material": "Al 6061-T6",
@@ -84,8 +84,62 @@
    "critical": false,
    "body": 0,
    "z": [
-    0,
+    3.0,
     30.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "register",
+   "kind": "dia",
+   "nominal": 50.0,
+   "label": "인로 Ø50 H7 (허브 하면)",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J1 출력축 AM-24 위끝 Ø50 h6 인로, 크로스롤러 쪽 한 곳)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    3.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 50.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "register_h",
+   "kind": "len",
+   "nominal": 3.0,
+   "label": "인로 깊이 3",
+   "tol": "+0.05 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (출력축 윗면이 바닥에 닿음, 크로스롤러·61812 축방향 사슬)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    3.0
    ],
    "center": [
     0.0,
@@ -307,7 +361,7 @@
    "n": 6,
    "pcd": 40.0,
    "phase": 30.0,
-   "depth": 26.0,
+   "depth": 23.0,
    "cad": null,
    "ref_d": 0.0,
    "axis": "z",

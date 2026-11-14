@@ -50,7 +50,7 @@
 #define ORC_TO_POWER_HB_MS                  60u  /* PSB I2C read freshness, 20 ms period. POWER is an MCU role: not an independent heartbeat (firmware-design 5) */
 #define ORC_TO_IMU_MS                       60u  /* IMU SPI sample freshness, 20 ms period. IMU is an MCU role too */
 #define ORC_TO_VESC_MS                      50u  /* VESC STATUS 10 ms period, 5 frames */
-#define ORC_TO_MKS_MS                       50u  /* MKS 31H auto report 10 ms period */
+#define ORC_TO_MKS_MS                       50u  /* MKS 31H auto report / J2 CANopen TPDO1 10 ms period (joint sources) */
 #define ORC_TO_TOOL_MS                      90u  /* TOOL_STATUS 50 ms period: 1 period + 40 ms jitter */
 #define ORC_TO_POWER_BUS_MS                250u  /* POWER_BUS 100 ms period: data freshness only, not G3 */
 
@@ -99,10 +99,11 @@
 #define ORC_MAX_SPEED_MMPS                1000   /* 1 m/s used in braking calc (safety-functions 2) */
 #define ORC_MAX_ACCEL_MMPS2               1000   /* [FW] slew limit 1 m/s^2 */
 
-/* ---- arm (SF-07, SF-08), from orchard_rover/motion_check.LIMITS and transport_check T1 ---- */
+/* ---- arm (SF-07, SF-08), from orchard_rover/motion_check.LIMITS and robot-arm-spec T3 ------ */
 #define ORC_JOINT_LIMITS_CDEG { {-18000, 18000}, {-2000, 9000}, {-12000, 12000}, \
                                 {-18000, 18000}, {-11000, 11000}, {-18000, 18000} }
-#define ORC_STOW_POSE_CDEG { 0, 8000, -12000, 0, 6000, 0 }   /* T1_fold_fwd transport pose */
+#define ORC_STOW_POSE_CDEG { 18000, 6000, -12000, 0, 6000, 0 } /* T3 default transport pose (robot-arm-spec,
+                                                                  plan_arm.TRANSPORT, SRDF transport) */
 #define ORC_STOW_TOL_CDEG                  100   /* [FW] 1 deg: stow-only target may not move away */
 #define ORC_ARM_BRAKE_RELEASE_DELAY_MS     100u  /* [FW] DRV_EN holds position before brakes release */
 #define ORC_WHEEL_STOPPED_ERPM              50   /* [FW] |erpm| below this counts as stopped */
@@ -118,9 +119,31 @@
 #define ORC_JOINT_SPEED_RPM    { 337, 1125, 225, 337, 337, 200 }/* motor rpm at spec joint speed */
 #define ORC_MKS_COUNTS_PER_REV 16384
 #define ORC_MKS_ACC                          2
+#define ORC_J2_COUNTS_PER_REV  10000      /* [FW] DMA882-CAN position unit per motor rev. Provisional (잠정): set by
+                                             the drive's microstep setting; value and object not checked in the
+                                             DMA882-CAN manual yet */
+#define ORC_JOINT_COUNTS_PER_REV { ORC_MKS_COUNTS_PER_REV, ORC_J2_COUNTS_PER_REV, ORC_MKS_COUNTS_PER_REV,                                    ORC_MKS_COUNTS_PER_REV, ORC_MKS_COUNTS_PER_REV, ORC_MKS_COUNTS_PER_REV }
 #define ORC_WHEEL_SIGN         { 1, 1, 1, -1, -1, -1 }          /* FL ML RL FR MR RR, right side mirrored */
 #define ORC_VESC_BRAKE_MA                20000                  /* provisional brake current */
 #define ORC_FB_PERIOD_MS                    10u  /* [FW] MCU_JOINT_*, MCU_WHEEL_*, MCU_DRIVER 100 Hz */
+
+/* ---- J2 CANopen node (Leadshine DMA882-CAN, CiA 301 / CiA 402), orc_gateway.c ----------------
+ * Mode: cyclic synchronous position (0x6060 = 8), RPDO1 controlword + target, TPDO1 statusword + position
+ * actual + error code, both sync type 1 on the MCU's 100 Hz SYNC. Object indexes are CiA 301/402 standard;
+ * that DMA882-CAN supports CSP, the PDO mapping and these option codes is NOT checked (잠정, rfq-stage1 7). */
+#define ORC_CO_MCU_HB_MS                    20u  /* [FW] MCU heartbeat producer (0x701), 50 Hz like SAFETY_HEARTBEAT */
+#define ORC_CO_J2_HB_CONSUMER_MS           100u  /* [FW] J2 0x1016: MCU heartbeat lost 100 ms -> 0x6007 action;
+                                                    same 100 ms as MKS 98H heartbeat protection */
+#define ORC_CO_J2_HB_MS                    100u  /* [FW] J2 0x1017 producer; NMT state only, G3 uses TPDO1 */
+#define ORC_CO_ABORT_OPTION                  3   /* [FW] 0x6007: quick stop on communication loss (잠정) */
+#define ORC_CO_QUICKSTOP_OPTION              6   /* [FW] 0x605A: quick stop ramp, stay in quick stop active (잠정) */
+#define ORC_CO_J2_QS_DECEL            1875000u   /* [FW] 0x6085 counts/s^2: full speed to 0 in 0.1 s (잠정, unit) */
+#define ORC_CO_SDO_TIMEOUT_MS               50u  /* [FW] per SDO request */
+#define ORC_CO_SDO_TRIES                     3u  /* [FW] tries per entry before setup counts as failed */
+#define ORC_CO_BOOT_RETRY_MS               500u  /* [FW] NMT reset communication until a boot-up is seen */
+#define ORC_CO_ENABLE_TIMEOUT_MS            80u  /* [FW] CiA 402 enable must finish < ORC_ARM_BRAKE_RELEASE_DELAY_MS */
+#define ORC_CO_J2_ACC_COUNTS               188   /* [FW] set-point acceleration, counts per 10 ms per 10 ms:
+                                                    0 -> 1125 rpm (1875 counts / 10 ms) in 100 ms (잠정) */
 
 /* ---- watchdog (SF-03) ---------------------------------------------------------------- */
 #define ORC_KW_HALF_PERIOD_MS                5u  /* 10 ms pulse period, KW expiry 20 ms [CIR] */

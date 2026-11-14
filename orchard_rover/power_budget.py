@@ -175,10 +175,16 @@ ARM_JOINTS = {
 ASSUMPTIONS.append(dict(name="팔 관절 토크·속도·동손 표", value=16.0, unit="W 동손 (J2)",
                         source="arm_check.JOINT_DRIVES 사양 속도, 동손은 정격 전류 I²R 추정", status=PROVISIONAL))
 ARM_DRIVER_LOSS_W = _a("팔 드라이버 손실 (대당)", 2.0, "W", "추정", PROVISIONAL)
-ARM_DCDC_RATED_W = _a("팔 DC-DC 정격 출력", 400.0, "W",
-                      "J2 포함 6축 피크 363 W로 정한 표준 체급. J2를 주 버스로 뺀 뒤 J1 사이클로이드 반영 피크는 278 W라 여유",
-                      PROVISIONAL)
+ARM_DCDC_REQ_W = _a("팔 DC-DC 요구 출력", 400.0, "W",
+                    "J2 포함 6축 피크 363 W로 정한 표준 체급. J2를 주 버스로 뺀 뒤 J1 사이클로이드 반영 피크는 278 W라 여유",
+                    PROVISIONAL)
+# 2026-11-13 (W3-b): 선정품 Mean Well SD-500L-24 (EL-01)는 24 V 21 A (504 W)다. 전류 제한이 상한이므로 트렁크 전선·퓨즈와
+# DC-DC 입력 분기, 정격 합산을 요구값 400 W가 아니라 이 정격으로 잡는다. 과부하 보호 동작점(정격의 105~125 % 정도로 알려짐)은
+# 데이터시트 미대조라 넣지 않았다.
+ARM_DCDC_RATED_W = _a("팔 DC-DC 정격 출력 (SD-500L-24)", 504.0, "W",
+                      "Mean Well SD-500L-24 24 V 21 A, electrical-architecture 9절. 데이터시트 원문 미대조", PROVISIONAL)
 ARM_DCDC_EFF = _a("팔 DC-DC 효율 (절연형)", 0.90, "", "추정", PROVISIONAL)
+ARM_DCDC_RATED_A = ARM_DCDC_RATED_W / ARM_RAIL_V   # 21 A
 
 
 J2_DIRECT = (1.2, 1125.0, 16.0)   # (전류 제한 토크 N·m, 모터 rpm, 동손 W), 주 버스 직결
@@ -204,7 +210,8 @@ def j2_peak_w() -> float:
 # 주 버스 쪽 팔 피크는 DC-DC 정격 출력 ÷ 효율이다. DC-DC 전류 제한이 상한이므로 전선·퓨즈도 이 값으로 잡는다.
 ARM_PEAK_W = ARM_DCDC_RATED_W / ARM_DCDC_EFF
 ASSUMPTIONS.append(dict(name="팔 피크 (주 버스 쪽)", value=ARM_PEAK_W, unit="W",
-                        source="팔 DC-DC 400 W ÷ 0.90. 옛 값 396 W(cable_routing 11 A × 36 V)를 대체", status=PROVISIONAL))
+                        source="팔 DC-DC 정격 504 W(SD-500L-24) ÷ 0.90 (2026-11-13). 이전 400 W ÷ 0.90 = 444 W",
+                        status=PROVISIONAL))
 CRR_DRY = _a("구름 저항 (μ 0.6)", 0.08, "", f"{Q} 5절", CONFIRMED)
 CRR_SOFT = _a("구름 저항 (μ 0.4)", 0.10, "", f"{Q} 5절", CONFIRMED)
 ACCEL = _a("주행 가속도", 0.5, "m/s²", "추정", PROVISIONAL)
@@ -369,7 +376,7 @@ BATTERIES = {
     # 질량 = 5P 6.17 + 셀 10 × 71 g + 니켈·외함 약 0.12 = 7.0 kg (mass-reduction S1 −0.83 을 되돌림)
     # 내부 저항 = 셀 DCIR 약 15 mΩ × 10/6 + 연결·BMS 약 12 mΩ ≈ 37 mΩ (추정)
     "liion_10s6p_p50b": BatteryConfig("전용 Li-ion 10S6P Molicel P50B (선정)", 5.0, pack_v=3.6, series=10, parallel=6,
-                                      chemistry="Li-ion NCA (P50B)", v_full=42.0, v_min=30.0, mass_kg=7.0,
+                                      chemistry="Li-ion NCA (P50B)", v_full=42.0, v_min=30.0, mass_kg=6.3,
                                       r_int_ohm=0.037, price_krw=(800_000, 1_540_000)),
     # 비교안: LFP 12S 26 Ah (각형 셀 또는 원통 병렬). 만충 12 × 3.65 = 43.8 V
     "lfp_12s_26ah": BatteryConfig("전용 LFP 12S 26 Ah (비교)", 26.0, pack_v=3.2, series=12, parallel=1,
@@ -382,7 +389,9 @@ ASSUMPTIONS += [
     dict(name="선정 배터리 에너지", value=BATTERIES[SELECTED_BATTERY].energy_wh, unit="Wh",
          source="결정 5C + 2026-11-09 사용자 결정, 10S6P × 5 Ah × 3.6 V, Molicel P50B", status=PROVISIONAL),
     dict(name="선정 배터리 질량", value=BATTERIES[SELECTED_BATTERY].mass_kg, unit="kg",
-         source="셀 60개 × 최대 71 g = 4.26 kg + BMS·니켈·외함 약 2.7 kg 추정", status=PROVISIONAL),
+         source="2026-11-14 항목 합 (이전 어림 7.0): 셀 60 × 71 g 4.26 + 니켈 0.20 + 셀 홀더 0.30 + BMS 0.25 + 내부 버스바·선 0.20 "
+                "+ 절연·완충 0.15 + 외함 몸통 Al 2 t 0.86 (CAD 290×190×108) + 개스킷·벤트 0.05 = 6.27 → 6.3. "
+                "뚜껑 (battery_cover)·팩 커넥터는 enclosure 에서 따로 센다", status=PROVISIONAL),
     dict(name="선정 배터리 가격대", value=800_000, unit="~1,540,000 원",
          source="셀 + BMS + 조립·외함 맞춤 팩 어림, 견적 전. 5P 대비 셀 10개 (약 6~12만 원) 추가", status=PROVISIONAL),
     dict(name="LFP 비교안 질량", value=10.5, unit="kg", source="1 kWh급 LFP 팩 통상 95~110 Wh/kg 추정", status=PROVISIONAL),
@@ -432,6 +441,9 @@ LEN_TOOL = _a("제어함→툴 편도", 3.10, "m", "트렁크 + 피그테일, �
 LEN_DCDC = _a("버스→DC-DC 편도", 0.3, "m", "제어함 안, 추정", PROVISIONAL)
 ARM_CODE_MM2 = 2.5  # cable_routing.TRUNK, TOOL의 현재 값
 MAIN_MM2 = 50.0     # 팩 출력선·주 버스. 구동 유닛 전환 후 규칙상 35 mm²도 되지만, 팩 커넥터 175 A급과 질량·피크 변동 여유로 유지
+# 팔 24V_A 트렁크 S1~S3. DC-DC 21 A → 1.25배 26.3 A → 퓨즈 30 A. 4 mm²는 허용 27.8 A < 30 A라 퓨즈 협조 미달,
+# 6 mm²는 35.5 A (2026-11-13, W3-b). JB3부터 J5·J6 몫은 0.75 mm² 그대로 (harness_margin.fuse_checks)
+ARM_TRUNK_MM2 = 6.0
 TOOL_MM2 = 4.0      # 툴 36 V. F10 결정 (harness_margin 툴 S1~S5도 4 mm²). 2.5 mm²는 강하 여유가 거의 없다
 HUB_MM2 = 2.5       # 주행 컨트롤러 입력. 구동 유닛 8.1 A면 1.5 mm²도 규칙은 맞지만, 상선·커넥터 공용과 허브 시절 배선을 유지
 
@@ -520,12 +532,24 @@ def distribution(config: str = "6WD", arm_mm2: float | None = None) -> dict[str,
         ("dcdc", Branch("보조 DC-DC 입력", aux_bus_w() / V_LOW, LEN_DCDC)),
     ):
         results[key] = size_branch(branch, up)
-    results["arm"] = size_branch(Branch("팔 트렁크 24 V", ARM_DCDC_RATED_W / ARM_RAIL_V, LEN_ARM, mm2=arm_mm2,
+    results["arm"] = size_branch(Branch("팔 트렁크 24 V", ARM_DCDC_RATED_A, LEN_ARM,
+                                        mm2=arm_mm2 if arm_mm2 is not None else ARM_TRUNK_MM2,
                                         upstream=("arm_dcdc",), v_ref=ARM_RAIL_V))
     # 프리차지는 접촉기 우회 경로, 초퍼는 회생 때만 흐른다. 부하 전압 강하 판정 대상이 아니므로 위쪽 강하를 넣지 않는다.
     results["precharge"] = size_branch(Branch("프리차지 경로", precharge()["peak_a"], LEN_DCDC))
     results["chopper"] = size_branch(Branch("초퍼 저항", CHOPPER_ON_V / CHOPPER_R, LEN_MAIN, grouping=1.0))
     return results
+
+
+def arm_trunk_compare(sizes=(4.0, 6.0), current_a: float | None = None) -> dict[float, dict[str, float]]:
+    """팔 24V_A 트렁크를 전선 굵기별로 판정한다 (W3-b, 21 A 재계산용). current_a 기본은 DC-DC 정격 전류."""
+    i = ARM_DCDC_RATED_A if current_a is None else current_a
+    out = {}
+    for mm2 in sizes:
+        r = size_branch(Branch("팔 트렁크 24 V", i, LEN_ARM, mm2=mm2, upstream=("arm_dcdc",), v_ref=ARM_RAIL_V))
+        out[mm2] = {"current_a": i, "fuse_a": r.fuse_a, "allowable_a": r.allowable_a, "wire_ok": r.wire_ok,
+                    "drop_v": r.drop_v, "drop_pct": r.path_drop_pct, "drop_ok": r.drop_ok}
+    return out
 
 
 def e3_max_drop_pct(config: str = "6WD", arm_mm2: float | None = None) -> float:
@@ -912,7 +936,7 @@ def report(run_sim: bool = False) -> str:
     out += ["", f"보조 부하: 고정 {aux_fixed_w():.0f} W (팔 브레이크 {arm_brake_w():.0f} W 포함) + 휠 브레이크 "
                 f"{wheel_brake_w():.0f} W = 피크 {aux_load_w():.0f} W, 버스 {aux_bus_w():.0f} W",
             f"팔 24 V 레일: 피크 {arm_peak_out_w():.0f} W, DC-DC 정격 {ARM_DCDC_RATED_W:.0f} W "
-            f"({ARM_DCDC_RATED_W / ARM_RAIL_V:.1f} A), 버스 쪽 {ARM_PEAK_W:.0f} W",
+            f"({ARM_DCDC_RATED_A:.1f} A, 요구 {ARM_DCDC_REQ_W:.0f} W), 버스 쪽 {ARM_PEAK_W:.0f} W",
             f"팔 레일 회생: {arm_rail_overvolt()}"]
     out += ["", "## S14 작업 시간 (400 W)", "",
             "| 구성 | Wh | kg | Wh/kg | 만충 V | 100% | 90% | 80% |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
@@ -931,6 +955,10 @@ def report(run_sim: bool = False) -> str:
         out.append(f"| {r.branch.name} | {r.branch.current_a:.1f} | {r.mm2:g} | {r.allowable_a:.1f} "
                    f"| {WIRE_MARGIN * r.branch.current_a:.1f} | {r.fuse_a:g} | {r.drop_v:.3f} | {r.path_drop_pct:.2f} |")
     fixed = distribution(arm_mm2=ARM_CODE_MM2)
+    a4 = arm_trunk_compare()
+    out += ["", "팔 트렁크 " + ", ".join(
+        f"{k} mm² {r['current_a']:.1f} A: 퓨즈 {r['fuse_a']:g} A, 허용 {r['allowable_a']:.1f} A "
+        f"({'통과' if r['wire_ok'] else '미달'}), 강하 {r['drop_pct']:.2f}%" for k, r in a4.items())]
     out += ["", f"최대 경로 강하 {e3_max_drop_pct():.2f}%, 팔·툴을 현재 코드 {ARM_CODE_MM2} mm²로 두면 "
                 f"{e3_max_drop_pct(arm_mm2=ARM_CODE_MM2):.2f}% (팔 전선·퓨즈 {'통과' if fixed['arm'].wire_ok else '미달'}, "
                 f"툴 경로 강하 {'통과' if fixed['tool'].drop_ok else '미달'})", "", f"프리차지: {precharge()}", ""]

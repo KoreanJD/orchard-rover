@@ -55,7 +55,10 @@ def test_dbc_is_ascii():
 def test_dbc_has_required_nodes_and_messages():
     db = can_bus.load_database()
     names = {m.name for m in db.messages}
-    assert {f"MKS_J{i}" for i in range(1, 7)} <= names
+    assert {f"MKS_J{i}" for i in can_bus.MKS_JOINTS} <= names
+    assert "MKS_J2" not in names                                   # J2는 DMA882-CAN, CANopen
+    assert {"CANOPEN_NMT", "CANOPEN_SYNC", "J2_RPDO1", "J2_TPDO1", "J2_EMCY", "J2_SDO_RX", "J2_SDO_TX",
+            "J2_HEARTBEAT", "MCU_CO_HEARTBEAT"} <= names
     for wheel in ("FL", "ML", "RL", "FR", "MR", "RR"):
         assert f"VESC_{wheel}_SET_RPM" in names
         assert f"VESC_{wheel}_STATUS" in names
@@ -64,9 +67,10 @@ def test_dbc_has_required_nodes_and_messages():
 
 def test_joint_and_wheel_rates_meet_g4_100hz():
     rates = {t.name: t.rate_hz for t in can_bus.traffic()}
-    for i in range(1, 7):
+    for i in can_bus.MKS_JOINTS:
         assert rates[f"MKS_J{i}.F5"] == 100.0
         assert rates[f"MKS_J{i}.31"] == 100.0
+    assert rates["J2_RPDO1"] == rates["J2_TPDO1"] == rates["CANOPEN_SYNC"] == 100.0
     for wheel in ("FL", "ML", "RL", "FR", "MR", "RR"):
         assert rates[f"VESC_{wheel}_SET_RPM"] == 100.0
         assert rates[f"VESC_{wheel}_STATUS"] == 100.0
@@ -81,7 +85,9 @@ def test_heartbeat_outranks_joint_frames_but_not_vesc():
     """표준 프레임끼리는 하트비트가 이긴다. VESC 확장 ID는 기저 11비트가 0이라 하트비트보다 앞선다."""
     db = can_bus.load_database()
     heartbeat = db.get_message_by_name("SAFETY_HEARTBEAT").frame_id
-    assert all(db.get_message_by_name(f"MKS_J{i}").frame_id > heartbeat for i in range(1, 7))
+    assert all(db.get_message_by_name(f"MKS_J{i}").frame_id > heartbeat for i in can_bus.MKS_JOINTS)
+    for name in ("CANOPEN_SYNC", "J2_EMCY", "J2_RPDO1", "J2_TPDO1"):
+        assert db.get_message_by_name(name).frame_id > heartbeat, name
     vesc = db.get_message_by_name("VESC_FL_STATUS").frame_id
     assert vesc >> 18 == 0 < heartbeat
 
@@ -144,10 +150,71 @@ def test_mks_checksum_rejected_when_wrong():
         can_bus.decode_mks("MKS_J1", bytes(data))
 
 
+# --- J2 CANopen (DMA882-CAN) ---
+def test_j2_canopen_ids_follow_predefined_connection_set():
+    """CiA 301 미리 정한 연결 세트: EMCY 0x80+n, TPDO1 0x180+n, RPDO1 0x200+n, SDO 0x580/0x600+n, 하트비트 0x700+n."""
+    db = can_bus.load_database()
+    n = can_bus.J2_NODE_ID
+    assert 1 <= n <= 127
+    expect = {"J2_EMCY": 0x80 + n, "J2_TPDO1": 0x180 + n, "J2_RPDO1": 0x200 + n, "J2_SDO_TX": 0x580 + n,
+              "J2_SDO_RX": 0x600 + n, "J2_HEARTBEAT": 0x700 + n, "CANOPEN_NMT": 0x000, "CANOPEN_SYNC": 0x080,
+              "MCU_CO_HEARTBEAT": 0x700 + can_bus.CANOPEN_MASTER_NODE_ID}
+    for name, fid in expect.items():
+        assert db.get_message_by_name(name).frame_id == fid, name
+    assert can_bus.canopen_issues() == []
+
+
+def test_j2_unused_pdo_ids_do_not_collide():
+    """쓰지 않는 TPDO2~4, RPDO2~4 기본 ID도 기존 프레임(툴 0x210, IMU 0x300, 전원 0x400)과 겹치지 않는다."""
+    others = {m.frame_id for m in can_bus.load_database().messages if not m.is_extended_frame}
+    for f in ("TPDO2", "RPDO2", "TPDO3", "RPDO3", "TPDO4", "RPDO4"):
+        assert can_bus.cob_id(f) not in others, f
+
+
+def test_nmt_never_passes_mks_broadcast_checksum():
+    """NMT는 ID 0이다. MKS는 ID 0을 브로드캐스트로 받지만 체크섬 (0 + 명령) & 0xFF ≠ 노드 0x22라 버린다."""
+    for command in can_bus.NMT_COMMANDS:
+        data = can_bus.nmt_frame(command)
+        assert data[1] == can_bus.J2_NODE_ID
+        assert not can_bus.mks_accepts_broadcast(data), command
+    assert can_bus.mks_accepts_broadcast(bytes([0x01, 0x01]))   # 노드 1이면 통과해 버린다 (그래서 피함)
+
+
+def test_canopen_frames_round_trip_with_cantools():
+    db = can_bus.load_database()
+    rpdo = db.get_message_by_name("J2_RPDO1")
+    data = rpdo.encode({"controlword": 0x000F, "target_position": -123456})
+    assert data == bytes.fromhex("0F00") + (-123456).to_bytes(4, "little", signed=True)
+    tpdo = db.get_message_by_name("J2_TPDO1")
+    d = tpdo.decode(bytes.fromhex("3716") + (987654).to_bytes(4, "little", signed=True) + bytes.fromhex("1023"))
+    assert d["statusword"] == 0x1637 and d["position_actual"] == 987654 and d["error_code"] == 0x2310
+    assert db.get_message_by_name("CANOPEN_SYNC").length == 0
+
+
+def test_sdo_expedited_download_bytes():
+    """CiA 301: 4바이트 0x23, 2바이트 0x2B, 1바이트 0x2F. 인덱스 리틀 엔디언."""
+    assert can_bus.sdo_download(0x6060, 0, 8, 1) == bytes.fromhex("2F60600008000000")
+    assert can_bus.sdo_download(0x1017, 0, 100, 2) == bytes.fromhex("2B17100064000000")
+    assert can_bus.sdo_download(0x1016, 1, (0x01 << 16) | 100, 4) == bytes.fromhex("2316100164000100")
+    m = can_bus.load_database().get_message_by_name("J2_SDO_RX")
+    d = m.decode(can_bus.sdo_download(0x60C2, 2, -3, 1))
+    assert (d["sdo_cmd"], d["sdo_index"], d["sdo_subindex"], d["sdo_data"]) == (0x2F, 0x60C2, 2, 0xFD)
+
+
+def test_j2_canopen_load_vs_old_mks_frames():
+    """J2 CANopen: RPDO1 DLC 6 + TPDO1 DLC 8 + SYNC 100 Hz, MCU 하트비트 50 Hz, J2 하트비트 10 Hz = 3.44 %.
+    MKS로 적었던 J2 (2.86 %)보다 0.58 % 늘었다."""
+    assert can_bus.j2_load_percent() == pytest.approx(100.0 * (115 * 100 + 135 * 100 + 55 * 100 + 65 * 50 + 65 * 10)
+                                                      / 1e6)
+    assert can_bus.j2_mks_baseline_percent() == pytest.approx(38.95, abs=0.005)
+
+
 # --- 버스 부하 ---
 def test_bus_load_hand_calculation():
     """DBC 없이 손으로 합산한 값과 일치해야 한다."""
-    joints = 6 * (135 * 100 * 2 + 75 * 10 + 85 * 10)
+    joints = (5 * (135 * 100 * 2 + 75 * 10 + 85 * 10)           # MKS J1, J3~J6
+              + 115 * 100 + 135 * 100 + 55 * 100               # J2 RPDO1, TPDO1, SYNC
+              + 65 * 50 + 65 * 10)                             # MCU, J2 CANopen 하트비트
     wheels = 6 * (120 * 100 + 160 * 100 + 160 * 10 + 160 * 10)
     own = (95 * 50 * 2      # 하트비트 2종
            + 95 * 50 + 115 * 20   # 툴

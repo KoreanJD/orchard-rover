@@ -1,11 +1,13 @@
 Id	Description	Qty	Unit	Designators
-1	Cable, 2 x 0.5 mm²	0.9	m	TB_J1, TB_J2, TB_J3, TB_J4, TB_J5, TB_J6
-2	Connector, Base plate bulkhead: Deutsch DTP 4P + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + USB gland (tentative), 17 pins	1		X_BASE
-3	Connector, Brake leads, power-off engage, 2 pins	6		B_J1, B_J2, B_J3, B_J4, B_J5, B_J6
-4	Connector, Driver input, 60 V class on main bus 30-44 V (F4, not selected), 5 pins	1		D_J2
-5	Connector, Driver input, MKS 12-24 V on isolated 24V_A rail (F4), 5 pins	5		D_J1, D_J3, D_J4, D_J5, D_J6
-6	Connector, M12 L 5P + M12 A 5P (tentative) on wrist block, 8 pins	1		X_TOOL
-7	Connector, inline junction IP65 (tentative), 12 pins	2		JB5, JB6
-8	Connector, inline junction IP65 (tentative), 15 pins	1		JB3
-9	Connector, inline junction IP65 (tentative), 17 pins	2		JB1, JB2
-10	Wire	44.294	m	S1, S2, S3, S4, S5, S6, T_J1, T_J2, T_J3, T_J4, T_J5, T_J6
+1	Cable, 1 x 1.5 mm²	0.9	m	TG_J1, TG_J2, TG_J3, TG_J4, TG_J5, TG_J6
+2	Cable, 2 x 0.5 mm²	0.9	m	TB_J1, TB_J2, TB_J3, TB_J4, TB_J5, TB_J6
+3	Connector, Base plate bulkhead: Deutsch DTP 4P + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + USB gland (tentative), 18 pins	1		X_BASE
+4	Connector, Brake leads, power-off engage, 2 pins	6		B_J1, B_J2, B_J3, B_J4, B_J5, B_J6
+5	Connector, Driver input, 60 V class on main bus 30-44 V (F4, not selected), 5 pins	1		D_J2
+6	Connector, Driver input, MKS 12-24 V on isolated 24V_A rail (F4), 5 pins	5		D_J1, D_J3, D_J4, D_J5, D_J6
+7	Connector, M12 L 5P + M12 A 5P (tentative) on wrist block, 8 pins	1		X_TOOL
+8	Connector, Ring lug M4 + serrated washer on motor flange (bond), 1 pins	6		G_J1, G_J2, G_J3, G_J4, G_J5, G_J6
+9	Connector, inline junction IP65 (tentative), 13 pins	2		JB5, JB6
+10	Connector, inline junction IP65 (tentative), 16 pins	1		JB3
+11	Connector, inline junction IP65 (tentative), 18 pins	2		JB1, JB2
+12	Wire	48.671	m	S1, S2, S3, S4, S5, S6, T_J1, T_J2, T_J3, T_J4, T_J5, T_J6

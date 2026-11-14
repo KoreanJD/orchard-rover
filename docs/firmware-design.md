@@ -10,7 +10,7 @@ MCU는 STM32G474(FDCAN 3개)로 가정했다(F3 미결정, `잠정`). 보드가 
 |---|---|---|
 | 구조 | 이식형 C 코어(`firmware/core`, Zephyr 의존 없음) + Zephyr 앱(`firmware/app`) | 구현 |
 | 상태 | 작동불능(전원 투입 기본), 작동가능, 주행, 팔, 툴, 안전 정지 범주 0, 범주 1, 고장 | 구현, 호스트 시험 |
-| SBC 게이트웨이 | SBC는 MCU 하고만 통신한다. SBC 지령 → 코어 → MKS·VESC 프레임, 드라이버 피드백 → SBC (`orc_gateway.c`, 8.1절) | 구현, 호스트 시험 (2026-11-08) |
+| SBC 게이트웨이 | SBC는 MCU 하고만 통신한다. SBC 지령 → 코어 → MKS·J2 CANopen·VESC 프레임, 드라이버 피드백 → SBC (`orc_gateway.c`, 8.1절) | 구현, 호스트 시험 (2026-11-08) |
 | 호스트 시험 | 36개 시험, 검사 1,783개, 실패 0 (gcc 13.3, ASan·UBSan, WSL). 게이트웨이 시험 5개 포함 | 통과 |
 | pytest | `tests/test_firmware_core.py` 46 통과, 1 건너뜀(west build, 선택) | 통과 |
 | west build | Zephyr 4.5.0, `nucleo_g474re`, SDK 1.0.1: 성공, 경고 0. FLASH 61,120 B (11.66 %), RAM 21,412 B (16.34 %) | 빌드만, 보드 실행 없음 |
@@ -46,7 +46,7 @@ flowchart LR
     GW --> CODEC
     TX --> GW
     FD1[FDCAN1 차체<br/>VESC 6, 전원 보드, IMU] --> RXT
-    FD2[FDCAN2 팔<br/>MKS 6, 툴 노드] --> RXT
+    FD2[FDCAN2 팔<br/>MKS 5, J2 CANopen, 툴 노드] --> RXT
     FD3[FDCAN3 SBC] --> RXT
     TX --> FD1
     TX --> FD2
@@ -185,7 +185,7 @@ stateDiagram-v2
 | SAFETY_POWER_HB (내부 읽기 신선도, 아래 참고) | 20 ms | 60 ms | 작동가능 이상 | CAT1 |
 | IMU_ACCEL (내부 읽기 신선도, 아래 참고) | 20 ms | 60 ms | 주행, 팔, 툴 | CAT1, 팔 전개 금지 |
 | VESC_x_STATUS ×6 | 10 ms | 50 ms | 주행, 팔, 툴 | CAT1 |
-| MKS 31H ×6 | 10 ms | 50 ms | 팔, 툴, CAT1 감속 중 | CAT0 |
+| MKS 31H ×5, J2 TPDO1 (CANopen) | 10 ms | 50 ms | 팔, 툴, CAT1 감속 중 | CAT0 |
 | TOOL_STATUS | 50 ms | 90 ms | 툴 | CAT1 |
 | POWER_BUS | 100 ms | 250 ms | 작동가능 이상 | CAT1 (자료 신선도, G3 대상 아님) |
 
@@ -204,10 +204,10 @@ stateDiagram-v2
 ## 6. 제어 루프
 
 - **주행**: `v`, `w` → 좌우 바퀴 속도(트랙 1,058 mm) → erpm(바퀴 반지름 125 mm, 감속 32, 극쌍 4 `잠정`). 1 m/s 제한, 가속 1 m/s² 제한. 데드맨을 놓으면 0으로 감속하고 상태는 그대로다. 1 m/s = 9,778 erpm.
-- **팔**: SBC가 관절 목표각(0.01°, ROS 부호)을 100 Hz로 보낸다. `motion_check.LIMITS` 밖이면 명령 전체를 거부하고 이전 목표를 유지한다(SF-07). 게이트웨이가 MKS F5 절대 위치 지령으로 바꾼다: 카운트 = sign × (각도 − offset) × 감속비 × 16384 / 36000(0.01° 단위). 감속비 J1 45, J2 250, J3 45, J4 45, J5 45, J6 20, sign 모두 +1, offset 0 (`ORC_JOINT_*`, `잠정`, J 시험에서 확정), 모터 속도는 [팔 사양](robot-arm-spec.md) 관절 속도에서 계산(`잠정`, F4 미선정).
+- **팔**: SBC가 관절 목표각(0.01°, ROS 부호)을 100 Hz로 보낸다. `motion_check.LIMITS` 밖이면 명령 전체를 거부하고 이전 목표를 유지한다(SF-07). 게이트웨이가 MKS F5 절대 위치 지령으로 바꾼다: 카운트 = sign × (각도 − offset) × 감속비 × 16384 / 36000(0.01° 단위). J2는 CANopen CSP 목표 위치(같은 식, 1회전 10000 카운트 `잠정`)이고 게이트웨이가 속도·가속을 제한해 10 ms마다 옮긴다([전장 아키텍처](electrical-architecture.md) 4.5절). 감속비 J1 45, J2 250, J3 45, J4 45, J5 45, J6 20, sign 모두 +1, offset 0 (`ORC_JOINT_*`, `잠정`, J 시험에서 확정), 모터 속도는 [팔 사양](robot-arm-spec.md) 관절 속도에서 계산(`잠정`, F4 미선정).
 - **휠 부호**: 코어의 휠 ERPM은 전진 + (좌우 같음)이다. 게이트웨이가 오른쪽 3개에 −1을 곱해 VESC로 보낸다(`ORC_WHEEL_SIGN`, 거울 배치). 피드백은 거꾸로 바꿔 ROS 휠 속도로 보낸다.
 - **팔 브레이크 순서 (D9)**: 켤 때는 DRV_EN 뒤 100 ms에 브레이크 해제. 끌 때는 브레이크 체결 뒤 60 ms 동안 DRV_EN 유지(체결 50 ms보다 길게).
-- **송신 일정** (`orc_gw_schedule`): 10 ms를 10칸으로 나눠 드라이버 버스마다 1 ms에 1프레임만 보낸다. 0~5칸 VESC j와 MKS j, SBC 버스에는 0칸 `MCU_JOINT_A`, 1칸 `MCU_JOINT_B`, 2칸 `MCU_WHEEL_A`, 3칸 `MCU_WHEEL_B`, 4칸 `MCU_DRIVER`. 6칸 하트비트와 MCU_STATUS(20 ms), 7칸 TOOL_CMD(20 ms), 8칸 스냅숏(100 ms), 9칸 기록(A+B). FDCAN 송신 버퍼 3개가 넘치지 않는다.
+- **송신 일정** (`orc_gw_schedule`): 10 ms를 10칸으로 나눠 드라이버 버스마다 1 ms에 1프레임만 보낸다. 0~5칸 VESC j와 MKS j(1칸은 J2 CANopen: NMT·SDO·RPDO1), SBC 버스에는 0칸 `MCU_JOINT_A`, 1칸 `MCU_JOINT_B`, 2칸 `MCU_WHEEL_A`, 3칸 `MCU_WHEEL_B`, 4칸 `MCU_DRIVER`. 6칸 하트비트와 MCU_STATUS(20 ms), 7칸 TOOL_CMD(20 ms), 8칸 스냅숏(100 ms)과 팔 버스 MCU CANopen 하트비트(20 ms), 9칸 팔 버스 SYNC(10 ms)와 기록(A+B). FDCAN 송신 버퍼 3개가 넘치지 않는다.
 - **SBC 상태 머신과의 관계**: SBC `state_machine.py`의 BOOT·IDLE·DRIVE·ARM_WORK·SAFE_STOP·ESTOP·FAULT는 MCU의 INOPERABLE·READY·DRIVE·ARM·SAFE_STOP_CAT1·SAFE_STOP_CAT1(사슬 열림)·FAULT에 대응한다. ARM_STOW, TOOL_CHANGE, CHARGING은 SBC 쪽에만 있다. MCU에서는 각각 ARM, INOPERABLE, INOPERABLE이다.
 
 ## 7. 기록 (G12)
@@ -236,13 +236,13 @@ stateDiagram-v2
 
 | 배치 | 부하 | 기준 40 % | 비고 |
 |---|---:|---|---|
-| 단일 버스 (게이트 값) | 38.95 % | 통과, 여유 1.05 % | 변화 없음 |
+| 단일 버스 (게이트 값) | 39.53 % | 통과, 여유 0.47 % | 2026-11-13 J2 CANopen (이전 38.95 %) |
 | 단일 버스 + SBC 링크 | 53.07 % | **초과** | SBC 링크를 같은 버스에 두면 안 되는 근거 (피드백 추가 전 46.31 %) |
 | FDCAN1 차체 | 21.09 % | 통과 | VESC, 전원 보드, IMU, 하트비트 |
-| FDCAN2 팔 | 18.34 % | 통과 | MKS, 툴, 하트비트 |
+| FDCAN2 팔 | 18.92 % | 통과 | MKS 5, J2 CANopen, 툴, 하트비트 |
 | FDCAN3 SBC | 14.11 % | 통과 | 기록 덤프 100 Hz 최악, 게이트웨이 피드백 5개 100 Hz(+6.75 %) 포함. `orchard_rover.can_bus.sbc_bus_load_percent()` |
-| 단일 버스, MKS F5 응답이 남을 때 | 44.05 % | 초과 | 분할하면 팔 버스 23.4 % |
-| 단일 버스, 출력단 엔코더 CAN 100 Hz | 47.05 % | 초과 | 분할하면 팔 버스 26.4 % |
+| 단일 버스, MKS F5 응답이 남을 때 | 43.78 % | 초과 | 분할하면 팔 버스 23.2 % |
+| 단일 버스, 출력단 엔코더 CAN 100 Hz | 47.63 % | 초과 | 분할하면 팔 버스 27.0 % |
 
 ### 8.1 SBC 게이트웨이 (`orc_gateway.c`)
 
@@ -251,8 +251,9 @@ SBC는 관절·휠 드라이버와 직접 통신하지 않는다(`잠정`, 2026-
 | 방향 | 처리 | 시험 |
 |---|---|---|
 | SBC → 코어 | `SBC_HEARTBEAT`, `SBC_OP_DRIVE`, `SBC_OP_ARM_A/B`: E2E(CRC, 카운터 변화) 확인 → `orc_rx`, `orc_rx_operator`, `orc_rx_arm_cmd`. 팔은 A 다음 B가 와야 한 지령. `SBC_LOG_REQ`는 앱이 처리 | `test_gateway_arm_forwarding` (CRC 오류·B 단독 무시, SF-07 거부 시 이전 목표 유지) |
-| 코어 → 드라이버 | 상태가 허가한 출력만 나간다. 팔 TRACK·RAMP는 MKS F5(사양 속도 × 감속 비율), HOLD는 F6 속도 0, OFF는 프레임 없음. 휠은 SET_RPM(오른쪽 부호 반전) 또는 제동 중 SET_CURRENT_BRAKE | `test_gateway_arm_forwarding` (부호 −1 관절 → 모터 카운트 −, STOP 뒤 F5 없음), `test_gateway_drive_forwarding` (전진: 왼쪽 +, 오른쪽 − ERPM, 데드맨 놓음 → 0, SBC 프레임 끊김 → 제동 프레임 56 ms) |
+| 코어 → 드라이버 | 상태가 허가한 출력만 나간다. 팔 TRACK·RAMP는 MKS F5(사양 속도 × 감속 비율), HOLD는 F6 속도 0, OFF는 프레임 없음. J2는 CANopen: RPDO1 제어워드(CiA 402 enable 순서, OFF면 shutdown·고장 리셋) + CSP 목표(같은 속도 × 비율, 가속 제한, HOLD면 고정), SYNC 10 ms, MCU 하트비트 20 ms. 휠은 SET_RPM(오른쪽 부호 반전) 또는 제동 중 SET_CURRENT_BRAKE | `test_gateway_arm_forwarding` (부호 −1 관절 → 모터 카운트 −, STOP 뒤 F5 없음), `test_gateway_drive_forwarding` (전진: 왼쪽 +, 오른쪽 − ERPM, 데드맨 놓음 → 0, SBC 프레임 끊김 → 제동 프레임 56 ms) |
 | 드라이버 → SBC | `MCU_JOINT_*` (코어 입력 관절각, ROS 부호), `MCU_WHEEL_*` (VESC ERPM → 휠 mrad/s, ROS 부호), `MCU_DRIVER` (수신원 신선도 = 코어 G3 판정과 같은 50 ms, 드라이버 고장 비트, 최고 FET 온도, `arm_cmd_rejects`) | `test_gateway_driver_status`, `test_gateway_conversions` |
+| J2 CANopen | 부트업 → SDO 23개 → NMT start, TPDO1 → 관절 1 각도·신선도, EMCY·상태워드 고장·enable 시간 초과·SDO 실패 → `driver_fault_mask` 비트 1 | `test_gateway_j2_canopen` (모형 CiA 402 노드: 설정 순서, 1 ms 1프레임, enable 19 ms, 속도·가속 제한과 정확한 도착, 고장 → 정지 6 ms, TPDO 끊김 → CAT0 45 ms, 재부팅 → 재설정, SDO 중단·무응답 → 설정 고장) |
 
 **추가 지연** (호스트, 도착 위상 10가지 중 최악): SBC 팔 지령 → MKS 프레임 10 ms, SBC 주행 지령 → 첫 VESC 프레임 5 ms(6휠 모두는 칸 구조상 11 ms 이하), 드라이버 피드백 → `MCU_JOINT` 10 ms. 한계는 100 Hz 한 주기 + 1 ms(11 ms, `[FW]`). 여기에 SBC 프레임 송신 약 0.3 ms가 더해진다.
 
@@ -271,9 +272,9 @@ SBC는 관절·휠 드라이버와 직접 통신하지 않는다(`잠정`, 2026-
 | 제어 주기 지터 1 ms 이하 (G3) | 측정 불가. 1 ms 주기 감시(5 ms 초과 시 FAULT)만 있음 | 로직 분석기로 KW 핀과 CAN 송신 지터 측정 |
 | 잔류 전압, K1 용착 | 판정 시간과 정상 방전 구분 | 분압기 보정, 실제 방전 곡선 (J7-01) |
 | SF-05 기울기 | 각도 계산, 지속, 접기 전용 | IMU 보정, 경사대 ±1° (J7-05) |
-| SF-10 위치 신뢰 | 입력이 거짓이면 1 ms 정지 | **출력단 엔코더(D10) 미연결**. 지금은 "MKS 6개 보고 중"을 신뢰로 쓰고, 운반 자세는 모터 쪽 각도 ±2°로 본다 |
+| SF-10 위치 신뢰 | 입력이 거짓이면 1 ms 정지 | **출력단 엔코더(D10) 미연결**. 지금은 "관절 드라이버 6개 보고 중"을 신뢰로 쓰고, 운반 자세는 모터 쪽 각도 T3 ±2°로 본다. J2 DMA882-CAN은 개루프라 보고 값이 스텝 수다 |
 | G12 기록 | 링, CRC, 재시작 유지, 필드 | SBC 디스크 저장, 시각 맞춤, 원격 접속 인증(G12 `검토`) |
-| CAN 코덱 | DBC 양방향 대조, MKS·VESC 예제 프레임 | 실제 MKS·VESC 펌웨어 버전 확인 (F4, F5), 프레임 오류율 0.01 % (F6 `측정`) |
+| CAN 코덱 | DBC 양방향 대조, MKS·VESC 예제 프레임, CANopen NMT·SDO·PDO 바이트 | 실제 MKS·VESC 펌웨어 버전 확인 (F4, F5), DMA882-CAN의 CSP·PDO 매핑·옵션 코드 지원 (EDS), 프레임 오류율 0.01 % (F6 `측정`) |
 | Zephyr 앱 | `west build` 성공 | 보드 실행, FDCAN 3개 동시 1 Mbit/s, ADC 변환 시간, IWDG 리셋 |
 
 ## 10. 실행

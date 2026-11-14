@@ -5,7 +5,7 @@
 golden_frames.csv: 종류, 값 v1..v8, 기대 프레임 (ID, 확장, DLC, 데이터 hex). 프레임은 cantools 가
 hardware/can/orchard_sbc.dbc (SBC ↔ MCU 링크, MCU FDCAN3) 로 인코딩하고 E2E CRC 를 넣은 것이다
 (orchard_rover.can_bus.e2e_crc = firmware orc_e2e_crc). 단위 변환 행 (twist, cdeg) 은 정의식이다.
-SBC 는 관절·휠 드라이버 프레임을 만들지 않는다 (MKS·VESC 는 MCU 게이트웨이 몫, firmware/tests 가 확인).
+SBC 는 관절·휠 드라이버 프레임을 만들지 않는다 (MKS·J2 CANopen·VESC 는 MCU 게이트웨이 몫, firmware/tests 가 확인).
 keep_out_vectors.csv: 관절각 6 개 (deg), 기대 마스크 (1 KF, 2 KR; 툴 포함 mask, 팔만 mask_arm).
 tests/test_ros_golden.py 가 파일이 지금 DBC·코드와 같은지 확인한다 (DBC 가 바뀌면 다시 만들 것).
 """

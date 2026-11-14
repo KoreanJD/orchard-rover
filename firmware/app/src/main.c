@@ -8,7 +8,7 @@
  *         updates shared inputs and calls orc_rx*(). Checks in to the software watchdog.
  * All core access is under g_lock. Everything safety-relevant is decided in the portable core
  * (firmware/core); this file only moves data. The SBC gateway (SBC frames -> core, core outputs ->
- * MKS/VESC frames, driver feedback -> SBC) is firmware/core/src/orc_gateway.c, host-tested. Provisional pin map: boards/nucleo_g474re.overlay.
+ * MKS / J2 CANopen / VESC frames, driver feedback -> SBC) is firmware/core/src/orc_gateway.c, host-tested. Provisional pin map: boards/nucleo_g474re.overlay.
  */
 #include <string.h>
 
@@ -49,6 +49,8 @@ static const struct gpio_dt_spec g_sr_drive = GPIO_DT_SPEC_GET(USER, sr_drive_gp
 static const struct gpio_dt_spec g_sr_arm = GPIO_DT_SPEC_GET(USER, sr_arm_gpios);
 static const struct gpio_dt_spec g_k1aux = GPIO_DT_SPEC_GET(USER, k1_aux_gpios);
 static const struct gpio_dt_spec g_charger = GPIO_DT_SPEC_GET(USER, charger_gpios);
+static const struct gpio_dt_spec g_t1_ch = GPIO_DT_SPEC_GET(USER, t1_ch_gpios); /* E6 cover node, ch 1 */
+static const struct gpio_dt_spec g_t2_ch = GPIO_DT_SPEC_GET(USER, t2_ch_gpios); /* E6 cover node, ch 2 */
 static const struct gpio_dt_spec g_ind_ok = GPIO_DT_SPEC_GET(USER, indicator_ok_gpios);
 
 #define ADC_SPEC(node, prop, idx) ADC_DT_SPEC_GET_BY_IDX(node, idx)
@@ -167,20 +169,32 @@ static void handle_chassis(const orc_frame_t *f, uint32_t t)
     }
 }
 
+/* One joint position report (MKS 31H, or J2 TPDO1): ROS sign, offset removed. Same freshness source per
+ * joint (ORC_SRC_MKS0 + j, ORC_TO_MKS_MS) so a silent J2 stops the arm exactly like a silent MKS. */
+static void joint_report(uint8_t j, int32_t cdeg, uint32_t t)
+{
+    /* moving: more than 0.05 deg between 10 ms reports (= 5 deg/s) */
+    int32_t d = cdeg - g_joint_prev_cdeg[j];
+    g_in.joint_moving[j] = (d > 5 || d < -5);
+    g_joint_prev_cdeg[j] = cdeg;
+    g_in.joint_pos_cdeg[j] = (int16_t)CLAMP(cdeg, INT16_MIN, INT16_MAX);
+    g_joint_seen_ms[j] = t;
+    orc_rx(&g_ctx, (orc_src_t)(ORC_SRC_MKS0 + j), t);
+}
+
 static void handle_arm(const orc_frame_t *f, uint32_t t)
 {
     uint8_t j, st, ff;
     int64_t counts;
     int16_t temp;
-    if (orc_dec_mks_31(f, &j, &counts)) {
-        int32_t cdeg = orc_gw_joint_cdeg(&g_gw.cfg, j, counts); /* ROS sign, offset removed */
-        /* moving: more than 0.05 deg between 10 ms reports (= 5 deg/s) */
-        int32_t d = cdeg - g_joint_prev_cdeg[j];
-        g_in.joint_moving[j] = (d > 5 || d < -5);
-        g_joint_prev_cdeg[j] = cdeg;
-        g_in.joint_pos_cdeg[j] = (int16_t)CLAMP(cdeg, INT16_MIN, INT16_MAX);
-        g_joint_seen_ms[j] = t;
-        orc_rx(&g_ctx, (orc_src_t)(ORC_SRC_MKS0 + j), t);
+    int32_t j2_cdeg;
+    orc_gw_rx_t co = orc_gw_rx_arm(&g_gw, f, t, &j2_cdeg); /* J2 CANopen: TPDO1, EMCY, heartbeat, SDO */
+    if (co == ORC_GW_RX_J2_POS) {
+        joint_report(ORC_MKS_J2, j2_cdeg, t);
+    } else if (co == ORC_GW_RX_USED) {
+        /* J2 state kept in the gateway; faults reach the core through driver_fault_mask bit 1 */
+    } else if (orc_dec_mks_31(f, &j, &counts)) {
+        joint_report(j, orc_gw_joint_cdeg(&g_gw.cfg, j, counts), t);
     } else if (orc_dec_tool_status(f, &st, &temp, &ff) && crc_only_ok(f)) {
         g_in.tool_temp_dc = temp;
         g_in.tool_fault_flags = ff;
@@ -241,7 +255,7 @@ static bool read_adc(uint16_t out_cv[ADC_N])
 struct local_in {
     bool adc_ok;
     uint16_t cv[ADC_N];
-    bool sr_drive, sr_arm, k1, charger, ind_ok;
+    bool sr_drive, sr_arm, k1, charger, ind_ok, ch_node[2];
 };
 
 /* Runs outside g_lock: ADC reads block on an interrupt. */
@@ -253,6 +267,8 @@ static void read_local(struct local_in *l)
     l->k1 = gpio_pin_get_dt(&g_k1aux) == 1;
     l->charger = gpio_pin_get_dt(&g_charger) != 0; /* read error counts as connected */
     l->ind_ok = gpio_pin_get_dt(&g_ind_ok) == 1;
+    l->ch_node[0] = gpio_pin_get_dt(&g_t1_ch) == 1; /* read error counts as open */
+    l->ch_node[1] = gpio_pin_get_dt(&g_t2_ch) == 1;
 }
 
 static void merge_local(orc_inputs_t *in, const struct local_in *l, uint32_t now)
@@ -266,11 +282,14 @@ static void merge_local(orc_inputs_t *in, const struct local_in *l, uint32_t now
     in->sr_arm_closed = l->sr_arm;
     in->k1_closed = l->k1;
     in->charger_connected = l->charger;
+    in->chg_node_closed[0] = l->ch_node[0];
+    in->chg_node_closed[1] = l->ch_node[1];
     in->indicator_ok = l->ind_ok;
 }
 
 /* Derived arm inputs. D10 output encoders are not wired yet: trust = all joints reporting, and
- * stowed = motor-side position inside 2 deg of the T1 transport pose. Both need D10 to be real. */
+ * stowed = motor-side position inside 2 deg of the T3 transport pose (ORC_STOW_POSE_CDEG). Both need D10
+ * to be real; J2 (DMA882-CAN, open loop) reports its step count, not a measured angle. */
 static void derive_arm(orc_inputs_t *in, uint32_t now)
 {
     static const int16_t stow[6] = ORC_STOW_POSE_CDEG;
@@ -343,7 +362,7 @@ static bool self_test(void)
         ok &= device_is_ready(g_can[b]);
     }
     const struct gpio_dt_spec *outs[] = {&g_kw, &g_k1, &g_k2, &g_wbrk, &g_abrk, &g_drven, &g_toolen};
-    const struct gpio_dt_spec *ins[] = {&g_sr_drive, &g_sr_arm, &g_k1aux, &g_charger, &g_ind_ok};
+    const struct gpio_dt_spec *ins[] = {&g_sr_drive, &g_sr_arm, &g_k1aux, &g_charger, &g_ind_ok, &g_t1_ch, &g_t2_ch};
     for (size_t i = 0; i < ARRAY_SIZE(outs); i++) {
         ok &= gpio_is_ready_dt(outs[i]) && gpio_pin_configure_dt(outs[i], GPIO_OUTPUT_INACTIVE) == 0;
     }
@@ -422,6 +441,9 @@ int main(void)
         key = k_spin_lock(&g_lock);
         merge_local(&g_in, &local, now);
         derive_arm(&g_in, now);
+        /* J2 CANopen faults (statusword, EMCY, enable timeout, SDO setup) -> joint 1 driver fault (SF-12) */
+        g_in.driver_fault_mask = (uint8_t)((g_in.driver_fault_mask & ~(1u << ORC_MKS_J2)) |
+                                           (orc_gw_j2_fault(&g_gw) ? (1u << ORC_MKS_J2) : 0u));
         out = *orc_step(&g_ctx, &g_in, now);
         if (now % ORC_CMD_PERIOD_MS == 9) {
             have_log = next_log_entry(&log_e);

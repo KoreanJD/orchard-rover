@@ -39,13 +39,19 @@
 | I2C3 → PSB | PC8 SCL, PC9 SDA, PB15 INT | PSB의 TCA9535, ADS1115 ×3, INA228 |
 | PSB 기능 스위치 | PC10 K1_EN, PC11 K2_EN, PC12 BRKA_REL, PD2 BRKW_REL, PB5 DRV_EN_F, PB6 TOOL_EN_F | 직렬 100 Ω. PSB 쪽 풀다운으로 리셋 중 꺼짐 |
 | 비상정지 마디 읽기 | PC0~PC3 (채널 1: 좌, 우, 수신기, KW 뒤), PA0~PA3 (채널 2) | 100k/15k 분압, BAT54S 클램프 |
+| 충전 덮개 마디 읽기 (E6) | PB2 T1_CH (채널 1 덮개 S-CH 뒤), PB9 T2_CH (채널 2) | 100k/15k 분압, BAT54S. 높음 = 사슬이 덮개까지 닫힘. 디지털 입력으로 읽는다 (PB2는 ADC2 입력도 가능, PB9는 ADC 없음). 2026-11-13 |
+| 충전 감지 CHG_DET (E6, SF-06) | PB7 | S-CH 보조 NC → GND. 외부 10 kΩ 풀업(+3V3, 1206) + 직렬 4.7 kΩ(1206) + BAT54S + 100 nF. **낮음 = 덮개 닫힘(충전 아님), 높음(열림·단선) = 충전 중**. 내부 풀업은 켜도 되고 꺼도 된다. 2026-11-13 |
 | 워치독 | PC6 KW_PUMP (TIM3 PWM 1 kHz), PC7 WDI (TPS3430), PB14 KW_MON | |
 | 전압 감시 | PB0 24 V (1/11), PB1 5 V (1/2) | |
 | 경고등·부저 | PB10, PB11 | 5 V 버퍼 후 100 V FET |
 | 디버그 | PA13 SWDIO, PA14 SWCLK, PB3 SWO, PG10 NRST, PA9/PA10 UART | |
 | 부트 | PB8-BOOT0 10k 풀다운 | PB8은 FDCAN1 대체 핀이지만 BOOT0와 겹쳐 쓰지 않음 |
 
-남는 핀: PC15, PB2, PB4, PB7, PB9 (무연결 표시).
+남는 핀: PC15, PB4 (무연결 표시). PB2, PB7, PB9는 2026-11-13 충전 인터록(E6)에 썼다.
+
+**충전 인터록 핀 확인 (`잠정`, CubeMX 미대조)**: PB7(LQFP64 60번), PB2(26번), PB9(62번)는 이 보드에서 다른 대체 기능(FDCAN1 PA11/12, I2C3 PC8/9, SPI1 PA4~7, SWD)과 겹치지 않는다. PB9의 FDCAN1_TX·I2C1_SDA, PB7의 I2C1_SDA·USART1_RX는 이 보드가 쓰지 않는 대체 핀이다. PB2는 리셋 뒤 일반 입력이다(G4에는 BOOT1 겸용이 없다). 남긴 PC15(OSC32_OUT, 저속 구동 핀)와 PB4(리셋 뒤 NJTRST 풀업)는 입력용으로는 쓸 수 있으나 이번에는 피했다.
+
+**펌웨어 핀 매핑 (펌웨어 담당에 전달)**: `charger-gpios` = PB7, 입력, 활성 높음(열림 = 충전기 연결/덮개 열림, 기존 overlay의 "open = connected"와 같은 극성). 마디 읽기 T1_CH = PB2, T2_CH = PB9, 입력, 높음 = 정상(사슬 닫힘). 덮개만 열리면 T1_RX·T2_RX(수신기 뒤)와 함께 T1_CH·T2_CH가 낮아지고 T1_R·T2_R은 높게 남아 고장 위치를 덮개로 좁힐 수 있다.
 
 ## 3. 워치독
 

@@ -197,13 +197,18 @@ def make_rocker_plate(p: SuspensionParams) -> cq.Workplane:
     for a, b, span, n in ((pts["P"], pts["U"], p.rocker_up_pocket, p.rocker_up_pocket_n),
                           (pts["P"], pts["B"], p.rocker_rear_pocket, p.rocker_rear_pocket_n)):
         plate = _arm_pockets(plate, a, b, wl - 2 * p.pocket_web, span, n, p.pocket_rib)
+    # 전방 암 포켓 (R15, 2026-11-14, 잠정): P2 뒤 rocker_out 여유로 구간마다 1 개
+    for span in p.rocker_front_pocket:
+        plate = _arm_pockets(plate, pts["P"], pts["F"], w - 2 * p.rocker_front_pocket_web, span, 1, p.pocket_rib)
     return plate
 
 
 def _arm_pockets(plate: cq.Workplane, a: Point2, b: Point2, width: float, span: Tuple[float, float], n: int,
-                 rib: float) -> cq.Workplane:
+                 rib: float, width_end: float = None, end_r: float = 0.0) -> cq.Workplane:
     """암 a→b 중심선 위 관통 포켓 n 개 (폭 width, a 에서 span[0] ~ span[1] 구간을 리브 rib 로 나눔, 끝은 반원).
 
+    width_end 를 주면 a 쪽 끝 폭 width → b 쪽 끝 폭 width_end 로 넓어지는 테이퍼 포켓, end_r > 0 이면 b 쪽 끝을 모서리
+    r end_r 사각 끝으로 (R2 확대 2026-11-13: 굽힘 모멘트가 큰 a (피벗) 쪽은 반원 끝 그대로, 작은 휠 쪽만 넓게 판다).
     워터젯 단일 두께 판 그대로 (R1·R2, 2026-11-08, 잠정). width ≤ 0 이면 포켓 없음.
     """
     if width <= 0 or n <= 0:
@@ -213,11 +218,47 @@ def _arm_pockets(plate: cq.Workplane, a: Point2, b: Point2, width: float, span: 
     seg = (span[1] - span[0] - (n - 1) * rib) / n
     for k in range(n):
         s0 = span[0] + k * (seg + rib)
-        p0 = (a[0] + ux * (s0 + width / 2), a[1] + uz * (s0 + width / 2))
-        p1 = (a[0] + ux * (s0 + seg - width / 2), a[1] + uz * (s0 + seg - width / 2))
-        cutter = _bar(cq.Workplane("XZ"), p0, p1, width).extrude(500.0, both=True)
+        if (width_end and width_end != width) or end_r > 0:
+            cutter = _tapered_slot(a, (ux, uz), s0, s0 + seg, width / 2, (width_end or width) / 2, end_r)
+        else:
+            p0 = (a[0] + ux * (s0 + width / 2), a[1] + uz * (s0 + width / 2))
+            p1 = (a[0] + ux * (s0 + seg - width / 2), a[1] + uz * (s0 + seg - width / 2))
+            cutter = _bar(cq.Workplane("XZ"), p0, p1, width).extrude(500.0, both=True)
         plate = plate.cut(cutter)
     return plate
+
+
+def _tapered_slot(a: Point2, u: Point2, s0: float, s1: float, r0: float, r1: float, rc: float = 0.0) -> cq.Workplane:
+    """a 에서 u 방향 s0 ~ s1 구간을 덮는 테이퍼 포켓 관통 절삭체.
+
+    a 쪽 끝은 반지름 r0 반원, b 쪽 끝은 반폭 r1. rc (0 < rc < r1) 를 주면 b 쪽 끝이 모서리 r rc 인 사각 끝 (반폭 r1),
+    아니면 반지름 r1 반원. 모양은 끝 원들의 볼록 껍질이라 오목 모서리가 없다.
+    """
+    ux, uz = u
+    nx, nz = -uz, ux
+    rc = rc if 0 < rc < r1 else r1
+    c0 = (a[0] + ux * (s0 + r0), a[1] + uz * (s0 + r0))
+    ends = [(a[0] + ux * (s1 - rc) + sg * nx * (r1 - rc), a[1] + uz * (s1 - rc) + sg * nz * (r1 - rc)) for sg in (1, -1)]
+
+    def tangent(cb, sg):
+        dx, dz = cb[0] - c0[0], cb[1] - c0[1]
+        dist = math.hypot(dx, dz)
+        dx, dz = dx / dist, dz / dist
+        ct = (r0 - rc) / dist
+        st = math.sqrt(1.0 - ct * ct)
+        return dx * ct - sg * dz * st, dz * ct + sg * dx * st
+
+    (ex, ez), (fx, fz) = tangent(ends[0], 1), tangent(ends[1], -1)
+    quad = [(c0[0] + r0 * ex, c0[1] + r0 * ez), (ends[0][0] + rc * ex, ends[0][1] + rc * ez),
+            (ends[0][0] + rc * ux, ends[0][1] + rc * uz), (ends[1][0] + rc * ux, ends[1][1] + rc * uz),
+            (ends[1][0] + rc * fx, ends[1][1] + rc * fz), (c0[0] + r0 * fx, c0[1] + r0 * fz)]
+    if rc >= r1:                              # 반원 끝: 두 끝 원이 같은 원
+        quad, ends = quad[:2] + quad[4:], ends[:1]
+    wp = cq.Workplane("XZ")
+    cut = wp.polyline(quad).close().extrude(500.0, both=True)
+    for c, r in [(c0, r0)] + [(e, rc) for e in ends]:
+        cut = cut.union(wp.center(*c).circle(r).extrude(500.0, both=True))
+    return cut
 
 
 def box_standoff_points(p: SuspensionParams) -> List[Point2]:
@@ -255,6 +296,8 @@ def make_rocker_box_plate(p: SuspensionParams) -> cq.Workplane:
     for sp in fork_standoff_points(p) + box_standoff_points(p) + box_rear_standoff_points(p):
         plate = _hole(plate, sp, 10.2)
     plate = _hole(plate, pts["B"], p.bogie_shaft_d)
+    for span in p.box_pocket:                           # 전방 암 포켓 (R15, 2026-11-14, 잠정)
+        plate = _arm_pockets(plate, pts["P"], pts["F"], p.box_w - 2 * p.box_pocket_web, span, 1, p.pocket_rib)
     return _hole(plate, pts["P"], ROCKER_TRB["od"])
 
 
@@ -284,13 +327,26 @@ def make_bogie_plate(p: SuspensionParams) -> cq.Workplane:
         for sp in p.bogie_standoff_points():
             plate = _hole(plate, sp, 10.2)
         plate = _hole(plate, bogie_stop_pin_point(p), p.swing_pin_d)   # 보기 멈춤 핀 압입
-    for key in ("M", "R"):                               # 경량화 포켓 (R2), 중간 쪽은 스탠드오프 r 110 뒤로 (P2)
-        plate = _arm_pockets(plate, pts["B"], pts[key], w - 2 * p.pocket_web, _bogie_pocket(p, key), 1, p.pocket_rib)
-    return plate
+    for key in ("M", "R"):                               # 경량화 포켓 (R2, 11-13 확대), 중간 쪽은 스탠드오프 r 90 뒤로 (P2)
+        plate = _arm_pockets(plate, pts["B"], pts[key], w - 2 * p.bogie_pocket_web, _bogie_pocket(p, key), 1,
+                             p.pocket_rib, w - 2 * p.bogie_pocket_web_end, p.bogie_pocket_end_r)
+    return _bogie_m_hole(plate, p)
 
 
-def _bogie_pocket(p: SuspensionParams, key: str) -> Tuple[float, float]:
-    return p.bogie_pocket_m if key == "M" else p.bogie_pocket
+def _bogie_pocket(p: SuspensionParams, key: str, outer: bool = False) -> Tuple[float, float]:
+    s0, s1 = p.bogie_pocket_m if key == "M" else p.bogie_pocket
+    return (s0, min(s1, p.bogie_outer_pocket_end)) if outer and p.bogie_outer_pocket_end > 0 else (s0, s1)
+
+
+def _bogie_m_hole(plate: cq.Workplane, p: SuspensionParams) -> cq.Workplane:
+    """B→M 암의 B ~ 중간 쪽 스탠드오프 사이 경량화 구멍 (R2 확대, 2026-11-13). bogie_m_hole = (B 에서 거리, 지름)."""
+    s, dia = p.bogie_m_hole
+    if dia <= 0:
+        return plate
+    pts = p.side_points()
+    (bx, bz), (mx, mz) = pts["B"], pts["M"]
+    length = math.hypot(mx - bx, mz - bz)
+    return _hole(plate, (bx + (mx - bx) * s / length, bz + (mz - bz) * s / length), dia)
 
 
 def make_bogie_outer_plate(p: SuspensionParams) -> cq.Workplane:
@@ -311,8 +367,9 @@ def make_bogie_outer_plate(p: SuspensionParams) -> cq.Workplane:
     plate = _hole(plate, pts["B"], BOGIE_BEARING["od"])
     for key in ("M", "R"):                               # 경량화 포켓 (R2)
         plate = _arm_pockets(plate, pts["B"], pts[key], p.bogie_outer_w - 2 * p.bogie_outer_pocket_web,
-                             _bogie_pocket(p, key), 1, p.pocket_rib)
-    return plate
+                             _bogie_pocket(p, key, outer=True), 1, p.pocket_rib,
+                             p.bogie_outer_w - 2 * p.bogie_outer_pocket_web_end, p.bogie_outer_pocket_end_r)
+    return _bogie_m_hole(plate, p)
 
 
 def make_seat_spacer(p: SuspensionParams) -> cq.Workplane:
@@ -456,18 +513,34 @@ def make_shaft_collar(p: SuspensionParams, bore: float = None, od: float = None,
     return cq.Workplane("XZ").circle(od / 2).circle(bore / 2 + 0.01).extrude(-width)
 
 
+def bogie_shaft_inner_ext(p: SuspensionParams) -> float:
+    """보기 축이 로커 판 안쪽 면 (Y y_rocker_in) 보다 안쪽으로 나온 길이: STW20 홈 + 바깥 살 (2026-11-13 W3-c)."""
+    return p.bogie_ring_groove_w + p.bogie_ring_land
+
+
+def bogie_shaft_y0(p: SuspensionParams) -> float:
+    """보기 축 안쪽 끝 Y."""
+    return p.derived["y_rocker_in"] - bogie_shaft_inner_ext(p)
+
+
 def bogie_shaft_length(p: SuspensionParams) -> float:
-    """보기 축 길이 (P2): 로커 판 안쪽 면 → 보기 외측 판 바깥 면 (전폭 끝, Y 591)."""
-    return p.derived["y_fork_in"] + p.plate_t - p.derived["y_rocker_in"]
+    """보기 축 전장 (P2): 안쪽 끝 (로커 판 안쪽 면 − 홈·살) → 머리 바깥 면 = 보기 외측 판 바깥 면 (전폭 끝, Y 591)."""
+    return p.derived["y_fork_in"] + p.plate_t - bogie_shaft_y0(p)
 
 
 def make_bogie_shaft(p: SuspensionParams) -> cq.Workplane:
     """보기 축 Ø20 (P2, SCM440 조질, 중공 Ø bogie_shaft_bore) — 로커 판·바깥 판 압입 (양쪽 고정), 보기 판·보기 외측 판의
-    6004ZZ, 바깥 끝 STW20 멈춤링 (홈 모델 생략). +Y 방향 0 → 길이."""
-    s = cq.Workplane("XZ").circle(p.bogie_shaft_d / 2).extrude(-bogie_shaft_length(p))
+    6004ZZ. 바깥 끝 머리 Ø25 × 2 가 바깥 6004 내륜을 누르고, 안쪽 끝 STW20 홈 (로커 판 안쪽 면에 홈 벽) 이 받는다
+    (2026-11-13 W3-c, 이전 바깥 끝 STW20 은 살 1 mm 미만). +Y 방향 0 (안쪽 끝) → 길이."""
+    L = bogie_shaft_length(p)
+    r, ht = p.bogie_shaft_d / 2, p.bogie_shaft_head_t
+    s = cq.Workplane("XZ").circle(r).extrude(-(L - ht))
+    s = s.union(cq.Workplane("XZ").circle(p.bogie_shaft_head_d / 2).extrude(-ht).translate((0, L - ht, 0)))
+    g0 = p.bogie_ring_land                                   # 홈: 안쪽 끝에서 살 다음, 바깥 벽 = 로커 판 안쪽 면
+    s = s.cut(cq.Workplane("XZ").circle(r + 1).circle(p.bogie_ring_groove_d / 2).extrude(-p.bogie_ring_groove_w)
+              .translate((0, g0, 0)))
     if p.bogie_shaft_bore > 0:
-        s = s.cut(cq.Workplane("XZ").circle(p.bogie_shaft_bore / 2).extrude(-(bogie_shaft_length(p) + 2))
-                  .translate((0, -1, 0)))
+        s = s.cut(cq.Workplane("XZ").circle(p.bogie_shaft_bore / 2).extrude(-(L + 2)).translate((0, -1, 0)))
     return s
 
 
@@ -963,7 +1036,7 @@ def _side(p: SuspensionParams, side: float, theta: float,
         # 외측 포크 + 내측 포크 (M1: P 까지 늘린 상자 판) + 스탠드오프 ×2: 휠축을 휠 양쪽에서 지지
         "fork_F": (_place_y(parts["front_fork"], d["y_fork_in"], p.plate_t), COLORS["rocker"]),
         "fork_F_in": (_place_y(inner_fork, d["y_inner_fork_in"], p.plate_t), COLORS["rocker"]),
-        "bogie_shaft": (parts["bogie_shaft"].translate((bx, d["y_rocker_in"], bz)), COLORS["pivot"]),
+        "bogie_shaft": (parts["bogie_shaft"].translate((bx, bogie_shaft_y0(p), bz)), COLORS["pivot"]),
     }
     if p.rocker_box:
         # 상자 스탠드오프 Ø30 ×3 + 후방 암 ×2 (P2) (로커 판 바깥 면 ↔ 바깥 판 안쪽 면, M10 관통 볼트 모델 생략)
@@ -982,8 +1055,8 @@ def _side(p: SuspensionParams, side: float, theta: float,
             parts["standoff"].translate((sx, d["y_inner_fork_in"] + p.plate_t, sz)), COLORS["pivot"])
         rocker_grp[f"standoff_F{k}_in"] = (
             parts["standoff_in"].translate((sx, d["y_rocker_in"] + p.plate_t, sz)), COLORS["pivot"])
-    # 보기 축 위 정지측 (로커와 함께, P2): 로커 판 | 스페이서 | 6004 (보기 판) | 스페이서 | 바깥 판 | 스페이서 관 |
-    # 6004 (보기 외측 판) | STW20 멈춤링 | 축 끝 (전폭 끝)
+    # 보기 축 위 정지측 (로커와 함께, P2): STW20 멈춤링 (안쪽 홈) | 로커 판 | 스페이서 | 6004 (보기 판) | 스페이서 | 바깥 판 |
+    # 스페이서 관 | 6004 (보기 외측 판) | 축 머리 (전폭 끝). 2026-11-13 W3-c: 멈춤링을 바깥 끝에서 안쪽으로
     y_bogie_out = d["y_bogie_in"] + p.plate_t
     bw = BOGIE_BEARING["width"]
     y_bb_out = d["y_fork_in"] - 2.0                          # 바깥 6004 안쪽 면
@@ -992,8 +1065,8 @@ def _side(p: SuspensionParams, side: float, theta: float,
                          ("bogie_spacer_mid", y_bogie_out, d["y_inner_fork_in"]),
                          ("bogie_spacer_out", y_box_out, y_bb_out)):
         rocker_grp[name] = (make_ring(p.bogie_shaft_d + 0.02, 24.0, y1 - y0).translate((bx, y0, bz)), COLORS["pivot"])
-    rocker_grp["bogie_ring"] = (make_ring(p.bogie_shaft_d + 0.02, 25.0, 1.2).translate((bx, y_bb_out + bw, bz)),
-                                COLORS["pivot"])
+    rocker_grp["bogie_ring"] = (make_ring(p.bogie_ring_groove_d, 25.0, p.bogie_ring_t)
+                                .translate((bx, d["y_rocker_in"] - p.bogie_ring_t, bz)), COLORS["pivot"])
     # --- 보기 그룹 (B 기준, 로커 회전 상쇄) ---
     sp_t = p.bogie_plate_spacer_t
     bogie_grp: Dict[str, Tuple[cq.Workplane, cq.Color]] = {

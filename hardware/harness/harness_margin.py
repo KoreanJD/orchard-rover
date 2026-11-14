@@ -237,7 +237,12 @@ def drum_bend_check() -> List[Dict[str, object]]:
 _PRE_J4 = ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T",
            "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2"]
 _J2_BUS = ["+BUS_J2", "0V_BUS_J2"]
-_PRE_J2 = _PRE_J4 + _J2_BUS          # S1, S2, JB1, JB2. 핀 16, 17을 뒤에 붙여 기존 핀 번호를 지킨다
+# 2026-11-13 (W3-b, F12): 팔 본딩선 BOND 1.5 mm² 녹황 1가닥을 X_BASE(베이스 판 스터드)부터 JB6까지 넣고 접속함마다 모터
+# 플랜지로 분기한다 (docs/grounding-shielding.md 2, 6절). 기존 핀 번호를 지키려고 맨 뒤에 붙인다
+_BOND = ["BOND"]
+_BOND_WIRE = ["1.5 GNYE"]
+_PRE_J2 = _PRE_J4 + _J2_BUS + _BOND  # S1, S2, JB1, JB2. 핀 16, 17(J2 버스), 18(BOND)을 뒤에 붙여 기존 핀 번호를 지킨다
+_PRE_J4B = _PRE_J4 + _BOND           # S3, JB3. BOND는 핀 16
 _J2_BUS_WIRE = ["1.5 PK", "1.5 BK"]  # 60 V 이상 절연, 고유연 (잠정)
 _S4 = ["+24V_A", "0V_A", "+36V_T", "0V_T", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN",
        "IO_GND", "GMSL2"]
@@ -245,13 +250,14 @@ _TOOL = ["+36V_T", "0V_T", "CAN_H", "CAN_L", "DRV_EN", "TOOL_EN", "IO_GND", "GMS
 _S5_WIRE = ["0.75 RD", "0.75 BK", "4.0 OG", "4.0 BK", "0.25 WH", "0.25 BU", "0.5 VT", "0.5 GY", "0.25 GN",
             "0.25 YE", "0.25 BN", "GMSL2 COAX"]
 _S6_WIRE = ["2.5 OG", "2.5 BK", "0.25 WH", "0.25 BU", "0.25 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX"]
-_PRE_WIRE = ["4.0 RD", "4.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN",
+_PRE_WIRE = ["6.0 RD", "6.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN",
              "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX"]
 _S4_WIRE = ["0.75 RD", "0.75 BK", "4.0 OG", "4.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY",
             "0.5 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX"]
 _TAP_WIRE = ["1.0 RD", "1.0 BK", "0.25 WH", "0.25 BU", "0.25 GN"]
 _TAP_WIRE_J2 = ["1.5 PK", "1.5 BK", "0.25 WH", "0.25 BU", "0.25 GN"]
 _BRAKE_JOINTS = (("J1", "JB1"), ("J2", "JB2"), ("J3", "JB3"), ("J4", "JB3"), ("J5", "JB5"), ("J6", "JB6"))
+_BOND_PIN = {"JB1": 18, "JB2": 18, "JB3": 16, "JB5": 13, "JB6": 13}
 
 # ---------------------------------------------------------------------------
 # 퓨즈와 허용 전류 (E3 규칙: 허용 ≥ 1.25 × 전류, 전류 ≤ 퓨즈 ≤ 허용)
@@ -305,7 +311,9 @@ def fuse_checks() -> List[FuseRow]:
     wheel = pb.WHEEL_BRAKE_W * pb.BRAKE_HOLD_FRACTION / 24.0
     g = pb.BUNDLE_FACTOR
     rows = [
-        FuseRow("24V_A 트렁크 S1~S3", "24V_A", pb.ARM_DCDC_RATED_W / rail, 4.0, 25.0, wire_allowable_a(4.0, g), "제어함 DC-DC 출력"),
+        # 2026-11-13: SD-500L-24 정격 21 A → 규칙 퓨즈 30 A. 4 mm²(허용 27.8 A)는 30 A 퓨즈를 못 받아 6 mm²
+        FuseRow("24V_A 트렁크 S1~S3", "24V_A", pb.ARM_DCDC_RATED_A, ARM_TRUNK_MM2, 30.0,
+                wire_allowable_a(ARM_TRUNK_MM2, g), "제어함 DC-DC 출력"),
         FuseRow("24V_A JB3→JB6 (J5+J6)", "24V_A", per["J5"] + per["J6"], 0.75, 3.0, wire_allowable_a(0.75, g), "JB3"),
         FuseRow("J2 버스 S1~S2 + 분기", "주 버스", j2, 1.5, 7.5, wire_allowable_a(1.5, g), "제어함 FU-J2"),
         FuseRow("툴 36V_T S1~S5", "주 버스", pb.TOOL_PEAK_W / pb.V_LOW, 4.0, 15.0, wire_allowable_a(4.0, g), "제어함"),
@@ -321,6 +329,93 @@ def fuse_checks() -> List[FuseRow]:
     rows.append(FuseRow("J2 분기 T_J2", "주 버스", j2, 1.5, 7.5, wire_allowable_a(1.5, SINGLE_CIRCUIT),
                         "제어함 FU-J2 (분기함 퓨즈 없음)"))
     return rows
+
+
+# ---------------------------------------------------------------------------
+# 24V_A 6 mm²와 본딩선을 넣은 트렁크 점검 (W3-b, 2026-11-13)
+# ---------------------------------------------------------------------------
+# cable_routing.py(CAD 모듈, 다른 담당)의 가닥 정의는 아직 4 mm²이고 본딩선이 없다. 여기서 그 구간 표를 복사해 바꾼 뒤
+# 묶음 외경, 주름관 채움, 드럼 굽힘, 드럼 폭, 묶음 보정 허용 전류, 본딩 저항을 본다. cable_routing에 반영하면 이 함수의
+# 대체 표를 지우고 SECTIONS를 그대로 쓰면 된다.
+ARM_TRUNK_MM2 = 6.0
+P24_6 = Conductor("24V_A 단심 6 mm² (+, 0V)", 1, 6.0, 6.4, "21 A, DC-DC 출력 30 A 퓨즈, S1~S3 (외경 어림, 잠정)", qty=2)
+BOND_COND = Conductor("본딩선 1.5 mm² 녹황 (BOND)", 1, 1.5, 3.2, "부하 전류 없음, JB1~JB6·모터 플랜지 (외경 어림, 잠정)")
+# IEC 60364-5-52 B.52.17 묶음 보정 (원문 미대조, 잠정): 2회로 0.80, 3회로 0.70. 본딩선은 부하 회로가 아니라 세지 않는다.
+# S1·S2와 H-C5에는 24V_A, 36V_T, J2 버스 3회로가 함께 지난다
+GROUPING_BY_CIRCUITS = {1: 1.0, 2: 0.80, 3: 0.70}
+SECTION_POWER_CIRCUITS = {"S1": 3, "S2": 3, "S3": 2, "S4": 2, "S5": 2, "S6": 1}
+COPPER_K_PVC = 115.0       # 단열 단락 계수 A·√s/mm² (구리, PVC 70→160 °C). IEC 60364-5-54 표 A.54.2, 원문 미대조
+FAULT_PROXY = (5.0, 1.0)   # 퓨즈 차단 I²t 대용: 정격 5배 전류 1 s (보수 가정, 퓨즈 데이터시트 미대조)
+BOND_LIMIT_OHM = 0.1       # grounding-shielding.md 2절 기준 (잠정)
+BOND_TERMINATION_MOHM = 1.0  # 접속함 단자·링 단자·톱니 와셔 하나당 (잠정, 측정 전)
+BOND_UPSTREAM_OHM = 0.005    # GS → 프레임 → 팔 베이스 판 브레이드 (chassis_harness.bonding_plan, 잠정)
+
+
+def proposed_sections() -> Dict[str, List[Conductor]]:
+    """cable_routing.SECTIONS에서 24V_A 4 mm² → 6 mm², S1~S5에 본딩선 추가."""
+    out = {}
+    for sec, conds in SECTIONS.items():
+        new = [P24_6 if c.name.startswith("24V_A 단심 4") else c for c in conds]
+        if sec != "S6":
+            new.append(BOND_COND)
+        out[sec] = new
+    return out
+
+
+def bond_min_mm2(fuse_a: float) -> float:
+    """S ≥ √(I²t) / k, I²t = (5 × 퓨즈)² × 1 s."""
+    mult, t = FAULT_PROXY
+    return math.sqrt((mult * fuse_a) ** 2 * t) / COPPER_K_PVC
+
+
+def bond_resistance_ohm(length_mm: float, mm2: float = 1.5, terminations: int = 8, temp_c: float = 70.0) -> float:
+    from orchard_rover import power_budget as pb
+
+    return pb.wire_ohm_per_m(mm2, temp_c) * length_mm / 1000.0 + terminations * BOND_TERMINATION_MOHM * 1e-3
+
+
+def trunk_bonding_check() -> Dict[str, object]:
+    """24V_A 6 mm² + 본딩선 1.5 mm²를 넣은 팔 트렁크 점검 결과."""
+    from orchard_rover import power_budget as pb
+    from orchard_rover.cable_routing import CAMERA, DRUMS, POWER, TOOL, TRUNK
+
+    new = proposed_sections()
+    od = {sec: (bundle_od(SECTIONS[sec]), bundle_od(new[sec])) for sec in SECTIONS}
+    power_tube = bundle_od([P24_6 if c.name.startswith("24V_A 단심 4") else c for c in POWER])
+    signal_tube = bundle_od(TRUNK + TOOL + CAMERA + [BOND_COND])
+    bends = []
+    for joint, drum in DRUMS.items():
+        for c in new[drum.section]:
+            actual, needed = drum.radius + c.od / 2, c.bend_factor * c.od
+            bends.append({"joint": joint, "cable": c.name, "radius": actual, "needed": needed, "ok": actual >= needed})
+    widths = {joint: (sum(c.qty * c.od for c in new[d.section]), d.width) for joint, d in DRUMS.items()}
+    # 두 층 감김 바깥 층 여유: min_margin_outer_layer_mm()와 같은 식, 최대 가닥 OD만 바꿈
+    current = {m.name: m.installed for m in arm_margins()}
+    outer = []
+    for route in define_routes():
+        if route.kind != "wrap":
+            continue
+        drum = drum_for(route.name)
+        od_max = max(c.od for c in new[drum.section])
+        wrapped = max(route.wrap_deg(a) for a in route.range_deg)
+        outer.append(current[route.name] - ((drum.radius + 1.5 * od_max) * math.radians(wrapped) + WRAP_TANGENT_MM))
+    ampacity = []
+    for sec in ("S1", "S2", "S3"):
+        g = GROUPING_BY_CIRCUITS[SECTION_POWER_CIRCUITS[sec]]
+        for name, i, mm2, fuse in (("24V_A", pb.ARM_DCDC_RATED_A, ARM_TRUNK_MM2, 30.0),
+                                   ("24V_A 4 mm² (이전)", pb.ARM_DCDC_RATED_A, 4.0, 30.0),
+                                   ("36V_T", pb.TOOL_PEAK_W / pb.V_LOW, 4.0, 15.0)):
+            allow = wire_allowable_a(mm2, g)
+            ampacity.append({"section": sec, "circuit": name, "grouping": g, "current_a": i, "mm2": mm2,
+                             "fuse_a": fuse, "allowable_a": allow,
+                             "ok": allow >= 1.25 * i and i <= fuse <= allow})
+    bond_len = sum(list(arm_sections().values())[:5])
+    r_bond = bond_resistance_ohm(bond_len) + BOND_UPSTREAM_OHM
+    return {"od": od, "power_tube": power_tube, "signal_tube": signal_tube, "tube_limit": 20.0 * 0.7,
+            "bends": bends, "drum_width": widths, "outer_layer_min": min(outer), "ampacity": ampacity,
+            "bond_len_mm": bond_len, "bond_r_ohm": r_bond, "bond_r_ok": r_bond <= BOND_LIMIT_OHM,
+            "bond_r_075_ohm": bond_resistance_ohm(bond_len, 0.75) + BOND_UPSTREAM_OHM,
+            "bond_min_mm2": {f: bond_min_mm2(f) for f in (7.5, 15.0, 30.0)}}
 
 
 def _tap_note(joint: str) -> str:
@@ -353,10 +448,10 @@ def _link(a: str, a_pins, cable: str, c_pins, b: str, b_pins) -> List[str]:
 
 def render_arm_yaml() -> str:
     sections = list(arm_sections().values())
-    pre = list(range(1, 16))
-    pre17 = list(range(1, 18))
+    pre16 = list(range(1, 17))
+    pre18 = list(range(1, 19))
     n8 = list(range(1, 9))
-    n12 = list(range(1, 13))
+    n13 = list(range(1, 14))
     y: List[str] = [
         "# 생성 파일. hardware/harness/harness_margin.py로 다시 만든다. 직접 고치지 않는다.",
         "# 길이는 cable_routing.py + 추가 여유. 커넥터와 드라이버는 잠정(F4, H4 미결).",
@@ -366,9 +461,9 @@ def render_arm_yaml() -> str:
     y += _plug("X_BASE", "Base plate bulkhead: Deutsch DTP 4P + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + USB gland (tentative)", _PRE_J2, "From control box H-C5, H-C6. CAN term 120R at MCU end. BRK24 switched both poles by KB1, KB2")
     y += _junction("JB1", _PRE_J2, "Tap J1 driver and brake, under base plate. J2 bus passes through")
     y += _junction("JB2", _PRE_J2, "Tap J2 driver (main bus) and brake, J1 bracket. J2 bus ends here")
-    y += _junction("JB3", _PRE_J4, "Tap J3 and J4 drivers and brakes, forearm plate. 24V_A drops to 0.75 mm2")
-    y += _junction("JB5", _S4, "Tap J5 driver and brake, yoke. CAN moves from STP to tool 5C pair")
-    y += _junction("JB6", _S4, "Tap J6 driver and brake, wrist block. 24V_A and BRK24 end here")
+    y += _junction("JB3", _PRE_J4B, "Tap J3 and J4 drivers and brakes, forearm plate. 24V_A drops to 0.75 mm2")
+    y += _junction("JB5", _S4 + _BOND, "Tap J5 driver and brake, yoke. CAN moves from STP to tool 5C pair")
+    y += _junction("JB6", _S4 + _BOND, "Tap J6 driver and brake, wrist block. 24V_A, BRK24 and BOND end here")
     y += _plug("X_TOOL", "M12 L 5P + M12 A 5P (tentative) on wrist block", _TOOL, "Tool node on 36V_T. CAN term 120R here")
     drv = ["+24V_A", "0V_A", "CAN_H", "CAN_L", "EN"]
     for joint in ("J1", "J2", "J3", "J4", "J5", "J6"):
@@ -382,26 +477,32 @@ def render_arm_yaml() -> str:
     brk = ["BRK24+", "BRK24-"]
     for joint, _ in _BRAKE_JOINTS:
         y += _plug(f"B_{joint}", "Brake leads, power-off engage", brk, f"{joint} brake. Released only while safety chain closed")
+    for joint, _ in _BRAKE_JOINTS:
+        y += _plug(f"G_{joint}", "Ring lug M4 + serrated washer on motor flange (bond)", _BOND,
+                   f"{joint} motor flange bond. Bearings do not conduct (grounding-shielding.md 2)")
     y.append("cables:")
-    y += _cable("S1", sections[0], _PRE_WIRE + _J2_BUS_WIRE, "Base run. J2 bus 1.5 mm2 60 V")
-    y += _cable("S2", sections[1], _PRE_WIRE + _J2_BUS_WIRE, "J1 twist loop. J2 bus 1.5 mm2 60 V")
-    y += _cable("S3", sections[2], _PRE_WIRE, "J2 housing wrap D168, upper arm channel (2 tubes D20), J3 ring drum D100")
-    y += _cable("S4", sections[3], _S4_WIRE, "J4 twist, forearm")
-    y += _cable("S5", sections[4], _S5_WIRE, "J5 drum D90")
+    y += _cable("S1", sections[0], _PRE_WIRE + _J2_BUS_WIRE + _BOND_WIRE, "Base run. J2 bus 1.5 mm2 60 V. 24V_A 6 mm2")
+    y += _cable("S2", sections[1], _PRE_WIRE + _J2_BUS_WIRE + _BOND_WIRE, "J1 twist loop. J2 bus 1.5 mm2 60 V. 24V_A 6 mm2")
+    y += _cable("S3", sections[2], _PRE_WIRE + _BOND_WIRE,
+                "J2 housing wrap D168, upper arm channel (2 tubes D20), J3 ring drum D100. 24V_A 6 mm2")
+    y += _cable("S4", sections[3], _S4_WIRE + _BOND_WIRE, "J4 twist, forearm")
+    y += _cable("S5", sections[4], _S5_WIRE + _BOND_WIRE, "J5 drum D90")
     y += _cable("S6", sections[5], _S6_WIRE, "J6 pigtail, 2.5 mm2 to fit M12 L")
     taps = tap_installed_mm()
     for joint in ("J1", "J2", "J3", "J4", "J5", "J6"):
         y += _cable(f"T_{joint}", taps[joint], _TAP_WIRE_J2 if joint == "J2" else _TAP_WIRE, _tap_note(joint))
     for joint, _ in _BRAKE_JOINTS:
         y += ["  TB_" + joint + ":", "    wirecount: 2", "    length: 0.15", "    gauge: 0.5 mm2", "    colors: [VT, GY]", ""]
+    for joint, _ in _BRAKE_JOINTS:
+        y += ["  TG_" + joint + ":", "    wirecount: 1", "    length: 0.15", "    gauge: 1.5 mm2", "    colors: [GNYE]", ""]
     y.append("connections:")
-    y += _link("X_BASE", pre17, "S1", pre17, "JB1", pre17)
-    y += _link("JB1", pre17, "S2", pre17, "JB2", pre17)
-    y += _link("JB2", pre, "S3", pre, "JB3", pre)
-    # 24V_A, BRK24는 JB6까지, 36V_T는 툴까지. S4, S5 핀 순서는 _S4, S6과 툴은 _TOOL
-    jb3_to_s4 = [1, 2, 8, 9, 3, 4, 5, 6, 7, 10, 11, 15]
-    y += _link("JB3", jb3_to_s4, "S4", n12, "JB5", n12)
-    y += _link("JB5", n12, "S5", n12, "JB6", n12)
+    y += _link("X_BASE", pre18, "S1", pre18, "JB1", pre18)
+    y += _link("JB1", pre18, "S2", pre18, "JB2", pre18)
+    y += _link("JB2", list(range(1, 16)) + [18], "S3", pre16, "JB3", pre16)
+    # 24V_A, BRK24, BOND는 JB6까지, 36V_T는 툴까지. S4, S5 핀 순서는 _S4 + BOND, S6과 툴은 _TOOL
+    jb3_to_s4 = [1, 2, 8, 9, 3, 4, 5, 6, 7, 10, 11, 15, 16]
+    y += _link("JB3", jb3_to_s4, "S4", n13, "JB5", n13)
+    y += _link("JB5", n13, "S5", n13, "JB6", n13)
     jb6_to_tool = [3, 4, 5, 6, 9, 10, 11, 12]
     y += _link("JB6", jb6_to_tool, "S6", n8, "X_TOOL", n8)
     tap_pre = [1, 2, 3, 4, 7]
@@ -415,6 +516,8 @@ def render_arm_yaml() -> str:
     for joint, jb in _BRAKE_JOINTS:
         brk_pins = [5, 6] if jb in ("JB1", "JB2", "JB3") else [7, 8]
         y += _link(jb, brk_pins, f"TB_{joint}", [1, 2], f"B_{joint}", [1, 2])
+    for joint, jb in _BRAKE_JOINTS:
+        y += _link(jb, [_BOND_PIN[jb]], f"TG_{joint}", [1], f"G_{joint}", [1])
     return "\n".join(y) + "\n"
 
 
@@ -448,6 +551,21 @@ def main() -> None:
     for r in fuse_checks():
         print(f"{r.name:24s} {r.rail:8s} {r.current_a:5.2f} A  {r.mm2:4g} mm²  1.25배 {1.25 * r.current_a:5.2f}  "
               f"퓨즈 {r.fuse_a:4g} (규칙 최소 {r.rule_fuse_a:g})  허용 {r.allowable_a:5.1f}  {'통과' if r.ok else '미달'}  {r.fuse_at}")
+    t = trunk_bonding_check()
+    print("=== 24V_A 6 mm² + 본딩선 1.5 mm² 트렁크 (cable_routing 반영 전 대체 표) ===")
+    print("묶음 OD (현재 → 제안):", ", ".join(f"{k} {a:.1f}→{b:.1f}" for k, (a, b) in t["od"].items()))
+    print(f"상완 주름관 Ø20 70% {t['tube_limit']:.1f}: 전원관 {t['power_tube']:.2f}, 신호관(+본딩) {t['signal_tube']:.2f}")
+    for r in t["bends"]:
+        if "6 mm²" in r["cable"] or "본딩" in r["cable"]:
+            print(f"  드럼 {r['joint']} {r['cable']}: R {r['radius']:.1f} / 필요 {r['needed']:.1f} {'통과' if r['ok'] else '미달'}")
+    print("드럼 한 층 폭 / 드럼 폭:", ", ".join(f"{k} {a:.1f}/{b:.0f}" for k, (a, b) in t["drum_width"].items()),
+          f" 두 층 바깥 층 최소 여유 {t['outer_layer_min']:.1f}")
+    for r in t["ampacity"]:
+        print(f"  {r['section']} {r['circuit']:16s} 보정 {r['grouping']:.2f} {r['current_a']:5.1f} A {r['mm2']:g} mm² "
+              f"퓨즈 {r['fuse_a']:g} 허용 {r['allowable_a']:.1f} {'통과' if r['ok'] else '미달'}")
+    print(f"본딩선 {t['bond_len_mm']:.0f} mm: GS→JB6 1.5 mm² {1000 * t['bond_r_ohm']:.1f} mΩ, 0.75 mm²면 "
+          f"{1000 * t['bond_r_075_ohm']:.1f} mΩ (70 °C, 단자 8개, 위쪽 브레이드 5 mΩ), 최소 단면 "
+          + ", ".join(f"{f:g} A 퓨즈 {v:.2f} mm²" for f, v in t["bond_min_mm2"].items()))
     ARM_YAML.write_text(render_arm_yaml(), encoding="utf-8", newline="\n")
 
 

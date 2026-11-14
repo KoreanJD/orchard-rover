@@ -6,33 +6,33 @@ metadata:
 connectors:
   X_BASE:
     type: "Base plate bulkhead: Deutsch DTP 4P + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + USB gland (tentative)"
-    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "+BUS_J2", "0V_BUS_J2"]
+    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "+BUS_J2", "0V_BUS_J2", "BOND"]
     notes: "From control box H-C5, H-C6. CAN term 120R at MCU end. BRK24 switched both poles by KB1, KB2"
 
   JB1:
     type: "inline junction IP65 (tentative)"
-    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "+BUS_J2", "0V_BUS_J2"]
+    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "+BUS_J2", "0V_BUS_J2", "BOND"]
     notes: "Tap J1 driver and brake, under base plate. J2 bus passes through"
 
   JB2:
     type: "inline junction IP65 (tentative)"
-    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "+BUS_J2", "0V_BUS_J2"]
+    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "+BUS_J2", "0V_BUS_J2", "BOND"]
     notes: "Tap J2 driver (main bus) and brake, J1 bracket. J2 bus ends here"
 
   JB3:
     type: "inline junction IP65 (tentative)"
-    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2"]
+    pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "BOND"]
     notes: "Tap J3 and J4 drivers and brakes, forearm plate. 24V_A drops to 0.75 mm2"
 
   JB5:
     type: "inline junction IP65 (tentative)"
-    pinlabels: ["+24V_A", "0V_A", "+36V_T", "0V_T", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN", "IO_GND", "GMSL2"]
+    pinlabels: ["+24V_A", "0V_A", "+36V_T", "0V_T", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN", "IO_GND", "GMSL2", "BOND"]
     notes: "Tap J5 driver and brake, yoke. CAN moves from STP to tool 5C pair"
 
   JB6:
     type: "inline junction IP65 (tentative)"
-    pinlabels: ["+24V_A", "0V_A", "+36V_T", "0V_T", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN", "IO_GND", "GMSL2"]
-    notes: "Tap J6 driver and brake, wrist block. 24V_A and BRK24 end here"
+    pinlabels: ["+24V_A", "0V_A", "+36V_T", "0V_T", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN", "IO_GND", "GMSL2", "BOND"]
+    notes: "Tap J6 driver and brake, wrist block. 24V_A, BRK24 and BOND end here"
 
   X_TOOL:
     type: "M12 L 5P + M12 A 5P (tentative) on wrist block"
@@ -99,40 +99,70 @@ connectors:
     pinlabels: ["BRK24+", "BRK24-"]
     notes: "J6 brake. Released only while safety chain closed"
 
+  G_J1:
+    type: "Ring lug M4 + serrated washer on motor flange (bond)"
+    pinlabels: ["BOND"]
+    notes: "J1 motor flange bond. Bearings do not conduct (grounding-shielding.md 2)"
+
+  G_J2:
+    type: "Ring lug M4 + serrated washer on motor flange (bond)"
+    pinlabels: ["BOND"]
+    notes: "J2 motor flange bond. Bearings do not conduct (grounding-shielding.md 2)"
+
+  G_J3:
+    type: "Ring lug M4 + serrated washer on motor flange (bond)"
+    pinlabels: ["BOND"]
+    notes: "J3 motor flange bond. Bearings do not conduct (grounding-shielding.md 2)"
+
+  G_J4:
+    type: "Ring lug M4 + serrated washer on motor flange (bond)"
+    pinlabels: ["BOND"]
+    notes: "J4 motor flange bond. Bearings do not conduct (grounding-shielding.md 2)"
+
+  G_J5:
+    type: "Ring lug M4 + serrated washer on motor flange (bond)"
+    pinlabels: ["BOND"]
+    notes: "J5 motor flange bond. Bearings do not conduct (grounding-shielding.md 2)"
+
+  G_J6:
+    type: "Ring lug M4 + serrated washer on motor flange (bond)"
+    pinlabels: ["BOND"]
+    notes: "J6 motor flange bond. Bearings do not conduct (grounding-shielding.md 2)"
+
 cables:
   S1:
     category: bundle
     length: 0.300
-    wirecount: 17
-    wirelabels: ["4.0 RD", "4.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX", "1.5 PK", "1.5 BK"]
-    notes: "Base run. J2 bus 1.5 mm2 60 V"
+    wirecount: 18
+    wirelabels: ["6.0 RD", "6.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX", "1.5 PK", "1.5 BK", "1.5 GNYE"]
+    notes: "Base run. J2 bus 1.5 mm2 60 V. 24V_A 6 mm2"
 
   S2:
     category: bundle
     length: 0.345
-    wirecount: 17
-    wirelabels: ["4.0 RD", "4.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX", "1.5 PK", "1.5 BK"]
-    notes: "J1 twist loop. J2 bus 1.5 mm2 60 V"
+    wirecount: 18
+    wirelabels: ["6.0 RD", "6.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX", "1.5 PK", "1.5 BK", "1.5 GNYE"]
+    notes: "J1 twist loop. J2 bus 1.5 mm2 60 V. 24V_A 6 mm2"
 
   S3:
     category: bundle
     length: 1.071
-    wirecount: 15
-    wirelabels: ["4.0 RD", "4.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX"]
-    notes: "J2 housing wrap D168, upper arm channel (2 tubes D20), J3 ring drum D100"
+    wirecount: 16
+    wirelabels: ["6.0 RD", "6.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX", "1.5 GNYE"]
+    notes: "J2 housing wrap D168, upper arm channel (2 tubes D20), J3 ring drum D100. 24V_A 6 mm2"
 
   S4:
     category: bundle
     length: 0.498
-    wirecount: 12
-    wirelabels: ["0.75 RD", "0.75 BK", "4.0 OG", "4.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX"]
+    wirecount: 13
+    wirelabels: ["0.75 RD", "0.75 BK", "4.0 OG", "4.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX", "1.5 GNYE"]
     notes: "J4 twist, forearm"
 
   S5:
     category: bundle
     length: 0.577
-    wirecount: 12
-    wirelabels: ["0.75 RD", "0.75 BK", "4.0 OG", "4.0 BK", "0.25 WH", "0.25 BU", "0.5 VT", "0.5 GY", "0.25 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX"]
+    wirecount: 13
+    wirelabels: ["0.75 RD", "0.75 BK", "4.0 OG", "4.0 BK", "0.25 WH", "0.25 BU", "0.5 VT", "0.5 GY", "0.25 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX", "1.5 GNYE"]
     notes: "J5 drum D90"
 
   S6:
@@ -220,22 +250,58 @@ cables:
     gauge: 0.5 mm2
     colors: [VT, GY]
 
+  TG_J1:
+    wirecount: 1
+    length: 0.15
+    gauge: 1.5 mm2
+    colors: [GNYE]
+
+  TG_J2:
+    wirecount: 1
+    length: 0.15
+    gauge: 1.5 mm2
+    colors: [GNYE]
+
+  TG_J3:
+    wirecount: 1
+    length: 0.15
+    gauge: 1.5 mm2
+    colors: [GNYE]
+
+  TG_J4:
+    wirecount: 1
+    length: 0.15
+    gauge: 1.5 mm2
+    colors: [GNYE]
+
+  TG_J5:
+    wirecount: 1
+    length: 0.15
+    gauge: 1.5 mm2
+    colors: [GNYE]
+
+  TG_J6:
+    wirecount: 1
+    length: 0.15
+    gauge: 1.5 mm2
+    colors: [GNYE]
+
 connections:
-  - - X_BASE: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-    - S1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-    - JB1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-  - - JB1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-    - S2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-    - JB2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-  - - JB2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    - S3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    - JB3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-  - - JB3: [1, 2, 8, 9, 3, 4, 5, 6, 7, 10, 11, 15]
-    - S4: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    - JB5: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-  - - JB5: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    - S5: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-    - JB6: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  - - X_BASE: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    - S1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    - JB1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  - - JB1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    - S2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    - JB2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  - - JB2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18]
+    - S3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    - JB3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+  - - JB3: [1, 2, 8, 9, 3, 4, 5, 6, 7, 10, 11, 15, 16]
+    - S4: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    - JB5: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+  - - JB5: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    - S5: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    - JB6: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
   - - JB6: [3, 4, 5, 6, 9, 10, 11, 12]
     - S6: [1, 2, 3, 4, 5, 6, 7, 8]
     - X_TOOL: [1, 2, 3, 4, 5, 6, 7, 8]
@@ -275,3 +341,21 @@ connections:
   - - JB6: [7, 8]
     - TB_J6: [1, 2]
     - B_J6: [1, 2]
+  - - JB1: [18]
+    - TG_J1: [1]
+    - G_J1: [1]
+  - - JB2: [18]
+    - TG_J2: [1]
+    - G_J2: [1]
+  - - JB3: [16]
+    - TG_J3: [1]
+    - G_J3: [1]
+  - - JB3: [16]
+    - TG_J4: [1]
+    - G_J4: [1]
+  - - JB5: [13]
+    - TG_J5: [1]
+    - G_J5: [1]
+  - - JB6: [13]
+    - TG_J6: [1]
+    - G_J6: [1]

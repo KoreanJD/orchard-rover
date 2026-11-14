@@ -1,8 +1,10 @@
 """F7(b) MCU·CAN 캐리어 보드 (MCB). F3 결정: STM32G474RET6 칩 실장 (docs/mcu-board.md).
 
 - FDCAN1 팔 CAN (절연 ADM3053), FDCAN2 차체 CAN (절연 ADM3053), FDCAN3 SBC 링크 (MCP2562, 비절연)
-- 비상정지 2채널 사슬이 보드를 지나간다: SR S11 → 차체 버튼 좌 → 우 → 수신기 RX → 워치독 KW → SR S12 (채널 2 동일).
-  MCU는 각 마디를 분압 입력으로 읽기만 한다. 사슬을 닫을 수단은 MCU에 없다.
+- 비상정지 2채널 사슬이 보드를 지나간다: SR S11 → 차체 버튼 좌 → 우 → 충전구 덮개 S-CH → 수신기 RX → 워치독 KW
+  → SR S12 (채널 2 동일). MCU는 각 마디를 분압 입력으로 읽기만 한다. 사슬을 닫을 수단은 MCU에 없다.
+- 충전 인터록 (E6, SF-06, docs/charging-insulation.md): J_CHG로 덮개 스위치 두 채널 마디와 보조 NC 접점 CHG_DET를 받는다.
+  CHG_DET는 열림·단선 = 충전 중 (PB7). 마디 읽기 T1_CH PB2, T2_CH PB9.
 - 워치독 KW: 동적 펄스(1 kHz PWM, AC 결합 차지 펌프)와 창 워치독 TPS3430(소프트웨어 토글)이 둘 다 살아야 KW 코일이 켜진다.
   KW 본체는 강제 안내 릴레이(DIN, KB와 같은 품)이고 미러 NC가 SR 피드백 루프에 들어간다.
 - IMU ISM330DHCX (SPI), 전원 24 V → 5 V (LM5164) → 3.3 V (AMS1117).
@@ -83,12 +85,12 @@ def build() -> Board:
         1: "+3V3", 2: "LED_RUN", 3: "LED_FLT", 4: None, 5: "XIN", 6: "XOUT", 7: "NRST",
         8: "T1_L", 9: "T1_R", 10: "T1_RX", 11: "T1_KW", 12: "T2_L", 13: "T2_R", 14: "T2_RX",
         15: "GND", 16: "+3V3", 17: "T2_KW", 18: "IMU_CS", 19: "IMU_SCK", 20: "IMU_MISO", 21: "IMU_MOSI",
-        22: "IMU_INT1", 23: "IMU_INT2", 24: "V24_MON", 25: "V5_MON", 26: None, 27: "GND", 28: "+3V3A",
+        22: "IMU_INT1", 23: "IMU_INT2", 24: "V24_MON", 25: "V5_MON", 26: "T1_CH", 27: "GND", 28: "+3V3A",
         29: "+3V3A", 30: "LAMP_ON", 31: "GND", 32: "+3V3", 33: "BUZ_ON", 34: "CAN2_RX", 35: "CAN2_TX",
         36: "KW_MON", 37: "I2C_INT", 38: "KW_PUMP", 39: "WDI", 40: "SCL", 41: "SDA", 42: "CAN3_RX",
         43: "UART_TX", 44: "UART_RX", 45: "CAN1_RX", 46: "CAN1_TX", 47: "GND", 48: "+3V3", 49: "SWDIO",
         50: "SWCLK", 51: "CAN3_TX", 52: "K1_EN_M", 53: "K2_EN_M", 54: "BRKA_REL_M", 55: "BRKW_REL_M",
-        56: "SWO", 57: None, 58: "DRV_EN_F_M", 59: "TOOL_EN_F_M", 60: None, 61: "BOOT0", 62: None,
+        56: "SWO", 57: None, 58: "DRV_EN_F_M", 59: "TOOL_EN_F_M", 60: "CHG_DET_M", 61: "BOOT0", 62: "T2_CH",
         63: "GND", 64: "+3V3",
     }
     b.add("U3", "MCU_ST_STM32G4:STM32G474RETx", "STM32G474RET6", "Package_QFP:LQFP-64_10x10mm_P0.5mm", pins,
@@ -176,12 +178,16 @@ def build() -> Board:
     b.add("J9", "Connector_Generic:Conn_01x04", "J_ESTOP_R", mc(4), {1: "E1_L", 2: "E1_R", 3: "E2_L", 4: "E2_R"},
           Vmax=V24, Imax="0.1A", Harness="H-C9 차체 비상정지 버튼 우 (4C×0.5, M12 A 5P)", **MC)
     b.add("J10", "Connector_Generic:Conn_01x06", "J_RX", mc(6),
-          {1: "E1_R", 2: "E1_RX", 3: "E2_R", 4: "E2_RX", 5: "24V_EXT", 6: "GND"},
+          {1: "E1_CH", 2: "E1_RX", 3: "E2_CH", 4: "E2_RX", 5: "24V_EXT", 6: "GND"},
           Vmax=V24, Imax="0.3A", Harness="S2 무선 수신기 안전 출력 2채널 + 전원 (함 안)", **MC)
+    b.add("J13", "Connector_Generic:Conn_01x06", "J_CHG", mc(6),
+          {1: "E1_R", 2: "E1_CH", 3: "E2_R", 4: "E2_CH", 5: "CHG_DET", 6: "GND"},
+          Vmax=V24, Imax="0.1A",
+          Harness="H-C13 충전구 덮개 스위치 S-CH (2NC 사슬 2채널 + 보조 NC, 6C×0.5, M12 A 8P)", **MC)
     b.add("J11", "Connector_Generic:Conn_01x06", "J_KW", mc(6),
           {1: "24V_P", 2: "KW_COIL_N", 3: "E1_RX", 4: "E1_KW", 5: "E2_RX", 6: "E2_KW"},
           Vmax=V24, Imax="0.1A", Harness="S3 워치독 릴레이 KW (코일, 접점 2채널)", **MC)
-    for n in ["E1_SRC", "E1_L", "E1_R", "E2_SRC", "E2_L", "E2_R"]:
+    for n in ["E1_SRC", "E1_L", "E1_R", "E1_CH", "E2_SRC", "E2_L", "E2_R", "E2_CH", "CHG_DET"]:
         b.add("D?", "Device:D_TVS", "SMAJ33CA", FP["SMA"], {1: n, 2: "GND"},
               Vrated="33V", Vmax=V24, MPN="SMAJ33CA", Rating="잠정", Note="함 밖 케이블 서지")
     taps = [("E1_L", "T1_L"), ("E1_R", "T1_R"), ("E1_RX", "T1_RX"), ("E1_KW", "T1_KW"),
@@ -199,6 +205,19 @@ def build() -> Board:
     for src, t in taps:
         b.add("D?", "Diode:BAT54S", "BAT54S", FP["SOT23"], {1: "GND", 2: "+3V3", 3: t},
               Vrated="30V", Vmax="3.6V", Irated="0.2A", Imax="0.0005A", MPN="BAT54S", Rating="잠정")
+    # 충전구 덮개 마디 (S-CH 뒤, 수신기 앞): 같은 100k/15k 분압 + BAT54S. 저항 팩이 4개 단위라 낱개 저항
+    for src, t in [("E1_CH", "T1_CH"), ("E2_CH", "T2_CH")]:
+        b.R("100k", src, t)
+        b.R("15k", t, "GND")
+        b.add("D?", "Diode:BAT54S", "BAT54S", FP["SOT23"], {1: "GND", 2: "+3V3", 3: t},
+              Vrated="30V", Vmax="3.6V", Irated="0.2A", Imax="0.0005A", MPN="BAT54S", Rating="잠정")
+    # CHG_DET: 보조 NC 접점 → GND. 닫힘 = 충전 아님(낮음), 열림·단선 = 충전 중(높음).
+    # 같은 6C 케이블에 24 V 사슬선이 있어 선간 단락을 견디게 풀업·직렬 저항을 1206으로 (24 V 단락 때 각 0.09 W 이하)
+    b.R("10k", "+3V3", "CHG_DET", fp=FP["R1206"], Pmax="0.043W", Prated="0.25W", Note="24 V 선간 단락 때 소비")
+    b.R("4.7k", "CHG_DET", "CHG_DET_M", fp=FP["R1206"], Pmax="0.088W", Prated="0.25W", Note="24 V 선간 단락 때 소비")
+    b.add("D?", "Diode:BAT54S", "BAT54S", FP["SOT23"], {1: "GND", 2: "+3V3", 3: "CHG_DET_M"},
+          Vrated="30V", Vmax="3.6V", Irated="0.2A", Imax="0.005A", MPN="BAT54S", Rating="잠정")
+    b.C("100n", "CHG_DET_M", "GND", v="16V", vmax="3.6V")
     b.add("F1", "Device:Fuse", "2A", FP["MINI"], {1: "24V_P", 2: "24V_EXT"},
           Vrated="32V", Vmax=V24, Irated="2A", Imax="0.8A", MPN="Littelfuse 0297002", Rating="잠정")
 
@@ -241,7 +260,7 @@ def build() -> Board:
     # ------------------------------------------------------------ 시험점
     b.group("TP", "시험점과 고정 구멍")
     for n in ["24V_P", "+5V", "+3V3", "GND", "C1_H", "C1_L", "GND_C1", "C2_H", "C2_L", "GND_C2", "C3_H", "C3_L",
-              "E1_KW", "E2_KW", "KW_X", "KW_COIL_N", "WDI", "NRST"]:
+              "E1_KW", "E2_KW", "KW_X", "KW_COIL_N", "WDI", "NRST", "CHG_DET"]:
         b.add("TP?", "Connector:TestPoint", n, FP["TP"], {1: n}, in_bom=False)
     for _ in range(4):
         b.add("H?", "Mechanical:MountingHole", "M3", FP["HOLE"], {}, in_bom=False)

@@ -65,14 +65,16 @@ def test_command_limits_equal_urdf_limits(robot) -> None:
 def test_drive_parameters_match_design(robot, cfg) -> None:
     """감속비 = arm_check.JOINT_DRIVES, 휠 감속비·반경·위치 = drive_unit·rocker_bogie_params, CAN ID = DBC."""
     from orchard_rover.arm_check import JOINT_DRIVES
-    from orchard_rover.can_bus import MKS_NODE_BASE
+    from orchard_rover.can_bus import MKS_JOINTS, MKS_NODE_BASE
     from orchard_rover.drive_unit import DriveUnitParams
     from orchard_rover.rocker_bogie_params import SuspensionParams
 
     for name, d in JOINT_DRIVES.items():
         assert cfg["joints"][name]["ratio"] == d.ratio
         assert cfg["joints"][name]["max_vel_deg_s"] == d.speed_deg_s
-        assert MKS_NODE_BASE + cfg["joints"][name]["node"] == 0x100 + int(name[1])
+        assert cfg["joints"][name]["node"] == int(name[1])                  # SBC_OP_ARM / MCU_JOINT 순서
+        if int(name[1]) in MKS_JOINTS:
+            assert MKS_NODE_BASE + cfg["joints"][name]["node"] == 0x100 + int(name[1])
     p = SuspensionParams()
     du = DriveUnitParams()
     assert cfg["wheel_geometry"]["radius_mm"] == p.derived["wheel_r"]
@@ -97,8 +99,13 @@ def test_dbc_ids_match_config(cfg) -> None:
         m = db.get_message_by_name(f"VESC_{pos}_SET_RPM")
         assert m.frame_id & 0xFF == cfg["wheels"][f"wheel_{pos}"]["unit"]
         assert m.frame_id >> 8 == 3                       # CAN_PACKET_SET_RPM
-    for n in range(1, 7):
+    for n in (1, 3, 4, 5, 6):
         assert db.get_message_by_name(f"MKS_J{n}").frame_id == 0x100 + cfg["joints"][f"J{n}"]["node"]
+    # J2 = DMA882-CAN CANopen 노드 (MCU 게이트웨이만 안다). hardware.toml 의 참고값이 DBC 와 같아야 한다
+    from orchard_rover.can_bus import J2_NODE_ID
+
+    assert cfg["joints"]["J2"]["canopen_node"] == J2_NODE_ID
+    assert db.get_message_by_name("J2_RPDO1").frame_id == 0x200 + cfg["joints"]["J2"]["canopen_node"]
 
 
 def test_wheels_added_to_kinematic_tree(robot) -> None:

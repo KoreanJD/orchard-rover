@@ -149,7 +149,7 @@ def test_lateral_stackup_has_no_overlap(params: SuspensionParams) -> None:
 def test_rocker_shaft_end_inside_wheel_plane(params: SuspensionParams) -> None:
     """로커 고정 축 끝 (KM5 너트 + 2) 이 중간 휠 내측면보다 안쪽 (보기 +15° 에서 휠이 축 높이까지 올라옴).
     보기 축 끝은 보기 외측 판 바깥 면 = 전폭 끝 (P2)."""
-    from orchard_rover.rocker_bogie_cad import bogie_shaft_length, spindle_length
+    from orchard_rover.rocker_bogie_cad import bogie_shaft_length, bogie_shaft_y0, spindle_length
 
     d = params.derived
     g = params.pivot_geometry()
@@ -157,8 +157,11 @@ def test_rocker_shaft_end_inside_wheel_plane(params: SuspensionParams) -> None:
     assert shaft_end == pytest.approx(d["y_inner_fork_in"] + params.plate_t + params.spindle_nut_w + 2)
     assert shaft_end + 10 < d["y_wheel_in"]
     assert g["y_trb_out"] - g["y_trb_in"] == pytest.approx(34.0)
-    assert d["y_rocker_in"] + bogie_shaft_length(params) == pytest.approx(d["y_fork_in"] + params.plate_t)
-    assert 2 * (d["y_rocker_in"] + bogie_shaft_length(params)) == pytest.approx(1182.0)
+    assert bogie_shaft_y0(params) + bogie_shaft_length(params) == pytest.approx(d["y_fork_in"] + params.plate_t)
+    assert 2 * (bogie_shaft_y0(params) + bogie_shaft_length(params)) == pytest.approx(1182.0)
+    # W3-c (2026-11-13): 안쪽 STW20 홈 바깥 살 ≥ 1.5 (JIS B 2804 n), 홈 바깥 벽 = 로커 판 안쪽 면
+    assert params.bogie_ring_land >= 1.5
+    assert bogie_shaft_y0(params) + params.bogie_ring_land + params.bogie_ring_groove_w == pytest.approx(d["y_rocker_in"])
 
 
 def test_diff_bar_clears_upright_through_travel(params: SuspensionParams) -> None:
@@ -378,10 +381,11 @@ def test_bearing_holders_seat_and_stack(params: SuspensionParams) -> None:
                  ("diff_holder", "diff_bar"), ("diff_holder", "diff_bearing")):
         touch(a, b)
     # 축 방향 적층 (정지측): 축 뿌리 | 32005X | 스페이서 | 32005X | KM5,
-    # 로커 판 | 스페이서 | 6004 | 스페이서 | 바깥 판 | 스페이서 관 | 6004 | STW20, 차동 포스트 | ... | STWN12
+    # STW20 (안쪽 홈) | 로커 판 | 스페이서 | 6004 | 스페이서 | 바깥 판 | 스페이서 관 | 6004 | 축 머리 (W3-c),
+    # 차동 포스트 | ... | STWN12
     for chain in (["rocker_bearing_L", "rocker_spacer_L", "rocker_bearing_out_L", "spindle_nut_L"],
-                  ["rocker_plate_L", "bogie_spacer_L", "bogie_bearing_L", "bogie_spacer_mid_L", "fork_F_in_L",
-                   "bogie_spacer_out_L", "bogie_bearing_out_L", "bogie_ring_L"],
+                  ["bogie_ring_L", "rocker_plate_L", "bogie_spacer_L", "bogie_bearing_L", "bogie_spacer_mid_L",
+                   "fork_F_in_L", "bogie_spacer_out_L", "bogie_bearing_out_L", "bogie_shaft_L"],
                   ["diff_post", "diff_spacer", "diff_bearing", "diff_spacer_top", "diff_ring", "diff_post"]):
         for a, b in zip(chain, chain[1:]):
             touch(a, b)
@@ -409,14 +413,15 @@ PB = SuspensionParams.for_drive("6WD", robot_mass_kg=85.52, arm_mass_kg=32.0, ar
 
 
 def test_drive_config_mass_and_default() -> None:
-    """기본값은 2WD 78 kg 유지. 6WD 는 CAD 롤업 구동부 뺀 81.05 + 구동 유닛 6 × 3.82 (브레이크 포함) = 103.97 kg (2026-11-08).
+    """기본값은 2WD 78 kg 유지. 6WD 는 CAD 롤업 구동부 뺀 76.13 + 구동 유닛 6 × 3.82 (브레이크 포함) = 99.05 kg (2026-11-14,
+    이전 11-08 81.05 → 103.97, 11-13 81.18 → 81.32 → 77.54 휠 2.37 kg → 76.13 배터리·R15).
     2WD·4WD 는 구동 유닛 없는 휠에 휠 브레이크 1 kg."""
     d = SuspensionParams()
     assert d.drive_config == "2WD" and d.robot_mass_kg == pytest.approx(60.0) and d.total_mass_kg == pytest.approx(78.0)
     assert P6.driven_wheels == ("front", "mid", "rear")
     assert P94.robot_mass_kg == pytest.approx(76.0) and P94.total_mass_kg == pytest.approx(94.0)
-    assert P6.robot_mass_kg == pytest.approx(81.05 + 6 * 3.82)
-    assert SuspensionParams.for_drive("2WD").robot_mass_kg == pytest.approx(81.05 + 2 * 3.82 + 4 * 1.0)
+    assert P6.robot_mass_kg == pytest.approx(76.13 + 6 * 3.82)
+    assert SuspensionParams.for_drive("2WD").robot_mass_kg == pytest.approx(76.13 + 2 * 3.82 + 4 * 1.0)
     assert PB.robot_mass_kg == pytest.approx(85.52) and PB.total_mass_kg == pytest.approx(120.52)
     with pytest.raises(ValueError):
         SuspensionParams(drive_config="3WD")
@@ -450,7 +455,7 @@ def test_6wd_94kg_values_reproduce_qa_table() -> None:
 def test_design_basis_all_targets_pass() -> None:
     """설계 기준 (팔 32 kg, 구동체 85.52 kg, 제동 케이스 브레이크 상한 23.3 N·m): Q4·C4·C5·C6 전 항목 기준 이상.
 
-    휠은 Tente 250×50 정격 9,810 N × (1 − 구동 감액 0.30) = 6,867 N 기준 (2026-11-07, 잠정)."""
+    휠은 Tente 250×50 동하중 4,905 N × (1 − 구동 감액 0.30) = 3,433.5 N 기준 (2026-11-13 데이터시트, 이전 정하중 9,810 N 으로 6,867)."""
     import dataclasses
 
     from orchard_rover.rocker_bogie_params import WHEEL_DRIVE_DERATE, WHEELS
@@ -459,9 +464,9 @@ def test_design_basis_all_targets_pass() -> None:
     sf = PB.safety_factors()
     fails = {k: round(v, 2) for k, v in sf.items() if v < limits.get(k, 2.5)}
     assert fails == {}
-    assert PB.wheel_load_n == pytest.approx(WHEELS[250]["load"] * (1 - WHEEL_DRIVE_DERATE)) == pytest.approx(6867.0)
+    assert PB.wheel_load_n == pytest.approx(WHEELS[250]["load"] * (1 - WHEEL_DRIVE_DERATE)) == pytest.approx(3433.5)
     # 2026-11-08: 구동체 CG (−18, 1) (enclosure 롤업) 와 운반 T3 로 앞쪽 하중이 조금 준다 (이전 6.475, 2.665, 4.435, 2.68)
-    assert sf["wheel"] == pytest.approx(6.68, abs=0.01)
+    assert sf["wheel"] == pytest.approx(3.34, abs=0.01)   # 2026-11-13 동하중 기준 (이전 정하중 6.68)
     # M1 두 판 상자 (2026-11-08): 손계산은 두 판 폭 합 103 + 75 (짝힘 뺀 하한). 판 하나면 2.749
     assert sf["rocker_bending_outplane"] == pytest.approx(2.749 * (103 + 75) / 103, abs=0.01)
     assert dataclasses.replace(PB, rocker_box=False).safety_factors()["rocker_bending_outplane"] ==         pytest.approx(2.749, abs=0.01)
@@ -572,7 +577,7 @@ def test_brake_lift_off_is_clamped() -> None:
 
 def test_brake_detail_reports_unrated_combinations() -> None:
     """판정에 넣지 않은 조합 (제동 + 횡력 0.5 N) 은 참고값. 판 하나면 기준 미달, 두 판 상자 (M1) 면 2.5 이상.
-    제동 시 타이어는 선정 휠 정격 (6,867 N 감액 후, 2026-11-07) 으로 2.0 이상이 되었다 (허브 모터 요구값 2,200 N 이면 1.3)."""
+    제동 시 타이어는 선정 휠 동하중 (3,433.5 N 감액 후, 2026-11-13) 으로 설계 기준 2.11 (허브 모터 요구값 2,200 N 이면 1.3)."""
     import dataclasses
 
     det = PB.brake_detail()

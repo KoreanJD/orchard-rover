@@ -44,7 +44,7 @@ class BaseJointParams:
     # 가장자리 살 15). 12 t 판재에서 크로스롤러 자리 보스 (r seat_boss_r) 밖을 2 mm 깎아 10 t (web_t). 보스 상면 =
     # plate_t 라 베어링 자리 턱 4·래버린스 홈·J2 축 높이 (958) 는 그대로다
     plate_t: float = 12.0           # 보스 (베어링 장착면) 높이 = 판재 두께
-    web_t: float = 10.0             # 보스 밖 판 두께
+    web_t: float = 6.0              # 보스 밖 판 두께 (2026-11-13 R14 10 → 6 `잠정`: 하중은 보스 → 바로 아래 크로스멤버, 밖 판은 체결·덮개만)
     seat_boss_r: float = 80.0       # 장착면 보스 반경 (래버린스 홈 r 72.5 + 7.5, 크로스멤버 X ±40~80 위를 덮음)
     plate_x: float = 170.0
     plate_y: float = 820.0          # 좌우 상단 레일 (Y ±380 중심) 을 덮음
@@ -91,6 +91,10 @@ class BaseJointParams:
     out_flange_t: float = 8.0
     turret_bolt_pcd: float = 40.0   # 터릿 ↔ 출력축 상단 M6 ×6 (터릿 위에서 저두 볼트, 브라켓 조립 전)
     turret_bolt_n: int = 6
+    # 출력축 인로 (2026-11-13 W3-c, `잠정`): 관 위끝 Ø50 h6 이 터릿 허브 하면 자리파기 Ø50 H7 에 out_register_h 들어간다.
+    # 인로는 크로스롤러 (팔 하중을 받는 주 베어링) 쪽 한 곳만 둔다. 아래 플랜지는 볼트 구멍 Ø6.6 여유로 감속기 61812 와의
+    # 동심 오차를 흡수한다 (양쪽 인로면 두 하우징 위치 오차가 그대로 베어링 하중이 된다, reducer-design 11절)
+    out_register_h: float = 3.0
     # --- 크로스롤러 래버린스 (sealing-design 4.2·13절 5번, 2026-11-07, 잠정) ---
     # 터릿 하면 하향 링 (r 64~71) 이 베이스판 상면 홈 (r 62.5~72.5, 깊이 3) 에 1 mm 들어간다. 비접촉:
     # 반경 간극 1.5 (양쪽), 홈 바닥 간극 2, 크로스롤러 외경 r 60 과 4. 베이스판 외륜 볼트 (PCD 110, 머리 r ≤ 59.3) 밖
@@ -175,6 +179,7 @@ def make_turret(b: BaseJointParams) -> cq.Workplane:
     z_hub = -b.bearing[2] - 2
     t = t.cut(_cyls(turret_bolt_points(b), 3.3, z_hub, b.turret_t))
     t = t.cut(_cyls(turret_bolt_points(b), 5.5, b.turret_t - 4.0, b.turret_t))
+    t = t.cut(_cyl(b.out_shaft_d / 2 + 0.01, z_hub, z_hub + b.out_register_h))   # 출력축 인로 자리파기 Ø50 H7
     pcd = (b.bearing[0] + 10) / 2
     t = t.faces(">Z").workplane().pushPoints(
         [(pcd * math.cos(a), pcd * math.sin(a)) for a in [k * math.pi / 4 + math.pi / 8 for k in range(8)]]
@@ -333,14 +338,16 @@ def make_j1_output_shaft(b: BaseJointParams, p1: ShoulderParams, length: float) 
     """J1 출력축 (Al 6061): 하단 플랜지 → 관 → 상단 (터릿 허브 하면). Z 0 = 출력 플랜지 캡 상면.
 
     하단 플랜지: 캡 M6 PCD ×n 관통 + 저두 볼트 카운터보어 Ø11×4 (머리가 플랜지 면 아래, 크로스멤버와 간극 유지).
-    상단: 터릿 M6 ×6 탭 하지 Ø5 깊이 12. 길이 length = 캡 상면 ~ 허브 하면.
+    상단: 터릿 M6 ×6 탭 하지 Ø5 깊이 12. 길이 length = 캡 상면 ~ 허브 하면 (= 크로스롤러 하면), 그 위로 인로
+    out_register_h 가 터릿 허브 자리파기에 들어가 전장은 length + out_register_h (윗면이 자리파기 바닥에 닿는다).
     """
     t = b.out_flange_t
-    shaft = _cyl(b.out_flange_d / 2, 0, t).union(_cyl(b.out_shaft_d / 2, t, length))
-    shaft = shaft.cut(_cyl(b.out_shaft_bore / 2, 0, length))
+    top = length + b.out_register_h
+    shaft = _cyl(b.out_flange_d / 2, 0, t).union(_cyl(b.out_shaft_d / 2, t, top))
+    shaft = shaft.cut(_cyl(b.out_shaft_bore / 2, 0, top))
     bolts = _polar(p1.flange_bolt_pcd / 2, p1.flange_bolt_n)
     shaft = shaft.cut(_cyls(bolts, 3.3, 0, t)).cut(_cyls(bolts, 5.5, t - 4.0, t))
-    return shaft.cut(_cyls(turret_bolt_points(b), 2.5, length - 12.0, length))
+    return shaft.cut(_cyls(turret_bolt_points(b), 2.5, top - 12.0, top))
 
 
 def j1_crossmembers(b: BaseJointParams, p: SuspensionParams) -> List[FrameMember]:

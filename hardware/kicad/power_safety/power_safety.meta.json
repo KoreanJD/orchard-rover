@@ -340,14 +340,14 @@
    "name": "A_IN",
    "domain": "A",
    "width": 0,
-   "current": 25,
+   "current": 30,
    "cls": ""
   },
   "A_BANK": {
    "name": "A_BANK",
    "domain": "A",
    "width": 0,
-   "current": 25,
+   "current": 30,
    "cls": ""
   },
   "A_BLEED": {
@@ -361,7 +361,7 @@
    "name": "GND_A",
    "domain": "A",
    "width": 0,
-   "current": 25,
+   "current": 30,
    "cls": ""
   },
   "A3V3": {
@@ -2172,7 +2172,7 @@
     "Vrated": "100V",
     "Vmax": "27V",
     "Irated": "50A",
-    "Imax": "16.7A",
+    "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "팔 DC-DC 출력 +",
     "Rating": "잠정"
@@ -2185,7 +2185,7 @@
     "Vrated": "100V",
     "Vmax": "27V",
     "Irated": "50A",
-    "Imax": "16.7A",
+    "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "뱅크 + (47 mF ×3)",
     "Rating": "잠정"
@@ -2198,9 +2198,9 @@
     "Vrated": "100V",
     "Vmax": "27V",
     "Irated": "50A",
-    "Imax": "16.7A",
+    "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
-    "Harness": "24V_A 트렁크 퓨즈 25 A로 (H-A1, H-C5)",
+    "Harness": "24V_A 트렁크 퓨즈 30 A로 (H-A1, H-C5, 6 mm²)",
     "Rating": "잠정"
    },
    "value": "A_BANK"
@@ -2211,7 +2211,7 @@
     "Vrated": "100V",
     "Vmax": "27V",
     "Irated": "50A",
-    "Imax": "16.7A",
+    "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "블리드 2.2 Ω 50 W 하단",
     "Rating": "잠정"
@@ -2224,7 +2224,7 @@
     "Vrated": "100V",
     "Vmax": "27V",
     "Irated": "50A",
-    "Imax": "16.7A",
+    "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "팔 DC-DC 출력 -",
     "Rating": "잠정"
@@ -2237,7 +2237,7 @@
     "Vrated": "100V",
     "Vmax": "27V",
     "Irated": "50A",
-    "Imax": "16.7A",
+    "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "뱅크 -, 트렁크 0V_A",
     "Rating": "잠정"
@@ -2285,10 +2285,10 @@
     "Vrated": "80V",
     "Vmax": "58.1V",
     "Irated": "100A",
-    "Imax": "8.4A",
+    "Imax": "10.5A",
     "MPN": "BSC040N08NS5",
     "Rating": "잠정",
-    "Note": "2병렬, 16.7 A"
+    "Note": "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)"
    },
    "value": "BSC040N08NS5"
   },
@@ -2298,10 +2298,10 @@
     "Vrated": "80V",
     "Vmax": "58.1V",
     "Irated": "100A",
-    "Imax": "8.4A",
+    "Imax": "10.5A",
     "MPN": "BSC040N08NS5",
     "Rating": "잠정",
-    "Note": "2병렬, 16.7 A"
+    "Note": "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)"
    },
    "value": "BSC040N08NS5"
   },

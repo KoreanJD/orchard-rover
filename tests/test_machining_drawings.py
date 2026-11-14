@@ -113,6 +113,8 @@ def stage23_bodies(pid: str) -> List[cq.Shape]:
         return [_ax(s["j4_housing"][0], "x", (x_h, 0, 0))]
     if pid == "AM-11":
         return [_ax(s["forearm_tube"][0], "x", (x_h + w.j4_housing_len - 9.0, 0, 0))]   # 6810 자리 (u_brg = L − 9)
+    if pid == "AM-13":
+        return [_ax(s["j5_yoke"][0], "y", (wj.wrist_axes(w)["J5_pitch_x"], 0, 0))]
     if pid == "AM-15":
         return [_ax(s["wrist_block"][0], "y", (wj.wrist_axes(w)["J5_pitch_x"], 0, 0))]
     if pid == "AM-16":
@@ -345,7 +347,7 @@ def test_every_machined_row_has_drawing(parts) -> None:
             assert (bom.ROOT / "output" / "dxf" / md.PLATE_DXF[r.id]).exists(), r.id
         else:
             assert r.id in md.NOT_DRAWN, f"{r.id} {r.item}: {r.stage}단계 가공품인데 도면 없음"
-    assert set(md.NOT_DRAWN) == {"AM-06", "AM-13", "AM-21", "AM-26", "AM-32", "DR-05", "DR-10", "DR-14", "CH-29",
+    assert set(md.NOT_DRAWN) == {"AM-06", "AM-21", "AM-26", "AM-32", "DR-05", "DR-10", "DR-14", "CH-29",
                                  "CH-32", "EL-33", "EL-40", "TL-02"}
     assert not set(md.NOT_DRAWN) & (set(parts) | set(md.PLATE_DXF))
     for pid in parts:
@@ -365,10 +367,11 @@ def test_stage23_doc_values(parts) -> None:
     # 스페이서 수량 합 = BOM
     assert sum(md._wheel_spacer_lengths(p).values()) == parts["DR-09"].qty == 12
     assert sum(s[4] for s in md._pivot_spacer_specs(p)) == parts["CH-22"].qty == 10
-    # P2 피벗: 축 Ø36/Ø32/Ø25 중공 Ø10 길이 89, 클램프 M5 ×8 + 핀 Ø5 ×2, 보기 축 Ø20 × 158
+    # P2 피벗: 축 Ø36/Ø32/Ø25 중공 Ø10 길이 89, 클램프 M5 ×8 + 핀 Ø5 ×2, 보기 축 Ø20 × 161.5 (W3-c 머리 + 안쪽 STW20 홈)
     assert [dim("CH-15", k).nominal for k in ("head", "root", "journal", "bore", "total")] == [36, 32, 25, 10, 89]
     assert dim("CH-14", "m5").n == 8 and dim("CH-14", "pins").n == 2 and dim("CH-14", "rail_w").nominal == 40
-    assert dim("CH-20", "od").nominal == 20 and dim("CH-20", "total").nominal == 158
+    assert dim("CH-20", "od").nominal == 20 and dim("CH-20", "total").nominal == 161.5
+    assert dim("CH-20", "land").nominal >= 1.5 and dim("CH-20", "head").nominal == 25.0
     # J1: 감속부 = J3 (같은 치수), 플랜지 토크 J3 값 준용
     for k in ("01", "03", "04", "05", "06", "07", "08"):
         a = {d.key: d.nominal for d in parts[f"AM-j1-{k}"].dims}

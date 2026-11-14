@@ -43,7 +43,8 @@ private:
 //   SBC_OP_DRIVE  → 데드맨과 op_age < 60 ms 일 때만 v, w 를 따라감 (1 차 지연 50 ms), 아니면 0 으로
 //   MCU_JOINT_A/B, MCU_WHEEL_A/B, MCU_DRIVER 매 주기 (100 Hz), MCU_STATUS 2 주기마다, MCU_SNAPSHOT 10 주기마다,
 //   시작 시 BOOT 기록, 관절 침묵 판정 때 FAULT 기록 (MCU_LOG_A/B)
-//   드라이버 침묵은 펌웨어와 같이 50 ms (5 주기) 뒤 MCU_DRIVER.joint_stale 로 알림 (ORC_TO_MKS_MS)
+//   드라이버 침묵은 펌웨어와 같이 50 ms (5 주기) 뒤 MCU_DRIVER.joint_stale 로 알림 (ORC_TO_MKS_MS. J2 는 MKS 31H 가
+//   아니라 CANopen TPDO1 이지만 같은 50 ms 판정, 같은 원인 코드 9)
 // 고장 주입: 관절·휠 드라이버 침묵, 드라이버 고장 비트, FET 온도, MCU 상태, CRC 오류, MCU 멈춤, 전송 실패.
 class MockMcu : public CanBus
 {

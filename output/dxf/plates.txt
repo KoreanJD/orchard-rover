@@ -3,9 +3,9 @@
 upper_plate_J2               12.0    355×140      18  Al 6061-T6 12t
 upper_plate_J3               12.0    280×140      14  Al 6061-T6 12t
 fore_plate_J3                10.0    246×151      13  Al 6061-T6 10t (J3 어댑터 겸용)
-fore_offset_bracket          12.0     60×90        0  Al 6061-T6 12t
+fore_offset_bracket          12.0     90×90        4  Al 6061-T6 12t
 shoulder_bracket             10.0    180×290      14  Al 6061-T6 10t (J2 어댑터 겸용, 거셋 ×2·바닥 플랜지 체결)
 shoulder_bracket_gusset      12.0     60×240       1  Al 6061-T6 12t ×2
-j1_base_plate                12.0    170×820      25  Al 6061-T6 12t
+j1_base_plate                12.0    170×820      26  Al 6061-T6 12t
 j1_turret                    12.0    180×180      16  Al 6061-T6 12t + 허브 (선반 가공)
 j1_mount                     10.0    164×150      17  Al 6061-T6 10t (J1 어댑터 겸용, 164×150)

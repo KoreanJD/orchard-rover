@@ -135,6 +135,8 @@ typedef struct {
     bool sr_drive_closed;      /* SR undelayed outputs (K1, DRIVE_EN, KT, KB3/KB4) closed */
     bool sr_arm_closed;        /* SR delayed outputs (KJ2, DC-DC EN, KB1/KB2) closed */
     bool k1_closed;            /* K1 mirror contact */
+    bool chg_node_closed[2];   /* T1_CH, T2_CH (E6): chain channel 1 / 2 closed through the charge-port cover.
+                                  Diagnostics only (cause_detail ORC_CHAIN_D_*); the cover acts in hardware */
     /* MCU ADC rails, 0.01 V */
     uint16_t rail_cv[ORC_RAIL_COUNT];
     uint16_t v_after_k1_cv;
@@ -144,7 +146,7 @@ typedef struct {
     int16_t t_batt_dc;
     int16_t t_box_dc;
     uint8_t power_fault_flags;
-    bool charger_connected;    /* SF-06 */
+    bool charger_connected;    /* SF-06: CHG_DET high (cover open, aux NC open or line broken = connected) */
     /* VESC */
     int32_t wheel_erpm[6];
     int16_t vesc_temp_fet_dc[6];
@@ -211,6 +213,12 @@ typedef struct {
 #define ORC_SF_OP_LINK_OK      0x01u
 #define ORC_SF_COMM_OK         0x02u
 #define ORC_SF_ESTOP_CHAIN_OK  0x04u
+
+/* cause_detail of ORC_C_ESTOP_CHAIN and ORC_C_CHARGER: which charge-port cover node reads open.
+ * ESTOP_CHAIN with 0 = chain open before the cover (button, receiver, KW) or after it with the cover closed.
+ * CHARGER with 0 = CHG_DET says open but both cover nodes say closed: aux contact or CHG_DET line fault. */
+#define ORC_CHAIN_D_COVER1     0x01u /* T1_CH low */
+#define ORC_CHAIN_D_COVER2     0x02u /* T2_CH low */
 #define ORC_SF_TILT_WARN       0x08u
 #define ORC_SF_DEPLOY_FORBID   0x10u
 #define ORC_SF_MAIN_POWER_ON   0x20u

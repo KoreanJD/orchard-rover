@@ -91,9 +91,9 @@ _SHEET: Tuple[Item, ...] = (
     _cad("J1_standoffs", "J1", "rover", 34_752, 0.0),
     _cad("J1_output_flange", "J1", "j1", 77_618, 0.0, RHO_AL7075),   # 캡 스커트 (2026-11-07, 이전 72,243)
     _cad("J1_output_pins", "J1", "j1", 14_074, 0.0, RHO_ST),
-    _cad("J1_output_shaft", "J1", "j1", 115_493, 0.0),
-    _cad("J1_base_plate", "J1", "rover", 1_092_704, 0.0),   # R11 폭 170·S4 보스 밖 10 t (2026-11-08, 이전 1,574,355)
-    _cad("J1_turret", "J1", "j1", 411_589, 0.0),   # R12 모서리 포켓 (2026-11-08, 이전 507,685)
+    _cad("J1_output_shaft", "J1", "j1", 119_263, 0.0),   # 위끝 인로 +3 (2026-11-13 W3-c, 이전 115,493)
+    _cad("J1_base_plate", "J1", "rover", 719_803, 0.0),   # R14 보스 밖 6 t (2026-11-13, 이전 1,092,704). R11 폭 170·S4 (11-08)
+    _cad("J1_turret", "J1", "j1", 406_779, 0.0),   # R12 포켓 (2026-11-08), 허브 인로 Ø50 × 3 (2026-11-13, 이전 411,589)
     _cad("J1_bracket_gussets", "J1", "j1", 532_568, 0.0),   # R12 창·거셋 구멍·바닥 창 (2026-11-08, 이전 668,281)
     _cad("J1_gs_clevis", "J1", "j1", 22_065, -35.0),
     # --- J2 ---
@@ -148,9 +148,10 @@ _SHEET: Tuple[Item, ...] = (
     _cad("J3_cam_supports", "J3", "j3", 2_033, 500.0, RHO_ST, purchased=True, qty=2),
     _cad("J3_output_bearing", "J3", "j3", 19_497, 500.0, RHO_ST, purchased=True),
     _cad("fore_plate_J3", "J3", "j3", 211_413, 526.2),
-    _cad("fore_offset_bracket", "J3", "j3", 43_604, 676.0),   # J4 하우징 +50 (브레이크·드라이버) +12 (모터 60, 2026-11-06)
+    # J4 하우징 +50 (브레이크·드라이버) +12 (모터 60, 2026-11-06). 2026-11-13 W3-c: J4 플랜지 M6 ×4 용 −Y 귀 2 + 탭 (이전 43,604)
+    _cad("fore_offset_bracket", "J3", "j3", 55_621, 676.0),
     # --- J4 ---
-    _cad("j4_housing", "J4", "j3", 244_634, 717.1),
+    _cad("j4_housing", "J4", "j3", 247_469, 717.7),   # 감속기 받침 벽 + M4·M6 구멍 (2026-11-13 W3-c, 이전 244,634 @717.1)
     Item("J4_motor", "J4", "j3", 0.5, 662.0, ESTIMATE,
          "2026-11-06 결정 1 (잠정): 17HS24-2104D-B025 (0.65 N·m, 60 mm, oyostepper goods-753). 판매처에 모터 질량 "
          "없음 → 브레이크 없는 60 mm 체급 일반값 0.5 kg 어림", True),
@@ -160,23 +161,23 @@ _SHEET: Tuple[Item, ...] = (
     Item("J4_brake", "J4", "j3", 0.2, 617.0, LISTING,
          "17HS24-2104D-B025 일체형 브레이크 0.25 N·m 24 V, 0.2 kg (oyostepper goods-753). 길이 미확인 → CAD 30 외형 (잠정)", True),
     _cad("j4_bearing_6810", "J4", "j3", 9_484, 756.5, RHO_ST, purchased=True),
-    _cad("forearm_tube_hub", "J4", "j4", 65_609, 774.8),   # J4 래버린스 스커트 (2026-11-07, 이전 56,106)
+    _cad("forearm_tube_hub", "J4", "j4", 66_256, 774.4),   # 허브 목·D-보어, 요크 M4 구멍 (2026-11-13 W3-c, 이전 65,609 @774.8)
     # --- J5 ---
-    _cad("j5_yoke", "J5", "j4", 139_828, 899.4),   # 치크 창 (2026-11-08, 이전 170,190 @895.9)
+    _cad("j5_yoke", "J5", "j4", 145_890, 894.9),   # 뒷판·인로 한 몸, 창 −72, 감속기 M4 (2026-11-13 W3-c, 이전 139,828 @899.4)
     Item("J5_motor", "J5", "j4", 0.5, 922.0, ESTIMATE, "17HS24-2104D-B025 모터부 0.5 kg 어림, J4 와 같음", True, y=124.0),
     Item("J5_gearbox", "J5", "j4", 0.18, 922.0, LISTING, "J4 와 같음 (oyostepper goods-301 에서 차감)", True, y=69.0),
     Item("J5_driver_encoder", "J5", "j4", 0.06, 922.0, ESTIMATE, "폐루프 드라이버·엔코더 어림, F4 선정 후 교체", True, y=194.0),
     Item("J5_brake", "J5", "j4", 0.2, 922.0, LISTING,
          "17HS24-2104D-B025 일체형 브레이크 0.25 N·m, 0.2 kg (oyostepper goods-753). CAD 30 mm 외형 (잠정)", True, y=169.0),
     _cad("j5_bearing_6001", "J5", "j4", 4_021, 922.0, RHO_ST, y=-36.0, purchased=True),
-    _cad("wrist_block_stubs", "J5", "j5", 93_740, 934.0),
+    _cad("wrist_block_stubs", "J5", "j5", 91_070, 933.6),   # D-보어, 앞벽 Ø22·M3 (2026-11-13 W3-c, 이전 93,740 @934.0)
     # --- J6 ---
     Item("J6_motor", "J6", "j5", 0.31, 932.0, LISTING, "17HS16-2004S 40 mm, 0.45 N·m, 순중량 310 g (판매처 매뉴얼)", True),
     Item("J6_gearbox", "J6", "j5", 0.43, 992.3, LISTING, "EG17-G20 1:20, 총중량 0.43 kg (포장 포함, 큰 쪽 값)", True),
     Item("J6_driver_encoder", "J6", "j5", 0.06, 872.0, ESTIMATE, "폐루프 드라이버·엔코더 어림, F4 선정 후 교체", True),
     Item("J6_brake", "J6", "j5", 0.2, 897.0, LISTING, "NEMA17 무여자 0.24 N·m, 0.2 kg, oyostepper goods-392. CAD 30 mm 외형 (잠정)", True),
     Item("wrist_camera", "J6", "j5", 0.10, 932.0, ESTIMATE, "손목 카메라 어림 (CAD 는 30×30×20 더미), 품번 선정 후 교체", True),
-    _cad("iso_flange", "J6", "j6", 21_802, 1045.7),
+    _cad("iso_flange", "J6", "j6", 21_318, 1045.7),   # D-보어·세트 스크루 (2026-11-13 W3-c, 이전 21,802)
     # --- 관절 커버 (I2, ASA, enclosure.ARM_COVERS CAD 체적·무게중심, 2026-11-08 시트 편입). body 는 덮는 모터와 같음.
     # J1 커버는 구동체 롤업 (enclosure.mass_items) 에 있어 여기 넣지 않는다 (중복 방지) ---
     _cad("J2_motor_cover", "J2", "j1", 110_382, 6.4, RHO_ASA),
@@ -185,9 +186,9 @@ _SHEET: Tuple[Item, ...] = (
     _cad("j5_motor_cover", "J5", "j4", 39_608, 915.6, RHO_ASA, y=154.2),
     _cad("j6_motor_cover", "J6", "j5", 10_442, 883.8, RHO_ASA),
     # --- 케이블·체결 (길이 방향 배분은 어림) ---
-    Item("harness_upper", "misc", "j2", 0.25, 250.0, ESTIMATE, "동력·CAN 케이블 + 드럼 어림", True),
-    Item("harness_forearm", "misc", "j3", 0.20, 650.0, ESTIMATE, "동력·CAN 케이블 어림", True),
-    Item("harness_wrist", "misc", "j4", 0.10, 900.0, ESTIMATE, "동력·CAN 케이블 어림", True),
+    Item("harness_upper", "misc", "j2", 0.32, 250.0, ESTIMATE, "동력·CAN 케이블 + 드럼 어림. 2026-11-13 24V_A 6 mm² (S3) +0.05, 본딩선 1.5 mm² +0.02", True),
+    Item("harness_forearm", "misc", "j3", 0.22, 650.0, ESTIMATE, "동력·CAN 케이블 어림. 2026-11-13 본딩선 +0.02", True),
+    Item("harness_wrist", "misc", "j4", 0.11, 900.0, ESTIMATE, "동력·CAN 케이블 어림. 2026-11-13 본딩 분기 +0.01", True),
     Item("fasteners_j1", "misc", "j1", 0.15, 0.0, ESTIMATE, "볼트·너트 어림", True),
     Item("fasteners_upper", "misc", "j2", 0.15, 250.0, ESTIMATE, "볼트·너트 어림", True),
     Item("fasteners_forearm", "misc", "j3", 0.15, 600.0, ESTIMATE, "볼트·너트 어림", True),

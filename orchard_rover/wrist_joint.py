@@ -73,10 +73,39 @@ def _nema17_x(length: float) -> cq.Workplane:
     return cq.Workplane("YZ").rect(NEMA17, NEMA17).extrude(-length).edges("|X").chamfer(4)
 
 
-def _planetary_x(length: float, d: float = 42.0) -> cq.Workplane:
-    """플랜지형 유성감속기 더미, 입력 X=0 → 출력 X=length, 출력축 Ø8."""
+def _planetary_x(length: float, d: float = 42.0, shaft: float = 15.0, flat: float = +1.0) -> cq.Workplane:
+    """플랜지형 유성감속기 더미, 입력 X=0 → 출력 X=length, 출력축 Ø8 × shaft, D-컷 평면 ±Z (flat 부호, 잠정)."""
     g = cq.Workplane("YZ").circle(d / 2).extrude(length)
-    return g.union(cq.Workplane("YZ").circle(4).extrude(length + 15))
+    return g.union(d_shaft("X", length, shaft, flat))
+
+
+# 손목 감속기 출력축 체결 (2026-11-13 W3-c, `잠정`: 감속기 품번 미선정). J1~J3 모터축과 같은 Ø8 D-컷 (평면이 축에서 3.5,
+# 맞변 7.5) 을 상대 보어에도 그대로 깎아 토크를 형상으로 받고, 혐기성 고정제 (Loctite 648) 를 바른다. 세트 스크루는 손이
+# 닿는 J6 플랜지에만 둔다 (J4 허브는 6810 안, J5 스터브는 치크 구멍 안이라 조립 후 접근 불가 → 축방향은 베어링이 잡는다).
+WRIST_SHAFT_D = 8.0
+WRIST_FLAT = 3.5                 # D-컷 평면 ↔ 축 중심
+J4_HUB_NECK = (16.0, 5.0)        # J4 허브 뒤쪽 목 (지름, 6810 자리 뒤 길이): 감속기 축 물림 4 → 9 (감속기 볼트 머리 안쪽)
+J4_HUB_BORE = 15.0               # J4 허브 D-보어 깊이 (목 뒤끝에서)
+J4_GEAR_WALL = (4.0, 28.0)       # J4 하우징 감속기 받침 벽 (두께, 가운데 구멍 지름): 감속기 출력면이 닿는다
+GEAR_SCREW = (36.0, 4.5, 8.0, 4.4)   # 감속기 출력면 M4 ×4 (PCD, 관통, 자리파기 지름·깊이), 위상 45° — 품번 미선정 `잠정`
+J4_FLANGE_BOLT = (36.0, 6.6)     # J4 하우징 플랜지 M6 ×4 (Y·Z 좌표 ±, 관통) → 연결 브라켓 AM-09 탭
+J5_STUB_BORE = 12.0              # J5 +Y 축 D-보어 깊이 (감속기 출력면에서)
+J6_FLANGE_ENGAGE = 5.0           # J6 출력축이 ISO 플랜지에 들어가는 깊이 (인로 바닥까지)
+J6_SET_SCREW_X = 3.0             # J6 플랜지 M4 세트 스크루 (−Z, D-컷 평면에), 플랜지 뒷면에서
+J6_PILOT_D = 22.0                # 손목 블록 앞벽 NEMA17 보스 인로 (H7) + 31 □ M3 관통 Ø3.4
+
+
+def d_shaft(axis: str, a0: float, length: float, flat: float = +1.0, d: float = WRIST_SHAFT_D) -> cq.Workplane:
+    """Ø d D-컷 원기둥 (축 원점 지남), 축 axis ("X"·"Y") 좌표 a0 → a0 + length (음수면 반대).
+    평면은 ±Z 쪽 (flat 부호), 축에서 WRIST_FLAT."""
+    lo, hi = min(a0, a0 + length), max(a0, a0 + length)
+    if axis == "X":
+        c = cq.Workplane("YZ").circle(d / 2).extrude(hi - lo).translate((lo, 0, 0))
+        cut = cq.Workplane("XY").box(hi - lo + 2, d + 2, d).translate(((lo + hi) / 2, 0, flat * (WRIST_FLAT + d / 2)))
+    else:
+        c = cq.Workplane("XZ").circle(d / 2).extrude(-(hi - lo)).translate((0, lo, 0))
+        cut = cq.Workplane("XY").box(d + 2, hi - lo + 2, d).translate((0, (lo + hi) / 2, flat * (WRIST_FLAT + d / 2)))
+    return c.cut(cut)
 
 
 def rear_stack(axis: str, sign: float, start: float, side: str, frame: float = NEMA17,
@@ -124,7 +153,57 @@ J4_SKIRT_AXIAL_GAP = 1.0     # 원판 ↔ 하우징 앞면
 J4_SKIRT_T = 2.0             # 원판·립 두께
 J4_SKIRT_OVERLAP = 5.0       # 립이 하우징 외경을 덮는 길이
 J5_POCKET_WALL = 1.0         # J5 −Y 요크 6001 포켓 바깥 막힘 두께
-J5_CHEEK_WINDOW = (-60.0, -24.0, 18.0)   # 요크 치크 창 (J5 축 기준 X 시작, 끝, Z 반높이), 2026-11-08 `잠정`
+# 요크 치크 창 (J5 축 기준 X 시작, 끝, Z 반높이), 2026-11-08 `잠정`. 2026-11-13: 뒷판을 넣으며 시작 −60 → −72 (뒷판 앞면 +8)
+J5_CHEEK_WINDOW = (-72.0, -24.0, 18.0)
+# J5 요크 뒷판 (2026-11-13 W3-c, `잠정`): 치크 둘과 전완 관을 한 몸으로 잇는다. 이전 CAD 는 허브 원판 Ø50 과 치크가 떨어진
+# 세 조각이었다. 뒷판 YZ 88 × 50 (치크 바깥 면까지, Z ±25), 두께 6, 가운데 Ø36 관통 (경량·배선). 뒤로 인로 Ø46 g6 × 10 이
+# 전완 관 (안지름 46) 에 들어가고 반경 M4 ×4 (관 Ø4.5 관통 → 인로 탭) + Loctite 638 로 체결한다. 뒷판 앞면이 J5 축에서
+# j5_yoke_len − 16 (= 80) 이라 J5 회전부 (J6 후면 적층 끝 r ≈ 67) 와 반경으로 13 떨어진다 (±110° 전 구간, 실제로 360°).
+YOKE_PLATE_T = 6.0
+YOKE_PLATE_HZ = 25.0
+YOKE_SPIGOT = (46.0, 36.0, 10.0)      # 인로 바깥지름 (공칭, CAD −0.02), 안지름 (= 뒷판 구멍), 길이
+# 반경 M4 위치: 관 앞끝에서 뒤로 6 = J4 회전 케이블 클램프 자리 (cable_routing J4_roll, 튜브 끝 −6). +Z 볼트가 P-클립을 겸한다
+YOKE_SCREW_X = 6.0
+YOKE_SCREW_ANGLES = (0.0, 90.0, 180.0, 270.0)
+YOKE_SCREW_TAP = 3.3
+YOKE_SCREW_CLEAR = 4.5
+SCREW_ANGLES = (45.0, 135.0, 225.0, 315.0)
+
+
+def radial_holes(x: float, r0: float, r1: float, d: float, angles=SCREW_ANGLES) -> cq.Workplane:
+    """X 축 둘레 반경 구멍 (YZ 평면에서 +Y 기준 각 angles°, 반경 r0 → r1), 위치 X."""
+    out = None
+    for a in angles:
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        h = cq.Solid.makeCylinder(d / 2, r1 - r0, cq.Vector(x, r0 * ca, r0 * sa), cq.Vector(0, ca, sa))
+        out = cq.Workplane().add(h) if out is None else out.union(cq.Workplane().add(h))
+    return out
+
+
+def _pcd_y(xc: float, y0: float, length: float, d: float, pcd: float = GEAR_SCREW[0], n: int = 4,
+           phase: float = 45.0) -> cq.Workplane:
+    """Y 방향 구멍 n 개 (XZ 평면 PCD, 중심 (xc, 0)), Y y0 → y0 + length (음수면 −Y)."""
+    out = None
+    for k in range(n):
+        a = math.radians(phase + 360.0 * k / n)
+        lo = min(y0, y0 + length)
+        h = cq.Solid.makeCylinder(d / 2, abs(length), cq.Vector(xc + pcd / 2 * math.cos(a), lo, pcd / 2 * math.sin(a)),
+                                  cq.Vector(0, 1, 0))
+        out = cq.Workplane().add(h) if out is None else out.union(cq.Workplane().add(h))
+    return out
+
+
+def _pcd_x(x0: float, length: float, d: float, pts) -> cq.Workplane:
+    """X 방향 구멍 (YZ 좌표 pts), X x0 → x0 + length."""
+    out = None
+    for y, z in pts:
+        h = cq.Solid.makeCylinder(d / 2, length, cq.Vector(x0, y, z), cq.Vector(1, 0, 0))
+        out = cq.Workplane().add(h) if out is None else out.union(cq.Workplane().add(h))
+    return out
+
+
+def gear_screw_pts(pcd: float = GEAR_SCREW[0]):
+    return [(pcd / 2 * math.cos(math.radians(a)), pcd / 2 * math.sin(math.radians(a))) for a in SCREW_ANGLES]
 
 
 def j4_skirt(w: WristParams, x_housing: float) -> cq.Workplane:
@@ -151,8 +230,15 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     hous = cq.Workplane("YZ").circle(w.j4_housing_d / 2).extrude(L)
     # J3 측판 연결 플랜지 (하우징 후단, 연결 브라켓 볼트 M6 ×4)
     hous = hous.union(cq.Workplane("YZ").rect(90, 90).extrude(8).edges("|X").fillet(8))
-    for d, u0, u1 in ((58.0, -1, u_gear0), (42.0, u_gear0, u_gear1), (46.0, u_gear1, u_brg), (65.0, u_brg, L + 1)):
+    # 2026-11-13 (W3-c): 감속기 출력면 받침 벽 (u_gear1 ~ +J4_GEAR_WALL[0], 구멍 Ø28) + M4 ×4 → 감속기가 축방향으로 고정된다
+    wt, wd = J4_GEAR_WALL
+    for d, u0, u1 in ((58.0, -1, u_gear0), (42.0, u_gear0, u_gear1), (wd, u_gear1 - 1, u_gear1 + wt),
+                      (46.0, u_gear1 + wt, u_brg), (65.0, u_brg, L + 1)):
         hous = hous.cut(cq.Workplane("YZ").circle(d / 2).extrude(u1 - u0).translate((u0, 0, 0)))
+    hous = hous.cut(_pcd_x(u_gear1 - 1, wt + 2, GEAR_SCREW[1], gear_screw_pts()))
+    # 플랜지 M6 ×4 관통 (연결 브라켓 AM-09 에 탭)
+    fb = J4_FLANGE_BOLT[0]
+    hous = hous.cut(_pcd_x(-1, 10, J4_FLANGE_BOLT[1], [(sy * fb, sz * fb) for sy in (1, -1) for sz in (1, -1)]))
     s["j4_housing"] = (hous.translate((x, 0, 0)), COL["housing"])
     s["j4_motor"] = (_nema17_x(NEMA17_J45_LEN).translate((x + 10, 0, 0)), COL["motor"])          # 감속기 후면 체결
     # 모터 후면 브레이크·드라이버: 커넥터는 +Y (전완판 −Y 쪽 창과 J3 링을 피함)
@@ -166,8 +252,14 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     x_tube1 = w.x_flange - w.flange_t - w.j6_len - w.wrist_block[0] - w.j5_yoke_len
     tube = (cq.Workplane("YZ").circle(w.tube_d / 2).circle(w.tube_d / 2 - w.tube_t)
             .extrude(x_tube1 - x_tube0).translate((x_tube0, 0, 0)))
+    # 허브 뒤 목 Ø16 (6810 자리 뒤, 감속기 볼트 머리 안쪽) + Ø8 D-보어 (감속기 출력축 D-컷, Loctite 648), 2026-11-13
+    nd, nl = J4_HUB_NECK
     hub = (cq.Workplane("YZ").circle(w.tube_d / 2).extrude(x_tube0 + 10 - x_brg).translate((x_brg, 0, 0))
-           .cut(cq.Workplane("YZ").circle(4).extrude(10).translate((x_brg, 0, 0))))
+           .union(cq.Workplane("YZ").circle(nd / 2).extrude(nl).translate((x_brg - nl, 0, 0)))
+           .cut(d_shaft("X", x_brg - nl, J4_HUB_BORE)))
+    # 관 앞끝: 요크 인로 반경 M4 ×4 관통 Ø4.5
+    tube = tube.cut(radial_holes(x_tube1 - YOKE_SCREW_X, w.tube_d / 2 - w.tube_t - 1, w.tube_d / 2 + 1,
+                                 YOKE_SCREW_CLEAR, YOKE_SCREW_ANGLES))
     s["forearm_tube"] = (tube.union(hub).union(j4_skirt(w, x)), COL["tube"])
     # 롤 베어링 (6810 류, 50×65×7) 하우징 전단 시트
     s["j4_bearing"] = (cq.Workplane("YZ").circle(32.5).circle(25).extrude(7).translate((x_brg, 0, 0)),
@@ -176,15 +268,24 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     # ---- J5: 손목 피치 (요크 + 횡방향 NEMA17) ----
     yoke_x0 = x_tube1
     xc5 = yoke_x0 + w.j5_yoke_len - 10          # J5 축 X
-    yoke = (cq.Workplane("YZ").circle(w.tube_d / 2).extrude(14).translate((yoke_x0, 0, 0)))
     arm_w = 12.0
+    y_cheek = w.wrist_block[1] / 2 + 2 + arm_w            # 치크 바깥 면 |Y|
+    # 뒷판 + 인로 (2026-11-13 W3-c, YOKE_* 주석): 치크 둘을 잇고 전완 관에 끼운다
+    yoke = (cq.Workplane("YZ").rect(2 * y_cheek, 2 * YOKE_PLATE_HZ).extrude(YOKE_PLATE_T).edges("|X").fillet(6)
+            .translate((yoke_x0, 0, 0)))
+    so, si, sl = YOKE_SPIGOT
+    yoke = yoke.union(cq.Workplane("YZ").circle(so / 2 - 0.01).extrude(sl).translate((yoke_x0 - sl, 0, 0)))
+    x_cheek1 = xc5 + 38.0                                 # 치크 앞끝 (이전과 같음)
     for sgn in (+1, -1):
-        # XZ 압출(-arm_w)은 +Y 방향 → 치크 Y ∈ [y0, y0 + arm_w], 블록 측면에서 2 띄움
-        y0 = w.wrist_block[1] / 2 + 2 if sgn > 0 else -(w.wrist_block[1] / 2 + 2) - arm_w
-        cheek = (cq.Workplane("XZ").center(xc5 - 15, 0).rect(w.j5_yoke_len + 10, 60).extrude(-arm_w)
+        # XZ 압출(-arm_w)은 +Y 방향 → 치크 Y ∈ [y0, y0 + arm_w], 블록 측면에서 2 띄움. 뒤끝은 뒷판 뒷면까지
+        y0 = w.wrist_block[1] / 2 + 2 if sgn > 0 else -y_cheek
+        cheek = (cq.Workplane("XZ").center((yoke_x0 + x_cheek1) / 2, 0).rect(x_cheek1 - yoke_x0, 60).extrude(-arm_w)
                  .edges("|Y").fillet(8)
                  .translate((0, y0, 0)))
         yoke = yoke.union(cheek)
+    yoke = yoke.cut(cq.Workplane("YZ").circle(si / 2).extrude(sl + YOKE_PLATE_T + 2).translate((yoke_x0 - sl - 1, 0, 0)))
+    yoke = yoke.cut(radial_holes(yoke_x0 - YOKE_SCREW_X, si / 2 - 1, so / 2 + 1, YOKE_SCREW_TAP,
+                                 YOKE_SCREW_ANGLES))   # M4 탭 하지
     # 반대편(−Y) 치크에 지지 베어링(6001, OD 28) 자리, +Y 치크에 감속기 출력축 Ø12 여유 홀.
     # 베어링 포켓은 바깥 면 1 mm 를 남긴 막힘 (sealing-design 4.4·13절 7번, 2026-11-07): 밖에서 베어링이 보이지 않는다
     yoke = yoke.cut(cq.Workplane("XZ").circle(14).extrude(arm_w + 2 - J5_POCKET_WALL - 1)
@@ -196,12 +297,17 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     x0w, x1w, hzw = J5_CHEEK_WINDOW
     yoke = yoke.cut(cq.Workplane("XZ").center(xc5 + (x0w + x1w) / 2, 0).rect(x1w - x0w, 2 * hzw)
                     .extrude(100, both=True).edges("|Y").fillet(6))
+    # +Y 치크: J5 감속기 출력면 M4 ×4 (안쪽 면에서 자리파기, 머리가 손목 블록 쪽 간극 2 안으로 나오지 않음)
+    gp, gd, gcb, gch = GEAR_SCREW
+    y_in = w.wrist_block[1] / 2 + 2
+    yoke = yoke.cut(_pcd_y(xc5, y_in - 1, arm_w + 2, gd)).cut(_pcd_y(xc5, y_in - 1, gch + 1, gcb))
     s["j5_yoke"] = (yoke, COL["housing"])
     # J5 모터: 요크 한쪽 바깥에 Y 방향, 감속기 출력이 축 핀
     m5 = (cq.Workplane("XZ").rect(NEMA17, NEMA17).extrude(-NEMA17_J45_LEN)   # Y 0→+60
           .translate((xc5, w.wrist_block[1] / 2 + 2 + arm_w + w.gear_len, 0)))
     g5 = (cq.Workplane("XZ").circle(21).extrude(-w.gear_len)
-          .translate((xc5, w.wrist_block[1] / 2 + 2 + arm_w, 0)))
+          .translate((xc5, w.wrist_block[1] / 2 + 2 + arm_w, 0))
+          .union(d_shaft("Y", y_cheek, -J5_STUB_BORE).translate((xc5, 0, 0))))     # 출력축 Ø8 D-컷 → +Y 축 보어
     s["j5_motor"] = (m5, COL["motor"])
     b5, d5 = rear_stack("Y", +1, w.wrist_block[1] / 2 + 2 + arm_w + w.gear_len + NEMA17_J45_LEN, "-X")
     s["j5_motor_brake"] = (b5.translate((xc5, 0, 0)), COL["brake"])
@@ -224,15 +330,24 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     y_side = by / 2
     stub_p = cq.Workplane("XZ").center(xc5, 0).circle(6).extrude(-(2 + arm_w)).translate((0, y_side, 0))
     stub_n = cq.Workplane("XZ").center(xc5, 0).circle(6).extrude(10).translate((0, -y_side, 0))
-    s["wrist_block"] = (blk.union(stub_p).union(stub_n), COL["rotor"])
+    blk = blk.union(stub_p).union(stub_n)
+    # 2026-11-13 (W3-c): +Y 축 Ø8 D-보어 (J5 감속기 출력축), 앞벽 NEMA17 보스 인로 Ø22 + 31 □ M3 관통 Ø3.4 (J6 모터·감속기)
+    blk = blk.cut(d_shaft("Y", y_side + 2 + arm_w, -J5_STUB_BORE).translate((xc5, 0, 0)))
+    blk = blk.cut(cq.Workplane("YZ").circle(J6_PILOT_D / 2).extrude(wall + 2).translate((x6 - wall - 1, 0, 0)))
+    blk = blk.cut(_pcd_x(x6 - wall - 1, wall + 2, 3.4, [(a * 15.5, b * 15.5) for a in (1, -1) for b in (1, -1)]))
+    s["wrist_block"] = (blk, COL["rotor"])
     s["j6_motor"] = (_nema17_x(40).translate((x6 - wall, 0, 0)), COL["motor"])   # 블록 포켓, 앞벽 체결
     # J6 후면 적층은 블록 뒤 (요크 안)로 나온다. 커넥터 +Z. J5 회전 반경 → j5_yoke_len
     b6, d6 = rear_stack("X", -1, x6 - wall - 40, "+Z")
     s["j6_motor_brake"] = (b6, COL["brake"])
     s["j6_motor_driver"] = (d6, COL["driver"])
     x_fl = w.x_flange - w.flange_t
-    s["j6_gear"] = (_planetary_x(x_fl - x6 - 15, 42).translate((x6, 0, 0)), COL["gear"])   # 출력축이 플랜지 허브로
-    s["iso_flange"] = (iso9409_flange(w.flange_d, w.flange_t).translate((x_fl, 0, 0)), COL["flange"])
+    # 출력축 Ø8 D-컷 (평면 −Z) 이 플랜지 D-보어에 J6_FLANGE_ENGAGE 들어가고 −Z M4 세트 스크루가 평면을 누른다 (2026-11-13)
+    s["j6_gear"] = (_planetary_x(x_fl - x6 - 15, 42, 15 + J6_FLANGE_ENGAGE, -1.0).translate((x6, 0, 0)), COL["gear"])
+    fl = iso9409_flange(w.flange_d, w.flange_t).cut(d_shaft("X", -1, w.flange_t + 2, -1.0))
+    fl = fl.cut(cq.Workplane().add(cq.Solid.makeCylinder(YOKE_SCREW_TAP / 2, w.flange_d / 2 + 1 - WRIST_FLAT,
+                                                         cq.Vector(J6_SET_SCREW_X, 0, -WRIST_FLAT), cq.Vector(0, 0, -1))))
+    s["iso_flange"] = (fl.translate((x_fl, 0, 0)), COL["flange"])
     # 손목 카메라 마운트 (블록 상단)
     s["wrist_camera"] = (cq.Workplane("XY").box(30, 30, 20).translate((xc5 + 10, 0, bz / 2 + 10)),
                          cq.Color(0.1, 0.1, 0.1))

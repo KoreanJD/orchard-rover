@@ -177,6 +177,23 @@ TEST(Link, StaleDriverReportedByMcuPropagatesAsTimeout)
   EXPECT_TRUE(r.link->ok());
 }
 
+TEST(Link, StaleJ2CanopenDriverSameAsMks)
+{
+  // J2 (DMA882-CAN) 는 MCU 쪽에서 CANopen TPDO1 로 감시하지만 SBC 가 보는 판정은 다른 관절과 같다: 50 ms, 원인 9
+  Rig r;
+  const auto q = r.pos();
+  r.cycle(q, std::vector<double>(6, 0.0), 5);
+  r.mcu->set_joint_silent(1, true);
+  r.cycle(q, std::vector<double>(6, 0.0), 6);
+  EXPECT_FALSE(r.link->ok());
+  EXPECT_EQ(r.link->joints()[1].fault, kFaultTimeout);
+  EXPECT_NE(r.link->fault_text().find("J2:TIMEOUT"), std::string::npos);
+  auto log = r.link->take_log();
+  ASSERT_FALSE(log.empty());
+  EXPECT_EQ(log.back().cause, 9);
+  EXPECT_EQ(log.back().detail, 1);
+}
+
 TEST(Link, WheelStaleDriverFaultAndOverTemp)
 {
   Rig r;

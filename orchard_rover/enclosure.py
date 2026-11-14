@@ -31,6 +31,7 @@ import cadquery as cq
 from orchard_rover.rocker_bogie_params import SuspensionParams
 
 RHO_AL = 2.70e-6      # kg/mm³
+RHO_7075 = 2.81e-6    # kg/mm³, 7075-T651 (보기 판·보기 외측 판·피벗 클램프, BOM CH-08·09·14). 2026-11-13 롤업 보정
 RHO_ASA = 1.07e-6     # kg/mm³, ASA (UV 안정 수지, sealing-design 6절 커버 재질 후보)
 MIN_CLEAR = 15.0      # F11 `자동` 기준 (mm)
 
@@ -653,9 +654,11 @@ BOX_CONTENTS_KG = {
 }
 PANEL_KG = {"estop": 0.30, "beacon": 0.30, "charge_port": 0.10, "key_switch": 0.15, "chopper_resistor": 0.50,
             "ctrl_glands": 12 * 0.02, "ctrl_vent": 0.01, "battery_connector": 0.25}
-CHASSIS_HARNESS_KG = 2.5     # H-C1~C10 (구리 어림: 휠 3C×2.5 차폐 약 7 m, 신호, 팩 50 mm² 1 m, 팔 베이스 2 본). 잠정
+CHASSIS_HARNESS_KG = 2.6     # H-C1~C10 (구리 어림: 휠 3C×2.5 차폐 약 7 m, 신호, 팩 50 mm² 1 m, 팔 베이스 2 본). 잠정
+                             # 2026-11-13 W3-b: H-C5 24V_A 4→6 mm², H-C13 충전 덮개 6C×0.5 1.05 m 추가로 +0.1
+BONDING_KG = 0.25            # 2026-11-13 W3-b F12: 본딩 브레이드 6 mm² ×17 (H-C14, 약 5.3 m, 단자 포함) 어림. 잠정
 FASTENERS_KG = 1.0           # 차체 체결류·T너트 (CH-05, CH-06) 어림. 잠정
-WHEEL_KG = 3.0               # bom DR-01 질량 (판매처 미게재, 어림)
+WHEEL_KG = 2.37              # bom DR-01 질량: Tente IEP250x50-Ø20 데이터시트 2.37 kg (2026-11-13, 이전 어림 3.0)
 FRAME_KG_PER_M = 1.28        # HFS5-4040 카탈로그
 
 
@@ -692,11 +695,13 @@ def mass_items() -> Tuple[MassItem, ...]:
         elif re.match(r"(coupling|wheel_shaft|wheel_bearing|bearing_housing|shaft_spacer)_", base):
             continue                                  # 구동 유닛 질량에 포함
         elif re.match(r"wheel_[FMR]$", base):
-            items.append(MassItem(n, "structure", WHEEL_KG, c, "estimate", "bom DR-01 3.0 kg (판매처 미게재)"))
+            items.append(MassItem(n, "structure", WHEEL_KG, c, "listing", "bom DR-01 2.37 kg (Tente 데이터시트)"))
         elif re.search(r"shaft|bearing|collar|pin|spacer|link|ball|eye|ring", base):
             items.append(MassItem(n, "structure", s.Volume() * 7.85e-6, c, "cad", "CAD 체적 × 강"))
         elif "pad" in base:
             items.append(MassItem(n, "structure", s.Volume() * 1.2e-6, c, "cad", "CAD 체적 × 우레탄"))
+        elif re.match(r"(bogie_plate|bogie_outer_plate|pivot_clamp)$", base):
+            items.append(MassItem(n, "structure", s.Volume() * RHO_7075, c, "cad", "CAD 체적 × Al 7075"))
         else:
             items.append(MassItem(n, "structure", s.Volume() * RHO_AL, c, "cad", "CAD 체적 × Al"))
     for m in j1_crossmembers(BaseJointParams(), p):
@@ -709,7 +714,7 @@ def mass_items() -> Tuple[MassItem, ...]:
     sp = static_parts(e, p)
     bat = sp["battery_pack"][0].val()
     items.append(MassItem("battery_pack", "electrics", BATTERIES[SELECTED_BATTERY].mass_kg, _centroid(bat), "estimate",
-                          "power_budget 선정 배터리 (10S6P P50B 7.0 kg: 셀 60 × 71 g + BMS·외함)"))
+                          "power_budget 선정 배터리 (10S6P P50B 6.3 kg 항목 합, 뚜껑·커넥터 제외)"))
     box_c = _centroid(sp["ctrl_box_body"][0].val())
     for n in ("tray", "ctrl_box_body", "ctrl_box_lid", "ctrl_heatsink", "ctrl_box_bracket", "battery_cover",
               "ctrl_sun_shade"):
@@ -728,6 +733,8 @@ def mass_items() -> Tuple[MassItem, ...]:
                           _centroid(make_j1_cover(p).val()), "cad", "CAD 체적 × ASA"))
     items.append(MassItem("chassis_harness", "electrics", CHASSIS_HARNESS_KG, (-150.0, 0.0, 330.0), "estimate",
                           "H-C1~C10 어림, 받침 높이"))
+    items.append(MassItem("bonding_braids", "electrics", BONDING_KG, (0.0, 0.0, 300.0), "estimate",
+                          "H-C14 본딩 브레이드 어림 (grounding-shielding.md 2.1절)"))
     return tuple(items)
 
 

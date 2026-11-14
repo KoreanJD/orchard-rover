@@ -3,7 +3,7 @@
  "joint": "J4",
  "name": "전완 관·허브",
  "bom_item": "전완 관·허브",
- "bom_part": "Al 6061-T6 CNC, 씰 궤도 경질 아노다이징",
+ "bom_part": "Al 6061-T6 CNC, 씰 궤도 경질 아노다이징, 허브 Ø8 D-보어 + 앞끝 M4 ×4 관통 (요크 인로)",
  "stage": 3,
  "qty_per_set": 1,
  "material": "Al 6061-T6",
@@ -26,12 +26,12 @@
    "label": "Ø50 k5 (6810 자리)",
    "tol": "+0.013 / +0.002",
    "status": "잠정",
-   "basis": "도면 선정 (6810 내륜 회전 하중, 자리 0~7 에만 적용)",
+   "basis": "도면 선정 (6810 내륜 회전 하중, 자리 5~12 에만 적용)",
    "critical": true,
    "body": 0,
    "z": [
-    0,
-    83.0
+    5.0,
+    88.0000001
    ],
    "center": [
     0.0,
@@ -50,15 +50,69 @@
    "key": "bore",
    "kind": "dia",
    "nominal": 46.0,
-   "label": "관 안 Ø46 (두께 2)",
+   "label": "관 안 Ø46 (두께 2, 앞끝 H7)",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (요크 AM-13 인로 Ø46 g6, 앞끝 10 에만 적용)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    24.0,
+    88.0000001
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "neck",
+   "kind": "dia",
+   "nominal": 16.0,
+   "label": "목 Ø16",
    "tol": "",
    "status": "확정",
    "basis": "CAD",
    "critical": false,
    "body": 0,
    "z": [
-    19.0,
-    83.0
+    0,
+    5.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "neck_l",
+   "kind": "len",
+   "nominal": 5.0,
+   "label": "목 5",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    5.0
    ],
    "center": [
     0.0,
@@ -77,15 +131,15 @@
    "key": "hub_bore",
    "kind": "dia",
    "nominal": 8.0,
-   "label": "Ø8 H7",
+   "label": "Ø8 H7 D-보어 깊이 15",
    "tol": "+0.015 / 0",
    "status": "잠정",
-   "basis": "도면 선정 (J4 감속기 출력축 Ø8, 체결 방식 미정)",
+   "basis": "도면 선정 (J4 감속기 출력축 Ø8 D-컷 + Loctite 648, 2026-11-13 W3-c)",
    "critical": true,
    "body": 0,
    "z": [
     0.0,
-    10.0
+    15.0
    ],
    "center": [
     0.0,
@@ -101,6 +155,30 @@
    "pts": []
   },
   {
+   "key": "hub_flat",
+   "kind": "plane",
+   "nominal": -3.5,
+   "label": "D-컷 평면 (축에서 3.5, 맞변 7.5)",
+   "tol": "+0.03 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J1~J3 모터축 D-컷과 같은 형식)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
    "key": "lip_id",
    "kind": "dia",
    "nominal": 77.5,
@@ -111,8 +189,8 @@
    "critical": false,
    "body": 0,
    "z": [
-    4.0,
-    10.0
+    9.0,
+    15.0
    ],
    "center": [
     0.0,
@@ -138,8 +216,8 @@
    "critical": false,
    "body": 0,
    "z": [
-    4.0,
-    12.0
+    9.0,
+    17.0
    ],
    "center": [
     0.0,
@@ -157,8 +235,8 @@
   {
    "key": "total",
    "kind": "len",
-   "nominal": 83.0,
-   "label": "전장 83",
+   "nominal": 88.0,
+   "label": "전장 88",
    "tol": "±0.1",
    "status": "확정",
    "basis": "CAD",
@@ -166,7 +244,7 @@
    "body": 0,
    "z": [
     0,
-    83.0
+    88.0
    ],
    "center": [
     0.0,
@@ -184,8 +262,8 @@
   {
    "key": "hub_solid",
    "kind": "len",
-   "nominal": 19.0,
-   "label": "허브 19",
+   "nominal": 24.0,
+   "label": "허브 24",
    "tol": "",
    "status": "확정",
    "basis": "CAD",
@@ -193,7 +271,7 @@
    "body": 0,
    "z": [
     0,
-    19.0
+    24.0
    ],
    "center": [
     0.0,
@@ -219,8 +297,8 @@
    "critical": true,
    "body": 0,
    "z": [
-    10.0,
-    12.0
+    15.0,
+    17.0
    ],
    "center": [
     0.0,

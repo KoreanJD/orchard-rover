@@ -211,29 +211,29 @@ def _rows() -> List[Row]:
          "로드 녹: 스테인리스형 유무 확인 (sealing 6절)", cad="gas_spring", refs=("gas_spring_FGSS22120C",)))
     a(_r("AM-08", ARM_MACH, "전완판 (J3 어댑터 겸용)", 1, MAKE, "Al 6061-T6 10t 워터젯 + 가공", EST, 32_000, PROVISIONAL, 1,
          cad="arm/fore_plate_J3", refs=("fore_plate_J3",)))
-    a(_r("AM-09", ARM_MACH, "전완 연결 브라켓", 1, MAKE, "Al 6061-T6 12t", EST, 10_000, PROVISIONAL, 3,
+    a(_r("AM-09", ARM_MACH, "전완 연결 브라켓", 1, MAKE, "Al 6061-T6 12t, −Y 귀 2 + J4 플랜지 M6 탭 ×4 (2026-11-13)", EST, 10_000, PROVISIONAL, 3,
          cad="arm/fore_offset_bracket", refs=("fore_offset_bracket",)))
-    a(_r("AM-10", ARM_MACH, "J4 하우징", 1, MAKE, "Al 6061-T6 CNC", EST, 40_000, PROVISIONAL, 3,
+    a(_r("AM-10", ARM_MACH, "J4 하우징", 1, MAKE, "Al 6061-T6 CNC, 감속기 받침 벽 4t (Ø28, M4 ×4 PCD 36) + 플랜지 M6 ×4 관통 (2026-11-13)", EST, 40_000, PROVISIONAL, 3,
          cad="arm/j4_housing", refs=("j4_housing",)))
-    a(_r("AM-11", ARM_MACH, "전완 관·허브", 1, MAKE, "Al 6061-T6 CNC, 씰 궤도 경질 아노다이징", EST, 25_000,
+    a(_r("AM-11", ARM_MACH, "전완 관·허브", 1, MAKE, "Al 6061-T6 CNC, 씰 궤도 경질 아노다이징, 허브 Ø8 D-보어 + 앞끝 M4 ×4 관통 (요크 인로)", EST, 25_000,
          PROVISIONAL, 3, cad="arm/forearm_tube", refs=("forearm_tube_hub",)))
     a(_r("AM-12", ARM_MACH, "J4 롤 베어링", 1, BUY, "6810-2RZ (비접촉 씰 양면, sealing 4.3·5.3, 2026-11-07)", EST, 20_000, PROVISIONAL, 3,
          cad="arm/j4_bearing", refs=("j4_bearing_6810",)))
-    a(_r("AM-13", ARM_MACH, "J5 요크", 1, MAKE, "Al 6061-T6 CNC, 치크 창 (2026-11-08)", EST, 48_000, PROVISIONAL, 3,
+    a(_r("AM-13", ARM_MACH, "J5 요크", 1, MAKE, "Al 6061-T6 CNC 일체 (뒷판 6t + 치크 12t ×2 + 인로 Ø46 g6), 치크 창, 감속기 M4 자리파기 (2026-11-13)", EST, 48_000, PROVISIONAL, 3,
          cad="arm/j5_yoke", refs=("j5_yoke",)))
     a(_r("AM-14", ARM_MACH, "J5 지지 베어링", 1, BUY, "6001-2RS", EST, 3_000, PROVISIONAL, 3,
          cad="arm/j5_bearing", refs=("j5_bearing_6001",)))
-    a(_r("AM-15", ARM_MACH, "손목 블록", 1, MAKE, "Al 6061-T6 CNC", EST, 35_000, PROVISIONAL, 3,
+    a(_r("AM-15", ARM_MACH, "손목 블록", 1, MAKE, "Al 6061-T6 CNC, +Y 축 Ø8 D-보어, 앞벽 Ø22 H7 + M3 ×4", EST, 35_000, PROVISIONAL, 3,
          cad="arm/wrist_block", refs=("wrist_block_stubs",)))
-    a(_r("AM-16", ARM_MACH, "ISO 플랜지", 1, MAKE, "Al 6061-T6 CNC", EST, 15_000, PROVISIONAL, 3,
+    a(_r("AM-16", ARM_MACH, "ISO 플랜지", 1, MAKE, "Al 6061-T6 CNC, Ø8 D-보어 + M4 세트 스크루", EST, 15_000, PROVISIONAL, 3,
          cad="arm/iso_flange", refs=("iso_flange",)))
     # J1 고정부·터릿
-    a(_r("AM-17", ARM_MACH, "J1 베이스 판", 1, MAKE, "Al 6061-T6 170×820, 12 t, 바깥 10 t 면삭 (워터젯 + 가공)", EST, 60_000,
-         PROVISIONAL, 3, "2026-11-08 R11·S4: 폭 200 → 170, 크로스롤러 장착면 보스 r 80 만 12 t",
+    a(_r("AM-17", ARM_MACH, "J1 베이스 판", 1, MAKE, "Al 6061-T6 170×820, 12 t, 바깥 6 t 면삭 (워터젯 + 가공)", EST, 60_000,
+         PROVISIONAL, 3, "2026-11-08 R11·S4: 폭 200 → 170, 크로스롤러 장착면 보스 r 80 만 12 t. 2026-11-13 R14 보스 밖 10 → 6 t (−1.01 kg, 면삭량 증가분 가격 보류)",
          cad="J1/base_plate", refs=("J1_base_plate",)))
     a(_r("AM-18", ARM_MACH, "J1 크로스롤러 베어링", 1, BUY, "RB8016 80×120×16 (호환품)", EST, 70_000, PROVISIONAL, 3,
          "THK 정품은 약 20만 원대 (기억값). 호환품 정격 확인 필요", cad="J1/cross_roller", refs=("J1_cross_roller",)))
-    a(_r("AM-19", ARM_MACH, "J1 터릿", 1, MAKE, "Al 6061-T6 블록 30t 일체 (판 12 + 허브 18 + 래버린스 링), 모서리 포켓 (−19 %)", EST, 55_000, PROVISIONAL, 3,
+    a(_r("AM-19", ARM_MACH, "J1 터릿", 1, MAKE, "Al 6061-T6 블록 30t 일체 (판 12 + 허브 18 + 래버린스 링), 모서리 포켓 (−19 %), 허브 하면 인로 Ø50 H7 × 3", EST, 55_000, PROVISIONAL, 3,
          cad="J1/turret", refs=("J1_turret",)))
     a(_r("AM-20", ARM_MACH, "어깨 브라켓 + 거셋 ×2", 1, MAKE,
          "Al 6061-T6 10t·12t 워터젯, 브라켓 창 126×85 + 바닥 창, 거셋 삼각 구멍", EST, 50_000, PROVISIONAL, 3,
@@ -244,7 +244,7 @@ def _rows() -> List[Row]:
          cad="J1/j1_mount", refs=("J1_reducer_mount",)))
     a(_r("AM-23", ARM_MACH, "J1 스탠드오프 세트", 1, MAKE, "Al 선반", EST, 18_000, PROVISIONAL, 3,
          cad="J1/j1_standoffs", refs=("J1_standoffs",)))
-    a(_r("AM-24", ARM_MACH, "J1 출력축 관", 1, MAKE, "Al 6061-T6 선반", EST, 35_000, PROVISIONAL, 3,
+    a(_r("AM-24", ARM_MACH, "J1 출력축 관", 1, MAKE, "Al 6061-T6 선반, 위끝 인로 Ø50 h6 × 3 (2026-11-13)", EST, 35_000, PROVISIONAL, 3,
          cad="J1/j1_output_shaft", refs=("J1_output_shaft",)))
     # 표면처리·씰 (sealing-design.md)
     a(_r("AM-25", ARM_MACH, "팔 Al 부품 황산 아노다이징 + 봉공", 1, BUY, "로트", SEAL + " 12절", 150_000, PROVISIONAL, 3,
@@ -267,9 +267,9 @@ def _rows() -> List[Row]:
     # =====================================================================
     # 구동: 휠마다 구동 유닛 (drive-unit-design.md 배치 (a)). 브레이크는 모터 일체 → 주차 브레이크 묶음 0
     # =====================================================================
-    a(_r("DR-01", DRIVE, "휠 250×50 가황 고무, Al 허브", 6, BUY, "Tente (RS Korea 787-2032)", f"{DUC} 1절 검색 요약",
-         106_190, PROVISIONAL, 2, "정격 1,000 kg (2,200 N 기준 통과, 잠정). 질량 미게재",
-         cad="rover/wheel_[FMR]", mass=3.0))
+    a(_r("DR-01", DRIVE, "휠 250×50 가황 고무, Al 허브", 6, BUY, "Tente IEP250x50-Ø20 (RS Korea 787-2032)", f"{DUC} 1절 검색 요약",
+         106_190, PROVISIONAL, 2, "데이터시트 동하중 500 kg · 정하중 1,000 kg, 질량 2.37 kg (2026-11-13, 잠정: RS 품번 ↔ Tente 품번 대응은 검색 요약). 판정은 동하중 × 감액 0.7 = 3,434 N",
+         cad="rover/wheel_[FMR]", mass=2.37))
     a(_r("DR-02", DRIVE, "주행 모터 60각 BLDC 200 W + 일체 스프링 브레이크 (IP65)", 6, BUY,
          "Keya KY60ACS0402-30 계열 (0.64 N·m, 3,000 rpm, 브레이크 0.56~0.62 N·m = 0.59 ±5 % 사양, 입고 100 % 검사)",
          f"ozrobotics US$140 + 배송 ({DUC} 2절 C)", _usd(140), PROVISIONAL, 2,
@@ -313,7 +313,7 @@ def _rows() -> List[Row]:
     a(_r("BT-02", BATTERY, "BMS 10S 150 A급 CAN", 1, BUY, "Daly 또는 JK 10S 150 A CAN", f"{PC} 3절", 120_000,
          PROVISIONAL, 2, "150 A CAN 품번 미확인 (40 A 품번만 확인)"))
     a(_r("BT-03", BATTERY, "팩 조립 + IP65 외함 + ePTFE 벤트", 1, BUY, "국내 팩 업체 의뢰", f"{PC} 3절", 150_000,
-         PROVISIONAL, 2, "sealing-design 9절. 10S6P 팩 7.0 kg (power_budget, 2026-11-09)"))
+         PROVISIONAL, 2, "sealing-design 9절. 10S6P 팩 6.3 kg (power_budget 항목 합, 2026-11-14. 이전 어림 7.0)"))
     a(_r("BT-04", BATTERY, "충전기 42 V 5 A", 1, BUY, "10S Li-ion 충전기", EST, 50_000, PROVISIONAL, 2))
     a(_r("BT-05", BATTERY, "충전구 IP67 + 캡", 1, BUY, "IP67 2P 소켓", SEAL + " 9절", 15_000, PROVISIONAL, 2))
 
@@ -333,9 +333,9 @@ def _rows() -> List[Row]:
     a(_r("CH-06", BODY, "차체 체결류", 1, BUY, "M5·M6·M8 A4-70 / 10.9 아연 플레이크", EST, 60_000, PROVISIONAL, 2))
     a(_r("CH-07", BODY, "로커 판", 2, MAKE, "Al 6061-T6 12t 워터젯 + 탭", f"{RBS} BOM 원가 (판 ×4 23만)", 60_000,
          PROVISIONAL, 2, cad="rover/rocker_plate"))
-    a(_r("CH-08", BODY, "보기 판", 2, MAKE, "Al 7075-T651 12t 워터젯 + 탭", f"{RBS} BOM 원가 (7075 상향 어림)", 55_000,
+    a(_r("CH-08", BODY, "보기 판", 2, MAKE, "Al 7075-T651 10t 워터젯 + 탭, 테이퍼 포켓 (B 쪽 살 16 → 휠 쪽 살 10, r10) + B→M 암 Ø22, 0.73 kg (R2 확대 2026-11-13)", f"{RBS} BOM 원가 (7075 상향 어림)", 55_000,
          PROVISIONAL, 2, cad="rover/bogie_plate"))
-    a(_r("CH-09", BODY, "보기 외측 판 (B 보스 Ø70)", 2, MAKE, "Al 7075-T651 12t 워터젯 + 보스 가공", EST, 50_000,
+    a(_r("CH-09", BODY, "보기 외측 판 (B 보스 Ø70)", 2, MAKE, "Al 7075-T651 10t 워터젯 + 보스 가공, 포켓 살 9~10 + Ø22, 0.57 kg (R2 확대 2026-11-13)", EST, 50_000,
          PROVISIONAL, 2, "P2: 6004ZZ 바깥 베어링 압입 보스", cad="rover/bogie_outer_plate"))
     a(_r("CH-10", BODY, "전방 포크 (외측)", 2, MAKE, "Al 6061-T6 12t 워터젯", f"{RBS} BOM 원가 (포크+스탠드오프 8만)",
          17_000, PROVISIONAL, 2, cad="rover/fork_F"))
@@ -359,7 +359,7 @@ def _rows() -> List[Row]:
          cad=(("rover/diff_holder", 1), ("rover/diff_bearing", 0))))
     a(_r("CH-19", BODY, "로커 축 예압 너트 + 와셔", 2, BUY, "KM5 + MB5", "rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08) (카탈로그 미확인)", 3_000, PROVISIONAL, 2,
          cad="rover/spindle_nut"))
-    a(_r("CH-20", BODY, "보기 축 (로커 판·바깥 판 압입, 중공)", 2, MAKE, "SCM440 조질 Ø20 × 158, 구멍 선반", "rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08)",
+    a(_r("CH-20", BODY, "보기 축 (로커 판·바깥 판 압입, 중공)", 2, MAKE, "SCM440 조질 Ø20 × 161.5 (머리 Ø25 × 2, 안쪽 STW20 홈 Ø19 × 1.35), 구멍 선반, 소재 Ø28", "rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08)",
          12_000, PROVISIONAL, 2, "압입 공차 미정", cad="rover/bogie_shaft"))
     a(_r("CH-21", BODY, "보기 베어링", 4, BUY, "6004ZZ", "rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08) (카탈로그 미확인)", 3_000, PROVISIONAL, 2,
          cad=(("rover/bogie_bearing", 1), ("rover/bogie_bearing_out", 1))))
@@ -385,7 +385,7 @@ def _rows() -> List[Row]:
          PROVISIONAL, 2))
     a(_r("CH-32", BODY, "배터리·제어함 받침", 1, MAKE, "Al 2 t 판금 + 리브 3 t L 앵글 리벳", EST, 50_000, PROVISIONAL, 2,
          "2026-11-08 R10: 판 3 → 2 mm, 리브 3 mm 유지 (enclosure-layout 8절)", mass=2.05))
-    a(_r("CH-33", BODY, "보기 축 멈춤링", 2, BUY, "STW20", "rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08) (카탈로그 미확인)", 300, PROVISIONAL, 2,
+    a(_r("CH-33", BODY, "보기 축 멈춤링", 2, BUY, "STW20 (보기 축 안쪽 끝, 로커 판 안쪽 면)", "rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08) (카탈로그 미확인)", 300, PROVISIONAL, 2,
          cad="rover/bogie_ring"))
     a(_r("CH-34", BODY, "로커 상자 스탠드오프 Ø30 + M10 관통 볼트", 10, MAKE, "Al 선반 + M10 10.9", "rocker-bogie-suspension.md 피벗 재설계 P2 (2026-11-08) (전방 3 + 후방 암 2, 좌우)",
          4_000, PROVISIONAL, 2, cad="rover/box_standoff[0-4]"))
@@ -398,7 +398,7 @@ def _rows() -> List[Row]:
     # 전장: 전원, 안전 회로 (safety-circuit 8절), 제어, 하네스 (harness-list)
     # =====================================================================
     a(_r("EL-01", ELEC, "팔 DC-DC 절연 24 V 500 W (24V_A)", 1, BUY, "Mean Well SD-500L-24", f"{PC} 6절 (US$150~160)",
-         220_000, PROVISIONAL, 1, "원격 on/off 필요 (safety 8절). 단종 표시 확인. 1단계 시험대 J3 전원. "
+         220_000, PROVISIONAL, 1, "원격 on/off 필요 (safety 8절). 단종 표시 확인. 1단계 시험대 J3 전원. 정격 21 A (잠정, 2026-11-13): 트렁크 퓨즈 30 A, 입력 퓨즈 25 A. "
          "질량 1.15 kg (RS 0491251, mass-reduction K2)", mass=1.15))
     a(_r("EL-02", ELEC, "보조 DC-DC 18~75 V → 24 V 300 W 절연", 1, BUY, "중국 절연 모듈 (포팅형)", EST, 70_000,
          PROVISIONAL, 2, "RSD-300E-24 (18만, 입력 46.8 V 상한) 대신. 입력 18~75 V 데이터시트 확인"))
@@ -417,7 +417,7 @@ def _rows() -> List[Row]:
     a(_r("EL-10", ELEC, "차체 비상정지 버튼 IP65 (좌, 우)", 2, BUY, "버섯 버튼 2NC + 보호 링", SAFE, 35_000,
          PROVISIONAL, 2))
     a(_r("EL-11", ELEC, "리셋 버튼 + 키 스위치", 1, BUY, "IP65", SAFE, 30_000, PROVISIONAL, 2))
-    a(_r("EL-12", ELEC, "퓨즈·홀더 (FU0 125 A, FU-J2, 툴, 24V_A, FU-BA, FU-BW ×6, 분기함, 보드 미니 블레이드 12, ATO 10 A)",
+    a(_r("EL-12", ELEC, "퓨즈·홀더 (FU0 125 A, FU-J2, 툴, 24V_A 30 A, 팔 DC-DC 입력 25 A, FU-BA, FU-BW ×6, 분기함, 보드 미니 블레이드 12, ATO 10 A)",
          1, BUY, "로트 + 미니 블레이드 PSB 11 + MCB 1, 32 V ATO 10 A 1 (Littelfuse 0287010)",
          HARN + " 퓨즈 표, board-design 3절", 95_000, PROVISIONAL, 2,
          "보드 퓨즈 몫 +1.5만 어림 (예비 포함). 보드 위 홀더는 EL-16·EL-34 부품에 포함"))
@@ -442,7 +442,7 @@ def _rows() -> List[Row]:
          "2026-11-08 R8·R9: 3 → 2 mm (2.09 kg), 방열판 0.25 → 0.33 K/W (2.29 kg). 차양 EL-33 전제"))
     a(_r("EL-18", ELEC, "경고등·부저", 1, BUY, "IP65 경광등 + 부저", HARN + " H-C10", 30_000, PROVISIONAL, 2))
     a(_r("EL-19", ELEC, "커넥터 Deutsch DTP 4P 쌍", 8, BUY, "DTP04-4P / DTP06-4S", HARN + " H-C1~3, H-A1, H-C5",
-         15_000, PROVISIONAL, 2))
+         15_000, PROVISIONAL, 2, "24V_A 6 mm² 는 DTP 접점 범위 밖일 수 있어 DTHD 8번 단극 재선정 필요 (2026-11-13, 미반영, 견적 보류)"))
     a(_r("EL-20", ELEC, "커넥터 Deutsch DT04-8P 쌍", 6, BUY, "DT04-8P / DT06-8S, 금도금", HARN + " H-C4", 15_000,
          PROVISIONAL, 2))
     a(_r("EL-21", ELEC, "커넥터 Deutsch DT·DTP 2P 쌍", 3, BUY, "DT 2P ×2, DTP 2P ×1", HARN + " H-A10, H-C5, H-C8",
@@ -457,8 +457,8 @@ def _rows() -> List[Row]:
          40_000, PROVISIONAL, 2))
     a(_r("EL-27", ELEC, "차체 케이블 (휠 상선·신호, 팩 50 mm², 버튼·경고)", 1, BUY, "차폐 3C×2.5, 6C×0.25+2C×0.5 등",
          HARN + " 차체 표", 120_000, PROVISIONAL, 2))
-    a(_r("EL-28", ELEC, "팔 고유연 PUR 케이블 (트렁크 2.5 m + 분기)", 1, BUY, "2×4 mm² ×2, STP, 3C, 5C, 분기 2×1.0",
-         HARN + " 팔 표", 100_000, PROVISIONAL, 3,
+    a(_r("EL-28", ELEC, "팔 고유연 PUR 케이블 (트렁크 2.5 m + 분기)", 1, BUY, "24V_A S1~S3 2×6 mm² (2026-11-13, 이전 4 mm²) + 2×4 mm², STP, 3C, 5C, 분기 2×1.0, 본딩선 1.5 mm² 녹황",
+         HARN + " 팔 표. 6 mm²·본딩선 가격 차이 (어림 +2만 원 안팎) 는 견적 보류", 100_000, PROVISIONAL, 3,
          refs=("harness_upper", "harness_forearm", "harness_wrist")))
     a(_r("EL-29", ELEC, "단자·수축튜브·타이·주름관 Ø20 PA12", 1, BUY, "로트", HARN + ", " + SEAL + " 7절", 60_000,
          PROVISIONAL, 2))

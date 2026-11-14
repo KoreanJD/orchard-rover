@@ -2855,7 +2855,7 @@
 				)
 			)
 		)
-		(property "Imax" "16.7A"
+		(property "Imax" "21A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10977,7 +10977,7 @@
 				)
 			)
 		)
-		(property "Imax" "16.7A"
+		(property "Imax" "21A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14762,7 +14762,7 @@
 				)
 			)
 		)
-		(property "Imax" "16.7A"
+		(property "Imax" "21A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14786,7 +14786,7 @@
 				)
 			)
 		)
-		(property "Harness" "24V_A 트렁크 퓨즈 25 A로 (H-A1, H-C5)"
+		(property "Harness" "24V_A 트렁크 퓨즈 30 A로 (H-A1, H-C5, 6 mm²)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -50685,7 +50685,7 @@
 				)
 			)
 		)
-		(property "Imax" "16.7A"
+		(property "Imax" "21A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -53392,7 +53392,7 @@
 				)
 			)
 		)
-		(property "Imax" "16.7A"
+		(property "Imax" "21A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -54819,7 +54819,7 @@
 				)
 			)
 		)
-		(property "Imax" "16.7A"
+		(property "Imax" "21A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -64832,7 +64832,7 @@
 				)
 			)
 		)
-		(property "Imax" "8.4A"
+		(property "Imax" "10.5A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -64868,7 +64868,7 @@
 				)
 			)
 		)
-		(property "Note" "2병렬, 16.7 A"
+		(property "Note" "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -67655,7 +67655,7 @@
 				)
 			)
 		)
-		(property "Imax" "8.4A"
+		(property "Imax" "10.5A"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -67691,7 +67691,7 @@
 				)
 			)
 		)
-		(property "Note" "2병렬, 16.7 A"
+		(property "Note" "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

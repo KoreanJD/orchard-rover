@@ -77,6 +77,7 @@ static void sim_init(sim_t *s)
     orc_inputs_safe_default(in);
     in->sr_drive_closed = true; /* body reset already pressed */
     in->sr_arm_closed = true;
+    in->chg_node_closed[0] = in->chg_node_closed[1] = true; /* charge-port cover closed */
     in->v_pack_cv = 3700;
     in->i_bus_da = 120;
     in->t_batt_dc = 300;
@@ -92,9 +93,10 @@ static void sim_init(sim_t *s)
         in->vesc_temp_fet_dc[i] = 400;
         in->vesc_temp_motor_dc[i] = 450;
     }
-    in->joint_pos_cdeg[1] = 8000; /* stowed T1 */
-    in->joint_pos_cdeg[2] = -12000;
-    in->joint_pos_cdeg[4] = 6000;
+    {
+        const int16_t stow[6] = ORC_STOW_POSE_CDEG; /* stowed T3 (180 / 60 / -120 / 0 / 60 / 0) */
+        memcpy(in->joint_pos_cdeg, stow, sizeof stow);
+    }
     const uint32_t per[ORC_SRC_COUNT] = {20, 20, 20, 50, 100, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10};
     for (int i = 0; i < ORC_SRC_COUNT; i++) {
         s->period[i] = per[i];

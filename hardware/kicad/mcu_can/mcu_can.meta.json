@@ -831,6 +831,19 @@
    },
    "value": "J_RX"
   },
+  "J13": {
+   "group": "ESTOP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.1A",
+    "Harness": "H-C13 충전구 덮개 스위치 S-CH (2NC 사슬 2채널 + 보조 NC, 6C×0.5, M12 A 8P)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_CHG"
+  },
   "J11": {
    "group": "ESTOP",
    "fields": {
@@ -910,6 +923,39 @@
    },
    "value": "SMAJ33CA"
   },
+  "D14": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA"
+  },
+  "D15": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA"
+  },
+  "D16": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA"
+  },
   "RN1": {
    "group": "ESTOP",
    "fields": {},
@@ -929,42 +975,6 @@
    "group": "ESTOP",
    "fields": {},
    "value": "4x15k"
-  },
-  "D14": {
-   "group": "ESTOP",
-   "fields": {
-    "Vrated": "30V",
-    "Vmax": "3.6V",
-    "Irated": "0.2A",
-    "Imax": "0.0005A",
-    "MPN": "BAT54S",
-    "Rating": "잠정"
-   },
-   "value": "BAT54S"
-  },
-  "D15": {
-   "group": "ESTOP",
-   "fields": {
-    "Vrated": "30V",
-    "Vmax": "3.6V",
-    "Irated": "0.2A",
-    "Imax": "0.0005A",
-    "MPN": "BAT54S",
-    "Rating": "잠정"
-   },
-   "value": "BAT54S"
-  },
-  "D16": {
-   "group": "ESTOP",
-   "fields": {
-    "Vrated": "30V",
-    "Vmax": "3.6V",
-    "Irated": "0.2A",
-    "Imax": "0.0005A",
-    "MPN": "BAT54S",
-    "Rating": "잠정"
-   },
-   "value": "BAT54S"
   },
   "D17": {
    "group": "ESTOP",
@@ -1026,6 +1036,124 @@
    },
    "value": "BAT54S"
   },
+  "D22": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S"
+  },
+  "D23": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S"
+  },
+  "D24": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S"
+  },
+  "R29": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "100k"
+  },
+  "R30": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "15k"
+  },
+  "D25": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S"
+  },
+  "R31": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "100k"
+  },
+  "R32": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "15k"
+  },
+  "D26": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S"
+  },
+  "R33": {
+   "group": "ESTOP",
+   "fields": {
+    "Pmax": "0.043W",
+    "Prated": "0.25W",
+    "Note": "24 V 선간 단락 때 소비"
+   },
+   "value": "10k"
+  },
+  "R34": {
+   "group": "ESTOP",
+   "fields": {
+    "Pmax": "0.088W",
+    "Prated": "0.25W",
+    "Note": "24 V 선간 단락 때 소비"
+   },
+   "value": "4.7k"
+  },
+  "D27": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S"
+  },
+  "C35": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n"
+  },
   "F1": {
    "group": "ESTOP",
    "fields": {
@@ -1049,7 +1177,7 @@
    },
    "value": "TPS3430"
   },
-  "C35": {
+  "C36": {
    "group": "KW",
    "fields": {
     "Vrated": "16V",
@@ -1057,7 +1185,7 @@
    },
    "value": "10n"
   },
-  "C36": {
+  "C37": {
    "group": "KW",
    "fields": {
     "Vrated": "16V",
@@ -1065,7 +1193,7 @@
    },
    "value": "100n"
   },
-  "C37": {
+  "C38": {
    "group": "KW",
    "fields": {
     "Vrated": "16V",
@@ -1073,7 +1201,7 @@
    },
    "value": "1u"
   },
-  "D22": {
+  "D28": {
    "group": "KW",
    "fields": {
     "Vrated": "30V",
@@ -1085,7 +1213,7 @@
    },
    "value": "BAT54S"
   },
-  "C38": {
+  "C39": {
    "group": "KW",
    "fields": {
     "Vrated": "16V",
@@ -1093,12 +1221,12 @@
    },
    "value": "1u"
   },
-  "R29": {
+  "R35": {
    "group": "KW",
    "fields": {},
    "value": "4.7k"
   },
-  "R30": {
+  "R36": {
    "group": "KW",
    "fields": {},
    "value": "47k"
@@ -1115,7 +1243,7 @@
    },
    "value": "MMBTA06"
   },
-  "D23": {
+  "D29": {
    "group": "KW",
    "fields": {
     "Vrated": "75V",
@@ -1127,12 +1255,12 @@
    },
    "value": "BAS16W"
   },
-  "R31": {
+  "R37": {
    "group": "KW",
    "fields": {},
    "value": "100k"
   },
-  "R32": {
+  "R38": {
    "group": "KW",
    "fields": {},
    "value": "10k"
@@ -1147,12 +1275,12 @@
    },
    "value": "74AHCT1G125"
   },
-  "R33": {
+  "R39": {
    "group": "LAMP",
    "fields": {},
    "value": "100k"
   },
-  "C39": {
+  "C40": {
    "group": "LAMP",
    "fields": {
     "Vrated": "16V",
@@ -1172,12 +1300,12 @@
    },
    "value": "BSC082N10LSG"
   },
-  "R34": {
+  "R40": {
    "group": "LAMP",
    "fields": {},
    "value": "100k"
   },
-  "D24": {
+  "D30": {
    "group": "LAMP",
    "fields": {
     "Vrated": "33V",
@@ -1197,12 +1325,12 @@
    },
    "value": "74AHCT1G125"
   },
-  "R35": {
+  "R41": {
    "group": "LAMP",
    "fields": {},
    "value": "100k"
   },
-  "C40": {
+  "C41": {
    "group": "LAMP",
    "fields": {
     "Vrated": "16V",
@@ -1222,12 +1350,12 @@
    },
    "value": "BSC082N10LSG"
   },
-  "R36": {
+  "R42": {
    "group": "LAMP",
    "fields": {},
    "value": "100k"
   },
-  "D25": {
+  "D31": {
    "group": "LAMP",
    "fields": {
     "Vrated": "33V",
@@ -1339,6 +1467,11 @@
    "group": "TP",
    "fields": {},
    "value": "NRST"
+  },
+  "TP19": {
+   "group": "TP",
+   "fields": {},
+   "value": "CHG_DET"
   },
   "H1": {
    "group": "TP",

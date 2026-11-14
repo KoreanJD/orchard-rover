@@ -109,6 +109,16 @@ connectors:
     pinlabels: ["RST_a", "RST_b", "KEY_a", "KEY_b"]
     notes: "Rear top cross, Y +250"
 
+  S_CH:
+    type: "Charge cover safety switch, positive opening 2NC + 1NC, IP67, M12 A 8P (tentative)"
+    pinlabels: ["CH1a", "CH1b", "CH2a", "CH2b", "AUX_NC", "0V"]
+    notes: "In charge port cover, Y -250. Closed = cover shut"
+
+  MCB_CHG:
+    type: "MCB J_CHG Phoenix MC 1,5/6 (E1_R, E1_CH, E2_R, E2_CH, CHG_DET, GND)"
+    pinlabels: ["E1_R", "E1_CH", "E2_R", "E2_CH", "CHG_DET", "GND"]
+    notes: "Chain order: button R, cover, receiver. CHG_DET open = charging (PB7)"
+
   SR:
     type: "Safety relay / MCU inputs in box"
     pinlabels: ["CH1a", "CH1b", "CH2a", "CH2b", "RST_a", "RST_b", "KEY_a", "KEY_b", "+24V", "0V"]
@@ -171,7 +181,7 @@ cables:
     category: bundle
     length: 0.850
     wirecount: 6
-    wirelabels: ["4.0 RD", "4.0 BK", "4.0 OG", "4.0 BK", "1.5 PK", "1.5 BK"]
+    wirelabels: ["6.0 RD", "6.0 BK", "4.0 OG", "4.0 BK", "1.5 PK", "1.5 BK"]
     notes: "Box to arm base power"
 
   H-C6:
@@ -230,6 +240,13 @@ cables:
     wirelabels: ["0.5 BN", "0.5 WH", "0.5 BU", "0.5 BK"]
     notes: "Reset button and key switch"
 
+  H-C13:
+    category: bundle
+    length: 1.050
+    wirecount: 6
+    wirelabels: ["0.5 BN", "0.5 WH", "0.5 BU", "0.5 BK", "0.5 GY", "0.5 PK"]
+    notes: "Charge port cover switch S-CH to MCB J_CHG"
+
 connections:
   - - VESC_FL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     - H-C1_FL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -276,3 +293,6 @@ connections:
   - - KEY: [1, 2, 3, 4]
     - H-C12: [1, 2, 3, 4]
     - SR: [5, 6, 7, 8]
+  - - S_CH: [1, 2, 3, 4, 5, 6]
+    - H-C13: [1, 2, 3, 4, 5, 6]
+    - MCB_CHG: [1, 2, 3, 4, 5, 6]

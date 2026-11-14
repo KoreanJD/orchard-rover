@@ -13,7 +13,15 @@ const orc_msg_def_t orc_msg_table[] = {
     {"SAFETY_HEARTBEAT", ORC_ID_SAFETY_HEARTBEAT, false, 4, CH | AR, true, "orchard.dbc"},
     {"SAFETY_POWER_HB", ORC_ID_SAFETY_POWER_HB, false, 4, CH, false, "orchard.dbc"},
     {"MKS_J1", ORC_ID_MKS_BASE + 1, false, 8, AR, true, "orchard.dbc"},
-    {"MKS_J2", ORC_ID_MKS_BASE + 2, false, 8, AR, true, "orchard.dbc"},
+    {"CANOPEN_NMT", ORC_ID_CO_NMT, false, 2, AR, true, "orchard.dbc"},
+    {"CANOPEN_SYNC", ORC_ID_CO_SYNC, false, 0, AR, true, "orchard.dbc"},
+    {"J2_EMCY", ORC_ID_J2_EMCY, false, 8, AR, false, "orchard.dbc"},
+    {"J2_TPDO1", ORC_ID_J2_TPDO1, false, 8, AR, false, "orchard.dbc"},
+    {"J2_RPDO1", ORC_ID_J2_RPDO1, false, 6, AR, true, "orchard.dbc"},
+    {"J2_SDO_TX", ORC_ID_J2_SDO_TX, false, 8, AR, false, "orchard.dbc"},
+    {"J2_SDO_RX", ORC_ID_J2_SDO_RX, false, 8, AR, true, "orchard.dbc"},
+    {"MCU_CO_HEARTBEAT", ORC_ID_MCU_CO_HB, false, 1, AR, true, "orchard.dbc"},
+    {"J2_HEARTBEAT", ORC_ID_J2_HB, false, 1, AR, false, "orchard.dbc"},
     {"MKS_J3", ORC_ID_MKS_BASE + 3, false, 8, AR, true, "orchard.dbc"},
     {"MKS_J4", ORC_ID_MKS_BASE + 4, false, 8, AR, true, "orchard.dbc"},
     {"MKS_J5", ORC_ID_MKS_BASE + 5, false, 8, AR, true, "orchard.dbc"},
@@ -77,6 +85,7 @@ static void put_le32(uint8_t *p, uint32_t v) { put_le16(p, (uint16_t)v); put_le1
 static void put_be16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v; }
 static void put_be32(uint8_t *p, uint32_t v) { put_be16(p, (uint16_t)(v >> 16)); put_be16(p + 2, (uint16_t)v); }
 static uint16_t le16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+static uint32_t le32(const uint8_t *p) { return (uint32_t)le16(p) | ((uint32_t)le16(p + 2) << 16); }
 static uint16_t be16(const uint8_t *p) { return (uint16_t)((p[0] << 8) | p[1]); }
 static uint32_t be32(const uint8_t *p) { return ((uint32_t)be16(p) << 16) | be16(p + 2); }
 
@@ -184,6 +193,44 @@ void orc_enc_mks_f7(orc_frame_t *f, uint8_t joint)
     frame(f, ORC_ID_MKS_BASE + 1u + joint, false, 2);
     f->data[0] = 0xF7;
     mks_seal(f);
+}
+
+/* ---- CANopen (CiA 301 / 402), little-endian ---- */
+void orc_enc_co_nmt(orc_frame_t *f, uint8_t command, uint8_t node)
+{
+    frame(f, ORC_ID_CO_NMT, false, 2);
+    f->data[0] = command;
+    f->data[1] = node;
+}
+
+void orc_enc_co_sync(orc_frame_t *f)
+{
+    frame(f, ORC_ID_CO_SYNC, false, 0);
+}
+
+void orc_enc_co_heartbeat(orc_frame_t *f, uint8_t node, uint8_t nmt_state)
+{
+    frame(f, 0x700u + node, false, 1);
+    f->data[0] = nmt_state;
+}
+
+void orc_enc_j2_rpdo1(orc_frame_t *f, uint16_t controlword, int32_t target_counts)
+{
+    frame(f, ORC_ID_J2_RPDO1, false, 6);
+    put_le16(&f->data[0], controlword);
+    put_le32(&f->data[2], (uint32_t)target_counts);
+}
+
+void orc_enc_j2_sdo_write(orc_frame_t *f, uint16_t index, uint8_t subindex, uint32_t value, uint8_t size)
+{
+    frame(f, ORC_ID_J2_SDO_RX, false, 8);
+    if (size < 1u || size > 4u) size = 4u;
+    /* CiA 301 initiate download, expedited, size indicated: 0x23 / 0x27 / 0x2B / 0x2F for 4 / 3 / 2 / 1 bytes */
+    f->data[0] = (uint8_t)(0x23u | ((4u - size) << 2));
+    put_le16(&f->data[1], index);
+    f->data[3] = subindex;
+    if (size < 4u) value &= (1u << (8u * size)) - 1u;
+    put_le32(&f->data[4], value);
 }
 
 void orc_enc_tool_cmd(orc_frame_t *f, uint8_t counter, bool enable, bool trigger, uint8_t speed_half_pct)
@@ -395,7 +442,7 @@ bool orc_dec_tool_status(const orc_frame_t *f, uint8_t *state, int16_t *temp_dc,
 bool orc_dec_mks_31(const orc_frame_t *f, uint8_t *joint, int64_t *counts)
 {
     if (f->ext || f->dlc != 8u || f->id < ORC_ID_MKS_BASE + 1u || f->id > ORC_ID_MKS_BASE + 6u ||
-        f->data[0] != 0x31u) {
+        f->id == ORC_ID_MKS_BASE + 1u + ORC_MKS_J2 || f->data[0] != 0x31u) {
         return false;
     }
     uint32_t sum = f->id;
@@ -407,4 +454,53 @@ bool orc_dec_mks_31(const orc_frame_t *f, uint8_t *joint, int64_t *counts)
     *joint = (uint8_t)(f->id - ORC_ID_MKS_BASE - 1u);
     *counts = (int64_t)v;
     return true;
+}
+
+/* ---- CANopen receive ---- */
+bool orc_dec_j2_tpdo1(const orc_frame_t *f, uint16_t *statusword, int32_t *position, uint16_t *error_code)
+{
+    if (!is(f, ORC_ID_J2_TPDO1, false, 8)) return false;
+    *statusword = le16(&f->data[0]);
+    *position = (int32_t)le32(&f->data[2]);
+    *error_code = le16(&f->data[6]);
+    return true;
+}
+
+bool orc_dec_j2_emcy(const orc_frame_t *f, uint16_t *error_code, uint8_t *error_register)
+{
+    if (!is(f, ORC_ID_J2_EMCY, false, 8)) return false;
+    *error_code = le16(&f->data[0]);
+    *error_register = f->data[2];
+    return true;
+}
+
+bool orc_dec_j2_heartbeat(const orc_frame_t *f, uint8_t *nmt_state)
+{
+    if (!is(f, ORC_ID_J2_HB, false, 1)) return false;
+    *nmt_state = (uint8_t)(f->data[0] & 0x7Fu); /* bit 7 is the node-guarding toggle */
+    return true;
+}
+
+bool orc_dec_j2_sdo_reply(const orc_frame_t *f, uint8_t *cmd, uint16_t *index, uint8_t *subindex, uint32_t *data)
+{
+    if (!is(f, ORC_ID_J2_SDO_TX, false, 8)) return false;
+    *cmd = f->data[0];
+    *index = le16(&f->data[1]);
+    *subindex = f->data[3];
+    *data = le32(&f->data[4]);
+    return true;
+}
+
+/* CiA 402 table of statusword bit patterns (bits 0..3, 5, 6) */
+orc_ds402_t orc_ds402_state(uint16_t sw)
+{
+    if ((sw & 0x4Fu) == 0x00u) return ORC_DS_NOT_READY;
+    if ((sw & 0x4Fu) == 0x40u) return ORC_DS_SWITCH_ON_DISABLED;
+    if ((sw & 0x6Fu) == 0x21u) return ORC_DS_READY_TO_SWITCH_ON;
+    if ((sw & 0x6Fu) == 0x23u) return ORC_DS_SWITCHED_ON;
+    if ((sw & 0x6Fu) == 0x27u) return ORC_DS_OPERATION_ENABLED;
+    if ((sw & 0x6Fu) == 0x07u) return ORC_DS_QUICK_STOP_ACTIVE;
+    if ((sw & 0x4Fu) == 0x0Fu) return ORC_DS_FAULT_REACTION_ACTIVE;
+    if ((sw & 0x4Fu) == 0x08u) return ORC_DS_FAULT;
+    return ORC_DS_NOT_READY; /* undefined pattern: treat as not ready */
 }

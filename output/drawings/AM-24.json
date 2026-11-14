@@ -3,7 +3,7 @@
  "joint": "J1",
  "name": "J1 출력축 관",
  "bom_item": "J1 출력축 관",
- "bom_part": "Al 6061-T6 선반",
+ "bom_part": "Al 6061-T6 선반, 위끝 인로 Ø50 h6 × 3 (2026-11-13)",
  "stage": 3,
  "qty_per_set": 1,
  "material": "Al 6061-T6",
@@ -50,15 +50,15 @@
    "key": "tube",
    "kind": "dia",
    "nominal": 50.0,
-   "label": "Ø50",
-   "tol": "",
-   "status": "확정",
-   "basis": "CAD",
-   "critical": false,
+   "label": "Ø50 h6 (위끝 3 인로)",
+   "tol": "0 / -0.016",
+   "status": "잠정",
+   "basis": "도면 선정 (인로: 위끝 3 이 터릿 허브 자리파기 Ø50 H7 에 들어감, 그 구간에만 적용)",
+   "critical": true,
    "body": 0,
    "z": [
     8.0,
-    58.0
+    61.0
    ],
    "center": [
     0.0,
@@ -85,7 +85,7 @@
    "body": 0,
    "z": [
     0,
-    58.0
+    61.0
    ],
    "center": [
     0.0,
@@ -103,16 +103,16 @@
   {
    "key": "total",
    "kind": "len",
-   "nominal": 58.0,
-   "label": "전장 58",
+   "nominal": 61.0,
+   "label": "전장 61",
    "tol": "±0.05",
    "status": "잠정",
-   "basis": "도면 선정 (캡 상면 ↔ 터릿 허브 하면, 크로스롤러·61812 축방향 사슬)",
+   "basis": "도면 선정 (캡 상면 ↔ 터릿 인로 바닥 = 허브 하면 + 3, 크로스롤러·61812 축방향 사슬)",
    "critical": true,
    "body": 0,
    "z": [
     0,
-    58.0
+    61.0
    ],
    "center": [
     0.0,

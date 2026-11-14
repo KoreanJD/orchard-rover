@@ -483,6 +483,13 @@ static why_t fault_trigger(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k
     return w;
 }
 
+/* E6 charge-port cover nodes that read open (ORC_CHAIN_D_*) */
+static uint8_t cover_open_bits(const orc_inputs_t *in)
+{
+    return (uint8_t)((in->chg_node_closed[0] ? 0u : ORC_CHAIN_D_COVER1) |
+                     (in->chg_node_closed[1] ? 0u : ORC_CHAIN_D_COVER2));
+}
+
 /* Reasons to stop in state st. cat0 is set when the arm must stop without a ramp. */
 static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, orc_state_t st,
                           uint32_t now, bool *cat0)
@@ -494,6 +501,7 @@ static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond
 
     if (!in->sr_drive_closed || !in->sr_arm_closed) {
         w.cause = ORC_C_ESTOP_CHAIN;
+        w.detail = cover_open_bits(in); /* names the charge-port cover when it opened the chain */
         return w;
     }
     /* CAT0 group: arm cannot be ramped under control */
@@ -527,6 +535,7 @@ static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond
     }
     if ((motion || st == ORC_ST_READY) && in->charger_connected) {
         w.cause = ORC_C_CHARGER;
+        w.detail = cover_open_bits(in);
         return w;
     }
     if (arm_on && !c->stow_only && k->deploy_forbidden) {
@@ -571,9 +580,9 @@ static why_t guard(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, uint8_
     case ORC_REQ_ENABLE:
         if (st != ORC_ST_INOPERABLE) REJECT(ORC_C_GUARD, 6);
         if (!in->self_test_ok) REJECT(ORC_C_GUARD, 3);
-        if (!in->sr_drive_closed || !in->sr_arm_closed) REJECT(ORC_C_ESTOP_CHAIN, 0);
+        if (!in->sr_drive_closed || !in->sr_arm_closed) REJECT(ORC_C_ESTOP_CHAIN, cover_open_bits(in));
         if (!in->indicator_ok) REJECT(ORC_C_INDICATOR_FAULT, 0);
-        if (in->charger_connected) REJECT(ORC_C_CHARGER, 0);
+        if (in->charger_connected) REJECT(ORC_C_CHARGER, cover_open_bits(in));
         if (!k->link_ok) REJECT(ORC_C_OP_LINK_LOSS, 0);
         if (!orc_src_fresh(c, ORC_SRC_SBC_HB, now)) REJECT(ORC_C_SBC_TIMEOUT, 0);
         *to = ORC_ST_READY;

@@ -22,7 +22,7 @@ import cadquery as cq
 
 from orchard_rover.shoulder_joint import (ADAPTER_T, RING_BOLT_N, ShoulderParams, _polar, adapter_radius, build,
                                           elbow_params, gas_spring_arm_anchor, joint_stack_length, ring_bolt_pcd)
-from orchard_rover.wrist_joint import NEMA17, WristParams, build_wrist, j4_window_x
+from orchard_rover.wrist_joint import J4_FLANGE_BOLT, NEMA17, WristParams, build_wrist, j4_window_x
 
 UPPER_LEN = 500.0
 FORE_LEN = 450.0
@@ -208,6 +208,17 @@ def make_forearm(p3: ShoulderParams, y_face: float) -> Dict[str, tuple]:
     bracket = (cq.Workplane("XY").box(PLATE_T, y1 - y0, 90)
                .translate((x_br + PLATE_T / 2, (y0 + y1) / 2, 0))
                .cut(cq.Workplane("XY").box(PLATE_T + 2, 2 * win, 2 * win).translate((x_br + PLATE_T / 2, 0, 0))))
+    # J4 하우징 플랜지 M6 ×4 탭 (하지 Ø5 관통, wrist_joint.J4_FLANGE_BOLT, 2026-11-13 W3-c). 볼트 머리가 하우징 몸통 (r 38)
+    # 을 피하려면 플랜지 모서리 (±36, ±36) 뿐이라, 전완판 (Y −15) 밖 −Y 모서리 두 곳에 귀 (Y −45 ~ y0, |Z| 27~45) 를 붙인다
+    fb = J4_FLANGE_BOLT[0]
+    if y0 > -fb - 9.0:
+        for sz in (1, -1):
+            bracket = bracket.union(cq.Workplane("XY").box(PLATE_T, y0 + 45.0, 18.0)
+                                    .translate((x_br + PLATE_T / 2, (y0 - 45.0) / 2, sz * 36.0)))
+    for sy in (1, -1):
+        for sz in (1, -1):
+            bracket = bracket.cut(cq.Workplane().add(cq.Solid.makeCylinder(2.5, PLATE_T + 2, cq.Vector(x_br - 1, sy * fb, sz * fb),
+                                                                            cq.Vector(1, 0, 0))))
     shapes["fore_offset_bracket"] = (bracket, COL["plate"])
     for n, (o, c) in build_wrist(w).items():
         shapes[n] = (o, c)

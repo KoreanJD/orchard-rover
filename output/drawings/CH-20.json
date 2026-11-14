@@ -3,7 +3,7 @@
  "joint": "피벗",
  "name": "보기 축 Ø20 중공",
  "bom_item": "보기 축 (로커 판·바깥 판 압입, 중공)",
- "bom_part": "SCM440 조질 Ø20 × 158, 구멍 선반",
+ "bom_part": "SCM440 조질 Ø20 × 161.5 (머리 Ø25 × 2, 안쪽 STW20 홈 Ø19 × 1.35), 구멍 선반, 소재 Ø28",
  "stage": 2,
  "qty_per_set": 2,
  "material": "SCM440 조질 (잠정)",
@@ -30,8 +30,8 @@
    "critical": true,
    "body": 0,
    "z": [
-    0,
-    158.0
+    3.5,
+    159.5
    ],
    "center": [
     0.0,
@@ -58,7 +58,61 @@
    "body": 0,
    "z": [
     0,
-    158.0
+    161.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "head",
+   "kind": "dia",
+   "nominal": 25.0,
+   "label": "머리 Ø25",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "도면 선정 (6004 내륜 어깨 da 23.2~27.2 안, 외륜·실드에 닿지 않음)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    159.5,
+    161.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "groove",
+   "kind": "dia",
+   "nominal": 19.0,
+   "label": "홈 Ø19",
+   "tol": "0 / -0.21",
+   "status": "잠정",
+   "basis": "JIS B 2804 STW20 홈 지름 (MISUMI 확인 전)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    2.15,
+    3.5
    ],
    "center": [
     0.0,
@@ -76,16 +130,124 @@
   {
    "key": "total",
    "kind": "len",
-   "nominal": 158.0,
-   "label": "전장 158",
-   "tol": "0 / -0.2",
+   "nominal": 161.5,
+   "label": "전장 161.5",
+   "tol": "±0.1",
    "status": "잠정",
-   "basis": "도면 선정 (바깥 끝 = 전폭 끝 Y 591)",
-   "critical": true,
+   "basis": "도면 선정",
+   "critical": false,
    "body": 0,
    "z": [
     0,
-    158.0
+    161.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "head_t",
+   "kind": "len",
+   "nominal": 2.0,
+   "label": "머리 2",
+   "tol": "0 / -0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (머리 바깥 면 = 전폭 끝 Y 591)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    159.5,
+    161.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "clamp",
+   "kind": "len",
+   "nominal": 156.0,
+   "label": "머리 밑 ↔ 홈 벽 156",
+   "tol": "+0.15 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (머리 밑 ↔ 홈 바깥 벽 = 로커 판·스페이서·6004·바깥 판·스페이서 관·6004 적층)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    3.5,
+    159.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "groove_w",
+   "kind": "len",
+   "nominal": 1.35,
+   "label": "홈 폭 1.35",
+   "tol": "+0.14 / 0",
+   "status": "잠정",
+   "basis": "JIS B 2804 STW20 (t 1.2, 홈 폭 1.35, MISUMI 확인 전)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    2.15,
+    3.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "land",
+   "kind": "len",
+   "nominal": 2.15,
+   "label": "살 2.15 (n ≥ 1.5)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    2.15
    ],
    "center": [
     0.0,
@@ -106,6 +268,30 @@
    "nominal": 0.01,
    "label": "원주 흔들림 (압입 두 자리 공통 축)",
    "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "head_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "머리 밑면 ↔ 축 직각도",
+   "tol": "0.02",
    "status": "잠정",
    "basis": "도면 선정",
    "critical": true,

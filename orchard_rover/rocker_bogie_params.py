@@ -63,7 +63,9 @@ WHEELS: Dict[int, Dict[str, float]] = {
     #   어댑터, 구매 사양 drive_bore). 아이들러 (2WD 계산·cad_bogie_hub=False) 는 기본 볼베어링 보어 20
     #   (모델 6004ZZ ×2) + SFJ20 축 + SHF20 홀더 + PSCS20-12 칼라
     #   330: 13인치 4.10/3.50-6 — 더 큰 장애물, 프레임 높이 상향 필요
-    250: {"width": 50.0, "bore": 20.0, "drive_bore": 25.0, "load": 9810.0,
+    # 2026-11-13: Tente 데이터시트 IEP250x50-Ø20 동하중 500 kg / 정하중 1,000 kg, 질량 2.37 kg (잠정, 조사 판독).
+    #   이전 9,810 N 은 정하중이었다 → 구르는 휠 판정은 동하중 4,905 N 을 쓴다
+    250: {"width": 50.0, "bore": 20.0, "drive_bore": 25.0, "load": 4905.0,
           "type": "Tente 250×50 rubber, Al hub (drive: keyed Ø25)"},
     330: {"width": 90.0, "bore": 20.0, "load": 2000.0, "type": "13in 4.10/3.50-6"},
 }
@@ -103,7 +105,13 @@ BASE_ROBOT_MASS_2WD_KG = 60.0     # 구동체 전방 2WD (허브 모터 시절 �
 BASE_CHASSIS_KG = 52.0
 # 2026-11-08 통합 (잠정): enclosure.mass_summary() CAD 롤업 구동체 103.97 kg (구조 54.60 + 전장·배터리 26.46 (2026-11-09 10S6P) + 구동
 # 유닛 6 × 3.82). 구동 유닛 뺀 몫 81.05 이 보강·주행부·전장을 모두 품으므로 reinforce_added_kg 는 0 으로 둔다.
-BASE_CHASSIS_KG = 81.05
+# 2026-11-13 (잠정): 롤업 104.10 kg (구조 54.38 + 전장·배터리 26.81 + 구동 유닛 22.90) − 6 × 3.82 = 81.18. 11-08 이후 바뀐 것:
+# 보기 축 머리 Ø25·안쪽 STW20 (CH-20), 하네스 2.6 kg, 접지 브레이드 0.25 kg, R2 확대 (보기 판·외측 판 포켓 −0.24 kg, 롤업은
+# 판을 Al 2.70 으로 셈: 7075 2.81 로 보면 −0.25)
+# 같은 날 롤업 밀도 보정: 보기 판·외측 판·피벗 클램프를 7075 2.81 로 셈 (enclosure.RHO_7075, +0.15) → 104.24 − 22.92 = 81.32
+# 2026-11-13 휠 질량 Tente 데이터시트 2.37 kg (이전 어림 3.0, 6 × −0.63 = −3.78) → 롤업 100.46 − 22.92 = 77.54
+# 2026-11-14 배터리 팩 항목 합 7.0 → 6.3, R15 로커 전방 암·상자 판 포켓 −0.72 → 롤업 99.05 − 22.92 = 76.13
+BASE_CHASSIS_KG = 76.13
 BRAKED_WHEELS = 6                 # 스프링 체결 브레이크는 구동 구성과 무관하게 6 휠 모두 (C9 결정 6A, 확정)
 
 
@@ -217,7 +225,8 @@ class SuspensionParams:
     fork_s_boss_d: float = 100.0  # 포크 S 끝 보스 지름 (로커 전방 암 폭 100 과 같음)
     # 로커 전방 암 경량화 홀 위치 (P→F 비율, 지름 0.45·arm_w). 0.3 은 순단면 면외 안전율 미달로 뺌 (C1).
     # 0.5 는 두 판 상자 스탠드오프 (P 에서 240) 자리라 뺌 (M1, 2026-11-08)
-    rocker_lighten_s: Tuple[float, ...] = (0.7,)
+    # 2026-11-14 R15 (잠정): 0.7 (Ø46) 은 전방 암 포켓 (rocker_front_pocket) 이 덮으므로 뺌 (포켓 시작 쪽에 2 mm 조각이 남음)
+    rocker_lighten_s: Tuple[float, ...] = ()
     # ---- 로커 전방 암 두 판 상자 (M1, 2026-11-08, 잠정; docs/mass-reduction.md 2절, docs/fea-report.md 5절) ----
     # 내측 포크를 P 까지 늘린 상자 판 (Al 6061-T6 12t, 폭 box_w, Y = 내측 포크 467~479) 을 로커 판 (433~445) 과
     # Ø30 스탠드오프 + M10 으로 묶는다 (P 에서 암 중심선을 따라 box_standoff_s). 판 중심 간격 34.
@@ -331,6 +340,17 @@ class SuspensionParams:
     bogie_shaft_d: int = 20
     bogie_shaft_bore: float = 10.0
     bogie_shaft_yield: float = 785.0
+    # 보기 축 축방향 고정 (2026-11-13 W3-c, `잠정`): 바깥 끝 STW20 홈은 축 끝까지 살이 1 mm 미만이라 (전폭 끝 Y 591 에 묶임)
+    # 바깥 끝을 머리 (Ø25 × 2, 6004 내륜 어깨 da 23.2~27.2 안) 로 바꾸고, 홈은 로커 판 안쪽 면 (Y 433) 으로 옮긴다.
+    # 축을 바깥에서 끼워 머리가 바깥 6004 내륜 → 스페이서 관 → 바깥 판을 누르고, 안쪽 STW20 이 로커 판 안쪽 면을 받는다
+    # (머리 ↔ 멈춤링 사이에 적층 전체가 갇힘). 홈 (JIS B 2804 d20: 홈 Ø19.0 × 1.35, 축 끝까지 n ≥ 1.5, MISUMI 확인 전) 바깥
+    # 살 2.15. 축은 안쪽으로 3.5 길어진다 (Y 429.5, 차체 측면 Y 400 과 29.5)
+    bogie_shaft_head_d: float = 25.0
+    bogie_shaft_head_t: float = 2.0
+    bogie_ring_groove_d: float = 19.0
+    bogie_ring_groove_w: float = 1.35
+    bogie_ring_land: float = 2.15
+    bogie_ring_t: float = 1.2
     bogie_bearing_d: int = 20             # 6004ZZ
     bogie_outer_boss_d: float = 70.0      # 보기 외측 판 B 보스
     # 바깥 판 후방 암 (상자 판을 P → B 로 늘림, M1 의 거울): 폭, B 보스, 스탠드오프 (P 에서 P→B 를 따라)
@@ -429,7 +449,7 @@ class SuspensionParams:
     bogie_plate_spacer_t: float = 2.0
     bogie_yield_mpa: float = 460.0
     bogie_density_g_cm3: float = 2.81
-    # ---- 경량화 포켓 (R1 로커 판 상방·후방 암, R2 보기 판·외측 판, 2026-11-08, 잠정) ----
+    # ---- 경량화 포켓 (R1 로커 판 상방·후방 암, R2 보기 판·외측 판, 2026-11-08, R2 확대 2026-11-13, 잠정) ----
     # 암 중심선 위 관통 슬롯 (끝 반원), 양쪽 살 pocket_web, 포켓 사이 리브 pocket_rib. 구간은 암 시작점에서 거리 (mm).
     # 전방 암 (면외 FEA 판정 단면) 과 포크·상자 판은 제외. 구간 끝은 멈춤 핀·원호 홈·스탠드오프·보스에서 10 이상
     pocket_web: float = 20.0              # 75 폭 암 → 포켓 폭 35
@@ -441,9 +461,35 @@ class SuspensionParams:
     # 편심·횡력 모멘트, docs/fea-report.md) 라 더 깎지 않는다
     rocker_rear_pocket: Tuple[float, float] = (76.0, 180.0)  # P → B (후방 암 246: P 멈춤 핀 r 60, B 원호 홈 r 56)
     rocker_rear_pocket_n: int = 0
-    bogie_pocket: Tuple[float, float] = (84.0, 186.0)       # B → R (보기 암 237: 스탠드오프 r 60 Ø25, 휠 자리 보스 Ø90)
-    bogie_pocket_m: Tuple[float, float] = (113.0, 186.0)    # B → M: 스탠드오프 r 90 (P2) 뒤로
-    bogie_outer_pocket_web: float = 12.0  # 외측 판 50 폭 → 포켓 폭 26
+    # 2026-11-14 R15 (잠정): 전방 암 (P → F) 포켓. P2 (두 판 상자 P 베어링·후방 암 상자) 뒤 rocker_out 5.44, rocker_brake 6.65
+    # (140 kg) 로 여유가 생겨 R1 에서 뺐던 전방 암에도 판다. 구간마다 포켓 1 개 (끝 반원, 폭 arm_w − 2 × 살), 구간 끝은
+    # 상자 스탠드오프 Ø30 (P 에서 90·165·240)·포크 스탠드오프 Ø30 (S ± 30)·F 어댑터 링 Ø80 에서 10 이상. 빈 튜플이면 없음
+    # (317, 433): 시작은 포크 스탠드오프 면과 11, 끝은 어댑터 링 Ø80 과 10. 이전 경량화 홀 0.7 (Ø46) 자리를 덮는다.
+    # FEA (140 kg): rocker_out 은 P 쪽 최대 (5.46) 그대로 — 로커 판 포켓만으로는 바뀌지 않음
+    rocker_front_pocket: Tuple[Tuple[float, float], ...] = ((317.0, 433.0),)
+    rocker_front_pocket_web: float = 10.0     # 103 폭 전방 암 → 포켓 폭 83 (보기 외측 판 R2 살 9~10 과 같은 급)
+    # 2026-11-14 R15 (잠정): 바깥 판 (상자 판, fork_in) 전방 암 포켓. 같은 규칙 (F 하우징 플랜지 Ø80, S 스탠드오프에서 10 이상)
+    # (338, 433): S 보스 Ø100 과 바 가장자리가 만나는 오목 모서리 (P 에서 약 331, 필렛 없음) 를 피해서 시작. 312 에서 시작하면
+    # 그 모서리가 특이점 (살 12: 6 / 3 / 2 mm 메시 3.52 / 3.20 / 2.90, 살 15: 4.09 / 3.58 / 3.26) 이라 버림.
+    # (338, 433) 살 10: rocker_out 3.86 / 3.85 / 3.82 (수렴, 최대는 포켓 시작 반원 끝 바깥 면)
+    box_pocket: Tuple[Tuple[float, float], ...] = ((338.0, 433.0),)
+    box_pocket_web: float = 10.0              # 75 폭 → 포켓 폭 55
+    # R2 확대 (2026-11-13 W3-d, 잠정): S11 140 kg 여유를 되찾으려고 보기 판·외측 판 포켓을 키움 (포크·로커 판 제외).
+    # 보기 판 포켓은 테이퍼: 굽힘이 큰 B 쪽 끝은 반원 (살 16), 휠 쪽 끝은 살 10·모서리 r 10 사각 끝, 끝 186 → 192
+    # (휠 자리 플랜지 Ø80 원과 약 12, 하우징 M5 구멍 중심과 13.7 ≥ 2 × 5.5). 외측 판은 살 12 → 9 (B 쪽) / 10 (휠 쪽),
+    # 끝 186 그대로 (외측 판 휠 쪽 끝이 제동 FEA 최대 자리). B→M 암 B ~ 스탠드오프 r 90 사이에 Ø22 구멍 (B 에서 56: 6004 구멍
+    # 가장자리와 24, 스탠드오프 면과 10.5, 스탠드오프 구멍 중심과 23, 멈춤 핀 중심과 22.6 ≥ 2 × 10).
+    # FEA (140 kg): bogie_out 4.30 → 3.05, bogie_brake 5.66 → 4.20. B 쪽 살 12 는 2.51 (경계) 이라 16 으로 둠
+    bogie_pocket: Tuple[float, float] = (84.0, 192.0)       # B → R (보기 암 237: 스탠드오프 r 60 Ø25, 휠 자리 보스 Ø90)
+    bogie_pocket_m: Tuple[float, float] = (113.0, 192.0)    # B → M: 스탠드오프 r 90 (P2) 뒤로
+    bogie_pocket_web: float = 16.0        # 보기 판 75 폭, B 쪽 끝 살 → 포켓 폭 43 (로커 판 pocket_web 과 따로)
+    bogie_pocket_web_end: float = 10.0    # 휠 쪽 끝 살 → 폭 55 (B 쪽과 같으면 일자 슬롯)
+    bogie_pocket_end_r: float = 10.0      # > 0 이면 휠 쪽 끝을 모서리 r 사각 끝으로 (0 = 반원)
+    bogie_outer_pocket_web: float = 9.0   # 외측 판 50 폭, B 쪽 끝 살 → 포켓 폭 32
+    bogie_outer_pocket_web_end: float = 10.0
+    bogie_outer_pocket_end_r: float = 0.0
+    bogie_outer_pocket_end: float = 186.0  # > 0 이면 외측 판 포켓 끝 (B 에서) 을 여기서 자름
+    bogie_m_hole: Tuple[float, float] = (56.0, 22.0)   # B→M 암 경량화 구멍 (B 에서 거리, 지름). 지름 0 이면 없음
 
     # ---- 재료 (Al 6061-T6) ----
     yield_mpa: float = 276.0
@@ -502,7 +548,7 @@ class SuspensionParams:
     #   차동 포스트 +0.04 → +0.1. 합계 3.8 kg (잠정). 휠축·베어링·하우징·커플링은 drive_unit_mass_kg 에 있음
     # + 팔 34.69 kg 대응 (2026-11-07, CAD 체적): 로커 전방 암 100 → 103 ×2 +0.155, 차동 바 770 → 782 (상방 암·포스트)
     #   +0.026 → +0.18, 올림 0.2. 합계 4.0 kg (잠정)
-    # 2026-11-08: 위 보강분은 이제 CAD 롤업 (BASE_CHASSIS_KG 81.05) 안에 있다
+    # 2026-11-08: 위 보강분은 이제 CAD 롤업 (BASE_CHASSIS_KG, 11-08 81.05 · 11-13 81.32 → 77.54 휠 질량) 안에 있다
     reinforce_added_kg: float = 0.0
 
     derived: Dict[str, float] = field(default_factory=dict, init=False)
@@ -562,7 +608,7 @@ class SuspensionParams:
         """구동 구성별 파라미터. 구동체 질량 = 구동부 뺀 구동체 BASE_CHASSIS_KG + 구동 휠 수 × drive_unit_mass_kg
         (브레이크 포함) + 구동 유닛 없는 휠 수 × brake_mass_kg + 보강·주행부 reinforce_added_kg.
 
-        for_drive("6WD") 은 81.05 + 6 × 3.82 + 0 + 0 = 103.97 kg (2026-11-08 CAD 롤업, 잠정).
+        for_drive("6WD") 은 76.13 + 6 × 3.82 + 0 + 0 = 99.05 kg (2026-11-14 배터리 6.3·R15, 11-13 100.46 CAD 롤업, 휠 2.37 kg, 잠정. 11-08 은 81.05 → 103.97).
         """
         unit = overrides.get("drive_unit_mass_kg", cls.drive_unit_mass_kg)
         brake = overrides.get("brake_mass_kg", cls.brake_mass_kg)
@@ -838,6 +884,14 @@ class SuspensionParams:
         out.append((1.0 - self.fork_len / len_front, full - n_plates * 2 * 10.2))
         if self.rocker_box:
             out += [(s / len_front, full - n_plates * 10.2) for s in self.box_standoff_s]
+        # 전방 암 포켓 (R15, 2026-11-14): 포켓이 제 폭이 되는 곳 (시작 + 반폭), 그 자리에 걸친 다른 판 포켓 폭도 뺀다 (보수)
+        pockets = [(sp, self.arm_w - 2 * self.rocker_front_pocket_web) for sp in self.rocker_front_pocket]
+        if self.rocker_box:
+            pockets += [(sp, self.box_w - 2 * self.box_pocket_web) for sp in self.box_pocket]
+        for (s0, _), wid in pockets:
+            at = s0 + wid / 2
+            cut = sum(w2 for (a, b), w2 in pockets if a <= at <= b)
+            out.append((at / len_front, full - cut))
         return tuple(out)
 
     # ------------------------------------------------------------------

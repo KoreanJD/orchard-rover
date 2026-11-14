@@ -23,7 +23,12 @@
 		sr-drive-gpios = <&gpioc 11 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
 		sr-arm-gpios = <&gpioc 12 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
 		k1-aux-gpios = <&gpiod 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+		/* E6 charge interlock (docs/mcu-board.md 2, 2026-11-13): CHG_DET PB7 (LQFP64 60), external 10k pull-up,
+		 * high = cover open / aux NC open / line broken = charger connected (fail-safe). */
 		charger-gpios = <&gpiob 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;     /* fail-safe: open = connected */
+		/* chain node read-back behind the charge-port cover switch S-CH: high = closed through the cover */
+		t1-ch-gpios = <&gpiob 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;     /* T1_CH, LQFP64 26 */
+		t2-ch-gpios = <&gpiob 9 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;     /* T2_CH, LQFP64 62 */
 		indicator-ok-gpios = <&gpiob 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
 		io-channels = <&adc1 6>, <&adc1 7>, <&adc1 8>, <&adc1 9>, <&adc1 2>, <&adc1 15>, <&adc1 1>;
 	};

@@ -1,7 +1,8 @@
 """CAN 메시지 정의(hardware/can/orchard.dbc) 검증과 1 Mbit/s 버스 부하 계산 (WBS F6).
 
-DBC는 선 위에 실제로 흐르는 프레임을 적는다. 관절은 MKS SERVO 고유 프레임, 휠은 VESC 고유 프레임,
-나머지는 이 프로젝트가 정한 프레임이다. 드라이버와 허브 컨트롤러는 아직 후보(F4, F5 미선정, 잠정)다.
+DBC는 선 위에 실제로 흐르는 프레임을 적는다. 관절 J1, J3~J6은 MKS SERVO 고유 프레임, J2(Leadshine DMA882-CAN,
+BOM AD-11)는 CANopen CiA 301/402 프레임(NMT, SYNC, PDO, SDO, EMCY, 하트비트), 휠은 VESC 고유 프레임,
+나머지는 이 프로젝트가 정한 프레임이다. 드라이버 실물 확인 전이라 프레임 구성은 잠정이다.
 
 프레임 비트 수는 최악 비트 스터핑을 넣은 값이다 (Davis et al., "Controller Area Network schedulability
 analysis", 2007). 프레임 사이 3비트(IFS)가 포함된다. 재전송은 넣지 않았다.
@@ -23,7 +24,18 @@ DBC_PATH = Path(__file__).resolve().parent.parent / "hardware" / "can" / "orchar
 
 BITRATE_BPS = 1_000_000            # 확정: robot-arm-cable-routing.md, QA F6
 LOAD_LIMIT_PERCENT = 40.0          # 잠정: QA F6 합격 기준
-MKS_NODE_BASE = 0x100              # 잠정: 관절 CAN ID = 0x100 + 관절 번호. 8BH 명령으로 설정 (기본값 1)
+MKS_NODE_BASE = 0x100              # 잠정: 관절 CAN ID = 0x100 + 관절 번호. 8BH 명령으로 설정 (기본값 1). J2 제외
+MKS_JOINTS = (1, 3, 4, 5, 6)       # MKS SERVO57D/42D 관절. J2는 CANopen (DMA882-CAN)
+
+# CANopen (CiA 301 미리 정한 연결 세트: COB-ID = 기능 코드 + 노드 ID). 노드 ID는 잠정, 내 선택.
+J2_NODE_ID = 0x22                  # 잠정. 1, 2는 NMT 명령(1 start, 2 stop)과 MKS 체크섬이 맞을 수 있어 피함
+CANOPEN_MASTER_NODE_ID = 0x01      # 잠정. MCU 하트비트 0x701 (J2가 0x1016으로 감시)
+CANOPEN_FUNCTION = {               # CiA 301 7.3.3 미리 정한 연결 세트
+    "NMT": 0x000, "SYNC": 0x080, "EMCY": 0x080, "TPDO1": 0x180, "RPDO1": 0x200, "TPDO2": 0x280,
+    "RPDO2": 0x300, "TPDO3": 0x380, "RPDO3": 0x400, "TPDO4": 0x480, "RPDO4": 0x500,
+    "SDO_TX": 0x580, "SDO_RX": 0x600, "HEARTBEAT": 0x700,
+}
+NMT_COMMANDS = {"START": 0x01, "STOP": 0x02, "PRE_OPERATIONAL": 0x80, "RESET_NODE": 0x81, "RESET_COMMUNICATION": 0x82}
 
 
 @dataclass(frozen=True)
@@ -116,18 +128,33 @@ def load_scenarios() -> Dict[str, float]:
         return 100.0 * sum(t.bits * rate(t) for t in items) / BITRATE_BPS
 
     split = split_bus_load()
-    joints = 6
+    joints = len(MKS_JOINTS)        # MKS 응답·질의 시나리오는 MKS 관절에만 해당
     base = bus_load_percent()
+    sync = 100.0 * frame_bits(0) * 100 / BITRATE_BPS
     return {
         "단일 버스, 최악 스터핑": base,
         "단일 버스, 스터핑 없음(하한)": 100.0 * nominal_bits / BITRATE_BPS,
         "단일 버스, 휠 지령·상태 50 Hz": wheels_at(50.0),
         "단일 버스, F5 응답(DLC 3) 100 Hz가 남을 때": base + 100.0 * joints * frame_bits(3) * 100 / BITRATE_BPS,
         "단일 버스, 31H 자동 보고 불가로 질의(DLC 2) 100 Hz 추가": base + 100.0 * joints * frame_bits(2) * 100 / BITRATE_BPS,
-        "단일 버스, 출력단 엔코더를 CAN에 100 Hz(DLC 8) 추가": base + 100.0 * joints * frame_bits(8) * 100 / BITRATE_BPS,
+        "단일 버스, 출력단 엔코더를 CAN에 100 Hz(DLC 8) 추가": base + 100.0 * 6 * frame_bits(8) * 100 / BITRATE_BPS,
+        "단일 버스, J2를 PP 모드로(SYNC 없음)": base - sync,
+        "단일 버스, J2 MKS 프레임이던 때(2026-11-09 이전)": j2_mks_baseline_percent(),
         "분할: 팔 버스": split["arm"],
         "분할: 차체 버스": split["chassis"],
     }
+
+
+def j2_load_percent() -> float:
+    """J2 CANopen 프레임(SYNC, MCU 하트비트 포함)의 부하 %."""
+    names = ("CANOPEN_SYNC", "J2_", "MCU_CO_HEARTBEAT")
+    return _load([t for t in traffic() if t.name.startswith(names)])
+
+
+def j2_mks_baseline_percent() -> float:
+    """비교용: J2를 다른 관절처럼 MKS(F5·31H 100 Hz, F1 질의·응답 10 Hz)로 적었던 때의 단일 버스 부하 %."""
+    mks_j2 = 100.0 * (2 * frame_bits(8) * 100 + frame_bits(2) * 10 + frame_bits(3) * 10) / BITRATE_BPS
+    return bus_load_percent() - j2_load_percent() + mks_j2
 
 
 # ---------------------------------------------------------------------------
@@ -170,6 +197,32 @@ def decode_mks(message_name: str, data: bytes, frame_id: Optional[int] = None) -
     return dict(message.decode(bytes(data), decode_choices=False, scaling=False, allow_truncated=True))
 
 
+def cob_id(function: str, node: int = J2_NODE_ID) -> int:
+    """CiA 301 미리 정한 연결 세트의 COB-ID. NMT, SYNC는 노드와 무관하다."""
+    if function in ("NMT", "SYNC"):
+        return CANOPEN_FUNCTION[function]
+    return CANOPEN_FUNCTION[function] + node
+
+
+def nmt_frame(command: str, node: int = J2_NODE_ID) -> bytes:
+    """NMT 명령 프레임 데이터 (ID 0, DLC 2)."""
+    return bytes([NMT_COMMANDS[command], node])
+
+
+def sdo_download(index: int, subindex: int, value: int, size: int) -> bytes:
+    """빠른(expedited) SDO 쓰기 요청 데이터. CiA 301 7.2.4.3.3: 명령 0x23/0x27/0x2B/0x2F (4/3/2/1 바이트)."""
+    if size not in (1, 2, 3, 4):
+        raise ValueError(f"expedited SDO 크기 1~4: {size}")
+    cmd = 0x23 | ((4 - size) << 2)
+    payload = (value & ((1 << (8 * size)) - 1)).to_bytes(4, "little")   # 남는 바이트는 0
+    return bytes([cmd]) + index.to_bytes(2, "little") + bytes([subindex]) + payload
+
+
+def mks_accepts_broadcast(data: bytes) -> bool:
+    """MKS가 ID 0(브로드캐스트) 프레임을 체크섬으로 받아들이는가. (0 + 앞 바이트 합) & 0xFF == 마지막 바이트."""
+    return len(data) >= 2 and mks_checksum(0, data[:-1]) == data[-1]
+
+
 def round_trip_failures() -> List[str]:
     """DBC의 모든 메시지를 최솟값·최댓값·중간값으로 인코딩·디코딩해 어긋난 신호를 돌려준다."""
     failures: List[str] = []
@@ -208,6 +261,32 @@ def _snap(signal, value: float) -> float:
     return steps * signal.scale + signal.offset
 
 
+def canopen_issues() -> List[str]:
+    """J2 CANopen 노드가 다른 프레임과 겹치지 않는지, NMT가 MKS 브로드캐스트로 실행되지 않는지 확인한다."""
+    issues: List[str] = []
+    db = load_database()
+    co_names = {"CANOPEN_NMT", "CANOPEN_SYNC", "MCU_CO_HEARTBEAT"} | {m.name for m in db.messages
+                                                                   if m.name.startswith("J2_")}
+    others = {m.frame_id for m in db.messages if not m.is_extended_frame and m.name not in co_names}
+    for function in CANOPEN_FUNCTION:
+        if function in ("NMT", "SYNC"):
+            continue
+        if cob_id(function) in others:
+            issues.append(f"J2 노드 {J2_NODE_ID:#x}의 {function} {cob_id(function):#x}가 다른 프레임과 겹친다")
+    if cob_id("HEARTBEAT", CANOPEN_MASTER_NODE_ID) in others:
+        issues.append("MCU 하트비트 COB-ID가 다른 프레임과 겹친다")
+    for command in NMT_COMMANDS:
+        if mks_accepts_broadcast(nmt_frame(command)):
+            issues.append(f"NMT {command}가 MKS 브로드캐스트 체크섬을 통과한다")
+    for name, function in (("J2_EMCY", "EMCY"), ("J2_TPDO1", "TPDO1"), ("J2_RPDO1", "RPDO1"),
+                           ("J2_SDO_TX", "SDO_TX"), ("J2_SDO_RX", "SDO_RX"), ("J2_HEARTBEAT", "HEARTBEAT")):
+        if db.get_message_by_name(name).frame_id != cob_id(function):
+            issues.append(f"{name} ID가 노드 {J2_NODE_ID:#x}의 {function}와 다르다")
+    if db.get_message_by_name("MCU_CO_HEARTBEAT").frame_id != cob_id("HEARTBEAT", CANOPEN_MASTER_NODE_ID):
+        issues.append("MCU_CO_HEARTBEAT ID가 마스터 노드와 다르다")
+    return issues
+
+
 def validate() -> Dict[str, object]:
     """DBC 검증 결과 요약. 문제가 있으면 issues에 담는다."""
     db = load_database()
@@ -218,8 +297,9 @@ def validate() -> Dict[str, object]:
         if key in seen:
             issues.append(f"ID 중복: {m.name}, {seen[key]}")
         seen[key] = m.name
-        if not m.is_extended_frame and m.frame_id == 0:
-            issues.append(f"{m.name}: 표준 ID 0은 MKS 브로드캐스트 주소다")
+        if not m.is_extended_frame and m.frame_id == 0 and m.name != "CANOPEN_NMT":
+            issues.append(f"{m.name}: 표준 ID 0은 MKS 브로드캐스트 주소다 (CANopen NMT만 허용)")
+    issues += canopen_issues()
     return {"messages": len(db.messages), "periodic_frames": len(traffic()), "issues": issues}
 
 
@@ -264,6 +344,7 @@ def report() -> str:
     lines.append("")
     for name, value in load_scenarios().items():
         lines.append(f"{name}: {value:.2f} %")
+    lines.append(f"J2 CANopen 프레임: {j2_load_percent():.2f} %")
     lines.append(f"합격 기준: {LOAD_LIMIT_PERCENT:.0f} % 이하")
     return "\n".join(lines)
 

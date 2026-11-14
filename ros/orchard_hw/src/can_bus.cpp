@@ -167,7 +167,7 @@ void MockMcu::begin_cycle()
     const double step = j.max_cdeg_s * dt_;
     j.pos_cdeg += std::clamp(j.target_cdeg - j.pos_cdeg, -step, step);
     j.silent_cycles = j.silent ? j.silent_cycles + 1 : 0;
-    if (j.silent_cycles >= 5) {        // ORC_TO_MKS_MS 50 ms
+    if (j.silent_cycles >= 5) {        // ORC_TO_MKS_MS 50 ms (MKS 31H, J2 는 CANopen TPDO1)
       drv.joint_stale |= 1u << i;
       if (!j.logged) {
         log_event(2, 9, i);            // FAULT, MKS_TIMEOUT, 관절 번호

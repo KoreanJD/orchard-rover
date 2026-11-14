@@ -1,7 +1,23 @@
 [
  {
   "net": "/24V_EXT",
-  "pad": "D25.1",
+  "pad": "F1.2",
+  "width_mm": 0.8,
+  "full_width_tracks": 2,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_EXT",
+  "pad": "F1.2",
+  "width_mm": 0.8,
+  "full_width_tracks": 3,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_EXT",
+  "pad": "J12.1",
   "width_mm": 0.8,
   "full_width_tracks": 2,
   "zone": false,
@@ -17,15 +33,7 @@
  },
  {
   "net": "/24V_EXT",
-  "pad": "J12.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 2,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_EXT",
-  "pad": "D24.1",
+  "pad": "D30.1",
   "width_mm": 0.8,
   "full_width_tracks": 3,
   "zone": false,
@@ -33,33 +41,9 @@
  },
  {
   "net": "/24V_EXT",
-  "pad": "F1.2",
+  "pad": "D31.1",
   "width_mm": 0.8,
-  "full_width_tracks": 4,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_EXT",
-  "pad": "F1.2",
-  "width_mm": 0.8,
-  "full_width_tracks": 4,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_IN",
-  "pad": "J1.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 4,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_IN",
-  "pad": "J1.2",
-  "width_mm": 0.8,
-  "full_width_tracks": 2,
+  "full_width_tracks": 3,
   "zone": false,
   "ok": true
  },
@@ -76,6 +60,22 @@
   "pad": "D2.2",
   "width_mm": 0.8,
   "full_width_tracks": 3,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_IN",
+  "pad": "J1.1",
+  "width_mm": 0.8,
+  "full_width_tracks": 4,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_IN",
+  "pad": "J1.2",
+  "width_mm": 0.8,
+  "full_width_tracks": 2,
   "zone": false,
   "ok": true
  },
@@ -99,6 +99,22 @@
   "net": "/24V_P",
   "pad": "F1.1",
   "width_mm": 0.8,
+  "full_width_tracks": 3,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_P",
+  "pad": "D2.1",
+  "width_mm": 0.8,
+  "full_width_tracks": 3,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_P",
+  "pad": "J11.1",
+  "width_mm": 0.8,
   "full_width_tracks": 4,
   "zone": false,
   "ok": true
@@ -113,33 +129,17 @@
  },
  {
   "net": "/24V_P",
-  "pad": "J11.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 2,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_P",
   "pad": "TP1.1",
   "width_mm": 0.8,
-  "full_width_tracks": 2,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_P",
-  "pad": "D2.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 4,
+  "full_width_tracks": 3,
   "zone": false,
   "ok": true
  },
  {
   "net": "/BUZ_N",
-  "pad": "D25.2",
+  "pad": "J12.3",
   "width_mm": 0.8,
-  "full_width_tracks": 1,
+  "full_width_tracks": 2,
   "zone": false,
   "ok": true
  },
@@ -153,7 +153,15 @@
  },
  {
   "net": "/BUZ_N",
-  "pad": "J12.3",
+  "pad": "D31.2",
+  "width_mm": 0.8,
+  "full_width_tracks": 1,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/LAMP_N",
+  "pad": "J12.2",
   "width_mm": 0.8,
   "full_width_tracks": 2,
   "zone": false,
@@ -169,15 +177,7 @@
  },
  {
   "net": "/LAMP_N",
-  "pad": "J12.2",
-  "width_mm": 0.8,
-  "full_width_tracks": 2,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/LAMP_N",
-  "pad": "D24.2",
+  "pad": "D30.2",
   "width_mm": 0.8,
   "full_width_tracks": 2,
   "zone": false,

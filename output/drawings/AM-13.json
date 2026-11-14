@@ -1,0 +1,500 @@
+{
+ "id": "AM-13",
+ "joint": "J5",
+ "name": "J5 요크",
+ "bom_item": "J5 요크",
+ "bom_part": "Al 6061-T6 CNC 일체 (뒷판 6t + 치크 12t ×2 + 인로 Ø46 g6), 치크 창, 감속기 M4 자리파기 (2026-11-13)",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹 (포켓·인로·나사부 마스킹)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-13.pdf",
+  "AM-13.step"
+ ],
+ "bodies": [
+  "J5 요크"
+ ],
+ "dims": [
+  {
+   "key": "len_x",
+   "kind": "bbox",
+   "nominal": 134.0,
+   "label": "134 (X, 인로 끝 ~ 치크 앞끝)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    88.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "pocket",
+   "kind": "dia",
+   "nominal": 28.0,
+   "label": "6001 포켓 Ø28 H7 (막힘)",
+   "tol": "+0.021 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (6001-2RS 외륜, AM-14)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    1.0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gear_hole",
+   "kind": "dia",
+   "nominal": 14.0,
+   "label": "Ø14 관통 (감속기 출력)",
+   "tol": "",
+   "status": "잠정",
+   "basis": "CAD (J5 감속기 출력축·보스 여유, 품번 미선정)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    76.0,
+    88.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gear_m4",
+   "kind": "pattern",
+   "nominal": 4.5,
+   "label": "4× Ø4.5 관통 (M4, J5 감속기 출력면 탭에), PCD 36, 위상 45°",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "유성 감속기 Ø42 품번 미선정 — 출력면 체결 PCD 확인 후 확정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 36.0,
+   "phase": 45.0,
+   "depth": 7.6,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gear_m4_cb",
+   "kind": "pattern",
+   "nominal": 8.0,
+   "label": "자리파기 Ø8 깊이 4.4 (안쪽 면, 머리가 블록 쪽 간극 2 안으로 안 나옴)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 36.0,
+   "phase": 45.0,
+   "depth": 4.4,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 88.0,
+   "label": "폭 88",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    88.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "cheek_n",
+   "kind": "len",
+   "nominal": 12.0,
+   "label": "치크 12",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gap",
+   "kind": "len",
+   "nominal": 64.0,
+   "label": "치크 사이 64",
+   "tol": "+0.1 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (손목 블록 60 + 양쪽 간극 2)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    12.0,
+    76.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "pocket_wall",
+   "kind": "len",
+   "nominal": 1.0,
+   "label": "막힘 1",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "sealing-design 4.4·13절 7번 (막힘 포켓, 바깥 막힘 1)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    1.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "spigot_end",
+   "kind": "plane",
+   "nominal": -96.0,
+   "label": "인로 끝 (J5 축에서 96)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "plate_back",
+   "kind": "plane",
+   "nominal": -86.0,
+   "label": "뒷판 뒷면 = 관 끝 맞닿음 (J5 축에서 86)",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (J5 축 위치 = 전완 길이)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "plate_front",
+   "kind": "plane",
+   "nominal": -80.0,
+   "label": "뒷판 앞면 (J5 축에서 80, J5 회전부 r 67.8 과 12)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "win_x0",
+   "kind": "plane",
+   "nominal": -72.0,
+   "label": "창 시작 (J5 축에서 72)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "win_x1",
+   "kind": "plane",
+   "nominal": -24.0,
+   "label": "창 끝 (J5 축에서 24)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "win_z",
+   "kind": "plane",
+   "nominal": 18.0,
+   "label": "창 높이 ±18 (위아래 띠 12)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y",
+   "pts": []
+  },
+  {
+   "key": "spigot",
+   "kind": "gtol",
+   "nominal": 46.0,
+   "label": "인로 Ø46 g6 × 10 (전완 관 AM-11 안 Ø46 H7), 안 Ø36 관통",
+   "tol": "-0.009 / -0.025",
+   "status": "잠정",
+   "basis": "도면 선정 (CAD 는 Ø45.98 로 그림)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "pocket_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "6001 포켓 ↔ 감속기 구멍 동축도 Ø (J5 축)",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "axis_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "J5 축 ↔ 뒷판 뒷면 평행도 (J4 축에 수직)",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "spigot_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "인로 축 ↔ 뒷판 뒷면 직각도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}
