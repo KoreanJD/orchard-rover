@@ -160,12 +160,12 @@ def test_j2_meets_d8_on_main_bus() -> None:
 def test_j2_low_bus_needs_speed_limit() -> None:
     """버스가 33.8 V 아래로 내려가면 J2 사양 속도에서 D8 미달 → 펌웨어 속도 제한 필요 (BMS 차단 30 V).
     2026-11-06 J4 하우징 +50 (브레이크·드라이버 CAD) 으로 33.3 → 33.8 V, 결정 1·2 (J3 57×113, J4·J5 60 mm 모터) 로
-    → 35.4 V, 2026-11-07 출력 씰 기동 마찰 (2RZ 0.59 N·m) 포함 → 35.5 V (공칭 36 V 바로 아래, 방전 구간의 대부분에서 J2 속도 제한)."""
+    → 35.4 V, 2026-11-07 출력 씰 기동 마찰 (2RZ 0.59 N·m) 포함 → 35.5 V (공칭 36 V 바로 아래, 방전 구간의 대부분에서 J2 속도 제한). 2026-11-19 J4 멈춤링 (팔 +0.043, CG 246.5) → 35.8 V."""
     from orchard_rover.arm_check import MAIN_BUS_MIN_V, MAIN_BUS_V, j2_full_speed_min_bus_v, joint_margins
 
     v = j2_full_speed_min_bus_v()
     assert MAIN_BUS_MIN_V < v < MAIN_BUS_V
-    assert 35.1 < v < 35.7
+    assert 35.5 < v < 35.95
 
 
 def test_j2_capacity_is_power_limited_on_24v() -> None:

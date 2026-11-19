@@ -1492,6 +1492,31 @@
    "group": "TP",
    "fields": {},
    "value": "M3"
+  },
+  "R43": {
+   "group": "IF2",
+   "fields": {},
+   "value": "100"
+  },
+  "R44": {
+   "group": "IF2",
+   "fields": {
+    "Note": "풀업: 리본 빠짐·PSB 무전원 = 높음 = 24V_A 없음"
+   },
+   "value": "10k"
+  },
+  "R45": {
+   "group": "IF2",
+   "fields": {},
+   "value": "100"
+  },
+  "C42": {
+   "group": "IF2",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "10n"
   }
  }
 }

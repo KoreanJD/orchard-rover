@@ -17,15 +17,7 @@
  },
  {
   "net": "/24V_EXT",
-  "pad": "J12.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 2,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_EXT",
-  "pad": "J10.5",
+  "pad": "D31.1",
   "width_mm": 0.8,
   "full_width_tracks": 2,
   "zone": false,
@@ -41,9 +33,17 @@
  },
  {
   "net": "/24V_EXT",
-  "pad": "D31.1",
+  "pad": "J12.1",
   "width_mm": 0.8,
-  "full_width_tracks": 3,
+  "full_width_tracks": 2,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_EXT",
+  "pad": "J10.5",
+  "width_mm": 0.8,
+  "full_width_tracks": 2,
   "zone": false,
   "ok": true
  },
@@ -81,6 +81,22 @@
  },
  {
   "net": "/24V_P",
+  "pad": "F1.1",
+  "width_mm": 0.8,
+  "full_width_tracks": 2,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_P",
+  "pad": "F1.1",
+  "width_mm": 0.8,
+  "full_width_tracks": 3,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/24V_P",
   "pad": "C2.1",
   "width_mm": 0.8,
   "full_width_tracks": 2,
@@ -89,33 +105,9 @@
  },
  {
   "net": "/24V_P",
-  "pad": "F1.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 2,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_P",
-  "pad": "F1.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 3,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_P",
   "pad": "D2.1",
   "width_mm": 0.8,
   "full_width_tracks": 3,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/24V_P",
-  "pad": "J11.1",
-  "width_mm": 0.8,
-  "full_width_tracks": 4,
   "zone": false,
   "ok": true
  },
@@ -136,10 +128,18 @@
   "ok": true
  },
  {
-  "net": "/BUZ_N",
-  "pad": "J12.3",
+  "net": "/24V_P",
+  "pad": "J11.1",
   "width_mm": 0.8,
-  "full_width_tracks": 2,
+  "full_width_tracks": 4,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/BUZ_N",
+  "pad": "D31.2",
+  "width_mm": 0.8,
+  "full_width_tracks": 1,
   "zone": false,
   "ok": true
  },
@@ -153,9 +153,17 @@
  },
  {
   "net": "/BUZ_N",
-  "pad": "D31.2",
+  "pad": "J12.3",
   "width_mm": 0.8,
-  "full_width_tracks": 1,
+  "full_width_tracks": 2,
+  "zone": false,
+  "ok": true
+ },
+ {
+  "net": "/LAMP_N",
+  "pad": "D30.2",
+  "width_mm": 0.8,
+  "full_width_tracks": 2,
   "zone": false,
   "ok": true
  },
@@ -172,14 +180,6 @@
   "pad": "Q2.5",
   "width_mm": 0.8,
   "full_width_tracks": 4,
-  "zone": false,
-  "ok": true
- },
- {
-  "net": "/LAMP_N",
-  "pad": "D30.2",
-  "width_mm": 0.8,
-  "full_width_tracks": 2,
   "zone": false,
   "ok": true
  }

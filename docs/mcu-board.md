@@ -44,12 +44,16 @@
 | 워치독 | PC6 KW_PUMP (TIM3 PWM 1 kHz), PC7 WDI (TPS3430), PB14 KW_MON | |
 | 전압 감시 | PB0 24 V (1/11), PB1 5 V (1/2) | |
 | 경고등·부저 | PB10, PB11 | 5 V 버퍼 후 100 V FET |
+| 팔 DC-DC 원격 끄기 DCDC_EN_F (2026-11-18) | PC15 (LQFP64 4) | J_IF 16 → PSB U24 버퍼 → Q17 (U10 LED 귀로). SR 지연 B와 AND, 끔 우선. 직렬 100 Ω, PSB 100 kΩ 풀다운이라 리셋 중 꺼짐. PC15는 저속·약구동 핀이지만 CMOS 입력 하나만 몬다. LSE를 쓰지 않는다 |
+| 24V_A 감지 A24_SNS (2026-11-18) | PB4 (LQFP64 57) | J_IF 17 ← PSB U25 열린 컬렉터. MCB 10 kΩ 풀업 + 100 Ω + 10 nF. **낮음 = 24V_A 있음**, 높음 = 없음·리본 빠짐. PB4는 리셋 뒤 NJTRST 풀업이라 입력으로 쓰기에 맞다(출력으로 쓰면 리셋 중 켜짐 쪽이라 피함) |
 | 디버그 | PA13 SWDIO, PA14 SWCLK, PB3 SWO, PG10 NRST, PA9/PA10 UART | |
 | 부트 | PB8-BOOT0 10k 풀다운 | PB8은 FDCAN1 대체 핀이지만 BOOT0와 겹쳐 쓰지 않음 |
 
-남는 핀: PC15, PB4 (무연결 표시). PB2, PB7, PB9는 2026-11-13 충전 인터록(E6)에 썼다.
+남는 핀: 없음. PB2, PB7, PB9는 2026-11-13 충전 인터록(E6)에, PC15·PB4는 2026-11-18 24V_A 붕괴 감지에 썼다. 더 필요하면 TCA9535 같은 확장기를 MCB에 더해야 한다(SF-11 경고등 피드백 입력이 아직 없다, 5절).
 
 **충전 인터록 핀 확인 (`잠정`, CubeMX 미대조)**: PB7(LQFP64 60번), PB2(26번), PB9(62번)는 이 보드에서 다른 대체 기능(FDCAN1 PA11/12, I2C3 PC8/9, SPI1 PA4~7, SWD)과 겹치지 않는다. PB9의 FDCAN1_TX·I2C1_SDA, PB7의 I2C1_SDA·USART1_RX는 이 보드가 쓰지 않는 대체 핀이다. PB2는 리셋 뒤 일반 입력이다(G4에는 BOOT1 겸용이 없다). 남긴 PC15(OSC32_OUT, 저속 구동 핀)와 PB4(리셋 뒤 NJTRST 풀업)는 입력용으로는 쓸 수 있으나 이번에는 피했다.
+
+**펌웨어 보드 정의 (2026-11-18)**: `firmware/boards/orchard/orchard_mcb/` (Zephyr 보드), 앱 핀은 `firmware/app/boards/orchard_mcb.overlay`. `west build -b orchard_mcb firmware/app`. 내용과 시험대와의 차이는 [펌웨어 설계](firmware-design.md) 10절. 위 표가 바뀌면 오버레이도 고치고 `tests/test_firmware_core.py::test_mcb_overlay_matches_board_pins`로 대조한다.
 
 **펌웨어 핀 매핑 (펌웨어 담당에 전달)**: `charger-gpios` = PB7, 입력, 활성 높음(열림 = 충전기 연결/덮개 열림, 기존 overlay의 "open = connected"와 같은 극성). 마디 읽기 T1_CH = PB2, T2_CH = PB9, 입력, 높음 = 정상(사슬 닫힘). 덮개만 열리면 T1_RX·T2_RX(수신기 뒤)와 함께 T1_CH·T2_CH가 낮아지고 T1_R·T2_R은 높게 남아 고장 위치를 덮개로 좁힐 수 있다.
 
@@ -72,3 +76,4 @@
 2. SBC 쪽 CAN 인터페이스 (라즈베리 파이 5에는 CAN이 없다. CAN HAT 또는 USB-CAN 필요, BOM 추가 제안).
 3. DBC의 `POWER`, `IMU` 노드는 이 MCU 펌웨어의 역할로 둔다. 전원 보드(PSB)에는 MCU가 없고 I2C로 읽힌다. `SAFETY_POWER_HB`가 MCU와 독립된 심장 박동이 아니게 되므로 SF-03 문서에 적어야 한다.
 4. 25% 정격 규칙의 예외: MCU(절대 최대 4.0 V, 공급 최대 3.37 V)와 ADM3053(6 V, 5.1 V)은 조정 레일이라 1.25배를 만들 수 없다. [보드 설계](board-design.md) 4절.
+5. **SF-11 경고등·부저 전류 피드백 입력이 MCB에 없다** (2026-11-18 오버레이 작성 중 확인). 펌웨어는 입력이 없으면 표시 장치 고장으로 보고 ENABLE을 거부한다. 남은 MCU 핀이 없으므로 확장기 추가나 핀 재배정이 필요하다 (`잠정`, 사용자 결정 전).

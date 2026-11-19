@@ -13,7 +13,8 @@ MCU는 STM32G474(FDCAN 3개)로 가정했다(F3 미결정, `잠정`). 보드가 
 | SBC 게이트웨이 | SBC는 MCU 하고만 통신한다. SBC 지령 → 코어 → MKS·J2 CANopen·VESC 프레임, 드라이버 피드백 → SBC (`orc_gateway.c`, 8.1절) | 구현, 호스트 시험 (2026-11-08) |
 | 호스트 시험 | 36개 시험, 검사 1,783개, 실패 0 (gcc 13.3, ASan·UBSan, WSL). 게이트웨이 시험 5개 포함 | 통과 |
 | pytest | `tests/test_firmware_core.py` 46 통과, 1 건너뜀(west build, 선택) | 통과 |
-| west build | Zephyr 4.5.0, `nucleo_g474re`, SDK 1.0.1: 성공, 경고 0. FLASH 61,120 B (11.66 %), RAM 21,412 B (16.34 %) | 빌드만, 보드 실행 없음 |
+| west build | Zephyr 4.5.0, SDK 1.0.1. `nucleo_g474re`: 성공, 경고 0, FLASH 63,524 B (12.12 %), RAM 21,412 B (16.34 %). **`orchard_mcb` (실보드, 2026-11-18)**: 성공, 경고 0, FLASH 84,232 B (16.07 %), RAM 30,500 B (23.27 %) | 빌드만, 보드 실행 없음 |
+| 24V_A 붕괴 (2026-11-18) | 다이오드 앞 감지(PSB U25 → PB4) 10 ms 판정 → FAULT, MCU 쪽 DC-DC EN(PSB Q17) 같은 주기 끔. 정상 차단(SR 지연 B)은 붕괴로 세지 않음. 호스트 시험 3개, 검사 68개 추가: 전체 40개 시험, 검사 2,400개, 실패 0 | 호스트 통과, 실측 필요 |
 | G11 링크 끊김 | 판정 60 ms. 전기 제동 지령 61 ms, 스프링 체결 추정 155 ms (기준 200 ms) | 호스트 통과, 실측 필요 |
 | G3 내부 통신 끊김 | 수신원 16개 모두 50~90 ms에 안전 정지 진입 (기준 100 ms) | 호스트 통과, 실측 필요 |
 | G12 기록 | 사건 128개 + 스냅숏 64개 링 버퍼, 항목마다 시각·전압·전류·온도·상태·원인·CRC | 호스트 통과, 저장 장치 없음 |
@@ -113,7 +114,7 @@ stateDiagram-v2
 |---|---|---|
 | 조작기 링크 끊김, SBC·전원 보드·IMU·VESC·툴 통신 끊김, 비상정지 사슬 열림(읽기), 기울기, 충전기, 팔 운반 자세 이탈, 조작자 STOP | SAFE_STOP_CAT1 | 팔 버스와 엔코더가 살아 있어 제어 감속이 가능 |
 | 팔 버스(MKS) 끊김, 위치 신뢰 상실(SF-10), 저전압(SF-04) | SAFE_STOP_CAT0 | 팔을 제어할 수 없거나 전원이 무너지는 중 |
-| 과전압, 과전류, 과열, 드라이버·전원 보드 고장, 잔류 전압, K1 용착, 프리차지 실패, 워치독, 주기 초과, 시간 역행, 정지 시간 초과(3 s), 시동 점검 시간 초과(30 s) | FAULT | 래치. 원인이 사라진 뒤 RESET, 다시 ENABLE |
+| 과전압, 과전류, 과열, 드라이버·전원 보드 고장, 잔류 전압, K1 용착, 프리차지 실패, 워치독, 주기 초과, 시간 역행, 정지 시간 초과(3 s), 시동 점검 시간 초과(30 s), **24V_A 붕괴 (2026-11-18)** | FAULT | 래치. 원인이 사라진 뒤 RESET, 다시 ENABLE |
 
 **조작자 요청 규칙**
 
@@ -122,7 +123,7 @@ stateDiagram-v2
 - RESUME은 READY로만 간다. 주행이나 팔로 바로 돌아가지 않는다.
 - 다른 전이가 일어난 주기의 요청은 거부하고 기록한다.
 
-**보호 조건 (요청 거부)**: ENABLE은 시동 점검, SR 닫힘, 표시 장치 정상(SF-11), 충전기 없음(SF-06), 조작기 링크, SBC 하트비트. DRIVE는 K1 닫힘, 휠·팔 정지, 운반 자세(SF-08), 툴 전원 없음, 주행에 필요한 통신 전부. ARM은 휠 정지, 위치 신뢰(SF-10). 기울기 15° 초과나 IMU 고장이면 **접기 전용**으로 들어가고, 운반 자세에서 멀어지는 목표와 툴 진입을 거부한다(SF-05).
+**보호 조건 (요청 거부)**: ENABLE은 시동 점검, SR 닫힘, 표시 장치 정상(SF-11), 충전기 없음(SF-06), 조작기 링크, SBC 하트비트. DRIVE는 K1 닫힘, 휠·팔 정지, 운반 자세(SF-08), 툴 전원 없음, 주행에 필요한 통신 전부. ARM은 휠 정지, 24V_A 있음(보호 조건 상세 8, 2026-11-18), 위치 신뢰(SF-10). 기울기 15° 초과나 IMU 고장이면 **접기 전용**으로 들어가고, 운반 자세에서 멀어지는 목표와 툴 진입을 거부한다(SF-05).
 
 ## 3. 시간표 (SF 요구값 대비)
 
@@ -155,6 +156,10 @@ stateDiagram-v2
 | SF-12 과전압 48 V / 과전류 150 A / 과열 / 드라이버 고장 | 100 ms | 21 / 51 / 51 / 1 ms | - | 49 ms 이상 | 호스트 통과 |
 | 잔류 전압: 브레이크 레일 | 50 ms 판정 | 51 ms | - | - | 호스트 통과 |
 | 잔류 전압: 홀드업 뱅크 | 1.0 s 판정 | 1,002 ms. 정상 방전 0.78 s는 고장 아님 | - | - | 호스트 통과 |
+| 24V_A 붕괴 → FAULT, DC-DC EN 끔 (2026-11-18) | 홀드업 114 ms 안 | 11 ms. 팔 브레이크 체결 61 ms, DRV_EN 끔 71 ms | 브레이크 50 ms | 43 ms | 호스트 통과 |
+| 24V_A 안 올라옴 → FAULT | 기동 창 1.5 s (`잠정`) | 1,511 ms | - | - | 호스트 통과 |
+
+**24V_A 붕괴 감지 (2026-11-18)**: 판정과 회로는 [안전 회로](safety-circuit.md) 2절 "24V_A 붕괴 감지와 MCU DC-DC 끄기". 입력 `orc_inputs_t.arm_rail_ok`(PSB U25 포토커플러, 다이오드 앞 약 18 V 문턱, MCB PB4, 낮음 = 있음), 출력 `orc_outputs_t.arm_dcdc_enable`(MCB PC15 → PSB Q17, SR 지연 B와 AND). "있어야 함"(SR 두 묶음 닫힘 ∧ K1 닫힘 ∧ 직전 주기 EN 켬 ∧ 버스 30 V 이상)이 1.5 s 이어진 뒤 10 ms "없음"이면 `ORC_C_ARM_RAIL_COLLAPSE`(35), 상세는 ADS1115 다이오드 앞 전압(V)이라 감지선 고장(상세 23 등)과 실제 붕괴(상세 0)를 가린다. 잔류 전압 판정 레일 2·3은 MCU가 EN을 끈 때도 시작한다(Q17 단락 진단). 시험 `test_arm_rail_dcdc_enable_sequence`, `test_arm_rail_collapse_while_closed`, `test_arm_rail_normal_shutdowns`.
 
 **읽는 법**
 
@@ -229,6 +234,7 @@ stateDiagram-v2
 
 - `orchard.dbc`: 주기 프레임은 바꾸지 않았다. `SAFETY_HEARTBEAT.robot_state` 값 표를 MCU 상태 8개로 바꾸고, `fault_flags` 비트 뜻과 `crc8` 규칙을 `CM_`로 적었다. 기존 `test_can_bus.py` 43개는 그대로 통과한다.
 - `orchard_sbc.dbc` (새 파일): SBC↔MCU 링크 9개 메시지. `SBC_HEARTBEAT`, `SBC_OP_DRIVE`, `SBC_OP_ARM_A`, `SBC_OP_ARM_B`, `SBC_LOG_REQ`(SBC → MCU), `MCU_STATUS`, `MCU_SNAPSHOT`, `MCU_LOG_A`, `MCU_LOG_B`(MCU → SBC). 별도 물리 버스라 별도 파일로 뒀다. 같은 파일에 넣으면 단일 버스 부하 합에 섞인다.
+- `orchard_sbc.dbc` (2026-11-18): `MCU_STATUS`에 `arm_rail_ok`(bit 44, 24V_A 감지), `arm_dcdc_en`(bit 45, MCU 쪽 팔 DC-DC 켬)을 더하고 `cause` 값 표에 35 `ARM_RAIL_COLLAPSE`를 더했다. 바이트 5 위 4비트라 길이·주기·부하는 그대로다. `orchard.dbc`는 `SAFETY_HEARTBEAT.fault_flags` 설명만 고쳤다(bit3 전기에 24V_A 붕괴 포함). 펌웨어 `orc_enc_mcu_status`, `ros/orchard_hw` `McuStatus.flags2`, 기준 벡터(`make_golden.py`)를 같이 고쳤다. colcon test 23개 통과.
 - `orchard_sbc.dbc` 0.2 (2026-11-08): MCU → SBC 피드백 5개를 더했다. `MCU_JOINT_A/B` (관절 위치 0.01°), `MCU_WHEEL_A/B` (휠 속도 0.001 rad/s), `MCU_DRIVER` (드라이버별 끊김·고장 비트, 최고 FET 온도와 번호, 팔 지령 거부 수). 모두 100 Hz, E2E. SBC 하드웨어 인터페이스(`ros/orchard_hw`)가 관절·휠 상태와 드라이버 오류를 받는 데 필요했다. 이제 14개 메시지다.
 - 펌웨어 메시지 표(`orc_msg_table`, 57개)는 pytest가 두 DBC와 ID, 확장 여부, DLC, 송신 노드를 대조한다. 펌웨어가 인코딩한 프레임은 cantools로 풀어 값과 CRC를 확인하고, cantools가 인코딩한 프레임은 펌웨어 디코더로 풀어 확인한다(14종). MCU가 받는 DBC 메시지 중 처리하지 않는 것은 `IMU_GYRO`뿐이다(기울기는 가속도로 판정).
 
@@ -284,10 +290,24 @@ SBC는 관절·휠 드라이버와 직접 통신하지 않는다(`잠정`, 2026-
 make -C firmware/tests run
 # pytest (Windows에서 WSL gcc를 자동 사용, 컴파일러가 없으면 건너뜀)
 .venv/Scripts/python.exe -m pytest tests/test_firmware_core.py
-# Zephyr 빌드 (WSL)
+# Zephyr 빌드 (WSL). 보드는 -b 로 고른다
 source ~/zephyrproject/.venv/bin/activate && cd ~/zephyrproject
-west build -p always -b nucleo_g474re -d ~/orchard_fw_build /mnt/d/orchard-rover/firmware/app
-# pytest에서 west build까지: ORC_WEST_BUILD=1
+west build -p always -b nucleo_g474re -d ~/orchard_fw_build /mnt/d/orchard-rover/firmware/app   # 1단계 시험대
+west build -p always -b orchard_mcb -d ~/orchard_mcb_build /mnt/d/orchard-rover/firmware/app     # 실보드 MCB
+# pytest에서 west build까지 (두 보드 다): ORC_WEST_BUILD=1
+```
+
+**보드 선택 (2026-11-18)**: `firmware/app/CMakeLists.txt`가 `BOARD_ROOT`에 `firmware/`를 더해 저장소 안 보드 정의 `firmware/boards/orchard/orchard_mcb/`(board.yml, dts, Kconfig, defconfig)를 찾는다. Zephyr가 `app/boards/<보드>.overlay`, `.conf`를 자동으로 붙인다.
+
+| 보드 | 하드웨어 정의 | 앱 핀 (`zephyr,user`) | 다른 점 |
+|---|---|---|---|
+| `nucleo_g474re` | Zephyr 기본 | `app/boards/nucleo_g474re.overlay` | 1단계 시험대. 레일 7개를 내부 ADC로, SR·K1을 GPIO로 매 주기 읽는다. 핀은 MCB와 다르다 |
+| `orchard_mcb` | `firmware/boards/orchard/orchard_mcb/orchard_mcb.dts`: HSE 8 MHz → 170 MHz, FDCAN1 팔(PA11/12), FDCAN2 차체(PB12/13), FDCAN3 SBC(PA8/PA15), I2C3(PC8/9)의 PSB 장치(TCA9535 0x20, INA228 0x40, ADS1115 0x48·0x49·0x4A), TIM3 PWM(PC6), USART1(PA9/10), IWDG | `app/boards/orchard_mcb.overlay`, `orchard_mcb.conf`(I2C, PWM, SENSOR) | 버스 배정이 시험대와 반대라 `can-chassis/can-arm/can-sbc`로 고른다. SR·K1·레일·팩 전압·버스 전류는 PSB I2C라 별도 `psb` 스레드가 읽는다(1 ms 주기는 I2C를 기다리지 않음, ADC 감시 50 ms). 완전한 PSB 읽기가 `ORC_SRC_POWER_HB`, 팩 전압 읽기가 `ORC_SRC_POWER_BUS`. KW는 WDI(PC7) 토글 + 펄스가 도는 동안만 1 kHz 펌프(PC6). 24V_A 감지 PB4, DC-DC EN PC15 |
+
+MCB 오버레이의 MCU 핀은 `tests/test_firmware_core.py::test_mcb_overlay_matches_board_pins`가 회로 정의(`boards/mcu_can.py` U3 핀 넷)와 대조한다.
+
+```
+
 ```
 
 ## 11. 가정값
@@ -305,7 +325,7 @@ west build -p always -b nucleo_g474re -d ~/orchard_fw_build /mnt/d/orchard-rover
 
 ## 12. 남은 일
 
-1. F7 보드: ADC 분압 7개, SR·K1 보조 접점 입력, 기능 스위치 출력 7개, KW 구동, FDCAN 트랜시버 3개(J2 절연은 [안전 회로](safety-circuit.md) 9절 4번). 핀이 정해지면 오버레이를 새 보드 파일로 바꾼다.
+1. F7 보드: 보드 정의 `orchard_mcb`와 오버레이를 만들었다(2026-11-18, 빌드만). 남은 것: (a) **MCB에 SF-11 경고등·부저 전류 피드백 입력이 없다.** 오버레이에 `indicator-ok-gpios`가 없으면 `indicator_ok`는 거짓이라 ENABLE이 거부된다(안전 쪽). 회로에 입력을 더하거나(남은 MCU 핀 없음: PC15·PB4를 2026-11-18에 썼다, TCA9535도 16점 다 씀) 판정 방식을 정해야 한다. (b) 경고등·부저(PB10/PB11), LED(PC13/PC14), KW_MON(PB14), V24_MON·V5_MON(PB0/PB1), IMU SPI 경로는 앱이 아직 쓰지 않는다. (c) INA228 션트 값 250 µΩ, ADS1115 분압비, FDCAN 비트 타이밍은 보드에서 확인. (d) CubeMX AF 대조.
 2. D10 출력단 엔코더 입력을 `position_trust_ok`, `arm_stowed`에 연결.
 3. SBC 쪽: `orchard_sbc.dbc` 송수신은 `ros/orchard_hw`에 구현했다(2026-11-08). 남은 것: `teleop_bridge`가 조작 패킷 도착 후 10 ms 안에 GPIO에 써서 op_age 40 ms 미만 보장, 기록 디스크 저장과 시각 맞춤.
 6. 게이트웨이: VESC 고장은 아직 휠별이 아니다(`driver_fault_mask` 비트 6 하나, `MCU_DRIVER.wheel_fault`는 6개 모두 표시). F5 선정 뒤 휠별로 나눈다.

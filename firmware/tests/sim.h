@@ -32,6 +32,12 @@ typedef struct {
     uint32_t sr_arm_open_at;
     bool sr_arm_prev;
     bool skip_plant_k1;
+    /* 24V_A (arm DC-DC output, PSB U25 sense): up a24_rise_ms after the DC-DC is enabled with input */
+    uint32_t a24_rise_ms;     /* DC-DC start + bank charge (default 160 ms, provisional) */
+    bool a24_fail;            /* fault injection: DC-DC output collapsed (short, DC-DC failure) */
+    bool a24_sense_stuck_ok;  /* fault injection: sense reads present regardless */
+    bool a24_live_prev;
+    uint32_t a24_on_at, a24_off_at;
 } sim_t;
 
 static void sim_plant(sim_t *s)
@@ -55,13 +61,25 @@ static void sim_plant(sim_t *s)
         s->sr_arm_open_at = s->now;
     }
     s->sr_arm_prev = in->sr_arm_closed;
+    /* 24V_A: DC-DC remote on/off = SR channel B AND MCU leg; input after K1 */
+    bool a24_live = in->sr_arm_closed && in->k1_closed && o->arm_dcdc_enable && !s->a24_fail;
+    if (a24_live && !s->a24_live_prev) {
+        s->a24_on_at = s->now;
+    }
+    if (!a24_live && s->a24_live_prev) {
+        s->a24_off_at = s->now;
+    }
+    s->a24_live_prev = a24_live;
+    bool a24_up = a24_live && s->now - s->a24_on_at >= s->a24_rise_ms;
+    in->arm_rail_ok = a24_up || s->a24_sense_stuck_ok;
     if (s->plant_rails) {
         bool arm_live = in->sr_arm_closed && in->k1_closed;
         uint32_t since_open = s->now - s->sr_arm_open_at;
-        uint16_t bank = arm_live ? 2350 : (since_open < 780u ? 2000 : 0); /* bleed 0.78 s */
+        uint32_t since_off = s->now - s->a24_off_at;
+        uint16_t bank = a24_up ? 2350 : (since_off < 780u ? 2000 : 0); /* bleed 0.78 s */
         in->rail_cv[ORC_RAIL_WHEEL_BRAKE] = (in->sr_drive_closed && o->wheel_brake_release) ? 2400 : 0;
         in->rail_cv[ORC_RAIL_ARM_BRAKE] = (in->sr_arm_closed && o->arm_brake_release) ? 2400 : 0;
-        in->rail_cv[ORC_RAIL_24VA_PRE] = arm_live ? 2350 : 0;
+        in->rail_cv[ORC_RAIL_24VA_PRE] = a24_up ? 2350 : 0;
         in->rail_cv[ORC_RAIL_24VA_BANK] = bank;
         in->rail_cv[ORC_RAIL_J2_PRE] = arm_live ? 2950 : 0;
         in->rail_cv[ORC_RAIL_J2_BANK] = arm_live ? 2950 : (since_open < 310u ? 2400 : 0);
@@ -105,6 +123,8 @@ static void sim_init(sim_t *s)
     s->op_feed = true;
     s->plant_rails = true;
     s->sr_arm_prev = true;
+    s->a24_rise_ms = 160;
+    s->a24_off_at = (uint32_t)-1000; /* bank empty at power-on */
 }
 
 static void sim_tick(sim_t *s)
@@ -160,7 +180,7 @@ static void sim_to_ready(sim_t *s)
 {
     sim_run(s, 120);
     sim_request(s, ORC_REQ_ENABLE);
-    sim_run(s, 10);
+    sim_run(s, 10 + s->a24_rise_ms); /* 24V_A up before any ARM request (guard detail 8) */
 }
 
 #endif /* ORC_SIM_H */

@@ -214,7 +214,8 @@ CAD: `orchard_rover/stage1_bench.py` → `output/stage1/bench.step`, `bench.png`
 
 합격 기준:
 
-- D7: 백래시 ≤ **10 arcmin**. 다이얼 게이지로 J2 ≤ 1.16 mm, J3 ≤ 1.60 mm.
+- D7: 백래시 ≤ **4 arcmin** (2026-11-18 사용자 결정, D12 배분을 검수 사양으로. 이전 10 arcmin). 다이얼 게이지로 J2 ≤ 0.47 mm, J3 ≤ 0.64 mm.
+- 4~10 arcmin이면 D12 재배분을 먼저 본다 (`arm-actuator-decision.md` 판정표). J1~J3 허용은 J4·J5 10'일 때 5.2'다.
 - 측정값을 `JointDrive.backlash_deg`에 넣고 D12, S15 예산을 다시 본다.
 
 ### T1-08 감속기 효율

@@ -44,7 +44,8 @@ TOOL_TIP_MM = 337.0               # ISO 플랜지 면 → 가위 날 끝 (motion
 TIP_RADIAL_MM = 0.0               # 날 끝의 J6 축 편심. tip_speed 와 같이 축 위로 가정 (H5 툴 실측 후 교체, 잠정)
 
 CYCLOID = ("J1", "J2", "J3")
-D7_BACKLASH_ARCMIN = 10.0         # D7 합격 상한 (사이클로이드 실물, design-targets-qa.md)
+D7_BACKLASH_ARCMIN = 4.0          # D7·T1-07 검수 상한 (사이클로이드 J1~J3). 2026-11-18 사용자 결정: D12 배분을 구매·검수 사양으로
+PREVIOUS_D7_ARCMIN = 10.0         # 2026-11-18 이전 D7 상한 (기록용 비교)
 CYCLOID_DESIGN_ARCMIN = 2.0       # reducer-design.md 3절: 치형 등거리 수정 0.03 → 약 2 arcmin (잠정)
 J2_PRESTAGE_ARCMIN = 20.0         # TQEG23-G5-D10 백래시 미기재 → 일반 1단 유성 어림 (잠정). 출력에서 ÷ 50
 J2_CYCLOID_RATIO = 50.0
@@ -65,7 +66,7 @@ def _arcmin_to_rad(a: float) -> float:
 def backlash_arcmin(case: str = "budget", override: Optional[Mapping[str, float]] = None) -> Dict[str, float]:
     """관절별 출력 백래시 arcmin.
 
-    budget: JointDrive.backlash_deg (T1-07 실측값이 들어가면 그 값). 0 인 사이클로이드는 D7 상한 10 arcmin.
+    budget: JointDrive.backlash_deg (T1-07 실측값이 들어가면 그 값). 0 인 사이클로이드는 D7 검수 상한 4 arcmin.
     design: 사이클로이드 J1~J3 을 설계 어림 2 arcmin 으로 (나머지는 budget 과 같음).
     J2 는 두 경우 모두 유성 전단 백래시 / 50 을 더한다. override 는 마지막에 덮어쓴다 (전단 몫 포함한 출력 값).
     """
@@ -199,12 +200,20 @@ def max_uniform_backlash_arcmin(joints: Sequence[str], case: str = "budget",
     return lo
 
 
-# 제안 배분 (잠정, 2026-11-09): D12 를 선형 최악 합으로 통과시키는 구매·검수 사양.
-# J1~J3 사이클로이드는 D7 상한 10 arcmin 이 아니라 4 arcmin 이하 (설계 어림 2 arcmin 의 2 배), J2 는 전단 몫 0.4 를
-# 더한 출력값. J4·J5 유성은 10 arcmin 이하 (현재 arm_check 가정 1° = 60 arcmin 이면 미달), J6 은 20 arcmin (지금 값).
+# 구매·검수 사양 배분 (2026-11-09 제안, 2026-11-18 사용자 결정으로 사양 반영). D12 를 선형 최악 합으로 통과시킨다.
+# J1~J3 사이클로이드는 4 arcmin 이하 (D7·T1-07 검수, 설계 어림 2 arcmin 의 2 배), J2 는 전단 ≤ 20' 의 몫 0.4 를
+# 더한 출력값. J4·J5 유성은 10 arcmin 이하 (BOM AD-06 구매 사양, arm_check backlash_deg), J6 은 20 arcmin (AD-07).
 # 최악 선형 합 약 4.5 mm (여유 약 9 %). 5 arcmin / 15 arcmin 이면 5.56 mm 로 미달이다.
-PROPOSED_ALLOCATION_ARCMIN: Dict[str, float] = {
-    "J1": 4.0, "J2": 4.0 + J2_PRESTAGE_ARCMIN / J2_CYCLOID_RATIO, "J3": 4.0, "J4": 10.0, "J5": 10.0, "J6": 20.0,
+SPEC_ALLOCATION_ARCMIN: Dict[str, float] = {
+    "J1": D7_BACKLASH_ARCMIN, "J2": D7_BACKLASH_ARCMIN + J2_PRESTAGE_ARCMIN / J2_CYCLOID_RATIO,
+    "J3": D7_BACKLASH_ARCMIN, "J4": 10.0, "J5": 10.0, "J6": 20.0,
+}
+PROPOSED_ALLOCATION_ARCMIN = SPEC_ALLOCATION_ARCMIN   # 옛 이름 (2026-11-09 문서)
+
+# 2026-11-18 이전 사양 (기록용): J1~J3 D7 상한 10', J4·J5 일반 유성 1° (arm_check 옛 가정), J6 20'.
+PREVIOUS_SPEC_ARCMIN: Dict[str, float] = {
+    "J1": PREVIOUS_D7_ARCMIN, "J2": PREVIOUS_D7_ARCMIN + J2_PRESTAGE_ARCMIN / J2_CYCLOID_RATIO,
+    "J3": PREVIOUS_D7_ARCMIN, "J4": 60.0, "J5": 60.0, "J6": 20.0,
 }
 
 
@@ -219,10 +228,10 @@ def report() -> str:
     d = link_deflection_mm()
     lines.append("처짐: 링크 %.2f mm (arm_check 550 mm 레버 %.2f), J1 브라켓 %.3f mm"
                  % (d["links_mm"], d["arm_check_tip_total_mm"], d["j1_bracket_mm"]))
-    cases = (("budget", "none", None, "현재값 (J1~J3 D7 상한 10', J4·J5 1°)"),
-             ("design", "none", None, "J1~J3 설계 어림 2', J4·J5 1°"),
-             ("budget", "gravity", None, "현재값, 중력 예압 J2·J3·J5 제외"),
-             ("budget", "none", PROPOSED_ALLOCATION_ARCMIN, "제안 배분"))
+    cases = (("budget", "none", None, "현재 사양 (J1~J3 4', J4·J5 10', J6 20')"),
+             ("design", "none", None, "J1~J3 설계 어림 2', J4·J5 10'"),
+             ("budget", "gravity", None, "현재 사양, 중력 예압 J2·J3·J5 제외"),
+             ("budget", "none", PREVIOUS_SPEC_ARCMIN, "이전 사양 (J1~J3 10', J4·J5 1°)"))
     for case, pre, ov, label in cases:
         r = s15_check(case, pre, ov)
         lines.append(f"  {label:34s} 최악 {r['linear_mm']:5.2f} mm ({r['worst_pose']}), RSS 최대 {r['rss_max_mm']:4.2f}"
@@ -230,7 +239,7 @@ def report() -> str:
     iso = s15_check(with_backlash=False, with_deflection=False)
     lines.append(f"  같은 방향 반복 (ISO 9283 방식)     최악 {iso['linear_mm']:5.2f} mm")
     lines.append("  J4·J5 허용 (J1~J3 = 4'): %.1f arcmin" % max_uniform_backlash_arcmin(
-        ("J4", "J5"), fixed={k: v for k, v in PROPOSED_ALLOCATION_ARCMIN.items() if k in ("J1", "J2", "J3", "J6")}))
+        ("J4", "J5"), fixed={k: v for k, v in SPEC_ALLOCATION_ARCMIN.items() if k in ("J1", "J2", "J3", "J6")}))
     lines.append("  J1~J3 허용 (J4·J5 = 10'): %.1f arcmin" % max_uniform_backlash_arcmin(
         ("J1", "J2", "J3"), fixed={"J4": 10.0, "J5": 10.0, "J6": 20.0}))
     h = homing_offset_mm()

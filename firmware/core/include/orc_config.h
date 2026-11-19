@@ -67,6 +67,13 @@
 #define ORC_RESIDUAL_BANK_MS              1000u  /* [CIR] hold-up banks */
 #define ORC_K1_OPEN_CHECK_MS                60u  /* [FW] K1 opening 50 ms [CIR] + 10 ms */
 
+/* ---- 24V_A arm rail collapse (docs/safety-circuit.md 2, 2026-11-18). Fire prevention, not a safety function:
+ * a second 0V_A ground fault can sit below the 30 A trunk fuse at the DC-DC current limit (grounding-shielding 4). */
+#define ORC_A24_STARTUP_MS                1500u  /* [FW] provisional: DC-DC start + 141 mF bank charge at current limit
+                                                    (0.141 F x 24 V / 22 A = 0.15 s) before a low sense counts. J7-01 */
+#define ORC_A24_COLLAPSE_MS                 10u  /* [FW] debounce. + DRV_EN power-hold 60 ms = 70 ms < hold-up */
+#define ORC_CIR_HOLDUP_24VA_MS             114u  /* [CIR] arm_check.holdup_design()["24V_A"]["hold_s"], tests only */
+
 /* ---- power (SF-04, SF-12) ------------------------------------------------------------ */
 #define ORC_UNDERVOLT_CV                  3000u  /* [REQ] SF-04 proposal: < 30 V */
 #define ORC_UNDERVOLT_MS                   100u  /* [REQ] SF-04 proposal: for 100 ms */

@@ -539,6 +539,14 @@
         "pattern": "/DCDC_RC_N"
       },
       {
+        "netclass": "A",
+        "pattern": "/A24_Z"
+      },
+      {
+        "netclass": "A",
+        "pattern": "/A24_LA"
+      },
+      {
         "netclass": "BUS",
         "pattern": "unconnected-(U13-*"
       },
@@ -569,6 +577,10 @@
       {
         "netclass": "A",
         "pattern": "unconnected-(D47-*"
+      },
+      {
+        "netclass": "A",
+        "pattern": "unconnected-(D48-*"
       },
       {
         "netclass": "BUS",

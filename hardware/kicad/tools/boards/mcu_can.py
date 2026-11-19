@@ -8,7 +8,7 @@
 - 워치독 KW: 동적 펄스(1 kHz PWM, AC 결합 차지 펌프)와 창 워치독 TPS3430(소프트웨어 토글)이 둘 다 살아야 KW 코일이 켜진다.
   KW 본체는 강제 안내 릴레이(DIN, KB와 같은 품)이고 미러 NC가 SR 피드백 루프에 들어간다.
 - IMU ISM330DHCX (SPI), 전원 24 V → 5 V (LM5164) → 3.3 V (AMS1117).
-- PSB와 J_IF(2×10 IDC)로 연결: I2C, 기능 스위치 6선, 24 V.
+- PSB와 J_IF(2×10 IDC)로 연결: I2C, 기능 스위치 7선 (DC-DC 원격 끄기 PC15 포함), 24V_A 감지 (PB4), 24 V.
 
 핀 배정은 STM32G474 데이터시트 AF 표로 확인 전이라 잠정 (특히 FDCAN3 PA8/PA15, I2C3 PC8/PC9).
 """
@@ -38,7 +38,7 @@ def build() -> Board:
     b.add("J1", "Connector_Generic:Conn_02x10_Odd_Even", "J_IF", "Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical",
           {1: "24V_IN", 2: "24V_IN", 3: "GND", 4: "GND", 5: "SDA", 6: "SCL", 7: "GND", 8: "I2C_INT",
            9: "K1_EN", 10: "K2_EN", 11: "BRKA_REL", 12: "BRKW_REL", 13: "DRV_EN_F", 14: "TOOL_EN_F",
-           15: "GND", 16: None, 17: None, 18: None, 19: "GND", 20: "GND"},
+           15: "GND", 16: "DCDC_EN_F", 17: "A24_SNS", 18: None, 19: "GND", 20: "GND"},
           Vrated="250V", Vmax=V24, Irated="1A", Imax="0.2A", MPN="2×10 IDC 박스 헤더", Harness="보드 사이 리본", Rating="잠정")
     for src, dst in [("K1_EN_M", "K1_EN"), ("K2_EN_M", "K2_EN"), ("BRKA_REL_M", "BRKA_REL"),
                      ("BRKW_REL_M", "BRKW_REL"), ("DRV_EN_F_M", "DRV_EN_F"), ("TOOL_EN_F_M", "TOOL_EN_F")]:
@@ -82,7 +82,7 @@ def build() -> Board:
     # ------------------------------------------------------------ MCU
     b.group("MCU", "MCU STM32G474RET6 (LQFP-64), HSE 8 MHz, SWD")
     pins = {
-        1: "+3V3", 2: "LED_RUN", 3: "LED_FLT", 4: None, 5: "XIN", 6: "XOUT", 7: "NRST",
+        1: "+3V3", 2: "LED_RUN", 3: "LED_FLT", 4: "DCDC_EN_F_M", 5: "XIN", 6: "XOUT", 7: "NRST",
         8: "T1_L", 9: "T1_R", 10: "T1_RX", 11: "T1_KW", 12: "T2_L", 13: "T2_R", 14: "T2_RX",
         15: "GND", 16: "+3V3", 17: "T2_KW", 18: "IMU_CS", 19: "IMU_SCK", 20: "IMU_MISO", 21: "IMU_MOSI",
         22: "IMU_INT1", 23: "IMU_INT2", 24: "V24_MON", 25: "V5_MON", 26: "T1_CH", 27: "GND", 28: "+3V3A",
@@ -90,7 +90,7 @@ def build() -> Board:
         36: "KW_MON", 37: "I2C_INT", 38: "KW_PUMP", 39: "WDI", 40: "SCL", 41: "SDA", 42: "CAN3_RX",
         43: "UART_TX", 44: "UART_RX", 45: "CAN1_RX", 46: "CAN1_TX", 47: "GND", 48: "+3V3", 49: "SWDIO",
         50: "SWCLK", 51: "CAN3_TX", 52: "K1_EN_M", 53: "K2_EN_M", 54: "BRKA_REL_M", 55: "BRKW_REL_M",
-        56: "SWO", 57: None, 58: "DRV_EN_F_M", 59: "TOOL_EN_F_M", 60: "CHG_DET_M", 61: "BOOT0", 62: "T2_CH",
+        56: "SWO", 57: "A24_SNS_M", 58: "DRV_EN_F_M", 59: "TOOL_EN_F_M", 60: "CHG_DET_M", 61: "BOOT0", 62: "T2_CH",
         63: "GND", 64: "+3V3",
     }
     b.add("U3", "MCU_ST_STM32G4:STM32G474RETx", "STM32G474RET6", "Package_QFP:LQFP-64_10x10mm_P0.5mm", pins,
@@ -264,4 +264,12 @@ def build() -> Board:
         b.add("TP?", "Connector:TestPoint", n, FP["TP"], {1: n}, in_bom=False)
     for _ in range(4):
         b.add("H?", "Mechanical:MountingHole", "M3", FP["HOLE"], {}, in_bom=False)
+
+    # ------------------------------------------------------------ 24V_A 감지, DC-DC 원격 끄기 (2026-11-18)
+    # 참조 번호를 기존 부품 뒤에 붙이려고 맨 끝에 둔다.
+    b.group("IF2", "J_IF 16 DCDC_EN_F (PC15 → PSB Q17, 끌 수만 있음), 17 A24_SNS (PSB U25 열린 컬렉터 → PB4, 낮음 = 24V_A 있음)")
+    b.R("100", "DCDC_EN_F_M", "DCDC_EN_F")
+    b.R("10k", "+3V3", "A24_SNS", Note="풀업: 리본 빠짐·PSB 무전원 = 높음 = 24V_A 없음")
+    b.R("100", "A24_SNS", "A24_SNS_M")
+    b.C("10n", "A24_SNS_M", "GND", v="16V", vmax="3.6V")
     return b

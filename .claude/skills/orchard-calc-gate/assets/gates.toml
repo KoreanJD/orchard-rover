@@ -15,15 +15,15 @@ robot_mass_kg = 76.0
 note = "6WD + 질량 시트의 팔: 구동체 99.05 kg은 enclosure.mass_summary() CAD 롤업 (구조 + 전장·배터리 76.13 + 구동 유닛 6 × 3.82, 피벗 P2 포함), 팔 질량·CG는 mass_budget.py 기준 (툴 제외)"
 drive_config = "6WD"
 robot_mass_kg = 99.05  # 2026-11-14: 배터리 팩 6.3 kg 항목 합, R15 로커 포켓. 11-13: for_drive("6WD") = CAD 롤업 (휠 Tente 데이터시트 2.37 kg, R2 확대, 하네스 2.6, 본딩 0.25, 7075 밀도 보정, 잠정). 이전 104.24
-arm_mass_kg = 31.66   # 2026-11-13 mass_budget.totals(): R14 J1 베이스판 보스 밖 6 t (−1.01), W3-c, 24V_A 6 mm² (잠정). 이전 32.67
-arm_cg_reach = 245.8  # 2026-11-13. 완전 전개 팔(툴 제외) 모멘트 / 팔 질량 (mass_budget.moment_full). 베이스판 (x 0) 감량으로 CG 가 바깥으로. 이전 238.2
+arm_mass_kg = 31.70   # 2026-11-19 J4 6810 멈춤링·스페이서·하우징 86 (+0.043). 이전 31.66 (2026-11-13)
+arm_cg_reach = 246.5  # 2026-11-19 (mass_budget.moment_full). 이전 245.8
 
 [cases.6wd-limit-140]
-note = "S11 한도 140 kg (2026-11-08 사용자 결정) 에서의 판정. 팔 31.66 kg·CG 245.8 + 툴 3 kg, 구동체 = 140 − 31.66 − 3 = 105.33 kg (2026-11-13) (fea_cases.limit_params 와 같음). S11 판정 자체는 이 케이스에서 한도와 같다"
+note = "S11 한도 140 kg (2026-11-08 사용자 결정) 에서의 판정. 팔 31.70 kg·CG 246.5 + 툴 3 kg, 구동체 = 140 − 31.70 − 3 = 105.29 kg (2026-11-19) (fea_cases.limit_params 와 같음). S11 판정 자체는 이 케이스에서 한도와 같다"
 drive_config = "6WD"
-robot_mass_kg = 105.33  # 140 − 팔 31.662 − 툴 3, 내림 (2026-11-13 휠·베이스판 감량 후)
-arm_mass_kg = 31.66
-arm_cg_reach = 245.8
+robot_mass_kg = 105.29  # 140 − 팔 31.705 − 툴 3, 내림 (2026-11-19 J4 멈춤링, 이전 105.33)
+arm_mass_kg = 31.70
+arm_cg_reach = 246.5
 
 # --- 구조 안전율 (Q4) ---
 [[gate]]
@@ -406,3 +406,10 @@ expr = "can.bus_load_percent()"
 op = "<="
 limit = 40.0
 wbs = "F6"
+
+[cases.phase1-weed-carry]
+note = "2026-11-19 범위 변경 (제초·운반·순찰) 어림: 구동체 99.05 − 팔 전장 2.25 (팔 DC-DC 1.15, 홀드업 1.10) + 예초 장치 7.89 + 적재대 3.03 = 107.7 kg (weeder.mass_summary), 적재 30 kg 을 팔 자리 (CG reach 0) 에 둠, 툴 3 kg 은 게이트 식의 고정값이라 구동체에서 뺌. 합계 137.7 kg. 예초 장치 옆 쏠림 (전도) 은 weeder.side_tilt 에서 따로 본다. 팔 관절 게이트 (D5·D8·D9·S4) 는 2차 팔 값 그대로라 이 케이스에서는 참고"
+drive_config = "6WD"
+robot_mass_kg = 104.7   # weeder.mass_summary 빈 차 107.7 − 툴 고정 3 (2026-11-19 B 단계)
+arm_mass_kg = 30.0      # 적재 30 kg (S23)
+arm_cg_reach = 0.0

@@ -161,20 +161,25 @@ def _rows() -> List[Row]:
     a(_r("AD-03", ARM_DRIVE, "J2 모터", 1, BUY, "23HS45-4204S (3.0 N·m, 축 Ø10)",
          f"oyostepper goods-88 US$37.76 ({PC} 7절)", _usd(37.76), CONFIRMED, 1, cad="arm/J2_motor", refs=("J2_motor",)))
     a(_r("AD-04", ARM_DRIVE, "J2 유성 전단 1:5", 1, BUY, "TQEG23-G5-D10", "oyostepper goods-959, 가격 미확인",
-         98_000, PROVISIONAL, 1, "US$70 어림", cad="arm/J2_prestage_gearbox", refs=("J2_gearbox",)))
+         98_000, PROVISIONAL, 1, "US$70 어림. 백래시 ≤ 20 arcmin (D12 배분, 판매처 미기재 → 확인)", cad="arm/J2_prestage_gearbox", refs=("J2_gearbox",)))
     a(_r("AD-05", ARM_DRIVE, "J2 브레이크 0.55 N·m 무여자 (NEMA23 후면)", 1, BUY, "품번 미선정 (D9)",
          f"범용 NEMA23 24 V 브레이크 eBay US$49.74 ({DUC} 3절 C)", _usd(49.74), PROVISIONAL, 1,
          "토크·체결 시간 미게재품. 50 ms 이하 체결 확인 필요 (safety-circuit 9절)", refs=("J2_brake",)))
-    a(_r("AD-06", ARM_DRIVE, "J4·J5 기어드 스테퍼 (모터 + 27:1)", 2, BUY, "17HS19-2004S1 + 27:1 (goods-301)",
-         "oyostepper goods-301, 가격 미확인", 63_000, PROVISIONAL, 3, "US$45 어림. 모터·감속기 한 품목",
-         cad=(("arm/j[45]_motor", 1), ("arm/j[45]_gear", 0)),
-         refs=("J4_motor", "J4_gearbox", "J5_motor", "J5_gearbox")))
-    a(_r("AD-07", ARM_DRIVE, "J6 기어드 스테퍼 (모터 + 1:20)", 1, BUY, "17HS16-2004S + EG17-G20", EST, 70_000,
-         PROVISIONAL, 3, "US$50 어림", cad=(("arm/j6_motor", 1), ("arm/j6_gear", 0)),
-         refs=("J6_motor", "J6_gearbox")))
-    a(_r("AD-08", ARM_DRIVE, "J4~J6 브레이크 0.24 N·m 무여자", 3, BUY, "NEMA17 브레이크 (oyostepper goods-392)",
-         "가격 미확인", 42_000, PROVISIONAL, 3, "US$30 어림", cad="arm/j[456]_motor_brake",
-         refs=("J4_brake", "J5_brake", "J6_brake")))
+    a(_r("AD-06", ARM_DRIVE, "J4·J5 구동 (브레이크 일체 모터 + 정밀 유성 1:45, 백래시 ≤ 10 arcmin)", 2, BUY,
+         "17HS24-2104D-B025 (oyostepper goods-753) + NEMA17 입력 2단 정밀 유성 1:45 (45~50 허용), 출력 백래시 ≤ 10 arcmin, "
+         "허용 출력 ≥ 10.4 N·m, 효율 ≥ 0.9. 감속기 품번 미선정 (후보 Anaheim GBPN-1202 계열 ≤ 9')",
+         "모터 US$64.40 확정 (goods-753) + 정밀 유성 US$250 어림 (일반 NEMA17 1:50 은 20~50' 뿐, 2026-11-18 검색)",
+         _usd(64.40 + 250), PROVISIONAL, 3,
+         "2026-11-18 사용자 결정: D12 배분 (arm-precision-homing 2.3절) 을 구매 사양으로. 이전 품목 17HS19 + 27:1 (goods-301, "
+         "결정 1 이전) 대체. 브레이크는 모터 일체라 AD-08 에서 뺌. 감속기 가격은 견적 대상",
+         cad=(("arm/j[45]_motor", 1), ("arm/j[45]_gear", 0), ("arm/j[45]_motor_brake", 0)),
+         refs=("J4_motor", "J4_gearbox", "J4_brake", "J5_motor", "J5_gearbox", "J5_brake")))
+    a(_r("AD-07", ARM_DRIVE, "J6 기어드 스테퍼 (모터 + 1:20, 백래시 ≤ 20 arcmin)", 1, BUY, "17HS16-2004S + EG17-G20",
+         EST, 70_000, PROVISIONAL, 3, "US$50 어림. 백래시 ≤ 20 arcmin 은 D12 배분 (2026-11-18), 판매처 값 확인",
+         cad=(("arm/j6_motor", 1), ("arm/j6_gear", 0)), refs=("J6_motor", "J6_gearbox")))
+    a(_r("AD-08", ARM_DRIVE, "J6 브레이크 0.24 N·m 무여자", 1, BUY, "NEMA17 브레이크 (oyostepper goods-392)",
+         "가격 미확인", 42_000, PROVISIONAL, 3, "US$30 어림. J4·J5 는 모터 일체 브레이크 (AD-06, 2026-11-18)",
+         cad="arm/j6_motor_brake", refs=("J6_brake",)))
     a(_r("AD-09", ARM_DRIVE, "J3 폐루프 드라이버 (모터 후면, CAN)", 1, BUY, "MKS SERVO57D (12~24 V, 24V_A 레일)",
          "기억값 US$45, 미확인", 63_000, PROVISIONAL, 1,
          "브레이크 일체 모터 후면에 엔코더 자석을 달 수 있는지 미확인", cad="arm/J3_motor_driver",
@@ -219,6 +224,13 @@ def _rows() -> List[Row]:
          PROVISIONAL, 3, cad="arm/forearm_tube", refs=("forearm_tube_hub",)))
     a(_r("AM-12", ARM_MACH, "J4 롤 베어링", 1, BUY, "6810-2RZ (비접촉 씰 양면, sealing 4.3·5.3, 2026-11-07)", EST, 20_000, PROVISIONAL, 3,
          cad="arm/j4_bearing", refs=("j4_bearing_6810",)))
+    a(_r("AM-35", ARM_MACH, "J4 6810 외륜 멈춤링 (홀용 C형 JIS 65)", 1, BUY, "이와타 JO-65 (MISUMI 221000767588, 홈 Ø68 × 2.7)",
+         "MISUMI 페이지 4,614원 (2026-11-19 확인, misumi-ledger)", 4_614, CONFIRMED, 3,
+         "2026-11-19 AM-10 하우징 80 → 86, 허브보다 먼저 끼움 (joint-reassembly J4)", cad="arm/j4_bearing_ring",
+         refs=("j4_bearing_ring",)))
+    a(_r("AM-36", ARM_MACH, "J4 6810 멈춤링 스페이서", 1, MAKE, "SUS304 Ø65 h9 × Ø59 × 1 t (1.1·1.2 선택 끼움, AM-10 도면)", EST, 5_000,
+         PROVISIONAL, 3, "링 러그가 내륜에 닿지 않게 외륜만 누름 (2026-11-19)", cad="arm/j4_bearing_spacer",
+         refs=("j4_bearing_spacer",)))
     a(_r("AM-13", ARM_MACH, "J5 요크", 1, MAKE, "Al 6061-T6 CNC 일체 (뒷판 6t + 치크 12t ×2 + 인로 Ø46 g6), 치크 창, 감속기 M4 자리파기 (2026-11-13)", EST, 48_000, PROVISIONAL, 3,
          cad="arm/j5_yoke", refs=("j5_yoke",)))
     a(_r("AM-14", ARM_MACH, "J5 지지 베어링", 1, BUY, "6001-2RS", EST, 3_000, PROVISIONAL, 3,
@@ -426,27 +438,32 @@ def _rows() -> List[Row]:
          60_000, PROVISIONAL, 2, "2026-11-08: 2.2 → 2.0 Ω (22 A). 저항선 H-C8 4 mm²"))
     a(_r("EL-14", ELEC, "MCU 개발 보드 (FDCAN ×3, 1단계 시험대)", 1, BUY, "NUCLEO-G474RE", EST, 35_000, PROVISIONAL, 1,
          "1단계 시험대 CAN 제어부터 사용. 2단계부터는 EL-34 MCB (같은 칩, mcu-board 1절)"))
-    a(_r("EL-15", ELEC, "SBC 모듈 (영상·원격·인지)", 1, BUY, "NVIDIA Jetson Orin NX 16GB 모듈",
-         "sbc-selection.md 6절 (약 90만 원, 기억값, 견적 필요)", 900_000, PROVISIONAL, 2,
-         "F2 선정 (잠정). 예산 대안: 같은 260핀 Orin Nano 8GB 모듈 약 35만 (1차 통과, 2차 미달)"))
+    a(_r("EL-15", ELEC, "SBC 모듈 (영상·원격·순찰 녹화)", 1, BUY, "NVIDIA Jetson Orin Nano 8GB 모듈",
+         "sbc-selection.md 표 (모듈 약 35만 원, 기억값, 견적 필요)", 350_000, PROVISIONAL, 2,
+         "2026-11-19 범위 변경 (제초·운반·순찰, 원격 조작): 1차 부하 61 % 통과. 2차 자율 인지 때 같은 260핀 Orin NX 16GB (약 90만) 로 모듈만 교체"))
     a(_r("EL-39", ELEC, "SBC 산업용 캐리어 (CAN 1 또는 USB-CAN, GMSL2 디시리얼라이저 입력, 9~36 V 입력)", 1, BUY, "품번 미선정",
          "sbc-selection.md 6절 (30~60만 원, 기억값)", 450_000, PROVISIONAL, 2, "범위 가운데 값"))
     a(_r("EL-40", ELEC, "SBC 방열 (열전달 패드 + 외부 방열판 연결 브래킷)", 1, MAKE, "Al 가공 + 열전달 패드",
          "sbc-selection.md 6절", 20_000, PROVISIONAL, 2, "가격 어림"))
     # 2026-11-08 (잠정): F7·F8 회로·PCB 초안 (board-design.md). 가격은 PCB 시제 5 장 + 부품 1 대분 + 시제 조립 어림
-    a(_r("EL-16", ELEC, "PSB 전원·안전 분배 보드 (F7, 4층 외층 2 oz, 250×180, 부품 약 258)", 1, BUY,
+    a(_r("EL-16", ELEC, "PSB 전원·안전 분배 보드 (F7, 4층 외층 2 oz, 250×180, 부품 약 264)", 1, BUY,
          "자체 PCB + 부품 + 조립 (hardware/kicad/power_safety)", EST + ", 어림: PCB 12만 + 부품 35만 + 조립 13만",
-         600_000, PROVISIONAL, 2, "LTC4359 ×3, INA228, ADS1115 ×2, 미니 블레이드 홀더 11. 이전 EL-16 (F7+F8 2 장 16만) 을 나눔"))
+         600_000, PROVISIONAL, 2, "LTC4359 ×3, INA228, ADS1115 ×2, 미니 블레이드 홀더 11. 24V_A 감지 U25, DC-DC 끄기 Q17·U24 (2026-11-18, 부품 +3천 원 안팎). 이전 EL-16 (F7+F8 2 장 16만) 을 나눔"))
     a(_r("EL-17", ELEC, "제어함 IP66 Al (몸통·뚜껑 2 mm) + 벽면 방열판 0.33 K/W + 개스킷 + ePTFE 벤트 + 글랜드 판", 1, BUY,
          "다이캐스트함", SEAL + " 8절", 130_000, PROVISIONAL, 2,
          "2026-11-08 R8·R9: 3 → 2 mm (2.09 kg), 방열판 0.25 → 0.33 K/W (2.29 kg). 차양 EL-33 전제"))
     a(_r("EL-18", ELEC, "경고등·부저", 1, BUY, "IP65 경광등 + 부저", HARN + " H-C10", 30_000, PROVISIONAL, 2))
-    a(_r("EL-19", ELEC, "커넥터 Deutsch DTP 4P 쌍", 8, BUY, "DTP04-4P / DTP06-4S", HARN + " H-C1~3, H-A1, H-C5",
-         15_000, PROVISIONAL, 2, "24V_A 6 mm² 는 DTP 접점 범위 밖일 수 있어 DTHD 8번 단극 재선정 필요 (2026-11-13, 미반영, 견적 보류)"))
+    a(_r("EL-19", ELEC, "커넥터 Deutsch DTP 4P 쌍", 6, BUY, "DTP04-4P / DTP06-4S", HARN + " H-C1~3",
+         15_000, PROVISIONAL, 2, "24V_A 는 DTHD 단극으로 분리 (EL-46, 2026-11-18). DTP 사이즈 12 접점은 12~14 AWG (최대 3.31 mm²)"))
     a(_r("EL-20", ELEC, "커넥터 Deutsch DT04-8P 쌍", 6, BUY, "DT04-8P / DT06-8S, 금도금", HARN + " H-C4", 15_000,
          PROVISIONAL, 2))
-    a(_r("EL-21", ELEC, "커넥터 Deutsch DT·DTP 2P 쌍", 3, BUY, "DT 2P ×2, DTP 2P ×1", HARN + " H-A10, H-C5, H-C8",
-         10_000, PROVISIONAL, 2))
+    a(_r("EL-21", ELEC, "커넥터 Deutsch DT·DTP 2P 쌍", 4, BUY, "DT 2P ×2, DTP 2P ×2", HARN + " H-A10, H-C5, H-C8, 팔 베이스 36V_T",
+         10_000, PROVISIONAL, 2, "36V_T·초퍼 4 mm² 는 DTP 사이즈 12 범위 밖 → 꼬리 2.5 mm² 또는 DTHD (미결, 2026-11-18)"))
+    a(_r("EL-46", ELEC, "커넥터 Deutsch DTHD 단극 사이즈 8 쌍 (팔 베이스 24V_A +, 0V)", 2, BUY,
+         "DTHD04-1-8P / DTHD06-1-8S + 0460-204-08141 / 0462-203-08141 (대안 Amphenol ATHD04-1-8P + AT60/AT62-..-08141)",
+         "TE 페이지 (8~10 AWG, 60 A, 씰 절연 외경 4.83~6.09 mm 확정). DigiKey DTHD04-1-8P US$4.27, 접점 약 US$4, 나머지 어림",
+         24_000, PROVISIONAL, 3, "접점 TE 공급 불가 표시, DigiKey 재고 0 (13주) → 견적에 ATHD 함께. 사이즈 8 압착 공구 미조사. "
+         "꼬리·S1 은 외경 4.83~6.09 mm 6 mm² 단심 (harness-list)"))
     a(_r("EL-22", ELEC, "커넥터 M12 A 4P·5P 쌍 (금도금)", 7, BUY, "M12 A 격벽 + 필드", HARN + " H-A2, H-A5, H-T2, H-C6, H-C9 ×2, H-C10",
          15_000, PROVISIONAL, 2))
     a(_r("EL-23", ELEC, "커넥터 M12 A 8P 쌍", 3, BUY, "M12 A 8P", HARN + " H-A3, H-A5, H-C6", 20_000, PROVISIONAL, 3))
@@ -457,7 +474,7 @@ def _rows() -> List[Row]:
          40_000, PROVISIONAL, 2))
     a(_r("EL-27", ELEC, "차체 케이블 (휠 상선·신호, 팩 50 mm², 버튼·경고)", 1, BUY, "차폐 3C×2.5, 6C×0.25+2C×0.5 등",
          HARN + " 차체 표", 120_000, PROVISIONAL, 2))
-    a(_r("EL-28", ELEC, "팔 고유연 PUR 케이블 (트렁크 2.5 m + 분기)", 1, BUY, "24V_A S1~S3 2×6 mm² (2026-11-13, 이전 4 mm²) + 2×4 mm², STP, 3C, 5C, 분기 2×1.0, 본딩선 1.5 mm² 녹황",
+    a(_r("EL-28", ELEC, "팔 고유연 PUR 케이블 (트렁크 2.5 m + 분기)", 1, BUY, "24V_A S1~S3 2×6 mm² (2026-11-13, 이전 4 mm², S1·커넥터 꼬리는 외경 4.83~6.09 mm 단심) + 2×4 mm², STP, 3C, 5C, 분기 2×1.0, 본딩선 1.5 mm² 녹황",
          HARN + " 팔 표. 6 mm²·본딩선 가격 차이 (어림 +2만 원 안팎) 는 견적 보류", 100_000, PROVISIONAL, 3,
          refs=("harness_upper", "harness_forearm", "harness_wrist")))
     a(_r("EL-29", ELEC, "단자·수축튜브·타이·주름관 Ø20 PA12", 1, BUY, "로트", HARN + ", " + SEAL + " 7절", 60_000,
@@ -473,9 +490,9 @@ def _rows() -> List[Row]:
     a(_r("EL-33", ELEC, "제어함 차양 (Al 1 t 흰 도장, Ø8 스탠드오프 ×4, 손나사)", 1, MAKE, "Al 1 t 판금 + 도장",
          "enclosure-layout.md 2·8절", 30_000, PROVISIONAL, 2,
          "E7 필수 (차양 없음 −4.5 °C). 뚜껑 위 25 mm, 뚜껑 열 때 손나사로 뗌", mass=0.47))
-    a(_r("EL-34", ELEC, "MCB MCU·CAN 캐리어 (F7(b), 4층, 140×100, 부품 약 156, STM32G474RET6 실장)", 1, BUY,
+    a(_r("EL-34", ELEC, "MCB MCU·CAN 캐리어 (F7(b), 4층, 140×100, 부품 약 160, STM32G474RET6 실장)", 1, BUY,
          "자체 PCB + 부품 + 조립 (hardware/kicad/mcu_can)", EST + ", 어림: PCB 6만 + 부품 16만 + 조립 8만",
-         300_000, PROVISIONAL, 2, "ADM3053 ×2 (절연 CAN), TPS3430 + 차지 펌프 KW 구동. mcu-board.md"))
+         300_000, PROVISIONAL, 2, "ADM3053 ×2 (절연 CAN), TPS3430 + 차지 펌프 KW 구동. 24V_A 감지 PB4·DC-DC 끄기 PC15 입력단 (2026-11-18). mcu-board.md"))
     a(_r("EL-35", ELEC, "SBC CAN 인터페이스", 1, BUY, "USB-CAN 2채널 (SocketCAN) 또는 CAN HAT",
          "sbc-selection.md 6절 (약 10만, 기억값)", 100_000, PROVISIONAL, 2,
          "FDCAN3 SBC 링크 (mcu-board 5절 2번). EL-39 캐리어에 CAN 이 있으면 뺀다"))
@@ -501,6 +518,20 @@ def _rows() -> List[Row]:
     # =====================================================================
     # 툴 (A6 전동 가위 1 종, H2 모델 미정)
     # =====================================================================
+    # 1차 제초·적재 (2026-11-19 범위 변경, 모두 어림 `잠정`, 형상 CAD 없음 → 설계 B 단계)
+    WEED = "weeder-design.md, weeder.py"
+    a(_r("WD-01", TOOL, "예초 헤드 (BLDC 모터 + 줄날 헤드 + 헤드 덮개)", 1, BUY, "품번 미선정 (헤드 0.79 kg 이하, weeding-reach)",
+         WEED + ", " + EST, 150_000, PROVISIONAL, 2, "지름 350 mm, 평균 350 W 어림. 제초 1.84 h (weeder.power)", mass=0.79))
+    a(_r("WD-02", TOOL, "예초 헤드 모터 드라이버 (CAN)", 1, BUY, "소형 VESC형 또는 BLDC 드라이버", WEED + ", " + EST, 100_000,
+         PROVISIONAL, 2, mass=0.30))
+    a(_r("WD-03", TOOL, "좌우 슬라이드 (리니어 가이드 + 구동 + 브레이크)", 1, BUY, "레일 800, 헤드 중심 450~950 mm (행정 500), 0.8 m/s 벨트, 품번 미선정 (MISUMI 확인 필요)",
+         WEED + ", " + EST, 250_000, PROVISIONAL, 2, "촉수 비킴 비 1.44 (weeder.dodge_check)", mass=3.50))
+    a(_r("WD-04", TOOL, "비켜 돌기 스윙 암 (스프링 복귀 + 각도 센서)", 1, MAKE, "Al 판·축·스프링, 암 300 mm, 예압 8.6 N·m (접촉 30 N 이하)", WEED + ", " + EST,
+         80_000, PROVISIONAL, 2, "촉수·근접 센서 포함", mass=0.90))
+    a(_r("WD-05", TOOL, "높이 조절 (30~100 mm)", 1, MAKE, "수동 클램프 (1차)", WEED + ", " + EST, 50_000, PROVISIONAL, 2, "질량은 WD-03 슬라이드에 포함"))
+    a(_r("WD-06", TOOL, "예초 장치 장착 브라켓 + 비산 덮개", 1, MAKE, "Al 판금 붐·브라켓 + 비산 덮개", WEED + ", " + EST, 70_000, PROVISIONAL, 2, "케이블 포함", mass=2.40))
+    a(_r("DK-01", TOOL, "적재대 (30 kg, 고정 고리)", 1, MAKE, "Al 판 600×500×3 + 테·고정 고리, 팔 베이스 자리", WEED + ", " + EST, 100_000,
+         PROVISIONAL, 2, mass=3.03))
     a(_r("TL-01", TOOL, "전동 가위 본체 (가위 + 스위치 박스 + 연결 코드, 배터리·충전기 없음)", 1, BUY,
          "마끼다 DUP361Z (36 V, 33 mm)", "tool-design.md 1절 (약 45만 원, 기억값, 국내가 미확인)", 450_000,
          PROVISIONAL, 3, "H2 1순위 (잠정). 1.1절 조건 1~6 실패면 2순위 중국산 32 mm (약 20만)", refs=("tool_shear",)))
@@ -537,6 +568,26 @@ def _rows() -> List[Row]:
 
 ROWS: Tuple[Row, ...] = tuple(_rows())
 
+# ---------------------------------------------------------------------------
+# 1차 / 2차 (2026-11-19 사용자 결정: 1차 작업을 전정 → 제초·운반·순찰로 바꿈)
+# 팔·가위·팔 전장·1단계 팔 시험대는 지우지 않고 2차 보관으로 둔다. S21 (1차 예산) 합계는 1차 줄만 센다.
+# ---------------------------------------------------------------------------
+PHASE2_IDS = frozenset({
+    "TL-01", "TL-02", "TL-03", "TL-04", "TL-05", "TL-06", "TL-07", "TL-08",   # 전동 가위·퀵체인저·툴 노드 (팔 끝)
+    "EL-01", "EL-25", "EL-28", "EL-31", "EL-37", "EL-46",                      # 팔 DC-DC·24V_A·팔 분기함·팔 케이블·홀드업
+    "EL-23", "EL-24",                                                          # 팔·툴 M12 8P·L 5P (H-A3·A5, H-T1)
+    "RC-05",                                                                   # 손목 카메라
+    "EL-14", "TS-01", "TS-02", "TS-05",                                        # 1단계 팔 시험대
+})
+
+
+def phase(r: Row) -> int:
+    """1 = 1차 제작 (제초·운반·순찰), 2 = 2차 보관 (팔·가위)."""
+    return 2 if r.group in (ARM_DRIVE, ARM_MACH) or r.id in PHASE2_IDS else 1
+
+
+PHASE1_ROWS: Tuple[Row, ...] = tuple(r for r in ROWS if phase(r) == 1)
+
 
 def rows() -> List[Row]:
     return list(ROWS)
@@ -556,27 +607,32 @@ def unit_mass(r: Row) -> Optional[float]:
 # ---------------------------------------------------------------------------
 # 합계
 # ---------------------------------------------------------------------------
-def totals_by_group() -> Dict[str, int]:
+def _rows_of(which: Optional[int]) -> Tuple[Row, ...]:
+    return ROWS if which is None else tuple(r for r in ROWS if phase(r) == which)
+
+
+def totals_by_group(which: Optional[int] = 1) -> Dict[str, int]:
+    """묶음별 합계. which=1 (기본) 은 1차 제작분 (S21), 2 는 2차 보관분, None 은 전부."""
     out = {g: 0 for g in GROUPS}
-    for r in ROWS:
+    for r in _rows_of(which):
         out[r.group] += r.total_krw
     return out
 
 
-def totals_by_stage() -> Dict[int, int]:
+def totals_by_stage(which: Optional[int] = 1) -> Dict[int, int]:
     out = {s: 0 for s in STAGES}
-    for r in ROWS:
+    for r in _rows_of(which):
         out[r.stage] += r.total_krw
     return out
 
 
-def grand_total() -> int:
-    return sum(r.total_krw for r in ROWS)
+def grand_total(which: Optional[int] = 1) -> int:
+    return sum(r.total_krw for r in _rows_of(which))
 
 
 def confirmed_ratio() -> float:
     """금액 기준 `확정` 가격 비율."""
-    return sum(r.total_krw for r in ROWS if r.price_status == CONFIRMED) / grand_total()
+    return sum(r.total_krw for r in ROWS if r.price_status == CONFIRMED) / grand_total(None)
 
 
 def s21_allocation(path: Path = QA_DOC) -> Dict[str, int]:
@@ -652,7 +708,7 @@ def cad_coverage(keys: Optional[List[str]] = None) -> Dict[str, object]:
 # CSV
 # ---------------------------------------------------------------------------
 COLUMNS = ("id", "group", "item", "qty", "make_buy", "part", "source", "unit_krw", "total_krw", "price_status",
-           "mass_kg", "stage", "cad", "note")
+           "mass_kg", "stage", "cad", "note", "phase")
 
 
 def render_csv() -> str:
@@ -663,7 +719,7 @@ def render_csv() -> str:
         m = unit_mass(r)
         w.writerow([r.id, r.group, r.item, r.qty, r.make_buy, r.part, r.source, r.unit_krw, r.total_krw,
                     r.price_status, "" if m is None else f"{m:.3f}", r.stage,
-                    "; ".join(p if n == 1 else f"{p} x{n}" for p, n in r.cad), r.note])
+                    "; ".join(p if n == 1 else f"{p} x{n}" for p, n in r.cad), r.note, phase(r)])
     return buf.getvalue()
 
 

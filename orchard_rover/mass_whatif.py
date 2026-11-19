@@ -6,7 +6,10 @@
 
 출발점 (2026-11-08):
     구동체 CAD 롤업 enclosure.mass_items() 110.16 kg (구조 52.10, 구동 유닛 29.52, 전장·배터리 28.55)
-    + 팔 시트 mass_budget 34.86 kg + 툴 시트 3.0 kg = 148.02 kg. S11 한도 125 kg (사용자 결정, 바꾸지 않는다).
+    + 팔 시트 34.86 kg (BASELINE_ARM_SHEET, 포켓·디스크 구멍 전 체적) + 툴 시트 3.0 kg = 148.02 kg.
+    연구 당시 S11 한도 125 kg (S11_LIMIT_KG). 지금 한도 140 kg 은 integrated_state 가 gates.toml 에서 읽는다.
+    팔 배율 (R11·R12·R13·S4) 은 BASELINE_ARM_SHEET 에만 곱한다. 실제 시트 (mass_budget, 이미 반영) 에 다시 곱하지 않는다.
+    판 안전율 (Q4-arm-parts) 은 arm_check 지금 형상 값이다 (ARM_PLATE_SF 주석).
 
 방법:
     1. 구동체 질량 = 부품군 질량 (CHASSIS_PART_KG, CAD 롤업 값) × 선택안의 배율 + 고정 증감.
@@ -305,7 +308,8 @@ OPTIONS: Tuple[Option, ...] = (
            "하중은 크로스롤러 → 바로 아래 크로스멤버 (base_joint 주석). 바깥 띠 X ±85~100 은 하중 경로 아님",
            "크로스멤버 체결 구멍 X ±70 의 가장자리 거리 15 → 가장자리 살 확인", arm_factor={"J1_base_plate": 0.85}),
     Option("R12", "팔 판 경량화 포켓: J1 브라켓·거셋 25 %, 터릿 20 %, 상완 판 25 %, 감속기 마운트 20 %", "recommended",
-           "arm_check.plate_strength 최소 SF 46 (브라켓), 상완 판 94. 포켓 뒤에도 10 이상 (잠정, FEA 확인)",
+           "연구 당시 (포켓 전) arm_check.plate_strength 최소 SF 46 (J1 브라켓), 상완 판 94. 포켓 뒤에도 10 이상 (잠정, FEA 확인). "
+           "반영 뒤 실제 (2026-11-19 재계산, ARM_PLATE_SF): 브라켓 36.7, 상완 J2 판 레일 끝 92.0·큰 창 61.0",
            "상완이 가벼워지면 가스 스프링이 과보상 → D8 J2 는 스윕 (j2_demand) 으로 다시 봄. 필요 시 스프링 힘 재선정",
            cost_manwon=(2.0, 6.0),
            arm_factor={"J1_bracket_gussets": 0.75, "J1_turret": 0.80, "upper_plate_J2": 0.75, "upper_plate_J3": 0.75,
@@ -539,7 +543,15 @@ STUDY_RECORD: Dict[str, Dict[str, float]] = {
              "C9-brake-only-stop": 0.85, "C9-brake-structure": 2.71, "S14-runtime": 2.25},
     "best": {"S11-mass": 129.91},
     "rocker_fix": {"base_fea_out_t12": 0.83, "base_t_req": 22.2, "rec_t_req": 21.05},
+    # R12 근거로 쓴 판 안전율 (arm_check.plate_strength, 포켓 전 형상). Q4-arm-parts 는 이 최솟값 46
+    "arm_plates": {"J1_bracket": 46.0, "upper_plate_J2": 94.0},
 }
+
+# 판 안전율은 질량 시트가 아니라 arm_check 의 지금 형상 (R12 창·거셋 구멍, 상완 J2 판 큰 창 반영 뒤) 으로 계산된다.
+# 그래서 gate_values() 의 Q4-arm-parts 는 출발점·선택안과 상관없이 아래 값을 낸다 (연구 출발점 46 이 아님).
+# 2026-11-19 재계산 값. arm_check 판 형상을 바꾸면 tests/test_mass_whatif.py 가 알려 준다
+ARM_PLATE_SF: Dict[str, float] = {"J1_bracket": 36.7, "upper_plate_J2_rail_end": 92.0,
+                                  "upper_plate_J2_tall_window": 61.0}
 
 
 # FEA 판 두께 what-if (output/fea/fea_whatif.json, docs/fea-report.md, 2026-11-08): 6061 단일 판 t → FEA SF.

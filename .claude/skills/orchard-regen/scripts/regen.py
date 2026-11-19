@@ -23,6 +23,7 @@ MODULES = [
     ("cable_routing", False),
     ("plate_dxf", False),
     ("urdf_export", False),
+    ("weeder", False),          # S22 예초 장치·S23 적재대 (2026-11-19 범위 변경)
     ("transport_check", True),
     ("motion_check", True),
     ("enclosure", True),        # F11·I2·I5 보고서, 경고 표시 STEP·그림 (2026-11-07)

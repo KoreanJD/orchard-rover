@@ -408,12 +408,36 @@ def test_firmware_timeouts_vs_dbc_cycle_times(dump, dbs):
 # Zephyr (선택)
 # ---------------------------------------------------------------------------
 @pytest.mark.skipif(os.environ.get("ORC_WEST_BUILD") != "1", reason="ORC_WEST_BUILD=1 일 때만 (수 분 걸림)")
-def test_west_build_nucleo_g474re():
+@pytest.mark.parametrize("board, out", [("nucleo_g474re", "orchard_fw_build"), ("orchard_mcb", "orchard_mcb_build")])
+def test_west_build(board, out):
+    """1단계 시험대 (nucleo_g474re) 와 실보드 MCB (firmware/boards/orchard/orchard_mcb) 둘 다 빌드된다."""
     app = _wsl_path(FW / "app")
     cmd = ("source ~/zephyrproject/.venv/bin/activate && cd ~/zephyrproject && "
-           f"west build -p always -b nucleo_g474re -d ~/orchard_fw_build {app}")
+           f"west build -p always -b {board} -d ~/{out} {app}")
     r = subprocess.run(["wsl", "-e", "bash", "-lc", cmd], capture_output=True, text=True, timeout=1800)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    assert "warning:" not in r.stdout + r.stderr
+
+
+def test_mcb_overlay_matches_board_pins():
+    """MCB 오버레이의 MCU 핀이 회로 정의 (hardware/kicad/tools/boards/mcu_can.py) 의 LQFP-64 핀 넷과 같다."""
+    sys.path.insert(0, str(REPO / "hardware" / "kicad" / "tools"))
+    from boards import mcu_can  # noqa: E402
+
+    u3 = next(p for p in mcu_can.build().parts if p.ref == "U3")
+    pin_net = {int(k): v for k, v in u3.nets.items()}
+    # STM32G474RET6 LQFP-64 핀 번호 (데이터시트 핀 표, 회로 정의와 같은 번호)
+    lqfp = {("c", 10): 52, ("c", 11): 53, ("c", 12): 54, ("d", 2): 55, ("b", 5): 58, ("b", 6): 59,
+            ("c", 15): 4, ("c", 7): 39, ("b", 4): 57, ("b", 7): 60, ("b", 2): 26, ("b", 9): 62}
+    expect = {"k1": "K1_EN_M", "k2": "K2_EN_M", "arm-brake": "BRKA_REL_M", "wheel-brake": "BRKW_REL_M",
+              "drv-en": "DRV_EN_F_M", "tool-en": "TOOL_EN_F_M", "dcdc-en": "DCDC_EN_F_M", "kw": "WDI",
+              "a24-ok": "A24_SNS_M", "charger": "CHG_DET_M", "t1-ch": "T1_CH", "t2-ch": "T2_CH"}
+    text = (FW / "app" / "boards" / "orchard_mcb.overlay").read_text(encoding="utf-8")
+    for prop, net in expect.items():
+        m = re.search(rf"\b{prop}-gpios = <&gpio([a-d]) (\d+)", text)
+        assert m, prop
+        pin = lqfp[(m.group(1), int(m.group(2)))]
+        assert pin_net.get(pin) == net, (prop, pin, pin_net.get(pin), net)
 
 
 def test_gateway_latency_reported(timings):

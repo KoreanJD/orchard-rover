@@ -8,7 +8,13 @@
  *         updates shared inputs and calls orc_rx*(). Checks in to the software watchdog.
  * All core access is under g_lock. Everything safety-relevant is decided in the portable core
  * (firmware/core); this file only moves data. The SBC gateway (SBC frames -> core, core outputs ->
- * MKS / J2 CANopen / VESC frames, driver feedback -> SBC) is firmware/core/src/orc_gateway.c, host-tested. Provisional pin map: boards/nucleo_g474re.overlay.
+ * MKS / J2 CANopen / VESC frames, driver feedback -> SBC) is firmware/core/src/orc_gateway.c, host-tested.
+ *
+ * Pin maps (zephyr,user node):
+ *   boards/nucleo_g474re.overlay  1st stage bench: rails on the internal ADC, chain read-back on GPIO.
+ *   boards/orchard_mcb.overlay    real MCB (firmware/boards/orchard/orchard_mcb): chain read-back, rails and pack
+ *                                 current come from the PSB over I2C3 (TCA9535, ADS1115 x3, INA228). Marked by the
+ *                                 psb-i2c property; a separate psb thread reads them, the 1 ms tick never waits on I2C.
  */
 #include <string.h>
 
@@ -16,6 +22,8 @@
 #include <zephyr/drivers/adc.h>
 #include <zephyr/drivers/can.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/pwm.h>
+#include <zephyr/drivers/sensor.h>
 #include <zephyr/drivers/watchdog.h>
 #include <zephyr/kernel.h>
 #include <zephyr/linker/section_tags.h>
@@ -29,12 +37,26 @@
 LOG_MODULE_REGISTER(orc, LOG_LEVEL_INF);
 
 #define USER DT_PATH(zephyr_user)
+#define HAS(prop) DT_NODE_HAS_PROP(USER, prop)
+/* PSB read over I2C in its own thread (real MCB). Without it every input is read in the 1 ms tick (bench). */
+#define ORC_PSB_I2C HAS(psb_i2c)
 
 /* ---- hardware ------------------------------------------------------------------------ */
+/* CAN controller per bus. The MCB puts the arm bus on FDCAN1 (docs/mcu-board.md 2); the bench overlay uses
+ * FDCAN1 chassis, FDCAN2 arm, FDCAN3 SBC when no can-* phandle is given. */
+#if HAS(can_chassis)
+#define CAN_CHASSIS_NODE DT_PHANDLE(USER, can_chassis)
+#define CAN_ARM_NODE DT_PHANDLE(USER, can_arm)
+#define CAN_SBC_NODE DT_PHANDLE(USER, can_sbc)
+#else
+#define CAN_CHASSIS_NODE DT_NODELABEL(fdcan1)
+#define CAN_ARM_NODE DT_NODELABEL(fdcan2)
+#define CAN_SBC_NODE DT_NODELABEL(fdcan3)
+#endif
 static const struct device *const g_can[ORC_BUS_COUNT] = {
-    DEVICE_DT_GET(DT_NODELABEL(fdcan1)), /* chassis */
-    DEVICE_DT_GET(DT_NODELABEL(fdcan2)), /* arm */
-    DEVICE_DT_GET(DT_NODELABEL(fdcan3)), /* SBC */
+    DEVICE_DT_GET(CAN_CHASSIS_NODE), /* chassis */
+    DEVICE_DT_GET(CAN_ARM_NODE),     /* arm */
+    DEVICE_DT_GET(CAN_SBC_NODE),     /* SBC */
 };
 static const struct device *const g_wdt = DEVICE_DT_GET(DT_ALIAS(watchdog0));
 
@@ -45,20 +67,49 @@ static const struct gpio_dt_spec g_wbrk = GPIO_DT_SPEC_GET(USER, wheel_brake_gpi
 static const struct gpio_dt_spec g_abrk = GPIO_DT_SPEC_GET(USER, arm_brake_gpios);
 static const struct gpio_dt_spec g_drven = GPIO_DT_SPEC_GET(USER, drv_en_gpios);
 static const struct gpio_dt_spec g_toolen = GPIO_DT_SPEC_GET(USER, tool_en_gpios);
+/* MCU leg of the arm DC-DC remote on/off (PSB Q17 in series with SR channel B: can only cut) */
+static const struct gpio_dt_spec g_dcdc_en = GPIO_DT_SPEC_GET(USER, dcdc_en_gpios);
+/* 24V_A sense (PSB U25, open collector, low = present; flags make "1" = present). Read every tick. */
+static const struct gpio_dt_spec g_a24_ok = GPIO_DT_SPEC_GET(USER, a24_ok_gpios);
 static const struct gpio_dt_spec g_sr_drive = GPIO_DT_SPEC_GET(USER, sr_drive_gpios);
 static const struct gpio_dt_spec g_sr_arm = GPIO_DT_SPEC_GET(USER, sr_arm_gpios);
+/* optional second SR contact per group (MCB: SR_A/SR_B and SR_AD/SR_BD on the PSB TCA9535): both must be closed */
+#if HAS(sr_drive2_gpios)
+static const struct gpio_dt_spec g_sr_drive2 = GPIO_DT_SPEC_GET(USER, sr_drive2_gpios);
+#endif
+#if HAS(sr_arm2_gpios)
+static const struct gpio_dt_spec g_sr_arm2 = GPIO_DT_SPEC_GET(USER, sr_arm2_gpios);
+#endif
 static const struct gpio_dt_spec g_k1aux = GPIO_DT_SPEC_GET(USER, k1_aux_gpios);
 static const struct gpio_dt_spec g_charger = GPIO_DT_SPEC_GET(USER, charger_gpios);
 static const struct gpio_dt_spec g_t1_ch = GPIO_DT_SPEC_GET(USER, t1_ch_gpios); /* E6 cover node, ch 1 */
 static const struct gpio_dt_spec g_t2_ch = GPIO_DT_SPEC_GET(USER, t2_ch_gpios); /* E6 cover node, ch 2 */
+/* SF-11 lamp/beeper feedback. The MCB has no such input yet (docs/mcu-board.md 2): without it indicator_ok stays
+ * false and ENABLE is refused (fail-safe) until the board gets one. */
+#if HAS(indicator_ok_gpios)
 static const struct gpio_dt_spec g_ind_ok = GPIO_DT_SPEC_GET(USER, indicator_ok_gpios);
+#endif
+/* KW charge pump (MCB: TIM3 CH1 PC6, 1 kHz) runs only while the core keeps toggling kw_pulse (WDI) */
+#if HAS(pwms)
+static const struct pwm_dt_spec g_kw_pump = PWM_DT_SPEC_GET(USER);
+#endif
+/* bus current (MCB: PSB INA228 over the isolated I2C) */
+#if HAS(pack_sensor)
+static const struct device *const g_pack = DEVICE_DT_GET(DT_PHANDLE(USER, pack_sensor));
+#endif
 
 #define ADC_SPEC(node, prop, idx) ADC_DT_SPEC_GET_BY_IDX(node, idx)
 static const struct adc_dt_spec g_adc[] = {DT_FOREACH_PROP_ELEM_SEP(USER, io_channels, ADC_SPEC, (, ))};
 #define ADC_N ARRAY_SIZE(g_adc)
-BUILD_ASSERT(ADC_N == ORC_RAIL_COUNT + 1, "6 rails + bus after K1");
-/* divider ratio x10 per channel (rails 1:11, bus 1:16), provisional until the F7 schematic */
+#define ADC_PACK (ORC_RAIL_COUNT + 1) /* optional 8th channel: pack voltage (MCB: ADS1115 0x49 AIN3) */
+BUILD_ASSERT(ADC_N == ORC_RAIL_COUNT + 1 || ADC_N == ORC_RAIL_COUNT + 2, "6 rails + bus after K1 (+ pack)");
+/* divider ratio x10 per channel. Bench default: rails 1:11, bus 1:16. MCB: rail-div-x10 from the PSB schematic */
+#if HAS(rail_div_x10)
+static const uint16_t g_div_x10[] = DT_PROP(USER, rail_div_x10);
+BUILD_ASSERT(ARRAY_SIZE(g_div_x10) == ADC_N, "one divider per io-channel");
+#else
 static const uint16_t g_div_x10[ADC_N] = {110, 110, 110, 110, 110, 110, 160};
+#endif
 
 /* ---- shared state -------------------------------------------------------------------- */
 static struct k_spinlock g_lock;
@@ -233,59 +284,174 @@ static void rx_thread(void *p1, void *p2, void *p3)
 K_THREAD_DEFINE(g_rx_tid, 2048, rx_thread, NULL, NULL, NULL, 1, 0, 0);
 
 /* ---- local inputs -------------------------------------------------------------------- */
-static int16_t g_adc_buf;
-
-static bool read_adc(uint16_t out_cv[ADC_N])
+static bool read_adc_one(size_t i, uint16_t *out_cv)
 {
-    for (size_t i = 0; i < ADC_N; i++) {
-        struct adc_sequence seq = {.buffer = &g_adc_buf, .buffer_size = sizeof g_adc_buf};
-        if (adc_sequence_init_dt(&g_adc[i], &seq) != 0 || adc_read_dt(&g_adc[i], &seq) != 0) {
-            return false;
-        }
-        int32_t mv = g_adc_buf;
-        if (adc_raw_to_millivolts_dt(&g_adc[i], &mv) != 0) {
-            return false;
-        }
-        int32_t cv = (mv * g_div_x10[i]) / 100; /* mV * ratio / 10 -> cV */
-        out_cv[i] = (uint16_t)CLAMP(cv, 0, UINT16_MAX);
+    int16_t raw;
+    struct adc_sequence seq = {.buffer = &raw, .buffer_size = sizeof raw};
+    if (adc_sequence_init_dt(&g_adc[i], &seq) != 0 || adc_read_dt(&g_adc[i], &seq) != 0) {
+        return false;
     }
+    int32_t mv = raw;
+    if (adc_raw_to_millivolts_dt(&g_adc[i], &mv) != 0) {
+        return false;
+    }
+    int32_t cv = (mv * g_div_x10[i]) / 100; /* mV * ratio / 10 -> cV */
+    *out_cv = (uint16_t)CLAMP(cv, 0, UINT16_MAX);
     return true;
+}
+
+static void put_rails(orc_inputs_t *in, const uint16_t cv[ADC_N])
+{
+    memcpy(in->rail_cv, cv, sizeof in->rail_cv);
+    in->v_after_k1_cv = cv[ORC_RAIL_COUNT];
+    if (ADC_N > ADC_PACK) {
+        in->v_pack_cv = cv[ADC_N - 1]; /* only when the pack channel exists (MCB) */
+    }
+}
+
+/* SR and K1 read-back. Returns false on a read error (I2C expander on the MCB); values then read open. */
+struct chain_in {
+    bool sr_drive, sr_arm, k1;
+};
+
+static bool read_chain(struct chain_in *ch)
+{
+    int a = gpio_pin_get_dt(&g_sr_drive), b = gpio_pin_get_dt(&g_sr_arm), k = gpio_pin_get_dt(&g_k1aux);
+    bool ok = a >= 0 && b >= 0 && k >= 0;
+    ch->sr_drive = a == 1;
+    ch->sr_arm = b == 1;
+    ch->k1 = k == 1;
+#if HAS(sr_drive2_gpios)
+    int a2 = gpio_pin_get_dt(&g_sr_drive2);
+    ok &= a2 >= 0;
+    ch->sr_drive &= a2 == 1;
+#endif
+#if HAS(sr_arm2_gpios)
+    int b2 = gpio_pin_get_dt(&g_sr_arm2);
+    ok &= b2 >= 0;
+    ch->sr_arm &= b2 == 1;
+#endif
+    return ok;
 }
 
 struct local_in {
     bool adc_ok;
     uint16_t cv[ADC_N];
-    bool sr_drive, sr_arm, k1, charger, ind_ok, ch_node[2];
+    struct chain_in chain;
+    bool charger, ind_ok, ch_node[2], a24_ok;
 };
 
-/* Runs outside g_lock: ADC reads block on an interrupt. */
+/* Runs outside g_lock: ADC reads block on an interrupt. On the MCB only direct MCU pins are read here. */
 static void read_local(struct local_in *l)
 {
-    l->adc_ok = read_adc(l->cv);
-    l->sr_drive = gpio_pin_get_dt(&g_sr_drive) == 1;
-    l->sr_arm = gpio_pin_get_dt(&g_sr_arm) == 1;
-    l->k1 = gpio_pin_get_dt(&g_k1aux) == 1;
+#if ORC_PSB_I2C
+    l->adc_ok = false; /* rails and chain come from the psb thread */
+#else
+    l->adc_ok = true;
+    for (size_t i = 0; i < ADC_N; i++) {
+        l->adc_ok &= read_adc_one(i, &l->cv[i]);
+    }
+    (void)read_chain(&l->chain);
+#endif
     l->charger = gpio_pin_get_dt(&g_charger) != 0; /* read error counts as connected */
+#if HAS(indicator_ok_gpios)
     l->ind_ok = gpio_pin_get_dt(&g_ind_ok) == 1;
+#else
+    l->ind_ok = false;
+#endif
     l->ch_node[0] = gpio_pin_get_dt(&g_t1_ch) == 1; /* read error counts as open */
     l->ch_node[1] = gpio_pin_get_dt(&g_t2_ch) == 1;
+    l->a24_ok = gpio_pin_get_dt(&g_a24_ok) == 1; /* read error counts as collapsed */
 }
 
 static void merge_local(orc_inputs_t *in, const struct local_in *l, uint32_t now)
 {
+#if !ORC_PSB_I2C
     if (l->adc_ok) {
-        memcpy(in->rail_cv, l->cv, sizeof in->rail_cv);
-        in->v_after_k1_cv = l->cv[ORC_RAIL_COUNT];
+        put_rails(in, l->cv);
         orc_wd_checkin(&g_ctx, ORC_TASK_ADC, now);
     }
-    in->sr_drive_closed = l->sr_drive;
-    in->sr_arm_closed = l->sr_arm;
-    in->k1_closed = l->k1;
+    in->sr_drive_closed = l->chain.sr_drive;
+    in->sr_arm_closed = l->chain.sr_arm;
+    in->k1_closed = l->chain.k1;
+#else
+    ARG_UNUSED(now);
+#endif
     in->charger_connected = l->charger;
     in->chg_node_closed[0] = l->ch_node[0];
     in->chg_node_closed[1] = l->ch_node[1];
     in->indicator_ok = l->ind_ok;
+    in->arm_rail_ok = l->a24_ok;
 }
+
+#if ORC_PSB_I2C
+/* ---- PSB over I2C (MCB) ----------------------------------------------------------------
+ * One ADS1115 conversion (860 SPS) between two reads of the SR / K1 bits on the TCA9535, so the chain read-back
+ * is at most a few ms old and a full rail scan takes about 15 ms (residual judgements are 50 ms and 1.0 s).
+ * A complete read is the PSB freshness source ORC_SRC_POWER_HB (POWER is an MCU role, orc_config.h); a pack
+ * voltage read is ORC_SRC_POWER_BUS. On a read error the last values stay and freshness stops: G3 then stops. */
+K_SEM_DEFINE(g_psb_go, 0, 1);
+
+#if HAS(pack_sensor)
+static bool read_pack_current(int16_t *da)
+{
+    struct sensor_value v;
+    if (sensor_sample_fetch(g_pack) != 0 || sensor_channel_get(g_pack, SENSOR_CHAN_CURRENT, &v) != 0) {
+        return false;
+    }
+    int64_t ma = sensor_value_to_milli(&v);
+    *da = (int16_t)CLAMP(ma / 100, INT16_MIN, INT16_MAX);
+    return true;
+}
+#endif
+
+static void psb_thread(void *p1, void *p2, void *p3)
+{
+    ARG_UNUSED(p1);
+    ARG_UNUSED(p2);
+    ARG_UNUSED(p3);
+    k_sem_take(&g_psb_go, K_FOREVER);
+    uint16_t cv[ADC_N] = {0};
+    for (;;) {
+        bool adc_ok = true;
+        for (size_t i = 0; i < ADC_N; i++) {
+            adc_ok &= read_adc_one(i, &cv[i]);
+            struct chain_in ch;
+            bool ch_ok = read_chain(&ch);
+            uint32_t now = k_uptime_get_32();
+            k_spinlock_key_t key = k_spin_lock(&g_lock);
+            if (ch_ok) {
+                g_in.sr_drive_closed = ch.sr_drive;
+                g_in.sr_arm_closed = ch.sr_arm;
+                g_in.k1_closed = ch.k1;
+                orc_rx(&g_ctx, ORC_SRC_POWER_HB, now);
+            }
+            k_spin_unlock(&g_lock, key);
+        }
+        int16_t i_da = 0;
+        bool i_ok = true;
+#if HAS(pack_sensor)
+        i_ok = read_pack_current(&i_da);
+#endif
+        uint32_t now = k_uptime_get_32();
+        k_spinlock_key_t key = k_spin_lock(&g_lock);
+        if (adc_ok) {
+            put_rails(&g_in, cv);
+            orc_wd_checkin(&g_ctx, ORC_TASK_ADC, now);
+        }
+        if (i_ok) {
+            g_in.i_bus_da = i_da;
+        }
+        if (adc_ok && i_ok && ADC_N > ADC_PACK) {
+            orc_rx(&g_ctx, ORC_SRC_POWER_BUS, now);
+        }
+        k_spin_unlock(&g_lock, key);
+        k_sleep(K_MSEC(1));
+    }
+}
+
+K_THREAD_DEFINE(g_psb_tid, 2048, psb_thread, NULL, NULL, NULL, 3, 0, 0);
+#endif
 
 /* Derived arm inputs. D10 output encoders are not wired yet: trust = all joints reporting, and
  * stowed = motor-side position inside 2 deg of the T3 transport pose (ORC_STOW_POSE_CDEG). Both need D10
@@ -308,15 +474,35 @@ static void derive_arm(orc_inputs_t *in, uint32_t now)
 }
 
 /* ---- outputs ------------------------------------------------------------------------- */
-static void apply_switches(const orc_outputs_t *o)
+#if HAS(pwms)
+static bool g_kw_prev, g_pump_on;
+static uint32_t g_kw_toggle_ms;
+#endif
+
+static void apply_switches(const orc_outputs_t *o, uint32_t now)
 {
     gpio_pin_set_dt(&g_k1, o->k1_coil);
     gpio_pin_set_dt(&g_k2, o->k2_precharge);
     gpio_pin_set_dt(&g_wbrk, o->wheel_brake_release);
     gpio_pin_set_dt(&g_abrk, o->arm_brake_release);
     gpio_pin_set_dt(&g_drven, o->arm_power_enable);
+    gpio_pin_set_dt(&g_dcdc_en, o->arm_dcdc_enable);
     gpio_pin_set_dt(&g_toolen, o->tool_enable);
     gpio_pin_set_dt(&g_kw, o->kw_pulse);
+#if HAS(pwms)
+    /* pump only while the pulse keeps toggling: a stopped core stops both KW conditions (docs/mcu-board.md 3) */
+    if (o->kw_pulse != g_kw_prev) {
+        g_kw_prev = o->kw_pulse;
+        g_kw_toggle_ms = now;
+    }
+    bool alive = (now - g_kw_toggle_ms) <= 2u * ORC_KW_HALF_PERIOD_MS;
+    if (alive != g_pump_on) {
+        g_pump_on = alive;
+        (void)pwm_set_pulse_dt(&g_kw_pump, alive ? g_kw_pump.period / 2u : 0u);
+    }
+#else
+    ARG_UNUSED(now);
+#endif
 }
 
 /* Called under g_lock: pick the next log entry to send (dump request first, else new events). */
@@ -361,8 +547,19 @@ static bool self_test(void)
     for (int b = 0; b < ORC_BUS_COUNT; b++) {
         ok &= device_is_ready(g_can[b]);
     }
-    const struct gpio_dt_spec *outs[] = {&g_kw, &g_k1, &g_k2, &g_wbrk, &g_abrk, &g_drven, &g_toolen};
-    const struct gpio_dt_spec *ins[] = {&g_sr_drive, &g_sr_arm, &g_k1aux, &g_charger, &g_ind_ok, &g_t1_ch, &g_t2_ch};
+    const struct gpio_dt_spec *outs[] = {&g_kw, &g_k1, &g_k2, &g_wbrk, &g_abrk, &g_drven, &g_dcdc_en, &g_toolen};
+    const struct gpio_dt_spec *ins[] = {
+        &g_sr_drive, &g_sr_arm, &g_k1aux, &g_charger, &g_t1_ch, &g_t2_ch, &g_a24_ok,
+#if HAS(indicator_ok_gpios)
+        &g_ind_ok,
+#endif
+#if HAS(sr_drive2_gpios)
+        &g_sr_drive2,
+#endif
+#if HAS(sr_arm2_gpios)
+        &g_sr_arm2,
+#endif
+    };
     for (size_t i = 0; i < ARRAY_SIZE(outs); i++) {
         ok &= gpio_is_ready_dt(outs[i]) && gpio_pin_configure_dt(outs[i], GPIO_OUTPUT_INACTIVE) == 0;
     }
@@ -372,6 +569,12 @@ static bool self_test(void)
     for (size_t i = 0; i < ADC_N; i++) {
         ok &= adc_is_ready_dt(&g_adc[i]) && adc_channel_setup_dt(&g_adc[i]) == 0;
     }
+#if HAS(pwms)
+    ok &= pwm_is_ready_dt(&g_kw_pump) && pwm_set_pulse_dt(&g_kw_pump, 0) == 0;
+#endif
+#if HAS(pack_sensor)
+    ok &= device_is_ready(g_pack);
+#endif
     return ok;
 }
 
@@ -423,8 +626,12 @@ int main(void)
     key = k_spin_lock(&g_lock);
     g_in.self_test_ok = ok;
     orc_wd_register(&g_ctx, ORC_TASK_CAN_RX, 20, now);
-    orc_wd_register(&g_ctx, ORC_TASK_ADC, 5, now);
+    /* rails: every tick on the bench ADC; one I2C scan (about 15 ms) on the MCB */
+    orc_wd_register(&g_ctx, ORC_TASK_ADC, ORC_PSB_I2C ? 50u : 5u, now);
     k_spin_unlock(&g_lock, key);
+#if ORC_PSB_I2C
+    k_sem_give(&g_psb_go);
+#endif
 
     k_thread_priority_set(k_current_get(), K_PRIO_COOP(2));
     k_timer_start(&g_tick, K_MSEC(ORC_TICK_MS), K_MSEC(ORC_TICK_MS));
@@ -452,7 +659,7 @@ int main(void)
         ntx = orc_gw_schedule(&g_gw, &g_ctx, &out, &g_in, now, have_log ? &log_e : NULL, txl);
         k_spin_unlock(&g_lock, key);
 
-        apply_switches(&out);
+        apply_switches(&out, now);
         if (out.iwdg_feed && g_wdt_channel >= 0) {
             (void)wdt_feed(g_wdt, g_wdt_channel);
         }

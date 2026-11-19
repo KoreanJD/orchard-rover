@@ -160,6 +160,7 @@ std::optional<McuStatus> decode_mcu_status(const CanFrame & f)
   s.cause_detail = f.data[3];
   s.flags = f.data[4];
   s.lamp = f.data[5] & 0x0F;
+  s.flags2 = static_cast<uint8_t>(f.data[5] >> 4);
   s.tilt_deg = f.data[6] * 0.1;
   return s;
 }
@@ -172,7 +173,7 @@ CanFrame encode_mcu_status(const McuStatus & s)
   f.data[2] = s.cause;
   f.data[3] = s.cause_detail;
   f.data[4] = s.flags;
-  f.data[5] = s.lamp & 0x0F;
+  f.data[5] = static_cast<uint8_t>((s.lamp & 0x0F) | ((s.flags2 & 0x0F) << 4));
   f.data[6] = static_cast<uint8_t>(std::llround(std::clamp(s.tilt_deg * 10.0, 0.0, 255.0)));
   e2e_seal(f);
   return f;

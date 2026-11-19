@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from orchard_rover import cable_routing as _cr
 from orchard_rover.cable_routing import (SECTIONS, TAP_MAX_MM, Conductor, JointRoute, bundle_od, define_routes, drum_for,
                                          straight_runs, tap_lengths)
 
@@ -334,12 +335,11 @@ def fuse_checks() -> List[FuseRow]:
 # ---------------------------------------------------------------------------
 # 24V_A 6 mm²와 본딩선을 넣은 트렁크 점검 (W3-b, 2026-11-13)
 # ---------------------------------------------------------------------------
-# cable_routing.py(CAD 모듈, 다른 담당)의 가닥 정의는 아직 4 mm²이고 본딩선이 없다. 여기서 그 구간 표를 복사해 바꾼 뒤
-# 묶음 외경, 주름관 채움, 드럼 굽힘, 드럼 폭, 묶음 보정 허용 전류, 본딩 저항을 본다. cable_routing에 반영하면 이 함수의
-# 대체 표를 지우고 SECTIONS를 그대로 쓰면 된다.
+# 2026-11-18: cable_routing.SECTIONS에 6 mm²와 본딩선을 반영했다. 그래서 대체 표 대신 SECTIONS를 그대로 보고,
+# 비교용 이전 구성(4 mm², 본딩선 없음)은 cable_routing.sections_before_2026_11_13()으로 본다.
 ARM_TRUNK_MM2 = 6.0
-P24_6 = Conductor("24V_A 단심 6 mm² (+, 0V)", 1, 6.0, 6.4, "21 A, DC-DC 출력 30 A 퓨즈, S1~S3 (외경 어림, 잠정)", qty=2)
-BOND_COND = Conductor("본딩선 1.5 mm² 녹황 (BOND)", 1, 1.5, 3.2, "부하 전류 없음, JB1~JB6·모터 플랜지 (외경 어림, 잠정)")
+P24_6 = _cr.P24_6
+BOND_COND = _cr.BOND
 # IEC 60364-5-52 B.52.17 묶음 보정 (원문 미대조, 잠정): 2회로 0.80, 3회로 0.70. 본딩선은 부하 회로가 아니라 세지 않는다.
 # S1·S2와 H-C5에는 24V_A, 36V_T, J2 버스 3회로가 함께 지난다
 GROUPING_BY_CIRCUITS = {1: 1.0, 2: 0.80, 3: 0.70}
@@ -352,14 +352,8 @@ BOND_UPSTREAM_OHM = 0.005    # GS → 프레임 → 팔 베이스 판 브레이�
 
 
 def proposed_sections() -> Dict[str, List[Conductor]]:
-    """cable_routing.SECTIONS에서 24V_A 4 mm² → 6 mm², S1~S5에 본딩선 추가."""
-    out = {}
-    for sec, conds in SECTIONS.items():
-        new = [P24_6 if c.name.startswith("24V_A 단심 4") else c for c in conds]
-        if sec != "S6":
-            new.append(BOND_COND)
-        out[sec] = new
-    return out
+    """현재 구간 표 (2026-11-18부터 cable_routing.SECTIONS 그대로: 24V_A 6 mm², S1~S5 본딩선)."""
+    return {sec: list(conds) for sec, conds in SECTIONS.items()}
 
 
 def bond_min_mm2(fuse_a: float) -> float:
@@ -380,9 +374,10 @@ def trunk_bonding_check() -> Dict[str, object]:
     from orchard_rover.cable_routing import CAMERA, DRUMS, POWER, TOOL, TRUNK
 
     new = proposed_sections()
-    od = {sec: (bundle_od(SECTIONS[sec]), bundle_od(new[sec])) for sec in SECTIONS}
-    power_tube = bundle_od([P24_6 if c.name.startswith("24V_A 단심 4") else c for c in POWER])
-    signal_tube = bundle_od(TRUNK + TOOL + CAMERA + [BOND_COND])
+    old = _cr.sections_before_2026_11_13()
+    od = {sec: (bundle_od(old[sec]), bundle_od(new[sec])) for sec in SECTIONS}
+    power_tube = bundle_od(POWER)
+    signal_tube = bundle_od(TRUNK + TOOL + CAMERA)          # TRUNK에 본딩선 포함
     bends = []
     for joint, drum in DRUMS.items():
         for c in new[drum.section]:
@@ -446,6 +441,14 @@ def _link(a: str, a_pins, cable: str, c_pins, b: str, b_pins) -> List[str]:
     return [f"  - - {a}: {fmt(a_pins)}", f"    - {cable}: {fmt(c_pins)}", f"    - {b}: {fmt(b_pins)}"]
 
 
+# 베이스 격벽 커넥터 (2026-11-18). 24V_A 6 mm² 21 A·30 A 퓨즈는 DTP 사이즈 12 접점(12~14 AWG, 2.08~3.31 mm², 25 A)에
+# 들어가지 않는다. 24V_A +/0V를 Deutsch DTHD 단극 사이즈 8 (DTHD04-1-8P / DTHD06-1-8S, 접점 0460-204-08141 /
+# 0462-203-08141: 8~10 AWG, 5~8 mm², 60 A, 실 절연 외경 4.83~6.09 mm. TE 제품 쪽 확인) 2쌍으로 뺀다.
+# 36V_T 4 mm²도 사이즈 12 범위 밖이라 같은 문제가 남는다 (docs/harness-list.md H-A4, 미결)
+X_BASE_TYPE = ("Base plate bulkhead: 2x Deutsch DTHD 1P size 8 (24V_A, 0V_A, 6 mm2, 60 A contacts) + DTP 2P (36V_T, "
+               "4 mm2 open) + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + GMSL2 coax + bond stud (tentative)")
+
+
 def render_arm_yaml() -> str:
     sections = list(arm_sections().values())
     pre16 = list(range(1, 17))
@@ -458,7 +461,7 @@ def render_arm_yaml() -> str:
         "metadata:", '  title: "Orchard rover arm harness (first draft, tentative)"', "",
         "connectors:",
     ]
-    y += _plug("X_BASE", "Base plate bulkhead: Deutsch DTP 4P + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + USB gland (tentative)", _PRE_J2, "From control box H-C5, H-C6. CAN term 120R at MCU end. BRK24 switched both poles by KB1, KB2")
+    y += _plug("X_BASE", X_BASE_TYPE, _PRE_J2, "From control box H-C5, H-C6. CAN term 120R at MCU end. BRK24 switched both poles by KB1, KB2")
     y += _junction("JB1", _PRE_J2, "Tap J1 driver and brake, under base plate. J2 bus passes through")
     y += _junction("JB2", _PRE_J2, "Tap J2 driver (main bus) and brake, J1 bracket. J2 bus ends here")
     y += _junction("JB3", _PRE_J4B, "Tap J3 and J4 drivers and brakes, forearm plate. 24V_A drops to 0.75 mm2")
@@ -552,8 +555,8 @@ def main() -> None:
         print(f"{r.name:24s} {r.rail:8s} {r.current_a:5.2f} A  {r.mm2:4g} mm²  1.25배 {1.25 * r.current_a:5.2f}  "
               f"퓨즈 {r.fuse_a:4g} (규칙 최소 {r.rule_fuse_a:g})  허용 {r.allowable_a:5.1f}  {'통과' if r.ok else '미달'}  {r.fuse_at}")
     t = trunk_bonding_check()
-    print("=== 24V_A 6 mm² + 본딩선 1.5 mm² 트렁크 (cable_routing 반영 전 대체 표) ===")
-    print("묶음 OD (현재 → 제안):", ", ".join(f"{k} {a:.1f}→{b:.1f}" for k, (a, b) in t["od"].items()))
+    print("=== 24V_A 6 mm² + 본딩선 1.5 mm² 트렁크 (2026-11-18 cable_routing 반영) ===")
+    print("묶음 OD (이전 4 mm² → 현재):", ", ".join(f"{k} {a:.1f}→{b:.1f}" for k, (a, b) in t["od"].items()))
     print(f"상완 주름관 Ø20 70% {t['tube_limit']:.1f}: 전원관 {t['power_tube']:.2f}, 신호관(+본딩) {t['signal_tube']:.2f}")
     for r in t["bends"]:
         if "6 mm²" in r["cable"] or "본딩" in r["cable"]:

@@ -475,6 +475,20 @@
    "width": 0.0,
    "current": 0.0,
    "cls": ""
+  },
+  "A24_Z": {
+   "name": "A24_Z",
+   "domain": "A",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "A24_LA": {
+   "name": "A24_LA",
+   "domain": "A",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
   }
  },
  "parts": {
@@ -1500,7 +1514,7 @@
     "Imax": "0.005A",
     "MPN": "PC817X (절연 5 kV)",
     "Rating": "잠정",
-    "Note": "팔 DC-DC 원격 on/off. 지연 B가 열리면 꺼짐 (정논리)"
+    "Note": "팔 DC-DC 원격 on/off. 지연 B ∧ MCU(Q17): 어느 쪽이든 열리면 꺼짐 (정논리, 2026-11-18)"
    },
    "value": "PC817"
   },
@@ -2661,6 +2675,87 @@
    "group": "TP",
    "fields": {},
    "value": "M3"
+  },
+  "U24": {
+   "group": "DCEN",
+   "fields": {
+    "Vrated": "7V",
+    "Vmax": "5.1V",
+    "MPN": "SN74AHCT1G125DBVR",
+    "Rating": "잠정"
+   },
+   "value": "74AHCT1G125"
+  },
+  "R68": {
+   "group": "DCEN",
+   "fields": {},
+   "value": "100k"
+  },
+  "C36": {
+   "group": "DCEN",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n"
+  },
+  "Q17": {
+   "group": "DCEN",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "53.3V",
+    "Irated": "0.7A",
+    "Imax": "0.012A",
+    "MPN": "ZXMN10A07FTA",
+    "Rating": "잠정",
+    "Note": "U10 LED 귀로 스위치. 53.3 V 과도에서 LED 전류 11 mA"
+   },
+   "value": "ZXMN10A07F"
+  },
+  "R69": {
+   "group": "DCEN",
+   "fields": {},
+   "value": "100k"
+  },
+  "R70": {
+   "group": "ASNS",
+   "fields": {
+    "Pmax": "0.045W",
+    "Prated": "0.25W",
+    "Note": "27 V에서 4.5 mA. 58.1 V 과도는 펄스"
+   },
+   "value": "2.2k"
+  },
+  "D48": {
+   "group": "ASNS",
+   "fields": {
+    "Irated": "0.02A",
+    "Imax": "0.0045A",
+    "MPN": "BZX84C16",
+    "Rating": "잠정",
+    "Note": "감지 문턱: 16 V + LED 1.05 V + 2.2k × 0.52 mA = 약 18.2 V (제너 ±5 %로 17.4~19.0 V)"
+   },
+   "value": "BZX84C16"
+  },
+  "R71": {
+   "group": "ASNS",
+   "fields": {
+    "Note": "LED 병렬: 문턱 아래 누설로 켜지지 않게"
+   },
+   "value": "4.7k"
+  },
+  "U25": {
+   "group": "ASNS",
+   "fields": {
+    "Vrated": "35V",
+    "Vmax": "3.6V",
+    "Irated": "0.05A",
+    "Imax": "0.0045A",
+    "MPN": "PC817X (절연 5 kV)",
+    "Rating": "잠정",
+    "Note": "24V_A 감지. A ↔ AUX 절연. 24 V에서 LED 약 2.9 mA, 출력 MCB 10k 풀업"
+   },
+   "value": "PC817"
   }
  }
 }

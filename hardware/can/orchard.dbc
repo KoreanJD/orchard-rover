@@ -349,7 +349,7 @@ BO_TX_BU_ 262 : MCU,J6;
 CM_ "Orchard rover CAN at 1 Mbit/s. Wire-level: MKS (J1, J3-J6), CANopen CiA 301/402 (J2 DMA882-CAN) and VESC frames are their native protocols. Rates and status: docs/electrical-architecture.md. ASCII only because DBC tools assume cp1252.";
 CM_ BO_ 16 "Master alive frame, 50 Hz. Loss for 100 ms (5 frames) => software safe stop (G3). NOT the E-stop: E-stop and brake are hard-wired, see docs/electrical-architecture.md";
 CM_ SG_ 16 robot_state "firmware/core/include/orc_safety.h orc_state_t. Sent on chassis and arm buses.";
-CM_ SG_ 16 fault_flags "bit0 operator link, bit1 internal comm, bit2 estop chain open, bit3 electrical, bit4 tilt/IMU, bit5 watchdog, bit6 residual voltage, bit7 other";
+CM_ SG_ 16 fault_flags "bit0 operator link, bit1 internal comm, bit2 estop chain open, bit3 electrical (incl. 24V_A collapse, cause ARM_RAIL_COLLAPSE), bit4 tilt/IMU, bit5 watchdog, bit6 residual voltage, bit7 other";
 CM_ SG_ 16 crc8 "CRC-8/SAE-J1850 (poly 0x1D, init 0xFF, xorout 0xFF) over [ID low, ID high, bytes 0..2]. hb_counter must change every frame. Same rule on TOOL_CMD. firmware/core/src/orc_codec.c";
 CM_ BO_ 17 "Read-back of hard-wired safety chain. Report only: nothing on CAN can close the chain.";
 CM_ BO_ 257 "MKS SERVO42D/57D CAN manual V1.0.9 native frame, node J1. Same ID both directions, real DLC per code, checksum=(ID+bytes)&0xFF in last byte: use orchard_rover.can_bus.encode_mks. TrafficSpec=code:dlc:hz. Provisional driver: F4 open.";

@@ -86,7 +86,8 @@ typedef enum {
     ORC_C_CMD_LIMIT = 32,       /* SF-07 joint target rejected */
     ORC_C_GUARD = 33,           /* request rejected by a guard; detail = failed guard */
     ORC_C_IMU_FAULT = 34,
-    ORC_C_COUNT = 35
+    ORC_C_ARM_RAIL_COLLAPSE = 35, /* 24V_A lost while it should be up; detail = 24V_A pre-diode ADC volts */
+    ORC_C_COUNT = 36
 } orc_cause_t;
 
 /* Receive sources with a freshness timeout. */
@@ -164,6 +165,9 @@ typedef struct {
     bool tool_power_sensed;
     int16_t tool_temp_dc;
     uint8_t tool_fault_flags;
+    /* 24V_A sense (PSB U25 optocoupler on A_IN -> MCU PB4, low = present, docs/safety-circuit.md 2):
+     * true = arm DC-DC output above about 18 V. Open line / PSB unpowered reads false (not present). */
+    bool arm_rail_ok;
     /* local */
     bool indicator_ok;         /* SF-11 lamp/beeper current feedback */
     bool self_test_ok;
@@ -193,6 +197,7 @@ typedef struct {
     bool wheel_brake_release;
     bool arm_brake_release;
     bool arm_power_enable;     /* DRV_EN */
+    bool arm_dcdc_enable;      /* DCDC_EN_F: MCU leg of the arm DC-DC remote on/off (PSB Q17, AND with SR channel B) */
     bool tool_enable;          /* TOOL_EN */
     bool vesc_brake;           /* send VESC SET_CURRENT_BRAKE instead of SET_RPM */
     int32_t wheel_erpm_cmd[6]; /* FL ML RL FR MR RR */
@@ -206,6 +211,7 @@ typedef struct {
     orc_lamp_t lamp;
     uint8_t status_flags;      /* ORC_SF_* */
     uint8_t fault_flags;       /* ORC_FF_* for SAFETY_HEARTBEAT */
+    uint8_t status2_flags;     /* ORC_SF2_*, MCU_STATUS byte 5 high nibble */
     bool stop_complete;
 } orc_outputs_t;
 
@@ -224,6 +230,10 @@ typedef struct {
 #define ORC_SF_MAIN_POWER_ON   0x20u
 #define ORC_SF_STOP_COMPLETE   0x40u
 #define ORC_SF_LOG_OVERFLOW    0x80u
+
+/* MCU_STATUS second flag nibble (bits 44..47) */
+#define ORC_SF2_ARM_RAIL_OK    0x01u /* 24V_A sense reads present (raw input) */
+#define ORC_SF2_ARM_DCDC_EN    0x02u /* MCU leg of the arm DC-DC enable is on */
 
 /* SAFETY_HEARTBEAT.fault_flags */
 #define ORC_FF_OP_LINK     0x01u
@@ -290,6 +300,9 @@ typedef struct {
     bool rail_off_active[ORC_RAIL_COUNT];
     uint32_t k1_open_since;
     bool k1_open_active;
+    /* 24V_A collapse monitor: time 24V_A has been expected up, time it has read low */
+    uint32_t a24_exp_since, a24_low_since;
+    bool a24_exp_active, a24_low_active;
     bool prev_wheel_brake_release, prev_arm_brake_release;
     /* precharge */
     orc_precharge_t pc;

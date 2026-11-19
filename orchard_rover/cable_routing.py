@@ -6,7 +6,7 @@
 
 경로 원칙
   - 상완: HFS6-3030 사다리의 레일 사이 60 mm 공간을 케이블 채널로 사용. 2026-11-06부터 분할 주름관 Ø20 2본
-    (전원관: 24V_A·36V_T 단심 4가닥, 신호관: CAN·BRK·툴 5C·카메라). 단심을 한 가닥씩 세면 한 관에 들어가지 않는다
+    (전원관: 24V_A·36V_T 단심 4가닥, 신호관: CAN·BRK·툴 5C·카메라·본딩선). 단심을 한 가닥씩 세면 한 관에 들어가지 않는다
   - 피치 관절(J2, J3, J5): 관절 축 동축 드럼(J2는 링 하우징 외주)에 감기. 가닥마다 굽힘 반경 ≥ 계수 × OD (DRUMS, 4절 주석)
   - 롤 관절(J1, J4, J6): 중공축 없음 → 케이블 꼬임 허용 구간(길이 L 당 ±180° 는 고유연 로봇 케이블 기준 L ≥ 150~200 mm)
   - 툴: 손목 블록(J5 회전부)에 M12 커넥터 고정, 툴 피그테일 250 mm 로 J6 ±180° 흡수
@@ -56,9 +56,15 @@ class Conductor:
 K_BUS = 10.0
 SRC_BUS = "igus CFROBOT8.PLUS 데이터시트 10×d (moving/twisted), 같은 계수를 CAN STP에 보수 적용 (잠정)"
 
-# 가닥 정의 (하네스 목록 H-A1~H-A6, docs/harness-list.md 3절과 같은 구성. 외경은 어림, 잠정)
-P24_4 = Conductor("24V_A 단심 4 mm² (+, 0V)", 1, 4.0, 5.0, "16.7 A, DC-DC 출력 25 A 퓨즈, S1~S3", qty=2)
-P24_075 = Conductor("24V_A 단심 0.75 mm² (+, 0V)", 1, 0.75, 2.6, "J5+J6 1.9 A, JB3 3 A 퓨즈, S4~S5", qty=2)
+# 가닥 정의 (하네스 목록 H-A1~H-A6, H-A11, docs/harness-list.md 3절과 같은 구성. 외경은 어림, 잠정)
+# 2026-11-13 (W3-b): 팔 DC-DC SD-500L-24 정격 21 A → 퓨즈 30 A → 24V_A S1~S3 4 → 6 mm². 2026-11-18 이 표에 반영
+# (그동안 harness_margin.trunk_bonding_check()가 대체 표로 점검). 6 mm² 외경 Ø6.4는 고유연 PUR 단심 어림 (잠정).
+# 베이스 X_BASE의 DTHD 사이즈 8 단극 커넥터 실(seal)은 절연 외경 4.83~6.09 mm (TE 제품 쪽, 2026-11-18 확인)라
+# Ø6.4 가닥은 실에 들어가지 않는다. 그래서 커넥터 꼬리선과 S1(베이스 판 아래 정지 구간)은 외경 ≤ 6.0 단심을 쓰고
+# JB1에서 고유연 6 mm²로 바꾼다 (docs/harness-list.md H-A1). 굽힘·묶음 계산은 큰 쪽 Ø6.4로 본다 (보수)
+P24_6 = Conductor("24V_A 단심 6 mm² (+, 0V)", 1, 6.0, 6.4, "21 A, DC-DC 출력 30 A 퓨즈, S1~S3 (외경 어림, 잠정)", qty=2)
+P24_4 = Conductor("24V_A 단심 4 mm² (+, 0V)", 1, 4.0, 5.0, "이전 값 (2026-11-13 전), 비교용. SECTIONS에 쓰지 않는다", qty=2)
+P24_075 = Conductor("24V_A 단심 0.75 mm² (+, 0V)", 1, 0.75, 2.6, "J5+J6 2.3 A, JB3 3 A 퓨즈, S4~S5", qty=2)
 P36_4 = Conductor("36V_T 단심 4 mm² (+, 0V)", 1, 4.0, 5.0, "툴 12 A, 15 A 퓨즈, S1~S5", qty=2)
 P36_25 = Conductor("36V_T 단심 2.5 mm² (+, 0V)", 1, 2.5, 4.0, "툴 피그테일 S6, M12 L", qty=2)
 PJ2 = Conductor("J2 버스 단심 1.5 mm² (+, 0V)", 1, 1.5, 3.5, "주 버스 5.3 A, 60 V 절연, S1~S2만", qty=2)
@@ -71,20 +77,29 @@ K_COAX = 10.0
 SRC_COAX = "가정 10×d: 플렉스 정격 GMSL2 동축 (품번 미정, 잠정)"
 GMSL2 = Conductor("손목 카메라 GMSL2 동축 (PoC)", 1, 0.08, 4.0, "영상+전원+제어 1가닥, 선정 조건: 동적 10×d 이하 (잠정)",
                   bend_factor=K_COAX, source=SRC_COAX)
+# 팔 본딩선 H-A11 (F12, 2026-11-13): 녹황 1.5 mm² 1가닥, X_BASE 베이스 판 스터드 → JB1~JB6, 접속함마다 모터 플랜지로 분기.
+# 부하 전류 없음. 외경 Ø3.2 어림 (잠정). docs/grounding-shielding.md 2, 6절. 상완 채널에서는 신호관으로 간다
+BOND = Conductor("본딩선 1.5 mm² 녹황 (BOND)", 1, 1.5, 3.2, "부하 전류 없음, JB1~JB6·모터 플랜지, S1~S5 (외경 어림, 잠정)")
 
 # 하네스 구간별 가닥 (hardware/harness/harness_margin.py의 S1~S6과 같은 구간)
 SECTIONS: Dict[str, List[Conductor]] = {
-    "S1": [P24_4, P36_4, PJ2, CAN_STP, BRK3, TOOL5, GMSL2],      # 베이스 → JB1
-    "S2": [P24_4, P36_4, PJ2, CAN_STP, BRK3, TOOL5, GMSL2],      # J1 꼬임
-    "S3": [P24_4, P36_4, CAN_STP, BRK3, TOOL5, GMSL2],           # J2 드럼, 상완, J3 드럼
-    "S4": [P24_075, P36_4, CAN_STP, BRK3, TOOL5, GMSL2],         # J4 꼬임, 전완
-    "S5": [P24_075, P36_4, BRK3, TOOL5, GMSL2],                  # J5 드럼 (CAN은 툴 5C 페어로 넘어감)
-    "S6": [P36_25, TOOL5, GMSL2],                                # J6 피그테일
+    "S1": [P24_6, P36_4, PJ2, CAN_STP, BRK3, TOOL5, GMSL2, BOND],      # 베이스 → JB1
+    "S2": [P24_6, P36_4, PJ2, CAN_STP, BRK3, TOOL5, GMSL2, BOND],      # J1 꼬임
+    "S3": [P24_6, P36_4, CAN_STP, BRK3, TOOL5, GMSL2, BOND],           # J2 드럼, 상완, J3 드럼
+    "S4": [P24_075, P36_4, CAN_STP, BRK3, TOOL5, GMSL2, BOND],         # J4 꼬임, 전완
+    "S5": [P24_075, P36_4, BRK3, TOOL5, GMSL2, BOND],                  # J5 드럼 (CAN은 툴 5C 페어로 넘어감)
+    "S6": [P36_25, TOOL5, GMSL2],                                      # J6 피그테일 (본딩선은 JB6에서 끝)
 }
 
+
+def sections_before_2026_11_13() -> Dict[str, List[Conductor]]:
+    """비교용: 24V_A 4 mm², 본딩선 없음 (2026-11-13 전 구성)."""
+    return {sec: [P24_4 if c is P24_6 else c for c in conds if c is not BOND] for sec, conds in SECTIONS.items()}
+
+
 # 상완 채널 주름관 2본. test_shoulder_joint는 TRUNK + TOOL + CAMERA(신호관)가 Ø20의 70% 안에 드는지 본다
-POWER: List[Conductor] = [P24_4, P36_4]          # 전원관 (S1~S3)
-TRUNK: List[Conductor] = [CAN_STP, BRK3]          # 신호관: 트렁크 신호
+POWER: List[Conductor] = [P24_6, P36_4]          # 전원관 (S1~S3)
+TRUNK: List[Conductor] = [CAN_STP, BRK3, BOND]    # 신호관: 트렁크 신호 + 본딩선 (부하 전류 없음)
 TOOL: List[Conductor] = [TOOL5]                   # 신호관: 툴 신호 (툴 전원 36V_T는 POWER)
 CAMERA: List[Conductor] = [GMSL2]
 
@@ -132,7 +147,7 @@ DRUM_ALTERNATIVES = (
     "케이블 종류가 접속함마다 바뀐다. 드럼을 키운 뒤에는 7.5×d로도 통과하므로 대안으로만 둔다",
     "24V_A 4 mm²를 2.5 mm² 2쌍 병렬로: 강하는 1.92 → 약 1.6%로 좋아지지만, 한 가닥이 피로 단선되면 남은 "
     "2.5 mm²(허용 20.9 A)를 25 A 퓨즈가 보호하지 못한다. 굽힘은 드럼 확대로 이미 통과해 이득이 없다",
-    "클록 스프링·슬립링: 중공축이 없고, 24V_A 16.7 A와 GMSL2 동축을 함께 넘기는 품이 크고 비싸다",
+    "클록 스프링·슬립링: 중공축이 없고, 24V_A 21 A와 GMSL2 동축을 함께 넘기는 품이 크고 비싸다",
 )
 
 
@@ -398,7 +413,7 @@ def report(routes: List[JointRoute]) -> str:
         lines.append(f"[{sec}]  번들 OD ≈ {bundle_od(conds):.1f} mm")
         for c in conds:
             lines.append(f"  - {c.name}: {c.qty}× {c.cores}C × {c.mm2} mm², Ø{c.od}, 동적 {c.bend_factor:g}×d  {c.note}")
-    lines.append(f"상완 채널: 전원관 OD ≈ {bundle_od(POWER):.1f}, 신호관 OD ≈ {bundle_od(TRUNK + TOOL + CAMERA):.1f} mm "
+    lines.append(f"상완 채널: 전원관 OD ≈ {bundle_od(POWER):.1f}, 신호관(본딩선 포함) OD ≈ {bundle_od(TRUNK + TOOL + CAMERA):.1f} mm "
                  f"→ 분할 주름관 Ø20 2본")
     lines.append("드럼: " + ", ".join(f"{k} Ø{2 * d.radius:.0f} (Y {d.y_center:+.0f}, {d.section})" for k, d in DRUMS.items()))
     lines += ["", "=== 관절별 여유 길이 (mm) ===",

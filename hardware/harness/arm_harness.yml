@@ -5,7 +5,7 @@ metadata:
 
 connectors:
   X_BASE:
-    type: "Base plate bulkhead: Deutsch DTP 4P + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + USB gland (tentative)"
+    type: "Base plate bulkhead: 2x Deutsch DTHD 1P size 8 (24V_A, 0V_A, 6 mm2, 60 A contacts) + DTP 2P (36V_T, 4 mm2 open) + DT 2P (J2 bus) + M12 A 5P + M12 A 8P + GMSL2 coax + bond stud (tentative)"
     pinlabels: ["+24V_A", "0V_A", "CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "+36V_T", "0V_T", "TOOL_EN", "IO_GND", "SPARE1", "SPARE2", "SPARE3", "GMSL2", "+BUS_J2", "0V_BUS_J2", "BOND"]
     notes: "From control box H-C5, H-C6. CAN term 120R at MCU end. BRK24 switched both poles by KB1, KB2"
 
@@ -146,7 +146,7 @@ cables:
 
   S3:
     category: bundle
-    length: 1.071
+    length: 1.076
     wirecount: 16
     wirelabels: ["6.0 RD", "6.0 BK", "0.25 WH STP", "0.25 BU STP", "0.5 VT", "0.5 GY", "0.5 GN", "4.0 OG", "4.0 BK", "0.25 YE", "0.25 BN", "0.25 NC", "0.25 NC", "0.25 NC", "GMSL2 COAX", "1.5 GNYE"]
     notes: "J2 housing wrap D168, upper arm channel (2 tubes D20), J3 ring drum D100. 24V_A 6 mm2"
@@ -160,7 +160,7 @@ cables:
 
   S5:
     category: bundle
-    length: 0.577
+    length: 0.582
     wirecount: 13
     wirelabels: ["0.75 RD", "0.75 BK", "4.0 OG", "4.0 BK", "0.25 WH", "0.25 BU", "0.5 VT", "0.5 GY", "0.25 GN", "0.25 YE", "0.25 BN", "GMSL2 COAX", "1.5 GNYE"]
     notes: "J5 drum D90"

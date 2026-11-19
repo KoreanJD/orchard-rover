@@ -1,6 +1,7 @@
 /*
- * nucleo_g474re bring-up mapping for the orchard rover MCU (F3 board not drawn yet).
- * Pins are provisional (잠정); the F7 board will replace this overlay.
+ * nucleo_g474re bring-up mapping for the orchard rover MCU (1st stage test bench, EL-14).
+ * Pins are provisional (잠정) and do not follow the MCB. The real board is firmware/boards/orchard/orchard_mcb
+ * with boards/orchard_mcb.overlay (docs/firmware-design.md 10).
  *
  * FDCAN1 PA11/PA12  chassis bus (VESC x6, power board, IMU)
  * FDCAN2 PB12/PB13  arm bus (MKS J1..J6, tool node)        - spi2 disabled
@@ -19,6 +20,10 @@
 		arm-brake-gpios = <&gpiob 14 GPIO_ACTIVE_HIGH>;  /* high = release */
 		drv-en-gpios = <&gpiob 15 GPIO_ACTIVE_HIGH>;
 		tool-en-gpios = <&gpioc 10 GPIO_ACTIVE_HIGH>;
+		/* arm DC-DC remote on/off, MCU leg (MCB PC15). Bench: Arduino D4 */
+		dcdc-en-gpios = <&gpiob 5 GPIO_ACTIVE_HIGH>;
+		/* 24V_A sense, open collector, low = present (MCB PB4). Bench: Arduino D2 */
+		a24-ok-gpios = <&gpioa 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 		/* read-only safety chain state */
 		sr-drive-gpios = <&gpioc 11 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
 		sr-arm-gpios = <&gpioc 12 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;

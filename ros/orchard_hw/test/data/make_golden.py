@@ -68,12 +68,15 @@ def frame_rows():
     # ---- MCU → SBC (C++ 디코더가 값을 읽고, 모의 MCU 인코더가 같은 바이트를 만들어야 함) ----
     flag_names = ("op_link_ok", "comm_ok", "estop_chain_ok", "tilt_warn", "deploy_forbidden", "main_power_on",
                   "stop_complete", "log_overflow")
-    for cnt, state, cause, det, flags, lamp, tilt in ((17, 6, 4, 3, 0x42, 4, 12.3), (0, 1, 2, 0, 0x27, 1, 0.0),
-                                                      (255, 7, 34, 255, 0xFF, 5, 25.5)):
+    flag2_names = ("arm_rail_ok", "arm_dcdc_en")
+    for cnt, state, cause, det, flags, lamp, tilt, flags2 in ((17, 6, 4, 3, 0x42, 4, 12.3, 0),
+                                                              (0, 1, 2, 0, 0x27, 1, 0.0, 3),
+                                                              (255, 7, 35, 0, 0xFF, 5, 25.5, 2)):
         sig = {"counter": cnt, "state": state, "cause": cause, "cause_detail": det, "lamp": lamp, "tilt": tilt}
         sig.update({n: (flags >> i) & 1 for i, n in enumerate(flag_names)})
+        sig.update({n: (flags2 >> i) & 1 for i, n in enumerate(flag2_names)})
         fid, d = enc("MCU_STATUS", sig)
-        rows.append(_row("mcu_status", (cnt, state, cause, det, flags, lamp, tilt), fid, 0, d))
+        rows.append(_row("mcu_status", (cnt, state, cause, det, flags, lamp, tilt, flags2), fid, 0, d))
     for vb, ib, tm, vk in ((37.12, -5.6, 48, 36.98), (0.0, 120.5, -12, 0.0)):
         fid, d = enc("MCU_SNAPSHOT", {"v_bus": vb, "i_bus": ib, "temp_max": tm, "v_after_k1": vk})
         rows.append(_row("mcu_snapshot", (vb, ib, tm, vk), fid, 0, d))

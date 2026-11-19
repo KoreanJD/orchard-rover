@@ -1,9 +1,9 @@
 {
  "unrouted": [],
  "stats": {
-  "nets_routed": 133,
-  "tracks": 4465,
-  "vias": 883,
+  "nets_routed": 139,
+  "tracks": 4626,
+  "vias": 905,
   "grid_mm": 0.25,
   "layers": [
    "F.Cu",
@@ -11,6 +11,6 @@
    "B.Cu"
   ],
   "reroutes": 52,
-  "seconds": 887
+  "seconds": 2130
  }
 }

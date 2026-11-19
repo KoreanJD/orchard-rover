@@ -90,6 +90,7 @@ struct McuStatus
   uint8_t flags{0};        // bit0 op_link_ok, 1 comm_ok, 2 estop_chain_ok, 3 tilt_warn, 4 deploy_forbidden,
                            // 5 main_power_on, 6 stop_complete, 7 log_overflow
   uint8_t lamp{0};
+  uint8_t flags2{0};       // bit0 arm_rail_ok (24V_A 감지), 1 arm_dcdc_en (MCU 쪽 팔 DC-DC 켬). 바이트 5 위 4비트
   double tilt_deg{0.0};
 };
 struct McuSnapshot

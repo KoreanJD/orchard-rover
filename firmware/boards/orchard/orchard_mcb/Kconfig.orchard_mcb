@@ -1,0 +1,5 @@
+# Orchard rover MCU/CAN carrier board (MCB, hardware/kicad/mcu_can, docs/mcu-board.md)
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_ORCHARD_MCB
+	select SOC_STM32G474XX

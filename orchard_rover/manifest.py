@@ -54,6 +54,7 @@ LEGACY = "생성 코드 없음 (이전 커밋 산출물, 재생성 대상 아님
 
 # 위에서부터 처음 맞는 규칙을 쓴다. 파일 단위 규칙을 디렉터리 규칙보다 먼저 둔다.
 RULES: tuple[Rule, ...] = (
+    Rule("weeder/*", "python -m orchard_rover.weeder"),
     Rule("calc_gate.md", ".claude/skills/orchard-calc-gate/scripts/calc_gate.py"),
     Rule("design_summary.txt", "python -m orchard_rover.rocker_bogie_params (regen.py write_summary)"),
     Rule("rocker_bogie_*", "python -m orchard_rover.rocker_bogie_cad --pose 12"),

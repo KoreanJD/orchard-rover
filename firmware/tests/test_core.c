@@ -993,6 +993,205 @@ static void test_log_records_g12_fields(void)
 }
 
 /* ---- codec ------------------------------------------------------------------------- */
+/* ---- 24V_A collapse detection and the MCU leg of the arm DC-DC remote on/off (2026-11-18) ---- */
+static bool p_dcdc_on(const sim_t *s) { return s->o->arm_dcdc_enable; }
+
+static void settle_arm(sim_t *s)
+{
+    to_arm(s);
+    sim_run(s, ORC_A24_STARTUP_MS); /* well past the start-up window */
+    CHECK_EQ(s->o->state, ORC_ST_ARM);
+}
+
+static void test_arm_rail_dcdc_enable_sequence(void)
+{
+    /* MCU leg: off in INOPERABLE and during precharge (the DC-DC never starts on the precharge resistor),
+     * on only once K1 is closed */
+    sim_t s;
+    sim_init(&s);
+    sim_run(&s, 120);
+    CHECK(!s.o->arm_dcdc_enable);
+    CHECK_EQ(s.o->status2_flags, 0);
+    s.op.request = ORC_REQ_NONE;
+    sim_run(&s, ORC_OP_FRAME_PERIOD_MS + 1);
+    s.op.request = ORC_REQ_ENABLE;
+    bool on_without_k1 = false, seen_precharge = false;
+    for (int i = 0; i < 200; i++) {
+        sim_tick(&s);
+        if (s.o->k2_precharge) seen_precharge = true;
+        if (s.o->arm_dcdc_enable && (!s.o->k1_coil || s.o->k2_precharge)) on_without_k1 = true;
+    }
+    s.op.request = ORC_REQ_NONE;
+    CHECK(seen_precharge);
+    CHECK(!on_without_k1);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+    CHECK(s.o->arm_dcdc_enable);
+    sim_run(&s, s.a24_rise_ms + 5);
+    CHECK(s.in.arm_rail_ok);
+    CHECK_EQ(s.o->status2_flags, ORC_SF2_ARM_RAIL_OK | ORC_SF2_ARM_DCDC_EN);
+    /* DISABLE -> INOPERABLE: MCU leg off in the same tick */
+    sim_request(&s, ORC_REQ_DISABLE);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    CHECK(!s.o->arm_dcdc_enable);
+    CHECK(!s.in.arm_rail_ok);
+
+    /* ARM is refused while 24V_A is not up yet (collapse is not judged during start-up) */
+    sim_t r;
+    sim_init(&r);
+    r.a24_rise_ms = 1000; /* slow DC-DC start: no fault inside the start-up window */
+    sim_run(&r, 120);
+    sim_request(&r, ORC_REQ_ENABLE);
+    CHECK_EQ(r.o->state, ORC_ST_READY);
+    CHECK(!r.in.arm_rail_ok);
+    sim_request(&r, ORC_REQ_ARM);
+    CHECK_EQ(r.o->state, ORC_ST_READY);
+    sim_run(&r, 1500);
+    CHECK_EQ(r.o->state, ORC_ST_READY); /* 1000 ms rise is inside ORC_A24_STARTUP_MS */
+    CHECK(r.in.arm_rail_ok);
+    sim_request(&r, ORC_REQ_ARM);
+    CHECK_EQ(r.o->state, ORC_ST_ARM);
+}
+
+static void test_arm_rail_collapse_while_closed(void)
+{
+    /* DC-DC output collapses (short behind the bank, DC-DC failure) while the chain is closed and the arm works */
+    sim_t s;
+    sim_init(&s);
+    settle_arm(&s);
+    CHECK(s.o->arm_dcdc_enable && s.o->arm_brake_release && s.o->arm_power_enable);
+    s.a24_fail = true;
+    uint32_t t0 = s.now;
+    uint32_t t_fault = sim_until(&s, p_fault, 200);
+    CHECK_EQ(s.c.cause, ORC_C_ARM_RAIL_COLLAPSE);
+    CHECK_EQ(s.c.cause_detail, 0); /* ADC also reads 0 V: a real collapse, not a sense fault */
+    CHECK(s.o->fault_flags & ORC_FF_ELECTRICAL);
+    CHECK(!s.o->arm_dcdc_enable); /* MCU leg cuts the DC-DC in the fault tick (fire prevention) */
+    CHECK(!s.o->k1_coil);
+    CHECK(!s.o->arm_brake_release); /* CAT0 arm stop: brakes now */
+    CHECK_EQ(s.o->status2_flags & ORC_SF2_ARM_DCDC_EN, 0);
+    timing("a24_collapse_to_fault", t_fault - t0, ORC_A24_COLLAPSE_MS + 2);
+    /* drivers live on the 141 mF bank: brakes must grip before the bank runs out (D9) */
+    uint32_t t_off = sim_until(&s, p_arm_power_off, 200);
+    timing("a24_collapse_arm_brake_grip", t_fault - t0 + ORC_CIR_ARM_BRAKE_ENGAGE_MS, ORC_CIR_HOLDUP_24VA_MS);
+    timing("a24_collapse_drv_en_off", t_off - t0, ORC_CIR_HOLDUP_24VA_MS);
+    CHECK(t_off - t_fault >= ORC_ARM_POWER_OFF_AFTER_BRAKE_MS);
+    /* latched: the MCU leg stays off, no restart into the short */
+    sim_run(&s, 3000);
+    CHECK_EQ(s.o->state, ORC_ST_FAULT);
+    CHECK(!s.o->arm_dcdc_enable);
+    /* RESET is accepted (the DC-DC is off so nothing re-latches); ENABLE starts the DC-DC again and the fault
+     * comes back after the start-up window if the short is still there */
+    s.arm_motion = false;
+    sim_request(&s, ORC_REQ_RESET);
+    CHECK_EQ(s.o->state, ORC_ST_INOPERABLE);
+    s.op.request = ORC_REQ_NONE;
+    sim_run(&s, ORC_OP_FRAME_PERIOD_MS + 1);
+    s.op.request = ORC_REQ_ENABLE;
+    uint32_t t_on = sim_until(&s, p_dcdc_on, 200);
+    s.op.request = ORC_REQ_NONE;
+    CHECK(t_on != UINT32_MAX);
+    CHECK_EQ(s.o->state, ORC_ST_READY);
+    uint32_t t_again = sim_until(&s, p_fault, 3000);
+    CHECK_EQ(s.c.cause, ORC_C_ARM_RAIL_COLLAPSE);
+    CHECK(t_again - t_on >= ORC_A24_STARTUP_MS);
+    timing("a24_no_rise_to_fault", t_again - t_on, ORC_A24_STARTUP_MS + ORC_A24_COLLAPSE_MS + 2);
+
+    /* sense line open (ribbon, U25) while the ADC still sees 24 V: same fault, detail = ADC volts */
+    sim_t o;
+    sim_init(&o);
+    settle_arm(&o);
+    o.a24_fail = false;
+    o.plant_rails = false; /* ADC keeps 23.5 V */
+    o.in.rail_cv[ORC_RAIL_24VA_PRE] = 2350;
+    /* emulate the open sense: override after each plant step */
+    for (int i = 0; i < 50 && o.c.state != ORC_ST_FAULT; i++) {
+        o.now += 1;
+        for (int k = 0; k < ORC_SRC_COUNT; k++)
+            if (o.feed[k] && o.now % o.period[k] == 0u) orc_rx(&o.c, (orc_src_t)k, o.now);
+        if (o.now % ORC_OP_FRAME_PERIOD_MS == 0u) orc_rx_operator(&o.c, &o.op, o.now);
+        sim_plant(&o);
+        o.in.arm_rail_ok = false;
+        o.o = orc_step(&o.c, &o.in, o.now);
+    }
+    CHECK_EQ(o.c.state, ORC_ST_FAULT);
+    CHECK_EQ(o.c.cause, ORC_C_ARM_RAIL_COLLAPSE);
+    CHECK_EQ(o.c.cause_detail, 23);
+
+    /* a dip shorter than the debounce does not trip */
+    sim_t d;
+    sim_init(&d);
+    settle_arm(&d);
+    d.a24_rise_ms = 0;
+    d.a24_fail = true;
+    sim_run(&d, ORC_A24_COLLAPSE_MS - 2);
+    d.a24_fail = false;
+    sim_run(&d, 100);
+    CHECK_EQ(d.o->state, ORC_ST_ARM);
+}
+
+static void test_arm_rail_normal_shutdowns(void)
+{
+    /* E-stop: undelayed SR outputs open, the delayed channel B (DC-DC remote off) 0.25 s later. 24V_A falls as
+     * designed and the bank holds the drivers. This is the normal path: no ARM_RAIL_COLLAPSE. */
+    sim_t s;
+    sim_init(&s);
+    settle_arm(&s);
+    s.in.sr_drive_closed = false;
+    sim_run(&s, ORC_CIR_SR_ARM_DELAY_MS);
+    s.a24_fail = true;       /* DC-DC output collapses a few ms before the SR read-back shows channel B open */
+    sim_run(&s, 8);
+    s.in.sr_arm_closed = false;
+    sim_run(&s, 1500);
+    CHECK(s.o->state != ORC_ST_FAULT);
+    CHECK_EQ(s.c.cause, ORC_C_ESTOP_CHAIN);
+    CHECK(!s.in.arm_rail_ok);
+
+    /* both SR groups read open in the same tick (fast stop): also normal */
+    sim_t b;
+    sim_init(&b);
+    settle_arm(&b);
+    b.in.sr_drive_closed = false;
+    b.in.sr_arm_closed = false;
+    sim_run(&b, 1500);
+    CHECK(b.o->state != ORC_ST_FAULT);
+    CHECK_EQ(b.c.cause, ORC_C_ESTOP_CHAIN);
+
+    /* operator soft stop and IDLE keep the DC-DC on (drivers must report positions) and nothing trips */
+    sim_t c;
+    sim_init(&c);
+    settle_arm(&c);
+    c.arm_motion = false;
+    sim_request(&c, ORC_REQ_STOP);
+    sim_run(&c, 2000);
+    CHECK_EQ(c.o->state, ORC_ST_SAFE_STOP_CAT1);
+    CHECK(c.o->arm_dcdc_enable);
+    CHECK(c.in.arm_rail_ok);
+
+    /* pack sags below the undervoltage limit: the DC-DC drops out with it; that is SF-04, not a rail collapse */
+    sim_t u;
+    sim_init(&u);
+    settle_arm(&u);
+    u.in.v_pack_cv = 2500;
+    u.a24_fail = true;
+    sim_run(&u, 300);
+    CHECK(u.c.cause != ORC_C_ARM_RAIL_COLLAPSE);
+    CHECK_EQ(u.c.cause, ORC_C_UNDERVOLTAGE);
+
+    /* the MCU leg cannot keep 24V_A off on its own: if 24V_A stays up after the MCU switched it off (shorted Q17
+     * or U10 output), the residual monitor latches a fault. DISABLE opens K1 too, so use a stuck ADC value. */
+    sim_t q;
+    sim_init(&q);
+    sim_to_ready(&q);
+    q.plant_rails = false;
+    q.in.rail_cv[ORC_RAIL_24VA_PRE] = 2350;
+    q.in.rail_cv[ORC_RAIL_24VA_BANK] = 0;
+    sim_request(&q, ORC_REQ_DISABLE);
+    sim_run(&q, ORC_RESIDUAL_PRE_DIODE_MS + 5);
+    CHECK_EQ(q.o->state, ORC_ST_FAULT);
+    CHECK_EQ(q.c.cause, ORC_C_RESIDUAL_VOLTAGE);
+    CHECK_EQ(q.c.cause_detail, ORC_RAIL_24VA_PRE);
+}
+
 static void test_codec_frames(void)
 {
     orc_frame_t f;
@@ -1853,12 +2052,13 @@ static int dump(void)
     o.cause_detail = 3;
     o.status_flags = ORC_SF_COMM_OK | ORC_SF_STOP_COMPLETE;
     o.lamp = ORC_LAMP_STOP;
+    o.status2_flags = ORC_SF2_ARM_RAIL_OK;
     orc_enc_safety_heartbeat(&f, 42, &o);
     dump_frame("SAFETY_HEARTBEAT", &f, "{\"hb_counter\":42,\"robot_state\":6,\"fault_flags\":5}");
     orc_enc_mcu_status(&f, 17, &o, 1234);
     dump_frame("MCU_STATUS", &f,
                "{\"counter\":17,\"state\":6,\"cause\":4,\"cause_detail\":3,\"comm_ok\":1,\"stop_complete\":1,"
-               "\"op_link_ok\":0,\"lamp\":4,\"tilt\":12.3}");
+               "\"op_link_ok\":0,\"lamp\":4,\"tilt\":12.3,\"arm_rail_ok\":1,\"arm_dcdc_en\":0}");
     orc_enc_mcu_snapshot(&f, 3712, -56, 48, 3698);
     dump_frame("MCU_SNAPSHOT", &f, "{\"v_bus\":37.12,\"i_bus\":-5.6,\"temp_max\":48,\"v_after_k1\":36.98}");
     orc_log_entry_t e;
@@ -2063,6 +2263,9 @@ int main(int argc, char **argv)
     RUN(test_sf12_electrical);
     RUN(test_residual_voltage_monitors);
     RUN(test_k1_stuck_and_precharge);
+    RUN(test_arm_rail_dcdc_enable_sequence);
+    RUN(test_arm_rail_collapse_while_closed);
+    RUN(test_arm_rail_normal_shutdowns);
     RUN(test_safe_stop_timeout);
     RUN(test_drive_kinematics_and_slew);
     RUN(test_log_ring_and_restore);

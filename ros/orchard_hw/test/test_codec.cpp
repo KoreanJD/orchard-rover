@@ -84,6 +84,7 @@ TEST(Codec, GoldenFramesMatchSbcDbc)
       EXPECT_EQ(d->flags, u8(5));
       EXPECT_EQ(d->lamp, u8(6));
       EXPECT_NEAR(d->tilt_deg, v[7], 0.051);
+      EXPECT_EQ(d->flags2, u8(8));
       expect_same(encode_mcu_status(*d), r);
     } else if (k == "mcu_snapshot") {
       auto d = decode_mcu_snapshot(frame_from(r));

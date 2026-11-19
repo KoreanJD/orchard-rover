@@ -71,6 +71,39 @@ def test_baseline_is_pinned() -> None:
     assert sum(i.total for i in w.BASELINE_ARM_SHEET if i.joint != "tool") == pytest.approx(34.86, abs=0.01)
 
 
+def test_arm_factors_apply_to_pinned_sheet_only() -> None:
+    """R11·R12·R13·S4 배율은 고정 출발점 (포켓 전 체적) 에만 곱한다. 실제 시트 (이미 포켓) 값에 다시 곱하지 않는다.
+    출발점 판·브라켓은 mass_budget 주석의 '이전' 체적과 같고, 연구 Δ (R11 −0.64, R12 −1.40, R13 −0.62, S4 −0.71) 가 나온다."""
+    base = {i.name: i for i in w.BASELINE_ARM_SHEET}
+    vol = {"J1_bracket_gussets": 668_281, "J1_turret": 507_685, "J1_reducer_mount": 252_875,
+           "upper_plate_J2": 439_966, "upper_plate_J3": 353_108, "J1_base_plate": 1_574_355,
+           "fore_offset_bracket": 43_604, "j4_housing": 244_634}
+    for name, v in vol.items():
+        assert base[name].mass == pytest.approx(v * mb.RHO_AL, rel=1e-6), name
+    live = {i.name: i for i in mb.items()}
+    assert live["J1_bracket_gussets"].mass < 0.85 * base["J1_bracket_gussets"].mass     # 실제 시트는 이미 포켓
+    sheet = {i.name: i for i in w.arm_sheet(("R12",))}
+    assert sheet["J1_bracket_gussets"].mass == pytest.approx(0.75 * base["J1_bracket_gussets"].mass)
+    d = {k: r["d_arm"] for k, r in ((r["key"], r) for r in w.option_rows()) if k in ("R11", "R12", "R13", "S4")}
+    assert d == pytest.approx({"R11": -0.638, "R12": -1.397, "R13": -0.617, "S4": -0.708}, abs=0.002)
+
+
+def test_plate_safety_factors_are_live_geometry() -> None:
+    """Q4-arm-parts 는 시트가 아니라 arm_check 지금 형상 (R12 포켓 뒤) 에서 나온다: 출발점·선택안과 같은 값.
+    연구 근거 (포켓 전 브라켓 46, 상완 판 94) 는 STUDY_RECORD, 지금 값은 ARM_PLATE_SF."""
+    from orchard_rover import arm_check as ac
+    with w.patched(()):
+        base = {k: v["SF"] for k, v in ac.plate_strength().items()}
+    with w.patched(w.PACKAGE):
+        pack = {k: v["SF"] for k, v in ac.plate_strength().items()}
+    assert base == pytest.approx(pack)
+    for k, sf in w.ARM_PLATE_SF.items():
+        assert base[k] == pytest.approx(sf, abs=0.1), k
+    assert min(base.values()) == pytest.approx(w.ARM_PLATE_SF["J1_bracket"], abs=0.1)
+    assert w.ARM_PLATE_SF["J1_bracket"] < w.STUDY_RECORD["arm_plates"]["J1_bracket"] == 46.0
+    assert min(w.ARM_PLATE_SF.values()) >= 10.0                    # R12 근거 '포켓 뒤에도 10 이상'
+
+
 def test_drive_unit_recommended() -> None:
     """권장 구동 유닛: 4.92 → 3.82 kg (PLE060 1.1, 7075 허브·하우징, 중공축, 모터 보정)."""
     assert sum(w.drive_unit_kg(w.RECOMMENDED).values()) == pytest.approx(3.82, abs=0.01)

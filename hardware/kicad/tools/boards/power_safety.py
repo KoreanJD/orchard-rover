@@ -81,6 +81,8 @@ def build() -> Board:
         net(n, "A")
     for n in ["DCDC_RC_P", "DCDC_RC_N"]:
         net(n, "EXT")
+    for n in ["A24_Z", "A24_LA"]:   # 24V_A 감지 LED 쪽 (2026-11-18)
+        net(n, "A")
 
     # ------------------------------------------------------------ 입력 보호
     b.group("IN", "AUX 24 V 입력: 퓨즈 F1, TVS, 역전압 보호(이상적 다이오드 LTC4359)")
@@ -203,7 +205,7 @@ def build() -> Board:
         b.C("100n", "+5V", "GND", v="50V", vmax="5.5V")
 
     # ------------------------------------------------------------ DRV_EN, TOOL_EN, DRIVE_EN, DC-DC EN
-    b.group("EN", "인에이블 출력: DRV_EN = 지연 B ∧ MCU, TOOL_EN = 즉시 B ∧ MCU, DRIVE_EN ×6 = 즉시 B, DC-DC EN = 지연 B (포토커플러)")
+    b.group("EN", "인에이블 출력: DRV_EN = 지연 B ∧ MCU, TOOL_EN = 즉시 B ∧ MCU, DRIVE_EN ×6 = 즉시 B, DC-DC EN = 지연 B ∧ MCU (포토커플러, Q17)")
     for (src, out, g, gs, qp, qn) in [("SR_BD", "DRV_EN", "DRVEN_G", "DRVEN_PG", "Q6", "Q7"),
                                       ("SR_B", "TOOL_EN", "TOOLEN_G", "TOOLEN_PG", "Q8", "Q9")]:
         b.add(qp, "Transistor_FET:SUD09P10-195", "SUD09P10-195", "Package_TO_SOT_SMD:TO-252-2",
@@ -229,9 +231,9 @@ def build() -> Board:
     b.add("J8", "Connector_Generic:Conn_01x07", "J_DRIVE_EN", mstb(7), dr,
           Vmax=V24, Imax="0.01A", Harness="S12 DRIVE_EN ×6 (함 안)", **MSTB)
     b.add("U10", "Isolator:PC817", "PC817", "Package_DIP:DIP-4_W7.62mm",
-          {1: "DCDC_LED", 2: "GND", 3: "DCDC_RC_N", 4: "DCDC_RC_P"},
+          {1: "DCDC_LED", 2: "DCDC_LK", 3: "DCDC_RC_N", 4: "DCDC_RC_P"},
           Vrated="35V", Vmax="15V", Irated="0.05A", Imax="0.005A", MPN="PC817X (절연 5 kV)", Rating="잠정",
-          Note="팔 DC-DC 원격 on/off. 지연 B가 열리면 꺼짐 (정논리)")
+          Note="팔 DC-DC 원격 on/off. 지연 B ∧ MCU(Q17): 어느 쪽이든 열리면 꺼짐 (정논리, 2026-11-18)")
     b.R("4.7k", "SR_BD", "DCDC_LED", fp=FP["R1206"], Pmax="0.135W", Prated="0.25W")
     b.add("J9", "Connector_Generic:Conn_01x02", "J_DCDC_EN", mstb(2), {1: "DCDC_RC_P", 2: "DCDC_RC_N"},
           Vmax="15V", Imax="0.01A", Harness="S11 팔 DC-DC EN", **MSTB)
@@ -279,13 +281,13 @@ def build() -> Board:
     b.C("100n", "+3V3", "GND", v="16V", vmax="3.6V")
 
     # ------------------------------------------------------------ MCU 보드 연결
-    b.group("IF", "MCU 보드 연결 J_IF (2×10 IDC): 24 V 공급, I2C, 기능 스위치 6선")
+    b.group("IF", "MCU 보드 연결 J_IF (2×10 IDC): 24 V 공급, I2C, 기능 스위치 7선, 24V_A 감지")
     b.add("F12", "Device:Fuse", "1A", FP["MINI"], {1: "+24V", 2: "24V_MCU"},
           Vrated="32V", Vmax=V24, Irated="1A", Imax="0.4A", MPN="Littelfuse 0297001", Rating="잠정")
     b.add("J11", "Connector_Generic:Conn_02x10_Odd_Even", "J_IF", "Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical",
           {1: "24V_MCU", 2: "24V_MCU", 3: "GND", 4: "GND", 5: "SDA", 6: "SCL", 7: "GND", 8: "I2C_INT",
            9: "K1_EN", 10: "K2_EN", 11: "BRKA_REL", 12: "BRKW_REL", 13: "DRV_EN_F", 14: "TOOL_EN_F",
-           15: "GND", 16: None, 17: None, 18: None, 19: "GND", 20: "GND"},
+           15: "GND", 16: "DCDC_EN_F", 17: "A24_SNS", 18: None, 19: "GND", 20: "GND"},
           Vrated="250V", Vmax=V24, Irated="1A", Imax="0.2A", MPN="2×10 IDC 박스 헤더 2.54 mm",
           Harness="보드 사이 리본 (함 안, F11)", Rating="잠정")
 
@@ -427,4 +429,31 @@ def build() -> Board:
         b.add("TP?", "Connector:TestPoint", n, FP["TP"], {1: n}, in_bom=False)
     for _ in range(4):
         b.add("H?", "Mechanical:MountingHole", "M3", FP["HOLE"], {}, in_bom=False)
+
+    # ------------------------------------------------------------ 24V_A 붕괴 감지, DC-DC 원격 끄기 (2026-11-18)
+    # 참조 번호를 기존 부품 뒤에 붙이려고 맨 끝에 둔다 (배치 좌표·PART_GROUP이 참조 번호를 쓴다).
+    b.group("DCEN", "팔 DC-DC 원격 on/off의 MCU 직렬 스위치 Q17: U10 LED 귀로를 끊는다. LED 전류는 지연 B에서만 "
+                    "오므로 MCU는 끌 수만 있다 (AND, 끔 우선). MCU 리셋·리본 빠짐 = 풀다운 = 꺼짐")
+    b.add("U24", "74xGxx:74AHCT1G125", "74AHCT1G125", FP["SOT235"],
+          {1: "GND", 2: "DCDC_EN_F", 3: "GND", 4: "DCDCEN_G", 5: "+5V"},
+          Vrated="7V", Vmax="5.1V", MPN="SN74AHCT1G125DBVR", Rating="잠정")
+    b.R("100k", "DCDC_EN_F", "GND")
+    b.C("100n", "+5V", "GND", v="50V", vmax="5.5V")
+    b.add("Q17", "Transistor_FET:ZXMN10A07F", "ZXMN10A07F", FP["SOT23"], {1: "DCDCEN_G", 2: "GND", 3: "DCDC_LK"},
+          Vrated="100V", Vmax=V24T, Irated="0.7A", Imax="0.012A", MPN="ZXMN10A07FTA", Rating="잠정",
+          Note="U10 LED 귀로 스위치. 53.3 V 과도에서 LED 전류 11 mA")
+    b.R("100k", "DCDCEN_G", "GND")
+
+    b.group("ASNS", "24V_A 감지 (다이오드 앞 A_IN, 잠정 문턱 약 18 V): 2.2k + BZX84C16 + PC817 U25. 있으면 A24_SNS 낮음, "
+                    "없거나 리본 빠짐이면 MCB 풀업으로 높음 (MCU PB4)")
+    b.R("2.2k", "A_IN", "A24_Z", fp=FP["R1206"], Pmax="0.045W", Prated="0.25W",
+        Note="27 V에서 4.5 mA. 58.1 V 과도는 펄스")
+    b.add("D?", "Diode:BZX84Cxx", "BZX84C16", FP["SOT23"], {1: "A24_LA", 3: "A24_Z"},
+          Irated="0.02A", Imax="0.0045A", MPN="BZX84C16", Rating="잠정",
+          Note="감지 문턱: 16 V + LED 1.05 V + 2.2k × 0.52 mA = 약 18.2 V (제너 ±5 %로 17.4~19.0 V)")
+    b.R("4.7k", "A24_LA", "GND_A", Note="LED 병렬: 문턱 아래 누설로 켜지지 않게")
+    b.add("U25", "Isolator:PC817", "PC817", "Package_DIP:DIP-4_W7.62mm",
+          {1: "A24_LA", 2: "GND_A", 3: "GND", 4: "A24_SNS"},
+          Vrated="35V", Vmax="3.6V", Irated="0.05A", Imax="0.0045A", MPN="PC817X (절연 5 kV)", Rating="잠정",
+          Note="24V_A 감지. A ↔ AUX 절연. 24 V에서 LED 약 2.9 mA, 출력 MCB 10k 풀업")
     return b

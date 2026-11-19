@@ -20,6 +20,7 @@ PATTERNS = re.compile(
     r"|SHF\d+"                   # 플랜지형 샤프트 홀더
     r"|SFJ\d+"                   # 직선축
     r"|STWN\d+"                  # 축용 스냅링
+    r"|JO-\d+"                   # 홀용 C형 멈춤링 (이와타 JIS, MISUMI 판매)
     r"|HFS\d-\d{4}"              # 알루미늄 프로파일
     r"|FGSS\d+[A-Z]?"            # 가스 스프링
     r"|UWRF\d+"                  # 우레탄 휠

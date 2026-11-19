@@ -250,7 +250,7 @@ void orc_enc_mcu_status(orc_frame_t *f, uint8_t counter, const orc_outputs_t *o,
     f->data[2] = (uint8_t)o->cause;
     f->data[3] = o->cause_detail;
     f->data[4] = o->status_flags;
-    f->data[5] = (uint8_t)(o->lamp & 0x0F);
+    f->data[5] = (uint8_t)((o->lamp & 0x0F) | ((o->status2_flags & 0x0F) << 4));
     f->data[6] = (tilt_cdeg < 0) ? 255u : (uint8_t)(tilt_cdeg >= 2540 ? 254 : tilt_cdeg / 10);
     orc_e2e_seal(f);
 }

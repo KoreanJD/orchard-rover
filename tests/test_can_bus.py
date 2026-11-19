@@ -281,10 +281,14 @@ def test_min_margin_function_is_parameterless_positive(harness):
 
 
 def test_every_drum_conductor_meets_bend_radius(harness):
-    """F-048: 드럼 위 가닥마다 굽힘 반경 ≥ 계수 × OD (2026-11-06 드럼 이전·확대 후 17개 전부 통과)."""
+    """F-048: 드럼 위 가닥마다 굽힘 반경 ≥ 계수 × OD (2026-11-06 드럼 이전·확대 후 17개 전부 통과).
+    2026-11-18: 24V_A 6 mm² Ø6.4와 본딩선(S1~S5)을 넣어 20개. 가장 빠듯한 것은 J3 6 mm² (R 53.2 / 48.0)."""
     rows = harness.drum_bend_check()
     assert {r["joint"] for r in rows} == {"J2_shoulder", "J3_elbow", "J5_pitch"}
-    assert len(rows) == 6 + 6 + 5
+    assert len(rows) == 7 + 7 + 6
+    assert sum("본딩선" in r["cable"] for r in rows) == 3
+    j3_6 = next(r for r in rows if r["joint"] == "J3_elbow" and "6 mm²" in r["cable"])
+    assert j3_6["margin"] == pytest.approx(5.2, abs=0.05)
     for row in rows:
         assert row["ok"], row
         assert row["factor"] >= 7.5, row          # 5×d(CF9)는 꼬임 구간에 못 써서 쓰지 않는다
@@ -331,6 +335,27 @@ def test_channel_tubes_fill_below_70_percent():
 
     assert bundle_od(POWER) < 20.0 * 0.7
     assert bundle_od(TRUNK + TOOL + CAMERA) < 20.0 * 0.7
+
+
+def test_sections_carry_6mm2_trunk_and_bond_wire():
+    """2026-11-18: 24V_A S1~S3 2×6 mm², JB3부터 2×0.75 mm², 본딩선 1.5 mm²는 S1~S5 (H-A1, H-A11)."""
+    from orchard_rover.cable_routing import BOND, P24_075, P24_6, SECTIONS, sections_before_2026_11_13
+
+    for sec, conds in SECTIONS.items():
+        assert (P24_6 in conds) == (sec in ("S1", "S2", "S3")), sec
+        assert (P24_075 in conds) == (sec in ("S4", "S5")), sec
+        assert (BOND in conds) == (sec != "S6"), sec
+    assert P24_6.qty == 2 and P24_6.mm2 == 6.0 and BOND.qty == 1
+    old = sections_before_2026_11_13()
+    assert all(BOND not in c and P24_6 not in c for c in old.values())
+
+
+def test_base_connector_takes_6mm2_24v_a(harness):
+    """X_BASE 24V_A는 DTHD 사이즈 8 단극 (8~10 AWG, 60 A). DTP 사이즈 12 (12~14 AWG, 25 A)는 6 mm²·30 A 퓨즈를 못 받는다."""
+    assert "DTHD 1P size 8" in harness.X_BASE_TYPE
+    assert "DTP 4P" not in harness.X_BASE_TYPE
+    assert harness.X_BASE_TYPE in harness.render_arm_yaml()
+    assert (REPO / "hardware" / "harness" / "arm_harness.yml").read_text(encoding="utf-8") == harness.render_arm_yaml()
 
 
 def test_doc_table_matches_computed_lengths(harness):

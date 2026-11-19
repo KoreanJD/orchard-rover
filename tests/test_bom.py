@@ -33,7 +33,17 @@ def test_totals_compute() -> None:
     by_stage = bom.totals_by_stage()
     total = bom.grand_total()
     assert sum(by_group.values()) == total == sum(by_stage.values())
-    assert total == sum(r.qty * r.unit_krw for r in bom.ROWS)
+    assert total == sum(r.qty * r.unit_krw for r in bom.ROWS if bom.phase(r) == 1)
+    assert bom.grand_total(None) == sum(r.qty * r.unit_krw for r in bom.ROWS) == total + bom.grand_total(2)
+
+
+def test_phase_split_2026_11_19() -> None:
+    """범위 변경 (제초·운반·순찰): 팔·가위·팔 전장·팔 시험대는 2차 보관, 예초 장치·적재대는 1차."""
+    p = {r.id: bom.phase(r) for r in bom.ROWS}
+    assert all(p[r.id] == 2 for r in bom.ROWS if r.group in (bom.ARM_DRIVE, bom.ARM_MACH))
+    assert p["TL-01"] == p["EL-01"] == p["TS-01"] == 2
+    assert p["WD-01"] == p["DK-01"] == p["DR-02"] == p["EL-16"] == 1
+    assert bom.totals_by_group()[bom.ARM_DRIVE] == 0
     r = next(r for r in bom.ROWS if r.id == "CH-05")       # HNTT5-5 ×60, 확정 가격
     assert r.total_krw == 60 * 449
     assert 0.0 < bom.confirmed_ratio() < 1.0

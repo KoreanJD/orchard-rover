@@ -1,0 +1,64 @@
+/*
+ * orchard_mcb: application pin roles on the real MCU/CAN carrier board (hardware/kicad/mcu_can,
+ * docs/mcu-board.md 2). Board hardware (clocks, FDCAN x3, I2C3 + PSB devices, TIM3 PWM) is in
+ * firmware/boards/orchard/orchard_mcb/orchard_mcb.dts. Build: west build -b orchard_mcb firmware/app
+ * Pins are provisional (잠정) until checked in CubeMX.
+ */
+
+/ {
+	zephyr,user {
+		/* MCB: FDCAN1 = arm bus (U4), FDCAN2 = chassis bus (U5), FDCAN3 = SBC link (U6) */
+		can-chassis = <&fdcan2>;
+		can-arm = <&fdcan1>;
+		can-sbc = <&fdcan3>;
+
+		/* functional switches to the PSB (J_IF, 100 R series, 100k pull-downs on the PSB: off in reset).
+		 * In series with the safety relay contacts: they can only cut. */
+		k1-gpios = <&gpioc 10 GPIO_ACTIVE_HIGH>;          /* K1_EN, LQFP64 52 */
+		k2-gpios = <&gpioc 11 GPIO_ACTIVE_HIGH>;          /* K2_EN, 53 */
+		arm-brake-gpios = <&gpioc 12 GPIO_ACTIVE_HIGH>;   /* BRKA_REL, 54, high = release */
+		wheel-brake-gpios = <&gpiod 2 GPIO_ACTIVE_HIGH>;  /* BRKW_REL, 55, high = release */
+		drv-en-gpios = <&gpiob 5 GPIO_ACTIVE_HIGH>;       /* DRV_EN_F, 58 */
+		tool-en-gpios = <&gpiob 6 GPIO_ACTIVE_HIGH>;      /* TOOL_EN_F, 59 */
+		/* arm DC-DC remote on/off, MCU leg (J_IF 16 -> PSB U24 -> Q17 in the U10 LED return).
+		 * AND with SR delayed channel B: off wins. PC15 is a low-drive pin; it only drives a CMOS input. */
+		dcdc-en-gpios = <&gpioc 15 GPIO_ACTIVE_HIGH>;     /* DCDC_EN_F, 4 */
+
+		/* watchdog KW: kw-gpios toggles TPS3430 WDI every 5 ms; the 1 kHz charge pump runs while it toggles */
+		kw-gpios = <&gpioc 7 GPIO_ACTIVE_HIGH>;           /* WDI, 39 */
+		pwms = <&pwm3 1 PWM_MSEC(1) PWM_POLARITY_NORMAL>; /* KW_PUMP PC6, 38 */
+
+		/* 24V_A sense: PSB U25 open collector (J_IF 17), 10k pull-up on the MCB. Low = 24V_A present.
+		 * Open ribbon or unpowered PSB reads "not present". PB4 is NJTRST after reset: SWD only, reused as GPIO. */
+		a24-ok-gpios = <&gpiob 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; /* A24_SNS, 57 */
+
+		/* safety relay and K1 read-back on the PSB TCA9535 (68k/10k from 24 V), read by the psb thread.
+		 * Both contacts of a group must read closed. */
+		sr-drive-gpios = <&psb_io 9 GPIO_ACTIVE_HIGH>;    /* SR_A  (P1.1) */
+		sr-drive2-gpios = <&psb_io 10 GPIO_ACTIVE_HIGH>;  /* SR_B  (P1.2) */
+		sr-arm-gpios = <&psb_io 11 GPIO_ACTIVE_HIGH>;     /* SR_AD (P1.3) */
+		sr-arm2-gpios = <&psb_io 12 GPIO_ACTIVE_HIGH>;    /* SR_BD (P1.4), also the DC-DC remote on/off */
+		k1-aux-gpios = <&psb_io 0 GPIO_ACTIVE_HIGH>;      /* IN_K1 (P0.0), K1 mirror contact */
+
+		/* E6 charge interlock (docs/mcu-board.md 2): external 10k pull-up, high = cover open / charging */
+		charger-gpios = <&gpiob 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;  /* CHG_DET, 60 */
+		t1-ch-gpios = <&gpiob 2 GPIO_ACTIVE_HIGH>;        /* T1_CH, 26, 100k/15k divider */
+		t2-ch-gpios = <&gpiob 9 GPIO_ACTIVE_HIGH>;        /* T2_CH, 62 */
+
+		/* No indicator-ok-gpios: the MCB has no lamp/beeper current feedback yet (SF-11). The app then keeps
+		 * indicator_ok false and ENABLE is refused. Open item in docs/mcu-board.md 5. */
+
+		/* rails on the PSB ADS1115s, in orc_rail_t order, then bus after K1, then pack voltage */
+		io-channels = <&psb_adc_aux 2>,   /* 24V_WBRK  WBRK_P   1:11 */
+			      <&psb_adc_aux 0>,   /* 24V_BRK   BRKA_P   1:11 */
+			      <&psb_adc_a 0>,     /* 24V_A before diode 1:11 */
+			      <&psb_adc_a 1>,     /* 24V_A bank         1:11 */
+			      <&psb_adc_bus 1>,   /* J2 before diode    1:21 */
+			      <&psb_adc_bus 2>,   /* J2 bank            1:21 */
+			      <&psb_adc_bus 0>,   /* bus after K1       1:21 */
+			      <&psb_adc_bus 3>;   /* pack (SH_N)        1:21 */
+		rail-div-x10 = <110 110 110 110 210 210 210 210>;
+		pack-sensor = <&psb_ina228>;
+		psb-i2c;
+	};
+};

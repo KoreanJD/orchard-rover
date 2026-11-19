@@ -98,7 +98,7 @@ const char *orc_cause_name(orc_cause_t c)
         "OVERCURRENT", "OVERTEMP", "DRIVER_FAULT", "TILT_ARM", "TILT_DRIVE", "CHARGER", "ARM_NOT_STOWED",
         "POSITION_TRUST", "TOOL_HOLD_RELEASED", "INDICATOR_FAULT", "SELF_TEST_TIMEOUT", "SAFE_STOP_TIMEOUT",
         "RESIDUAL_VOLTAGE", "K1_STUCK", "PRECHARGE_TIMEOUT", "WATCHDOG", "LOOP_OVERRUN", "BAD_TIME",
-        "FORBIDDEN_TRANSITION", "CMD_LIMIT", "GUARD", "IMU_FAULT"};
+        "FORBIDDEN_TRANSITION", "CMD_LIMIT", "GUARD", "IMU_FAULT", "ARM_RAIL_COLLAPSE"};
     return ((unsigned)c < ORC_C_COUNT) ? names[c] : "?";
 }
 
@@ -559,7 +559,7 @@ static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond
 
 /* Guard result: cause NONE = accepted. detail for ORC_C_GUARD:
  * 1 not stopped, 2 main power not ready, 3 self test, 4 tool not latched / hold, 5 tool powered,
- * 6 request not valid in this state, 7 fault still active */
+ * 6 request not valid in this state, 7 fault still active, 8 24V_A not up (ARM) */
 static why_t guard(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, uint8_t req, orc_state_t *to,
                    uint32_t now)
 {
@@ -603,6 +603,7 @@ static why_t guard(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, uint8_
             if (in->tool_power_sensed) REJECT(ORC_C_GUARD, 5);
         } else {
             if (!wheels_stopped(in)) REJECT(ORC_C_GUARD, 1);
+            if (!in->arm_rail_ok) REJECT(ORC_C_GUARD, 8); /* collapse is not judged during start-up */
             if (!in->position_trust_ok) REJECT(ORC_C_POSITION_TRUST, 0);
         }
         bool saved_stow = c->stow_only;
@@ -836,8 +837,10 @@ static void residual_monitors(orc_ctx_t *c, const orc_outputs_t *o, const orc_in
     bool off[ORC_RAIL_COUNT];
     off[ORC_RAIL_WHEEL_BRAKE] = !in->sr_drive_closed || !o->wheel_brake_release;
     off[ORC_RAIL_ARM_BRAKE] = !in->sr_arm_closed || !o->arm_brake_release;
-    off[ORC_RAIL_24VA_PRE] = !in->sr_arm_closed;
-    off[ORC_RAIL_24VA_BANK] = !in->sr_arm_closed;
+    /* 24V_A falls when either leg of the DC-DC remote on/off opens (SR channel B or the MCU leg, PSB Q17).
+     * Checking the MCU leg here is the diagnostic for a shorted Q17 / U10 output. */
+    off[ORC_RAIL_24VA_PRE] = !in->sr_arm_closed || !o->arm_dcdc_enable;
+    off[ORC_RAIL_24VA_BANK] = !in->sr_arm_closed || !o->arm_dcdc_enable;
     off[ORC_RAIL_J2_PRE] = !in->sr_arm_closed;
     off[ORC_RAIL_J2_BANK] = !in->sr_arm_closed;
     static const uint32_t deadline[ORC_RAIL_COUNT] = {ORC_RESIDUAL_BRAKE_MS, ORC_RESIDUAL_BRAKE_MS,
@@ -855,6 +858,26 @@ static void residual_monitors(orc_ctx_t *c, const orc_outputs_t *o, const orc_in
         in->k1_closed && c->trip_cause == ORC_C_NONE) {
         c->trip_cause = ORC_C_K1_STUCK;
         c->trip_detail = 0;
+    }
+}
+
+/* 24V_A collapse (2026-11-18). 24V_A should be up when both SR channel groups are closed, K1 is closed, the MCU
+ * kept the DC-DC enabled last tick and the bus is above the undervoltage limit. The SR delayed channel B (DC-DC
+ * remote on/off) opens only 0.25 s after the undelayed channels, so a chain stop always makes "expected" false
+ * before the DC-DC is switched off: a normal relay-open shutdown never counts. The sense is on A_IN (before the
+ * ideal diode), so an unexpected collapse is seen while the 141 mF bank still powers the drivers for 114 ms:
+ * judgement 10 ms + DRV_EN power-hold 60 ms fit inside it (D9). */
+static void arm_rail_monitor(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now)
+{
+    bool expected = in->sr_drive_closed && in->sr_arm_closed && in->k1_closed && c->out.arm_dcdc_enable &&
+                    in->v_after_k1_cv >= ORC_UNDERVOLT_CV;
+    bool settled = persist(expected, &c->a24_exp_active, &c->a24_exp_since, now, ORC_A24_STARTUP_MS);
+    bool lost = persist(settled && !in->arm_rail_ok, &c->a24_low_active, &c->a24_low_since, now,
+                        ORC_A24_COLLAPSE_MS);
+    if (lost && c->trip_cause == ORC_C_NONE) {
+        uint32_t v = in->rail_cv[ORC_RAIL_24VA_PRE] / 100u; /* ADC view: tells a real collapse from a sense fault */
+        c->trip_cause = ORC_C_ARM_RAIL_COLLAPSE;
+        c->trip_detail = (uint8_t)(v > 255u ? 255u : v);
     }
 }
 
@@ -884,7 +907,7 @@ static uint8_t fault_flags_for(orc_cause_t cz)
         return ORC_FF_COMM;
     case ORC_C_ESTOP_CHAIN: return ORC_FF_ESTOP;
     case ORC_C_UNDERVOLTAGE: case ORC_C_OVERVOLTAGE: case ORC_C_OVERCURRENT: case ORC_C_OVERTEMP:
-    case ORC_C_DRIVER_FAULT: case ORC_C_PRECHARGE_TIMEOUT: case ORC_C_K1_STUCK:
+    case ORC_C_DRIVER_FAULT: case ORC_C_PRECHARGE_TIMEOUT: case ORC_C_K1_STUCK: case ORC_C_ARM_RAIL_COLLAPSE:
         return ORC_FF_ELECTRICAL;
     case ORC_C_TILT_ARM: case ORC_C_TILT_DRIVE: case ORC_C_IMU_FAULT: return ORC_FF_TILT;
     case ORC_C_WATCHDOG: case ORC_C_LOOP_OVERRUN: case ORC_C_BAD_TIME: return ORC_FF_WATCHDOG;
@@ -932,6 +955,7 @@ const orc_outputs_t *orc_step(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now
 
     cond_t k;
     update_conditions(c, in, now, &k);
+    arm_rail_monitor(c, in, now);
     orc_state_t before = c->state;
 
     /* 3. faults */
@@ -983,6 +1007,9 @@ const orc_outputs_t *orc_step(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now
     memset(&o, 0, sizeof o);
     state_outputs(c, &o, in, &k, now, dt);
     precharge(c, &o, in, now);
+    /* MCU leg of the arm DC-DC remote on/off. On only after K1 closed (the DC-DC never starts on the precharge
+     * resistor), off in FAULT and INOPERABLE. PSB Q17 is in series with SR channel B: this can only cut. */
+    o.arm_dcdc_enable = c->pc == ORC_PC_ON && (S(c->state) & POWERED) != 0u;
 
     /* 7. monitors that need this tick's outputs */
     residual_monitors(c, &o, in, now);
@@ -1008,6 +1035,8 @@ const orc_outputs_t *orc_step(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now
     if (o.stop_complete) f |= ORC_SF_STOP_COMPLETE;
     if (c->log != NULL && c->log->events.overwritten) f |= ORC_SF_LOG_OVERFLOW;
     o.status_flags = f;
+    o.status2_flags = (uint8_t)((in->arm_rail_ok ? ORC_SF2_ARM_RAIL_OK : 0u) |
+                                (o.arm_dcdc_enable ? ORC_SF2_ARM_DCDC_EN : 0u));
     c->out = o;
 
     if (c->log != NULL && ELAPSED(now, c->last_snapshot_ms) >= ORC_LOG_SNAPSHOT_PERIOD_MS) {

@@ -39,7 +39,7 @@ def test_exit_guides_needed_where_taut_s_bend_too_tight(secs):
     """팽팽한 S자 어림이 가닥 굽힘 사양보다 작은 구간 (J1, J6) 은 클램프 출구 가이드가 필요하다 (2026-11-09 기록)."""
     need = {j: s["taut_s_radius_mm"] < s["guide_radius_mm"] for j, s in secs.items()}
     assert need == {"J1": True, "J4": False, "J6": True}
-    assert secs["J1"]["guide_radius_mm"] == pytest.approx(45.0)     # CAN STP 10×d
+    assert secs["J1"]["guide_radius_mm"] == pytest.approx(48.0)     # 24V_A 6 mm² 7.5×6.4 (2026-11-18, 이전 CAN STP 45)
     assert secs["J6"]["guide_radius_mm"] == pytest.approx(40.0)     # GMSL2 10×d
     for s in secs.values():
         assert s["exit_angle_deg"] == pytest.approx(math.degrees(math.atan2(s["lateral_mm"], s["axial_mm"])))

@@ -112,7 +112,7 @@ def stage23_bodies(pid: str) -> List[cq.Shape]:
     if pid == "AM-10":
         return [_ax(s["j4_housing"][0], "x", (x_h, 0, 0))]
     if pid == "AM-11":
-        return [_ax(s["forearm_tube"][0], "x", (x_h + w.j4_housing_len - 9.0, 0, 0))]   # 6810 자리 (u_brg = L − 9)
+        return [_ax(s["forearm_tube"][0], "x", (x_h + wj.J4_BRG_U, 0, 0))]   # 6810 자리 (u_brg = J4_BRG_U)
     if pid == "AM-13":
         return [_ax(s["j5_yoke"][0], "y", (wj.wrist_axes(w)["J5_pitch_x"], 0, 0))]
     if pid == "AM-15":
@@ -347,7 +347,7 @@ def test_every_machined_row_has_drawing(parts) -> None:
             assert (bom.ROOT / "output" / "dxf" / md.PLATE_DXF[r.id]).exists(), r.id
         else:
             assert r.id in md.NOT_DRAWN, f"{r.id} {r.item}: {r.stage}단계 가공품인데 도면 없음"
-    assert set(md.NOT_DRAWN) == {"AM-06", "AM-21", "AM-26", "AM-32", "DR-05", "DR-10", "DR-14", "CH-29",
+    assert set(md.NOT_DRAWN) == {"AM-06", "AM-21", "AM-26", "AM-32", "AM-36", "WD-04", "WD-05", "WD-06", "DK-01", "DR-05", "DR-10", "DR-14", "CH-29",  # AM-36 (2026-11-19): AM-10 도면 주기에 치수
                                  "CH-32", "EL-33", "EL-40", "TL-02"}
     assert not set(md.NOT_DRAWN) & (set(parts) | set(md.PLATE_DXF))
     for pid in parts:

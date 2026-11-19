@@ -26,7 +26,7 @@ def test_gate_case_matches_toml_and_for_drive() -> None:
     assert six == pytest.approx(76.13 + 6 * 3.82)
     assert P.robot_mass_kg == pytest.approx(six)
     assert P.total_mass_kg == pytest.approx(six + P.arm_mass_kg + 3.0)
-    assert P.arm_mass_kg == pytest.approx(31.66, abs=0.01)
+    assert P.arm_mass_kg == pytest.approx(31.70, abs=0.01)   # 2026-11-19 J4 멈춤링 (+0.043)
 
 
 def test_unit_mass_after_reduction_package() -> None:

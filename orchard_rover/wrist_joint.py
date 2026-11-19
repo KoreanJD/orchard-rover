@@ -44,7 +44,9 @@ class WristParams:
     # 끝나도록 120 → 170 (2026-11-06, 브레이크 CAD 반영) → 182 (모터 48 → 60, 결정 1). 적층 끝 X 582 는 그대로다.
     # 플랜지 X 는 그대로라 전완 튜브가 짧아진다
     j4_offset: float = 182.0
-    j4_housing_len: float = 80.0     # 전완 루트, 고정부 (NEMA17 + 유성 1:45 수납)
+    # 전완 루트, 고정부 (NEMA17 + 유성 1:45 수납). 2026-11-19: 80 → 86, 6810 앞에 스페이서 + 멈춤링 홈 (J4_RING 주석).
+    # 6810 자리는 후단에서 J4_BRG_U 그대로라 허브·튜브는 바뀌지 않고 스커트만 6 앞으로 간다
+    j4_housing_len: float = 86.0
     j4_housing_d: float = 76.0       # 롤 베어링 6810 OD 65 시트 + 벽 5.5
     tube_d: float = 50.0
     tube_t: float = 2.0
@@ -152,6 +154,16 @@ J4_SKIRT_GAP = 0.75          # 립 안지름 ↔ 하우징 외경 반경 간극 
 J4_SKIRT_AXIAL_GAP = 1.0     # 원판 ↔ 하우징 앞면
 J4_SKIRT_T = 2.0             # 원판·립 두께
 J4_SKIRT_OVERLAP = 5.0       # 립이 하우징 외경을 덮는 길이
+# J4 6810 외륜 축방향 멈춤 (2026-11-19, `잠정`). 어깨 (Ø46 단, u = J4_BRG_U) 는 뒤쪽만 막는다. 앞쪽 (전완을 당기는 하중,
+# 분해 때 허브를 내륜에서 뺄 때) 은 홀용 C형 멈춤링 JIS B 2804 호칭 65 (이와타 JO-65, MISUMI 221000767588, 2026-11-19 확인)
+# 가 받는다. 6810 은 단면이 얇아 (외륜 반경 두께 약 2) 링 귀 안쪽 (설치 상태 약 Ø53.6 = 삽입직경 50.6 + 홈 깊이 3, 추정)
+# 이 내륜 앞면과 겹친다. 그래서 외륜만 닿는 스페이서 (SUS304 Ø65 × Ø59 × 1) 를 사이에 둔다. 누름판 (볼트 체결) 은
+# 하우징 벽 5.5 에 M3 탭이 시트 옆으로 들어가 버렸다.
+J4_BRG_U = 71.0                          # 6810 뒷면 (어깨) ↔ 하우징 후단
+J4_SPACER = (65.0, 59.0, 1.0)            # 바깥지름 (h9), 안지름, 두께 — 외륜 면만 누른다
+J4_RING_GROOVE = (68.0, 2.7)             # JO-65 홈 지름 (+0.3/0), 홈 폭 (+0.14/0)
+J4_RING = (2.5, 57.0)                    # 링 두께 (±0.06), CAD 단순화 안지름 (홈 68 − 2 × 폭 b 5.5, 귀는 생략)
+J4_RING_LAND = 4.3                       # 홈 앞 남는 살 (JIS n 최소 2.5)
 J5_POCKET_WALL = 1.0         # J5 −Y 요크 6001 포켓 바깥 막힘 두께
 # 요크 치크 창 (J5 축 기준 X 시작, 끝, Z 반높이), 2026-11-08 `잠정`. 2026-11-13: 뒷판을 넣으며 시작 −60 → −72 (뒷판 앞면 +8)
 J5_CHEEK_WINDOW = (-72.0, -24.0, 18.0)
@@ -226,7 +238,8 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     # ---- J4: 전완 롤 (고정 하우징 + 회전 튜브) ----
     # 하우징 보어 (후단 u=0 기준): 모터 여유 Ø58 | 감속기 파일럿 Ø42 | 축 여유 Ø46 | 롤 베어링 시트 Ø65
     L = w.j4_housing_len
-    u_gear0, u_gear1, u_brg = 12.0, 10.0 + w.gear_len, L - 9.0
+    u_gear0, u_gear1, u_brg = 12.0, 10.0 + w.gear_len, J4_BRG_U
+    u_groove = u_brg + 7.0 + J4_SPACER[2]          # 멈춤링 홈 뒤끝 (스페이서 앞면)
     hous = cq.Workplane("YZ").circle(w.j4_housing_d / 2).extrude(L)
     # J3 측판 연결 플랜지 (하우징 후단, 연결 브라켓 볼트 M6 ×4)
     hous = hous.union(cq.Workplane("YZ").rect(90, 90).extrude(8).edges("|X").fillet(8))
@@ -235,6 +248,8 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     for d, u0, u1 in ((58.0, -1, u_gear0), (42.0, u_gear0, u_gear1), (wd, u_gear1 - 1, u_gear1 + wt),
                       (46.0, u_gear1 + wt, u_brg), (65.0, u_brg, L + 1)):
         hous = hous.cut(cq.Workplane("YZ").circle(d / 2).extrude(u1 - u0).translate((u0, 0, 0)))
+    gd_, gw_ = J4_RING_GROOVE
+    hous = hous.cut(cq.Workplane("YZ").circle(gd_ / 2).extrude(gw_).translate((u_groove, 0, 0)))
     hous = hous.cut(_pcd_x(u_gear1 - 1, wt + 2, GEAR_SCREW[1], gear_screw_pts()))
     # 플랜지 M6 ×4 관통 (연결 브라켓 AM-09 에 탭)
     fb = J4_FLANGE_BOLT[0]
@@ -246,8 +261,8 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     s["j4_motor_brake"] = (b4, COL["brake"])
     s["j4_motor_driver"] = (d4, COL["driver"])
     s["j4_gear"] = (_planetary_x(w.gear_len).translate((x + 10, 0, 0)), COL["gear"])
-    x_tube0 = x + L
     x_brg = x + u_brg
+    x_tube0 = x_brg + 9.0       # 허브·관 경계 (6810 앞면 + 2, 2026-11-19 하우징 연장 전 앞면 자리 그대로)
     # 롤 출력 허브 (베어링 내륜 관통, 감속기 출력축 Ø8 보어) + 전완 튜브 (회전부)
     x_tube1 = w.x_flange - w.flange_t - w.j6_len - w.wrist_block[0] - w.j5_yoke_len
     tube = (cq.Workplane("YZ").circle(w.tube_d / 2).circle(w.tube_d / 2 - w.tube_t)
@@ -264,6 +279,13 @@ def build_wrist(w: WristParams) -> Dict[str, Tuple[cq.Workplane, cq.Color]]:
     # 롤 베어링 (6810 류, 50×65×7) 하우징 전단 시트
     s["j4_bearing"] = (cq.Workplane("YZ").circle(32.5).circle(25).extrude(7).translate((x_brg, 0, 0)),
                        cq.Color(0.8, 0.8, 0.8))
+    # 6810 외륜 멈춤 (2026-11-19): 스페이서 (외륜 면만) + 홀용 C형 멈춤링 JO-65 (홈 안, 귀 생략 단순 원환)
+    so_, si_, st_ = J4_SPACER
+    s["j4_bearing_spacer"] = (cq.Workplane("YZ").circle(so_ / 2).circle(si_ / 2).extrude(st_)
+                              .translate((x_brg + 7.0, 0, 0)), cq.Color(0.75, 0.75, 0.78))
+    rt_, ri_ = J4_RING
+    s["j4_bearing_ring"] = (cq.Workplane("YZ").circle(gd_ / 2).circle(ri_ / 2).extrude(rt_)
+                            .translate((x + u_groove, 0, 0)), cq.Color(0.15, 0.15, 0.15))
 
     # ---- J5: 손목 피치 (요크 + 횡방향 NEMA17) ----
     yoke_x0 = x_tube1

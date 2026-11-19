@@ -1235,8 +1235,10 @@ def j4_housing() -> Part:
         if c[0] < w.j4_housing_d - 1 and abs(c[1]) + abs(c[2]) < 1e-3:
             by_d.setdefault(c[0], []).extend(c[3:])
     bores = sorted(((k, min(v), max(v)) for k, v in by_d.items()), key=lambda b: b[1])
-    assert len(bores) == 5, bores                            # 모터 여유 | 감속기 인로 | 받침 벽 | 축 여유 | 6810 시트
-    (dm, _, _), (dg, g0, g1), (dw, w0, w1), (dc, _, _), (ds, s0, s1) = bores
+    assert len(bores) == 6, bores        # 모터 여유 | 감속기 인로 | 받침 벽 | 축 여유 | 6810 시트 | 멈춤링 홈
+    (dm, _, _), (dg, g0, g1), (dw, w0, w1), (dc, _, _), (ds, s0, _), (dr, r0, r1) = bores
+    s1 = r0                                                  # 시트 원통면은 홈까지 (H7 은 6810 폭 7 에만, 주기)
+    sp_o, sp_i, sp_t = wj.J4_SPACER
     gp, gd, _, _ = wj.GEAR_SCREW
     fb, fd = wj.J4_FLANGE_BOLT
     flange_t = _plane_zs(h)[1]                               # 플랜지 앞면 (Z 0 다음 평면)
@@ -1252,6 +1254,16 @@ def j4_housing() -> Part:
         length("total", 0, L), length("flange_t", 0, flange_t),
         length("seat_floor", 0, s0, tol="±0.02", status=PROVISIONAL, critical=True,
                basis=CHOSEN + " (6810 축방향 위치 = 어깨)", label=f"시트 어깨 {s0:g}"),
+        dia("ring_groove", dr, (r0, r1), status=PROVISIONAL, tol="+0.3 / 0", critical=True,
+            basis="JIS B 2804 홀용 C형 멈춤링 호칭 65 홈 (이와타 JO-65, MISUMI 221000767588, 2026-11-19 확인)",
+            label=f"멈춤링 홈 Ø{dr:g}"),
+        length("ring_groove_w", r0, r1, tol="+0.14 / 0", status=PROVISIONAL, critical=True,
+               basis="JO-65 홈 폭 2.7 (+0.14/0), MISUMI 221000767588", label=f"홈 폭 {r1 - r0:g}"),
+        length("ring_groove_pos", s0, r0, tol="+0.05 / 0", status=PROVISIONAL, critical=True,
+               basis=CHOSEN + f" (6810 폭 7 + 스페이서 {sp_t:g}: 어깨 → 홈 뒷면, 축방향 유격 ≤ 0.2)",
+               label=f"어깨 → 홈 {r0 - s0:g}"),
+        length("ring_land", r1, L, status=PROVISIONAL, basis="JIS B 2804 n 최소 2.5 (호칭 65), Al 이라 여유",
+               label=f"홈 앞 살 {L - r1:g}"),
         dia("wall_bore", dw, (w0, w1), status=PROVISIONAL, basis=CHOSEN + " (감속기 출력 보스·축 여유, 품번 미선정)",
             label=f"받침 벽 구멍 Ø{dw:g}"),
         length("gear_face", 0, w0, tol="±0.05", status=PROVISIONAL, critical=True,
@@ -1272,7 +1284,12 @@ def j4_housing() -> Part:
         f"2026-11-13 (W3-c): 감속기 받침 벽 {w1 - w0:g} (Ø{dw:g}) 에 감속기 출력면을 M4 ×4 (PCD {gp:g}) 로 붙인다 (앞에서 "
         f"볼트, 머리는 허브 목 Ø{wj.J4_HUB_NECK[0]:g} 바깥). 플랜지 M6 ×4 는 모서리 (±{fb:g}) — 연결 브라켓 AM-09 "
         "(-Y 귀 2 곳 추가) 탭에 체결.",
-        "6810 외륜 멈춤 (멈춤링 홈 또는 누름판) 은 " + MISSING + " — 확정 전 가공하지 않는다 (견적은 이 형상으로).",
+        f"6810 외륜 멈춤 (2026-11-19): 어깨 {s0:g} 가 뒤쪽, 앞쪽은 스페이서 + 홀용 C형 멈춤링 JIS B 2804 호칭 65 "
+        f"(이와타 JO-65, 두께 2.5, 홈 Ø{dr:g} × {r1 - r0:g}) 가 받는다. 하우징 길이 80 → {L:g} (6810 자리는 그대로).",
+        f"스페이서 (이 도면 부속, 1 개): SUS304 Ø{sp_o:g} h9 × Ø{sp_i:g} × {sp_t:g} ±0.02, 양면 평행 0.01. 외륜 면만 누른다 "
+        f"(멈춤링 귀 안쪽이 약 Ø53.6 까지 내려와 내륜 앞면과 겹치므로 링을 외륜에 바로 대지 않는다). 조립 때 6810 앞면 ↔ "
+        "홈 뒷면 거리를 재서 스페이서 뒤 유격이 0.2 를 넘으면 (공차 합 최대 0.19) 두꺼운 스페이서 (1.1, 1.2) 로 바꾼다.",
+        f"Ø{ds:g} H7 은 6810 자리 (Z {s0:g}~{s0 + 7:g}) 에만 적용. 앞쪽 Ø{ds:g} 는 일반 공차 (스페이서·링 삽입 통로).",
         "보어 단 지름은 wrist_joint.build_wrist 지역 상수를 CAD 형상에서 잰 값이다.",
     ]
     return Part("AM-10", "J4", "J4 하우징", AL6061, AL_ANODIZE + " (시트·인로 마스킹)", "CNC 선반 + 머시닝",
@@ -1514,6 +1531,11 @@ PLATE_DXF = {"AM-04": "upper_plate_J2.dxf", "AM-05": "upper_plate_J3.dxf", "AM-0
              "CH-07": "rocker_plate.dxf", "CH-08": "bogie_plate.dxf", "CH-09": "bogie_outer_plate.dxf",
              "CH-10": "front_fork.dxf", "CH-24": "diff_bar.dxf", "CH-36": "rocker_box_plate.dxf"}
 NOT_DRAWN = {
+    "WD-04": "예초 장치 비켜 돌기 스윙 암 — 설계 전 (2026-11-19 범위 변경, requirements-review 6.2 B 단계)",
+    "WD-05": "예초 장치 높이 조절 — 설계 전 (B 단계)",
+    "WD-06": "예초 장치 장착 브라켓·비산 덮개 — 설계 전 (B 단계)",
+    "DK-01": "적재대 — 설계 전 (B 단계)",
+    "AM-36": "J4 6810 멈춤링 스페이서 — 와셔형 판 (SUS304 Ø65 h9 × Ø59 × 1 t, 1.1·1.2 선택 끼움). AM-10 도면 주기에 치수 지정",
     "AM-06": "가스 스프링 상완 앵커 — CAD 가 스페이서 + 핀 외형뿐 (나사 미정). 감속기 세트 밖",
     "AM-21": "가스 스프링 베이스 클레비스 — CAD 에 터릿 체결 구멍 없음, 핀 일체 표현. 앵커 설계 (AM-06) 와 같이 확정",
     "AM-26": "팔 모터 커버 — ASA 3D 프린트·사출 (가공품 아님)",

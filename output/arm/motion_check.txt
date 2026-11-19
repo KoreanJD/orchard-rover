@@ -1,5 +1,5 @@
 === 관절 가동 범위 간섭 검토 (부품 단위, 간섭 > 1 mm³, 툴 장착) ===
-부품 288 (툴 13), 홈 접촉 제외 쌍 26
+부품 290 (툴 13), 홈 접촉 제외 쌍 26
 
 [A] 단일 관절 스윕 (10° 간격, 나머지 0): 171 자세, 충돌 1, 금지 구역 밖 충돌 0 (0 이어야 함)
    J3=-120                      [KF] rover:frame_cross_low_F↔tool_shear_body 1029, rover:frame_cross_low_F↔tool_bracket 206
@@ -13,13 +13,13 @@
    J1=-135 J2=-20 J3=-120       [KR] J1:j1_motor_driver↔tool_qc_robot 4203 외 33
    J1=-135 J2=+0 J3=-120        [KR] enc:ctrl_box_bracket↔tool_shear_body 10890 외 9
    J1=-90 J2=-20 J3=-120        [KF] rover:frame_rail_top_R↔j4_motor_brake 9848 외 21
-   J1=-90 J2=+0 J3=-120         [KF] J1:base_plate↔forearm_tube 8904 외 5
+   J1=-90 J2=+0 J3=-120         [KF] J1:base_plate↔forearm_tube 8791 외 9
    J1=-45 J2=-20 J3=-120        [KF] enc:tray↔tool_shear_body 4589 외 14
    J1=+0 J2=-20 J3=-120         [KF] enc:tray↔tool_shear_body 6448 외 14
    J1=+0 J2=+0 J3=-120          [KF] rover:frame_cross_low_F↔tool_shear_body 1029 외 1
    J1=+45 J2=-20 J3=-120        [KF] enc:tray↔tool_shear_body 4589 외 15
    J1=+90 J2=-20 J3=-120        [KF] rover:frame_rail_top_L↔j4_motor_brake 9848 외 31
-   J1=+90 J2=+0 J3=-120         [KF] J1:base_plate↔forearm_tube 8904 외 5
+   J1=+90 J2=+0 J3=-120         [KF] J1:base_plate↔forearm_tube 8791 외 9
    J1=+135 J2=-20 J3=+0         [KR] rover:diff_bar↔J3_motor_driver 17105 외 8
    J1=+135 J2=-20 J3=-120       [KR] rover:diff_bar↔J3_motor_driver 17489 외 42
    J1=+135 J2=+0 J3=-120        [KR] enc:ctrl_box_bracket↔tool_shear_body 10890 외 9

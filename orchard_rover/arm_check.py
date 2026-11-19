@@ -141,7 +141,7 @@ def plate_strength() -> Dict[str, Dict[str, float]]:
     from orchard_rover.arm_assembly import PLATE_T, UPPER_LEN, upper_plate_y
     from orchard_rover.base_joint import BaseJointParams
     from orchard_rover.shoulder_joint import ADAPTER_T, ShoulderParams, gas_spring_arm_anchor, gas_spring_state
-    from orchard_rover.wrist_joint import NEMA17, WristParams, j4_window_x
+    from orchard_rover.wrist_joint import J4_BRG_U, NEMA17, WristParams, j4_window_x
 
     out: Dict[str, Dict[str, float]] = {}
     b, p2, w = BaseJointParams(), ShoulderParams(), WristParams()
@@ -236,7 +236,7 @@ def plate_strength() -> Dict[str, Dict[str, float]]:
     out["fore_plate_window"] = {"sigma_MPa": sig, "SF": YIELD_AL / sig, "M_Nm": m / 1000}
 
     # --- J4 하우징 베어링 시트 단면 ---
-    x_seat = x_h + w.j4_housing_len - 9.0
+    x_seat = x_h + J4_BRG_U       # 6810 시트 시작 (2026-11-19 하우징 86 연장 뒤에도 u 71, wrist_joint.J4_BRG_U)
     m = DYN * torque_about(x_seat) * 1000.0
     t = 11.5e3      # J4 출력 토크 N·mm. 결정 1 뒤 용량은 10.4 라 이전 값 11.5 를 그대로 둠 (보수)
     D, d_in = w.j4_housing_d, 65.0
@@ -331,6 +331,7 @@ class JointDrive:
 #     시판 1.89 N·m 라 교체. 구동 값 (3.0, 1:45, 2 N·m) 은 그대로, 길이·질량만 바뀐다 (shoulder_joint.elbow_params).
 # J4·J5 (2026-11-06 결정 1, 잠정): 브레이크 달린 0.8 N·m NEMA17 은 없다 → 17HS24-2104D-B025 (0.65 N·m, 일체형
 #     브레이크 0.25 N·m, oyostepper goods-753) + 감속비 1:36 → 1:45. 45°/s 에서 모터 337.5 rpm (코너 300 위).
+#     백래시 1° (일반 유성 가정) → 10 arcmin: 2026-11-18 사용자 결정, D12 배분을 구매 사양 (BOM AD-06) 으로.
 # J6: NEMA17 무여자 브레이크 0.24 N·m (oyostepper goods-392, 판매처 값 잠정)
 J2_BRAKE_NM = 0.55
 NEMA17_BRAKE_NM = 0.24
@@ -340,8 +341,8 @@ JOINT_DRIVES: Dict[str, JointDrive] = {
     "J2": JointDrive(3.0, 250, 27, brake_nm=J2_BRAKE_NM, rotor_kgm2=8.0e-5, pre_eta=0.94, torque_limit=1.2,
                      v_bus=MAIN_BUS_V),
     "J3": JointDrive(3.0, 45, 30, brake_nm=2.0, rotor_kgm2=4.4e-5),
-    "J4": JointDrive(0.65, 45, 45, brake_nm=J45_BRAKE_NM, rotor_kgm2=8.2e-6, backlash_deg=1.0),
-    "J5": JointDrive(0.65, 45, 45, brake_nm=J45_BRAKE_NM, rotor_kgm2=8.2e-6, backlash_deg=1.0),
+    "J4": JointDrive(0.65, 45, 45, brake_nm=J45_BRAKE_NM, rotor_kgm2=8.2e-6, backlash_deg=10.0 / 60.0),
+    "J5": JointDrive(0.65, 45, 45, brake_nm=J45_BRAKE_NM, rotor_kgm2=8.2e-6, backlash_deg=10.0 / 60.0),
     "J6": JointDrive(0.45, 20, 60, brake_nm=NEMA17_BRAKE_NM, rotor_kgm2=5.4e-6, backlash_deg=20.0 / 60.0),
 }
 # 교체 전 J1 (비교용). 판매처 허용 30 N·m 가 15° 필요 토크보다 작아 감속비만 올려서는 해결되지 않았다
