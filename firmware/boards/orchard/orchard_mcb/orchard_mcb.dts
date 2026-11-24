@@ -1,0 +1,322 @@
+/*
+ * Orchard rover MCU/CAN carrier board MCB, F7(b) rev0.1 (hardware/kicad/mcu_can, docs/mcu-board.md 2).
+ * STM32G474RET6 LQFP-64, HSE 8 MHz crystal Y1, SWD only (PA15 is FDCAN3_TX).
+ * The PSB (hardware/kicad/power_safety) is always on the other end of the J_IF ribbon, so its I2C devices are
+ * described here too. Application pin roles (zephyr,user) are in firmware/app/boards/orchard_mcb.overlay.
+ * Pins and AF are provisional (잠정) until checked in CubeMX (docs/mcu-board.md 5).
+ */
+/dts-v1/;
+#include <st/g4/stm32g474Xe.dtsi>
+#include <st/g4/stm32g474r(b-c-e)tx-pinctrl.dtsi>
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+
+/ {
+	model = "Orchard rover MCB F7(b) rev0.1 (STM32G474RET6)";
+	compatible = "st,stm32g474";
+
+	chosen {
+		zephyr,console = &usart1;
+		zephyr,shell-uart = &usart1;
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+		zephyr,canbus = &fdcan3;
+	};
+
+	aliases {
+		watchdog0 = &iwdg;
+	};
+};
+
+&clk_lsi {
+	status = "okay";
+};
+
+/* Y1 8 MHz: PLL 8 / 2 x 85 / 2 = 170 MHz */
+&clk_hse {
+	clock-frequency = <DT_FREQ_M(8)>;
+	status = "okay";
+};
+
+/* LSE is not fitted: PC14 (LED_FLT) and PC15 (DCDC_EN_F) are GPIO */
+&clk_lse {
+	status = "disabled";
+};
+
+&pll {
+	div-m = <2>;
+	mul-n = <85>;
+	div-p = <7>;
+	div-q = <2>;
+	div-r = <2>;
+	clocks = <&clk_hse>;
+	status = "okay";
+};
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(170)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <1>;
+	apb2-prescaler = <1>;
+};
+
+/* debug UART J3 */
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&iwdg {
+	status = "okay";
+};
+
+/* CAN: FDCAN1 arm bus (ADM3053 U4), FDCAN2 chassis bus (ADM3053 U5), FDCAN3 SBC link (MCP2562 U6). 1 Mbit/s.
+ * Kernel clock PCLK1 170 MHz (prescaler 10 -> 17 tq per bit). */
+&fdcan1 {
+	clocks = <&rcc STM32_CLOCK(APB1, 25)>,
+		 <&rcc STM32_SRC_PCLK FDCAN_SEL(2)>;
+	pinctrl-0 = <&fdcan1_rx_pa11 &fdcan1_tx_pa12>;
+	pinctrl-names = "default";
+	bitrate = <1000000>;
+	status = "okay";
+};
+
+&fdcan2 {
+	clocks = <&rcc STM32_CLOCK(APB1, 25)>,
+		 <&rcc STM32_SRC_PCLK FDCAN_SEL(2)>;
+	pinctrl-0 = <&fdcan2_rx_pb12 &fdcan2_tx_pb13>;
+	pinctrl-names = "default";
+	bitrate = <1000000>;
+	status = "okay";
+};
+
+&fdcan3 {
+	clocks = <&rcc STM32_CLOCK(APB1, 25)>,
+		 <&rcc STM32_SRC_PCLK FDCAN_SEL(2)>;
+	pinctrl-0 = <&fdcan3_rx_pa8 &fdcan3_tx_pa15>;
+	pinctrl-names = "default";
+	bitrate = <1000000>;
+	status = "okay";
+};
+
+/* KW charge pump KW_PUMP PC6, TIM3 CH1 1 kHz. 170 MHz / (9 + 1) = 17 MHz, 1 ms = 17000 counts */
+&timers3 {
+	st,prescaler = <9>;
+	status = "okay";
+
+	pwm3: pwm {
+		pinctrl-0 = <&tim3_ch1_pc6>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};
+
+/* IMU ISM330DHCX U7 on SPI1 (CS PA4, INT1 PC4, INT2 PC5). Polled at 50 Hz by the app imu thread (2026-11-23);
+ * a successful read is the ORC_SRC_IMU freshness source (SF-05). 104 Hz ODR, +-2 g. Axis map to the body frame is
+ * provisional (잠정) until the board orientation in the box is fixed. */
+&spi1 {
+	pinctrl-0 = <&spi1_sck_pa5 &spi1_miso_pa6 &spi1_mosi_pa7>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	imu: ism330dhcx@0 {
+		compatible = "st,ism330dhcx";
+		reg = <0>;
+		spi-max-frequency = <DT_FREQ_M(10)>;
+		drdy-gpios = <&gpioc 4 GPIO_ACTIVE_HIGH>;
+		accel-odr = <4>;   /* ISM330DHCX_DT_ODR_104Hz */
+		accel-range = <2>; /* +-2 g */
+		gyro-odr = <0>;    /* gyro off */
+		status = "okay";
+	};
+};
+
+/* MCB supply monitors V24_MON PB0 (1:11), V5_MON PB1 (1:2): voltage-divider sensors below, checked at boot
+ * (self test) and logged at run time (2026-11-23). */
+&adc12_common {
+	st,adc-clock-source = "SYNC";
+	st,adc-prescaler = <4>;
+	status = "okay";
+};
+
+&adc1 {
+	pinctrl-0 = <&adc1_in15_pb0 &adc1_in12_pb1>;
+	pinctrl-names = "default";
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@f {
+		reg = <15>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@c {
+		reg = <12>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+/ {
+	v24_mon: v24-mon {
+		compatible = "voltage-divider";
+		io-channels = <&adc1 15>;
+		output-ohms = <10000>;
+		full-ohms = <110000>;
+	};
+
+	v5_mon: v5-mon {
+		compatible = "voltage-divider";
+		io-channels = <&adc1 12>;
+		output-ohms = <10000>;
+		full-ohms = <20000>;
+	};
+};
+
+/* PSB over J_IF: I2C3 PC8 SCL / PC9 SDA, 4.7k pull-ups on the MCB, I2C_INT PB15 (TCA9535 INT).
+ * BUS and A domain devices sit behind ISO1540 isolators on the PSB. */
+&i2c3 {
+	pinctrl-0 = <&i2c3_scl_pc8 &i2c3_sda_pc9>;
+	pinctrl-names = "default";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	status = "okay";
+
+	/* U11 TCA9535 (PCA9555 register set), 16 status inputs, 68k/10k dividers.
+	 * P0.0 IN_K1, P0.1 IN_KJ2, P0.2 IN_KT, P0.3 IN_KH, P0.4..7 IN_KB1..4,
+	 * P1.0 IN_CHOP, P1.1 SR_A, P1.2 SR_B, P1.3 SR_AD, P1.4 SR_BD, P1.5 DRV_EN, P1.6 TOOL_EN, P1.7 SR_STAT */
+	/* MCB U13 TCA9538 (2026-11-23, SF-11): P0 LAMP_SNS, P1 BUZ_SNS = beacon / beeper FET drains through
+	 * 100k/15k + BAT54S. High = drain near 24 V (off with load present). P2..P7 spare inputs (10k pull-down).
+	 * Address 0x70: clear of TCA9535 0x20, INA228 0x40, ADS1115 0x48..0x4B. */
+	mcb_io: gpio@70 {
+		compatible = "ti,tca9538";
+		reg = <0x70>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <8>;
+	};
+
+	psb_io: gpio@20 {
+		compatible = "nxp,pca9555";
+		reg = <0x20>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <16>;
+	};
+
+	/* U15 INA228, bus shunt (BUS domain). Shunt value provisional (잠정): 250 uOhm (200 A / 50 mV) */
+	psb_ina228: power-monitor@40 {
+		compatible = "ti,ina228";
+		reg = <0x40>;
+		current-lsb-microamps = <500>;
+		rshunt-micro-ohms = <250>;
+	};
+
+	/* U12 ADS1115 0x48 (AUX): AIN0 BRKA_P, AIN1 BRKA_N, AIN2 WBRK_P, AIN3 WBRK_N, all 100k/10k (1:11) */
+	psb_adc_aux: adc@48 {
+		compatible = "ti,ads1115";
+		reg = <0x48>;
+		#io-channel-cells = <1>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		channel@0 {
+			reg = <0>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <0>;
+			zephyr,resolution = <15>;
+		};
+
+		channel@2 {
+			reg = <2>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <2>;
+			zephyr,resolution = <15>;
+		};
+	};
+
+	/* U16 ADS1115 0x49 (BUS): AIN0 bus after K1, AIN1 J2 before diode, AIN2 J2 bank, AIN3 pack (SH_N), 200k/10k */
+	psb_adc_bus: adc@49 {
+		compatible = "ti,ads1115";
+		reg = <0x49>;
+		#io-channel-cells = <1>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		channel@0 {
+			reg = <0>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <0>;
+			zephyr,resolution = <15>;
+		};
+
+		channel@1 {
+			reg = <1>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <1>;
+			zephyr,resolution = <15>;
+		};
+
+		channel@2 {
+			reg = <2>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <2>;
+			zephyr,resolution = <15>;
+		};
+
+		channel@3 {
+			reg = <3>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <3>;
+			zephyr,resolution = <15>;
+		};
+	};
+
+	/* U21 ADS1115 0x4A (A domain): AIN0 24V_A before diode (A_IN), AIN1 bank, AIN2 bleed node, 100k/10k */
+	psb_adc_a: adc@4a {
+		compatible = "ti,ads1115";
+		reg = <0x4a>;
+		#io-channel-cells = <1>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		channel@0 {
+			reg = <0>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <0>;
+			zephyr,resolution = <15>;
+		};
+
+		channel@1 {
+			reg = <1>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 7)>;
+			zephyr,input-positive = <1>;
+			zephyr,resolution = <15>;
+		};
+	};
+};

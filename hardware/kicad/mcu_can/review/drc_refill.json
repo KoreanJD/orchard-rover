@@ -1,0 +1,1486 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-23T23:51:30",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.7",
+    "schematic_parity": [],
+    "source": "mcu_can.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "세그먼트 (Edge.Cuts)",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 50.0
+                    },
+                    "uuid": "42c3d659-0264-4666-ae59-58d2f689c38b"
+                },
+                {
+                    "description": "H1 의 참조 필드",
+                    "pos": {
+                        "x": 54.0,
+                        "y": 49.85
+                    },
+                    "uuid": "763e92f2-38b9-4660-a14f-d3a43ce6d94b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "세그먼트 (Edge.Cuts)",
+                    "pos": {
+                        "x": 50.0,
+                        "y": 50.0
+                    },
+                    "uuid": "42c3d659-0264-4666-ae59-58d2f689c38b"
+                },
+                {
+                    "description": "H3 의 참조 필드",
+                    "pos": {
+                        "x": 186.0,
+                        "y": 49.85
+                    },
+                    "uuid": "7e13efb6-f313-48ce-a35c-eb60f3aafd59"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'CAN2 iso' (F.Silkscreen)",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 72.0
+                    },
+                    "uuid": "57527239-236f-4abf-b73d-7174f5fcf9bc"
+                },
+                {
+                    "description": "세그먼트 of U5 on F.Silkscreen",
+                    "pos": {
+                        "x": 84.49,
+                        "y": 79.86
+                    },
+                    "uuid": "63a2d688-43a6-4cc8-868c-c7789f2011de"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'CAN2 iso' (F.Silkscreen)",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 72.0
+                    },
+                    "uuid": "57527239-236f-4abf-b73d-7174f5fcf9bc"
+                },
+                {
+                    "description": "세그먼트 of U5 on F.Silkscreen",
+                    "pos": {
+                        "x": 84.49,
+                        "y": 72.14
+                    },
+                    "uuid": "eadda0ea-7e1c-4a8a-9ff3-003bf5a5586a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "D14 의 참조 필드",
+                    "pos": {
+                        "x": 75.5,
+                        "y": 96.75
+                    },
+                    "uuid": "1562f7c6-2ac5-4e3f-afd2-5748d368ed82"
+                },
+                {
+                    "description": "세그먼트 of D9 on F.Silkscreen",
+                    "pos": {
+                        "x": 71.99,
+                        "y": 96.4
+                    },
+                    "uuid": "928b0ea5-fe93-4218-a856-9c7c8667efb4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D13 on F.Silkscreen",
+                    "pos": {
+                        "x": 63.99,
+                        "y": 100.9
+                    },
+                    "uuid": "d4ec2fee-fabf-426b-84e7-46c126c2c93f"
+                },
+                {
+                    "description": "D17 의 참조 필드",
+                    "pos": {
+                        "x": 70.0,
+                        "y": 101.35
+                    },
+                    "uuid": "e2f008fc-1e62-4cbf-aee7-97d670377f24"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D17 on F.Silkscreen",
+                    "pos": {
+                        "x": 70.76,
+                        "y": 105.31
+                    },
+                    "uuid": "49b4efc8-f442-431e-9b0b-d5312543d344"
+                },
+                {
+                    "description": "R29 의 참조 필드",
+                    "pos": {
+                        "x": 69.5,
+                        "y": 105.82
+                    },
+                    "uuid": "d30a0a15-9e9b-4853-8a60-dad830973658"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D18 on F.Silkscreen",
+                    "pos": {
+                        "x": 75.51,
+                        "y": 105.31
+                    },
+                    "uuid": "7fb250f8-9d98-4aec-9c5b-919f4ade7f91"
+                },
+                {
+                    "description": "R30 의 참조 필드",
+                    "pos": {
+                        "x": 73.25,
+                        "y": 105.82
+                    },
+                    "uuid": "f9272db2-19db-4c1e-95fb-fba06383c151"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D14 on F.Silkscreen",
+                    "pos": {
+                        "x": 71.99,
+                        "y": 100.9
+                    },
+                    "uuid": "83142cd4-315c-4f9e-a0c2-7fbbdb0db4fe"
+                },
+                {
+                    "description": "D18 의 참조 필드",
+                    "pos": {
+                        "x": 74.75,
+                        "y": 101.35
+                    },
+                    "uuid": "ac6a56bf-64d4-4428-9f3a-bebed5cf5340"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D18 on F.Silkscreen",
+                    "pos": {
+                        "x": 73.99,
+                        "y": 105.31
+                    },
+                    "uuid": "3bb3a62a-5a8d-4957-a003-0967b8bc7cd9"
+                },
+                {
+                    "description": "R30 의 참조 필드",
+                    "pos": {
+                        "x": 73.25,
+                        "y": 105.82
+                    },
+                    "uuid": "f9272db2-19db-4c1e-95fb-fba06383c151"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "D22 의 참조 필드",
+                    "pos": {
+                        "x": 93.75,
+                        "y": 101.35
+                    },
+                    "uuid": "0280776a-be12-43c7-bfeb-80c6dc3a8fcd"
+                },
+                {
+                    "description": "세그먼트 of D16 on F.Silkscreen",
+                    "pos": {
+                        "x": 87.99,
+                        "y": 100.9
+                    },
+                    "uuid": "9f5671aa-42a4-40d5-beb7-8a60e0ca4881"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D11 on F.Silkscreen",
+                    "pos": {
+                        "x": 87.99,
+                        "y": 96.4
+                    },
+                    "uuid": "ace1cd60-d394-486b-95e4-42d7693efad8"
+                },
+                {
+                    "description": "D16 의 참조 필드",
+                    "pos": {
+                        "x": 91.5,
+                        "y": 96.75
+                    },
+                    "uuid": "e76d7884-74cc-4600-9808-575025e3fc0d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D12 on F.Silkscreen",
+                    "pos": {
+                        "x": 95.99,
+                        "y": 96.4
+                    },
+                    "uuid": "3059ade0-a06d-4e0f-aa87-1424b5464a62"
+                },
+                {
+                    "description": "RN1 의 참조 필드",
+                    "pos": {
+                        "x": 97.5,
+                        "y": 96.45
+                    },
+                    "uuid": "e32dd143-1def-4883-ac5a-957088d7603a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of RN1 on F.Silkscreen",
+                    "pos": {
+                        "x": 98.0,
+                        "y": 100.93
+                    },
+                    "uuid": "376758a5-7773-4a09-9902-45e6f5e935c6"
+                },
+                {
+                    "description": "D23 의 참조 필드",
+                    "pos": {
+                        "x": 98.5,
+                        "y": 101.35
+                    },
+                    "uuid": "6b62f39e-7fb5-44ba-8be3-a72382ea2e51"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "D26 의 참조 필드",
+                    "pos": {
+                        "x": 90.25,
+                        "y": 105.85
+                    },
+                    "uuid": "c0222c49-1561-43b8-959f-d181960238d0"
+                },
+                {
+                    "description": "세그먼트 of D21 on F.Silkscreen",
+                    "pos": {
+                        "x": 89.76,
+                        "y": 105.31
+                    },
+                    "uuid": "c4d09ac4-2aa9-4815-a7b0-77d01f80ee76"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D12 on F.Silkscreen",
+                    "pos": {
+                        "x": 95.99,
+                        "y": 96.4
+                    },
+                    "uuid": "3059ade0-a06d-4e0f-aa87-1424b5464a62"
+                },
+                {
+                    "description": "RN2 의 참조 필드",
+                    "pos": {
+                        "x": 101.5,
+                        "y": 96.45
+                    },
+                    "uuid": "f62160de-c2eb-4b06-835a-10ebd7dff980"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "D19 의 참조 필드",
+                    "pos": {
+                        "x": 79.5,
+                        "y": 101.35
+                    },
+                    "uuid": "d2326d30-a9f5-42da-a3d6-3c40ecd15b95"
+                },
+                {
+                    "description": "세그먼트 of D15 on F.Silkscreen",
+                    "pos": {
+                        "x": 79.99,
+                        "y": 100.9
+                    },
+                    "uuid": "d9a5d200-73c2-40e5-8934-93c66a7cc135"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D19 on F.Silkscreen",
+                    "pos": {
+                        "x": 78.74,
+                        "y": 105.31
+                    },
+                    "uuid": "8f95f550-9b46-41ce-97a7-37eeba100234"
+                },
+                {
+                    "description": "D25 의 참조 필드",
+                    "pos": {
+                        "x": 77.75,
+                        "y": 105.85
+                    },
+                    "uuid": "ce7c79f4-fc81-45f7-985b-32a058b7e170"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D19 on F.Silkscreen",
+                    "pos": {
+                        "x": 80.26,
+                        "y": 105.31
+                    },
+                    "uuid": "5879e1f7-d31e-45bc-9861-ae91068cb3ae"
+                },
+                {
+                    "description": "D25 의 참조 필드",
+                    "pos": {
+                        "x": 77.75,
+                        "y": 105.85
+                    },
+                    "uuid": "ce7c79f4-fc81-45f7-985b-32a058b7e170"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D15 on F.Silkscreen",
+                    "pos": {
+                        "x": 79.99,
+                        "y": 100.9
+                    },
+                    "uuid": "d9a5d200-73c2-40e5-8934-93c66a7cc135"
+                },
+                {
+                    "description": "D20 의 참조 필드",
+                    "pos": {
+                        "x": 84.25,
+                        "y": 101.35
+                    },
+                    "uuid": "f09f8a7b-fdec-42e5-af1f-b364103f888d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D20 on F.Silkscreen",
+                    "pos": {
+                        "x": 85.01,
+                        "y": 104.31
+                    },
+                    "uuid": "cca67418-b29e-48c3-a8a6-77c06ca84179"
+                },
+                {
+                    "description": "R32 의 참조 필드",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 105.82
+                    },
+                    "uuid": "fd98edad-f0f5-4644-95fb-b719cc8c707c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D20 on F.Silkscreen",
+                    "pos": {
+                        "x": 85.01,
+                        "y": 105.31
+                    },
+                    "uuid": "71bdbc4c-3fee-47a6-bae6-b94ae90f3f40"
+                },
+                {
+                    "description": "R32 의 참조 필드",
+                    "pos": {
+                        "x": 86.0,
+                        "y": 105.82
+                    },
+                    "uuid": "fd98edad-f0f5-4644-95fb-b719cc8c707c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D10 on F.Silkscreen",
+                    "pos": {
+                        "x": 79.99,
+                        "y": 96.4
+                    },
+                    "uuid": "6b86d366-4ab0-46c0-bf75-624559096383"
+                },
+                {
+                    "description": "D15 의 참조 필드",
+                    "pos": {
+                        "x": 83.5,
+                        "y": 96.75
+                    },
+                    "uuid": "780fa8c0-87b8-4a74-b086-66a15f4cec8f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "U3 의 참조 필드",
+                    "pos": {
+                        "x": 128.0,
+                        "y": 98.6
+                    },
+                    "uuid": "b4460fe0-9f1a-4db0-80bd-61f7623b3b36"
+                },
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "세그먼트 of R46 on F.Silkscreen",
+                    "pos": {
+                        "x": 145.512742,
+                        "y": 97.7725
+                    },
+                    "uuid": "cb7d2973-eaf2-4fa4-9ec3-3a8de47c609e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of U11 on F.Silkscreen",
+                    "pos": {
+                        "x": 141.81,
+                        "y": 101.985
+                    },
+                    "uuid": "732ac30f-d897-4650-9f05-8d6cd1ce5c4f"
+                },
+                {
+                    "description": "C43 의 참조 필드",
+                    "pos": {
+                        "x": 141.0,
+                        "y": 102.32
+                    },
+                    "uuid": "7dda010b-94c9-4fc7-bb2d-a42efd847b5a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R47 의 참조 필드",
+                    "pos": {
+                        "x": 137.0,
+                        "y": 102.32
+                    },
+                    "uuid": "59db780e-51fc-4b47-9446-bfac270097ce"
+                },
+                {
+                    "description": "세그먼트 of U11 on F.Silkscreen",
+                    "pos": {
+                        "x": 141.81,
+                        "y": 101.985
+                    },
+                    "uuid": "732ac30f-d897-4650-9f05-8d6cd1ce5c4f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R6 의 참조 필드",
+                    "pos": {
+                        "x": 171.25,
+                        "y": 93.57
+                    },
+                    "uuid": "60586fef-6a9d-4ad7-a3bb-061542bfb470"
+                },
+                {
+                    "description": "세그먼트 of R3 on F.Silkscreen",
+                    "pos": {
+                        "x": 171.012742,
+                        "y": 93.2725
+                    },
+                    "uuid": "eea1f843-72ef-4316-accb-90f6b70d07c1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of R1 on F.Silkscreen",
+                    "pos": {
+                        "x": 163.262742,
+                        "y": 93.2725
+                    },
+                    "uuid": "ac21c0ab-8cbf-4e65-8226-28b42a09ed37"
+                },
+                {
+                    "description": "R4 의 참조 필드",
+                    "pos": {
+                        "x": 163.5,
+                        "y": 93.57
+                    },
+                    "uuid": "f19d95f7-7327-49f7-a4eb-b88512464a12"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R7 의 참조 필드",
+                    "pos": {
+                        "x": 163.5,
+                        "y": 96.07
+                    },
+                    "uuid": "735d6fec-38df-4bba-b0d1-22c47a07d861"
+                },
+                {
+                    "description": "세그먼트 of R4 on F.Silkscreen",
+                    "pos": {
+                        "x": 163.262742,
+                        "y": 95.5225
+                    },
+                    "uuid": "ef556748-0862-4dac-8384-5f01d1da9090"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of U7 on F.Silkscreen",
+                    "pos": {
+                        "x": 150.815,
+                        "y": 96.86
+                    },
+                    "uuid": "d2b7e580-d964-47af-b907-5eb8e2157a2d"
+                },
+                {
+                    "description": "C34 의 참조 필드",
+                    "pos": {
+                        "x": 151.5,
+                        "y": 97.32
+                    },
+                    "uuid": "e3ee84b5-f2fa-4288-b29b-f2f4ca49cb0e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of R9 on F.Silkscreen",
+                    "pos": {
+                        "x": 171.012742,
+                        "y": 98.0225
+                    },
+                    "uuid": "85eb7f61-3fef-4470-8ab7-9ef4ef9b6a0b"
+                },
+                {
+                    "description": "R44 의 참조 필드",
+                    "pos": {
+                        "x": 171.25,
+                        "y": 98.57
+                    },
+                    "uuid": "b3109177-38ae-4c79-95f1-28ba1fdb3157"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of R2 on F.Silkscreen",
+                    "pos": {
+                        "x": 167.262742,
+                        "y": 93.2725
+                    },
+                    "uuid": "5a0f5ea7-3259-4183-a668-1f456e1f536b"
+                },
+                {
+                    "description": "R5 의 참조 필드",
+                    "pos": {
+                        "x": 167.5,
+                        "y": 93.57
+                    },
+                    "uuid": "cb42eccc-efd4-4960-a27b-9a4169554cc0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of L1 on F.Silkscreen",
+                    "pos": {
+                        "x": 180.35,
+                        "y": 70.35
+                    },
+                    "uuid": "25fda04f-a7e9-4149-a753-1c1720e4cd62"
+                },
+                {
+                    "description": "U2 의 참조 필드",
+                    "pos": {
+                        "x": 178.0,
+                        "y": 70.5
+                    },
+                    "uuid": "ee5b806d-ecfc-4382-8123-9de611b8b8d0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "D21 의 참조 필드",
+                    "pos": {
+                        "x": 89.0,
+                        "y": 101.35
+                    },
+                    "uuid": "a4e97a6e-f809-4812-871a-62b56ba9056c"
+                },
+                {
+                    "description": "세그먼트 of D16 on F.Silkscreen",
+                    "pos": {
+                        "x": 87.99,
+                        "y": 97.6
+                    },
+                    "uuid": "c4943a8f-c0c0-44b3-8771-a029c6f85ba3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D16 on F.Silkscreen",
+                    "pos": {
+                        "x": 87.99,
+                        "y": 100.9
+                    },
+                    "uuid": "9f5671aa-42a4-40d5-beb7-8a60e0ca4881"
+                },
+                {
+                    "description": "D21 의 참조 필드",
+                    "pos": {
+                        "x": 89.0,
+                        "y": 101.35
+                    },
+                    "uuid": "a4e97a6e-f809-4812-871a-62b56ba9056c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D8 on F.Silkscreen",
+                    "pos": {
+                        "x": 63.99,
+                        "y": 96.4
+                    },
+                    "uuid": "c11d6468-a1f9-4346-befd-053a75c3fa9b"
+                },
+                {
+                    "description": "D13 의 참조 필드",
+                    "pos": {
+                        "x": 67.5,
+                        "y": 96.75
+                    },
+                    "uuid": "fd0a6e23-2b1e-4207-af63-2616059002c6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of D13 on F.Silkscreen",
+                    "pos": {
+                        "x": 63.99,
+                        "y": 100.9
+                    },
+                    "uuid": "d4ec2fee-fabf-426b-84e7-46c126c2c93f"
+                },
+                {
+                    "description": "RN4 의 참조 필드",
+                    "pos": {
+                        "x": 65.5,
+                        "y": 101.2
+                    },
+                    "uuid": "f425c839-ee99-4611-b681-2d2a7fb623d6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "R22 의 참조 필드",
+                    "pos": {
+                        "x": 53.25,
+                        "y": 63.92
+                    },
+                    "uuid": "d8419368-4c00-4551-86b2-11fae90806aa"
+                },
+                {
+                    "description": "세그먼트 of C21 on F.Silkscreen",
+                    "pos": {
+                        "x": 52.488748,
+                        "y": 63.485
+                    },
+                    "uuid": "f35e48d4-8f39-40da-8918-cdea2948d1b2"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "J12 의 참조 필드",
+                    "pos": {
+                        "x": 141.19,
+                        "y": 62.1
+                    },
+                    "uuid": "1b2a5611-d2ef-45c0-baca-fab06d6dbd75"
+                },
+                {
+                    "description": "R39 의 참조 필드",
+                    "pos": {
+                        "x": 140.5,
+                        "y": 62.32
+                    },
+                    "uuid": "2324f6f0-0045-4dc5-8dc6-4a0bc67b2c3d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of R41 on F.Silkscreen",
+                    "pos": {
+                        "x": 143.012742,
+                        "y": 81.7725
+                    },
+                    "uuid": "2d5bb7fa-ebef-499c-8f65-146126f8b0ba"
+                },
+                {
+                    "description": "R42 의 참조 필드",
+                    "pos": {
+                        "x": 143.5,
+                        "y": 82.32
+                    },
+                    "uuid": "8f6ab7e7-1a88-4365-af0b-57fe4a726232"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of U10 on F.Silkscreen",
+                    "pos": {
+                        "x": 144.91,
+                        "y": 79.56
+                    },
+                    "uuid": "40aa5fb2-d0f8-4d9b-a60b-54e916b2f6db"
+                },
+                {
+                    "description": "R41 의 참조 필드",
+                    "pos": {
+                        "x": 143.25,
+                        "y": 79.82
+                    },
+                    "uuid": "6108133f-997a-46a7-91c5-df89166b23b8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of U10 on F.Silkscreen",
+                    "pos": {
+                        "x": 143.09,
+                        "y": 79.56
+                    },
+                    "uuid": "5497f76f-d296-4ec2-b517-e574927ffeaa"
+                },
+                {
+                    "description": "R41 의 참조 필드",
+                    "pos": {
+                        "x": 143.25,
+                        "y": 79.82
+                    },
+                    "uuid": "6108133f-997a-46a7-91c5-df89166b23b8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "세그먼트 of Q3 on F.Silkscreen",
+                    "pos": {
+                        "x": 140.56,
+                        "y": 88.435
+                    },
+                    "uuid": "4e0648b4-5648-4785-b033-8749604e0442"
+                },
+                {
+                    "description": "D31 의 참조 필드",
+                    "pos": {
+                        "x": 137.5,
+                        "y": 88.75
+                    },
+                    "uuid": "c15d144d-c557-45d5-8f17-436faf7f7ddf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "C42 의 참조 필드",
+                    "pos": {
+                        "x": 171.25,
+                        "y": 104.07
+                    },
+                    "uuid": "2d3f5b65-a148-41cf-9767-1643f95aff29"
+                },
+                {
+                    "description": "세그먼트 of R45 on F.Silkscreen",
+                    "pos": {
+                        "x": 171.012742,
+                        "y": 103.5225
+                    },
+                    "uuid": "9149129f-d0d9-4bac-b6b1-0c488c7374e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'CAN2 iso' (F.Silkscreen)",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 72.0
+                    },
+                    "uuid": "57527239-236f-4abf-b73d-7174f5fcf9bc"
+                },
+                {
+                    "description": "패드 19 [/C2_ISO5]의 U5 위F.Cu",
+                    "pos": {
+                        "x": 86.555,
+                        "y": 71.35
+                    },
+                    "uuid": "16c7cf09-6a17-4d31-966a-59c5ec700bbd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'CAN2 iso' (F.Silkscreen)",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 72.0
+                    },
+                    "uuid": "57527239-236f-4abf-b73d-7174f5fcf9bc"
+                },
+                {
+                    "description": "패드 18 [/GND_C2]의 U5 위F.Cu",
+                    "pos": {
+                        "x": 87.825,
+                        "y": 71.35
+                    },
+                    "uuid": "247cc4ed-5f5f-42d6-abec-4e1fbffa843a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'CAN2 iso' (F.Silkscreen)",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 72.0
+                    },
+                    "uuid": "57527239-236f-4abf-b73d-7174f5fcf9bc"
+                },
+                {
+                    "description": "패드 17 [/C2_H]의 U5 위F.Cu",
+                    "pos": {
+                        "x": 89.095,
+                        "y": 71.35
+                    },
+                    "uuid": "a8a77340-d08b-4c97-b13e-8bde1686220b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'CAN2 iso' (F.Silkscreen)",
+                    "pos": {
+                        "x": 83.0,
+                        "y": 72.0
+                    },
+                    "uuid": "57527239-236f-4abf-b73d-7174f5fcf9bc"
+                },
+                {
+                    "description": "패드 20 [/GND_C2]의 U5 위F.Cu",
+                    "pos": {
+                        "x": 85.285,
+                        "y": 71.35
+                    },
+                    "uuid": "b6f30ddf-5f7f-4fd4-b967-4ceeecac9c94"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 2 [/IND_RST]의 R46 위F.Cu",
+                    "pos": {
+                        "x": 146.575,
+                        "y": 97.25
+                    },
+                    "uuid": "ca1fce0b-98b7-4940-b9bd-ddf95e4c7f2f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R6 의 참조 필드",
+                    "pos": {
+                        "x": 171.25,
+                        "y": 93.57
+                    },
+                    "uuid": "60586fef-6a9d-4ad7-a3bb-061542bfb470"
+                },
+                {
+                    "description": "패드 2 [/BRKA_REL]의 R3 위F.Cu",
+                    "pos": {
+                        "x": 172.075,
+                        "y": 92.75
+                    },
+                    "uuid": "cb38da69-3aa0-4ebc-8bdf-127b1866345c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R6 의 참조 필드",
+                    "pos": {
+                        "x": 171.25,
+                        "y": 93.57
+                    },
+                    "uuid": "60586fef-6a9d-4ad7-a3bb-061542bfb470"
+                },
+                {
+                    "description": "패드 1 [/BRKA_REL_M]의 R3 위F.Cu",
+                    "pos": {
+                        "x": 170.425,
+                        "y": 92.75
+                    },
+                    "uuid": "9b11e579-4d45-4e94-bbc7-22615b85139f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R4 의 참조 필드",
+                    "pos": {
+                        "x": 163.5,
+                        "y": 93.57
+                    },
+                    "uuid": "f19d95f7-7327-49f7-a4eb-b88512464a12"
+                },
+                {
+                    "description": "패드 1 [/K1_EN_M]의 R1 위F.Cu",
+                    "pos": {
+                        "x": 162.675,
+                        "y": 92.75
+                    },
+                    "uuid": "cb331a8f-3aa1-43cd-83f8-3b8c4b4a3341"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R5 의 참조 필드",
+                    "pos": {
+                        "x": 167.5,
+                        "y": 93.57
+                    },
+                    "uuid": "cb42eccc-efd4-4960-a27b-9a4169554cc0"
+                },
+                {
+                    "description": "패드 1 [/K2_EN_M]의 R2 위F.Cu",
+                    "pos": {
+                        "x": 166.675,
+                        "y": 92.75
+                    },
+                    "uuid": "094ddfd6-057c-4873-9fe4-c52812980679"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R5 의 참조 필드",
+                    "pos": {
+                        "x": 167.5,
+                        "y": 93.57
+                    },
+                    "uuid": "cb42eccc-efd4-4960-a27b-9a4169554cc0"
+                },
+                {
+                    "description": "패드 2 [/K2_EN]의 R2 위F.Cu",
+                    "pos": {
+                        "x": 168.325,
+                        "y": 92.75
+                    },
+                    "uuid": "7ef72833-b077-426e-93d9-2e54e4132a90"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "R22 의 참조 필드",
+                    "pos": {
+                        "x": 53.25,
+                        "y": 63.92
+                    },
+                    "uuid": "d8419368-4c00-4551-86b2-11fae90806aa"
+                },
+                {
+                    "description": "패드 2 [/GND_C1]의 C21 위F.Cu",
+                    "pos": {
+                        "x": 53.7,
+                        "y": 62.75
+                    },
+                    "uuid": "678de035-ce7f-4334-a3a8-658c5acbf5a9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 2 [/GND]의 U11 위F.Cu",
+                    "pos": {
+                        "x": 136.6375,
+                        "y": 97.625
+                    },
+                    "uuid": "dbb762e6-b8ab-4085-846d-03e21afad064"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 1 [/GND]의 U11 위F.Cu",
+                    "pos": {
+                        "x": 136.6375,
+                        "y": 96.975
+                    },
+                    "uuid": "57567db9-35db-4eda-be7f-0c56f8b14bb1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 3 [/IND_RST]의 U11 위F.Cu",
+                    "pos": {
+                        "x": 136.6375,
+                        "y": 98.275
+                    },
+                    "uuid": "20b3204a-473a-4590-8714-3b5408fcae54"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 14 [/SCL]의 U11 위F.Cu",
+                    "pos": {
+                        "x": 142.3625,
+                        "y": 98.275
+                    },
+                    "uuid": "b49fa707-01a8-45ad-8464-b2ca28699815"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 15 [/SDA]의 U11 위F.Cu",
+                    "pos": {
+                        "x": 142.3625,
+                        "y": 97.625
+                    },
+                    "uuid": "57814aa6-0e34-4b04-bf5e-007e39277c74"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 16 [/+3V3]의 U11 위F.Cu",
+                    "pos": {
+                        "x": 142.3625,
+                        "y": 96.975
+                    },
+                    "uuid": "b1a76386-4122-4f6d-ade3-438ac5fe800e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "PCB 텍스트 'MCB F7(b) MCU/CAN carrier rev0.1 DRAFT' (F.Silkscreen)",
+                    "pos": {
+                        "x": 110.0,
+                        "y": 97.5
+                    },
+                    "uuid": "c7359b69-18e2-4eae-9574-dcf040372bc4"
+                },
+                {
+                    "description": "패드 1 [/+3V3]의 R46 위F.Cu",
+                    "pos": {
+                        "x": 144.925,
+                        "y": 97.25
+                    },
+                    "uuid": "f29a6c28-6ad0-4aa9-a8e7-989a8dedee9e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

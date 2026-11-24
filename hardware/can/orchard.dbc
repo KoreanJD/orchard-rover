@@ -1,0 +1,626 @@
+VERSION "orchard-rover 0.3, phase 1 weeder (slide CANopen 0x23, head VESC 21), J2 CANopen, provisional drivers"
+
+NS_ :
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	BA_DEF_DEF_
+	BO_TX_BU_
+
+BS_:
+
+BU_: MCU POWER TOOL IMU J1 J2 J3 J4 J5 J6 VESC_FL VESC_ML VESC_RL VESC_FR VESC_MR VESC_RR SLIDE VESC_HEAD
+
+BO_ 16 SAFETY_HEARTBEAT: 4 MCU
+ SG_ hb_counter : 0|8@1+ (1,0) [0|255] "" POWER,TOOL,IMU
+ SG_ robot_state : 8|8@1+ (1,0) [0|255] "" POWER,TOOL,IMU
+ SG_ fault_flags : 16|8@1+ (1,0) [0|255] "" POWER,TOOL,IMU
+ SG_ crc8 : 24|8@1+ (1,0) [0|255] "" POWER,TOOL,IMU
+
+BO_ 17 SAFETY_POWER_HB: 4 POWER
+ SG_ hb_counter : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ estop_chain_ok : 8|1@1+ (1,0) [0|1] "" MCU
+ SG_ k1_closed : 9|1@1+ (1,0) [0|1] "" MCU
+ SG_ k2_precharge_closed : 10|1@1+ (1,0) [0|1] "" MCU
+ SG_ brake_arm_released : 11|1@1+ (1,0) [0|1] "" MCU
+ SG_ brake_wheel_released : 12|1@1+ (1,0) [0|1] "" MCU
+ SG_ radio_stop_ok : 13|1@1+ (1,0) [0|1] "" MCU
+ SG_ tool_en_hw : 14|1@1+ (1,0) [0|1] "" MCU
+ SG_ chopper_fault : 15|1@1+ (1,0) [0|1] "" MCU
+ SG_ fault_flags : 16|8@1+ (1,0) [0|255] "" MCU
+ SG_ crc8 : 24|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 257 MKS_J1: 8 MCU
+ SG_ mks_code M : 7|8@0+ (1,0) [0|255] "" MCU
+ SG_ f5_speed m245 : 15|16@0+ (1,0) [0|3000] "rpm" J1
+ SG_ f5_acc m245 : 31|8@0+ (1,0) [0|255] "" J1
+ SG_ f5_abs_axis m245 : 39|24@0- (1,0) [-8388607|8388607] "count" J1
+ SG_ f5_checksum m245 : 63|8@0+ (1,0) [0|255] "" J1
+ SG_ f6_dir m246 : 15|1@0+ (1,0) [0|1] "" J1
+ SG_ f6_speed m246 : 11|12@0+ (1,0) [0|3000] "rpm" J1
+ SG_ f6_acc m246 : 31|8@0+ (1,0) [0|255] "" J1
+ SG_ f6_checksum m246 : 39|8@0+ (1,0) [0|255] "" J1
+ SG_ f3_enable m243 : 15|8@0+ (1,0) [0|1] "" J1
+ SG_ f3_checksum m243 : 23|8@0+ (1,0) [0|255] "" J1
+ SG_ f7_checksum m247 : 15|8@0+ (1,0) [0|255] "" J1
+ SG_ r31_value m49 : 15|48@0- (1,0) [-140737488355328|140737488355327] "count" MCU
+ SG_ r31_checksum m49 : 63|8@0+ (1,0) [0|255] "" MCU
+ SG_ r32_rpm m50 : 15|16@0- (1,0) [-32768|32767] "rpm" MCU
+ SG_ r32_checksum m50 : 31|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_status m241 : 15|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_checksum m241 : 23|8@0+ (1,0) [0|255] "" MCU
+
+BO_ 0 CANOPEN_NMT: 2 MCU
+ SG_ nmt_command : 0|8@1+ (1,0) [0|255] "" J2,SLIDE
+ SG_ nmt_node_id : 8|8@1+ (1,0) [0|127] "" J2,SLIDE
+
+BO_ 128 CANOPEN_SYNC: 0 MCU
+
+BO_ 162 J2_EMCY: 8 J2
+ SG_ emcy_error_code : 0|16@1+ (1,0) [0|65535] "" MCU
+ SG_ emcy_error_register : 16|8@1+ (1,0) [0|255] "" MCU
+ SG_ emcy_mfr : 24|40@1+ (1,0) [0|1099511627775] "" MCU
+
+BO_ 418 J2_TPDO1: 8 J2
+ SG_ statusword : 0|16@1+ (1,0) [0|65535] "" MCU
+ SG_ position_actual : 16|32@1- (1,0) [-2147483648|2147483647] "count" MCU
+ SG_ error_code : 48|16@1+ (1,0) [0|65535] "" MCU
+
+BO_ 546 J2_RPDO1: 6 MCU
+ SG_ controlword : 0|16@1+ (1,0) [0|65535] "" J2
+ SG_ target_position : 16|32@1- (1,0) [-2147483648|2147483647] "count" J2
+
+BO_ 1442 J2_SDO_TX: 8 J2
+ SG_ sdo_cmd : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ sdo_index : 8|16@1+ (1,0) [0|65535] "" MCU
+ SG_ sdo_subindex : 24|8@1+ (1,0) [0|255] "" MCU
+ SG_ sdo_data : 32|32@1+ (1,0) [0|4294967295] "" MCU
+
+BO_ 1570 J2_SDO_RX: 8 MCU
+ SG_ sdo_cmd : 0|8@1+ (1,0) [0|255] "" J2
+ SG_ sdo_index : 8|16@1+ (1,0) [0|65535] "" J2
+ SG_ sdo_subindex : 24|8@1+ (1,0) [0|255] "" J2
+ SG_ sdo_data : 32|32@1+ (1,0) [0|4294967295] "" J2
+
+BO_ 1793 MCU_CO_HEARTBEAT: 1 MCU
+ SG_ nmt_state : 0|8@1+ (1,0) [0|127] "" J2,SLIDE
+
+BO_ 1826 J2_HEARTBEAT: 1 J2
+ SG_ nmt_state : 0|8@1+ (1,0) [0|127] "" MCU
+
+BO_ 259 MKS_J3: 8 MCU
+ SG_ mks_code M : 7|8@0+ (1,0) [0|255] "" MCU
+ SG_ f5_speed m245 : 15|16@0+ (1,0) [0|3000] "rpm" J3
+ SG_ f5_acc m245 : 31|8@0+ (1,0) [0|255] "" J3
+ SG_ f5_abs_axis m245 : 39|24@0- (1,0) [-8388607|8388607] "count" J3
+ SG_ f5_checksum m245 : 63|8@0+ (1,0) [0|255] "" J3
+ SG_ f6_dir m246 : 15|1@0+ (1,0) [0|1] "" J3
+ SG_ f6_speed m246 : 11|12@0+ (1,0) [0|3000] "rpm" J3
+ SG_ f6_acc m246 : 31|8@0+ (1,0) [0|255] "" J3
+ SG_ f6_checksum m246 : 39|8@0+ (1,0) [0|255] "" J3
+ SG_ f3_enable m243 : 15|8@0+ (1,0) [0|1] "" J3
+ SG_ f3_checksum m243 : 23|8@0+ (1,0) [0|255] "" J3
+ SG_ f7_checksum m247 : 15|8@0+ (1,0) [0|255] "" J3
+ SG_ r31_value m49 : 15|48@0- (1,0) [-140737488355328|140737488355327] "count" MCU
+ SG_ r31_checksum m49 : 63|8@0+ (1,0) [0|255] "" MCU
+ SG_ r32_rpm m50 : 15|16@0- (1,0) [-32768|32767] "rpm" MCU
+ SG_ r32_checksum m50 : 31|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_status m241 : 15|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_checksum m241 : 23|8@0+ (1,0) [0|255] "" MCU
+
+BO_ 260 MKS_J4: 8 MCU
+ SG_ mks_code M : 7|8@0+ (1,0) [0|255] "" MCU
+ SG_ f5_speed m245 : 15|16@0+ (1,0) [0|3000] "rpm" J4
+ SG_ f5_acc m245 : 31|8@0+ (1,0) [0|255] "" J4
+ SG_ f5_abs_axis m245 : 39|24@0- (1,0) [-8388607|8388607] "count" J4
+ SG_ f5_checksum m245 : 63|8@0+ (1,0) [0|255] "" J4
+ SG_ f6_dir m246 : 15|1@0+ (1,0) [0|1] "" J4
+ SG_ f6_speed m246 : 11|12@0+ (1,0) [0|3000] "rpm" J4
+ SG_ f6_acc m246 : 31|8@0+ (1,0) [0|255] "" J4
+ SG_ f6_checksum m246 : 39|8@0+ (1,0) [0|255] "" J4
+ SG_ f3_enable m243 : 15|8@0+ (1,0) [0|1] "" J4
+ SG_ f3_checksum m243 : 23|8@0+ (1,0) [0|255] "" J4
+ SG_ f7_checksum m247 : 15|8@0+ (1,0) [0|255] "" J4
+ SG_ r31_value m49 : 15|48@0- (1,0) [-140737488355328|140737488355327] "count" MCU
+ SG_ r31_checksum m49 : 63|8@0+ (1,0) [0|255] "" MCU
+ SG_ r32_rpm m50 : 15|16@0- (1,0) [-32768|32767] "rpm" MCU
+ SG_ r32_checksum m50 : 31|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_status m241 : 15|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_checksum m241 : 23|8@0+ (1,0) [0|255] "" MCU
+
+BO_ 261 MKS_J5: 8 MCU
+ SG_ mks_code M : 7|8@0+ (1,0) [0|255] "" MCU
+ SG_ f5_speed m245 : 15|16@0+ (1,0) [0|3000] "rpm" J5
+ SG_ f5_acc m245 : 31|8@0+ (1,0) [0|255] "" J5
+ SG_ f5_abs_axis m245 : 39|24@0- (1,0) [-8388607|8388607] "count" J5
+ SG_ f5_checksum m245 : 63|8@0+ (1,0) [0|255] "" J5
+ SG_ f6_dir m246 : 15|1@0+ (1,0) [0|1] "" J5
+ SG_ f6_speed m246 : 11|12@0+ (1,0) [0|3000] "rpm" J5
+ SG_ f6_acc m246 : 31|8@0+ (1,0) [0|255] "" J5
+ SG_ f6_checksum m246 : 39|8@0+ (1,0) [0|255] "" J5
+ SG_ f3_enable m243 : 15|8@0+ (1,0) [0|1] "" J5
+ SG_ f3_checksum m243 : 23|8@0+ (1,0) [0|255] "" J5
+ SG_ f7_checksum m247 : 15|8@0+ (1,0) [0|255] "" J5
+ SG_ r31_value m49 : 15|48@0- (1,0) [-140737488355328|140737488355327] "count" MCU
+ SG_ r31_checksum m49 : 63|8@0+ (1,0) [0|255] "" MCU
+ SG_ r32_rpm m50 : 15|16@0- (1,0) [-32768|32767] "rpm" MCU
+ SG_ r32_checksum m50 : 31|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_status m241 : 15|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_checksum m241 : 23|8@0+ (1,0) [0|255] "" MCU
+
+BO_ 262 MKS_J6: 8 MCU
+ SG_ mks_code M : 7|8@0+ (1,0) [0|255] "" MCU
+ SG_ f5_speed m245 : 15|16@0+ (1,0) [0|3000] "rpm" J6
+ SG_ f5_acc m245 : 31|8@0+ (1,0) [0|255] "" J6
+ SG_ f5_abs_axis m245 : 39|24@0- (1,0) [-8388607|8388607] "count" J6
+ SG_ f5_checksum m245 : 63|8@0+ (1,0) [0|255] "" J6
+ SG_ f6_dir m246 : 15|1@0+ (1,0) [0|1] "" J6
+ SG_ f6_speed m246 : 11|12@0+ (1,0) [0|3000] "rpm" J6
+ SG_ f6_acc m246 : 31|8@0+ (1,0) [0|255] "" J6
+ SG_ f6_checksum m246 : 39|8@0+ (1,0) [0|255] "" J6
+ SG_ f3_enable m243 : 15|8@0+ (1,0) [0|1] "" J6
+ SG_ f3_checksum m243 : 23|8@0+ (1,0) [0|255] "" J6
+ SG_ f7_checksum m247 : 15|8@0+ (1,0) [0|255] "" J6
+ SG_ r31_value m49 : 15|48@0- (1,0) [-140737488355328|140737488355327] "count" MCU
+ SG_ r31_checksum m49 : 63|8@0+ (1,0) [0|255] "" MCU
+ SG_ r32_rpm m50 : 15|16@0- (1,0) [-32768|32767] "rpm" MCU
+ SG_ r32_checksum m50 : 31|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_status m241 : 15|8@0+ (1,0) [0|255] "" MCU
+ SG_ rf1_checksum m241 : 23|8@0+ (1,0) [0|255] "" MCU
+
+BO_ 2147484427 VESC_FL_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_FL
+
+BO_ 2147484171 VESC_FL_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_FL
+
+BO_ 2147485963 VESC_FL_STATUS: 8 VESC_FL
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487755 VESC_FL_STATUS_4: 8 VESC_FL
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490571 VESC_FL_STATUS_5: 8 VESC_FL
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
+BO_ 2147484428 VESC_ML_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_ML
+
+BO_ 2147484172 VESC_ML_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_ML
+
+BO_ 2147485964 VESC_ML_STATUS: 8 VESC_ML
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487756 VESC_ML_STATUS_4: 8 VESC_ML
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490572 VESC_ML_STATUS_5: 8 VESC_ML
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
+BO_ 2147484429 VESC_RL_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_RL
+
+BO_ 2147484173 VESC_RL_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_RL
+
+BO_ 2147485965 VESC_RL_STATUS: 8 VESC_RL
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487757 VESC_RL_STATUS_4: 8 VESC_RL
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490573 VESC_RL_STATUS_5: 8 VESC_RL
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
+BO_ 2147484430 VESC_FR_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_FR
+
+BO_ 2147484174 VESC_FR_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_FR
+
+BO_ 2147485966 VESC_FR_STATUS: 8 VESC_FR
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487758 VESC_FR_STATUS_4: 8 VESC_FR
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490574 VESC_FR_STATUS_5: 8 VESC_FR
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
+BO_ 2147484431 VESC_MR_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_MR
+
+BO_ 2147484175 VESC_MR_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_MR
+
+BO_ 2147485967 VESC_MR_STATUS: 8 VESC_MR
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487759 VESC_MR_STATUS_4: 8 VESC_MR
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490575 VESC_MR_STATUS_5: 8 VESC_MR
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
+BO_ 2147484432 VESC_RR_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_RR
+
+BO_ 2147484176 VESC_RR_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_RR
+
+BO_ 2147485968 VESC_RR_STATUS: 8 VESC_RR
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487760 VESC_RR_STATUS_4: 8 VESC_RR
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490576 VESC_RR_STATUS_5: 8 VESC_RR
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
+BO_ 528 TOOL_CMD: 4 MCU
+ SG_ tool_counter : 0|8@1+ (1,0) [0|255] "" TOOL
+ SG_ tool_enable : 8|1@1+ (1,0) [0|1] "" TOOL
+ SG_ tool_trigger : 9|1@1+ (1,0) [0|1] "" TOOL
+ SG_ tool_speed : 16|8@1+ (0.5,0) [0|100] "%" TOOL
+ SG_ crc8 : 24|8@1+ (1,0) [0|255] "" TOOL
+
+BO_ 529 TOOL_STATUS: 6 TOOL
+ SG_ tool_state : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ tool_current : 8|16@1+ (0.01,0) [0|655.35] "A" MCU
+ SG_ tool_temp : 24|8@1- (1,0) [-128|127] "degC" MCU
+ SG_ fault_flags : 32|8@1+ (1,0) [0|255] "" MCU
+ SG_ crc8 : 40|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 768 IMU_ACCEL: 6 IMU
+ SG_ ax : 0|16@1- (0.001,0) [-32.768|32.767] "m/s2" MCU
+ SG_ ay : 16|16@1- (0.001,0) [-32.768|32.767] "m/s2" MCU
+ SG_ az : 32|16@1- (0.001,0) [-32.768|32.767] "m/s2" MCU
+
+BO_ 769 IMU_GYRO: 6 IMU
+ SG_ gx : 0|16@1- (0.01,0) [-327.68|327.67] "deg/s" MCU
+ SG_ gy : 16|16@1- (0.01,0) [-327.68|327.67] "deg/s" MCU
+ SG_ gz : 32|16@1- (0.01,0) [-327.68|327.67] "deg/s" MCU
+
+BO_ 1024 POWER_BUS: 8 POWER
+ SG_ v_bus : 0|16@1+ (0.01,0) [0|655.35] "V" MCU
+ SG_ i_bus : 16|16@1- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ soc : 32|8@1+ (0.5,0) [0|100] "%" MCU
+ SG_ t_batt : 40|8@1- (1,0) [-128|127] "degC" MCU
+ SG_ v_24 : 48|8@1+ (0.2,0) [0|51] "V" MCU
+ SG_ fault_flags : 56|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 1025 POWER_BRANCH: 8 POWER
+ SG_ i_arm : 0|16@1+ (0.01,0) [0|655.35] "A" MCU
+ SG_ i_tool : 16|16@1+ (0.01,0) [0|655.35] "A" MCU
+ SG_ i_drive : 32|16@1+ (0.1,0) [0|6553.5] "A" MCU
+ SG_ t_box : 48|8@1- (1,0) [-128|127] "degC" MCU
+ SG_ v_5 : 56|8@1+ (0.05,0) [0|12.75] "V" MCU
+
+BO_ 163 SLIDE_EMCY: 8 SLIDE
+ SG_ emcy_error_code : 0|16@1+ (1,0) [0|65535] "" MCU
+ SG_ emcy_error_register : 16|8@1+ (1,0) [0|255] "" MCU
+ SG_ emcy_mfr : 24|40@1+ (1,0) [0|1099511627775] "" MCU
+
+BO_ 419 SLIDE_TPDO1: 8 SLIDE
+ SG_ statusword : 0|16@1+ (1,0) [0|65535] "" MCU
+ SG_ position_actual : 16|32@1- (1,0) [-2147483648|2147483647] "count" MCU
+ SG_ error_code : 48|16@1+ (1,0) [0|65535] "" MCU
+
+BO_ 547 SLIDE_RPDO1: 6 MCU
+ SG_ controlword : 0|16@1+ (1,0) [0|65535] "" SLIDE
+ SG_ target_position : 16|32@1- (1,0) [-2147483648|2147483647] "count" SLIDE
+
+BO_ 675 SLIDE_TPDO2: 4 SLIDE
+ SG_ digital_inputs : 0|32@1+ (1,0) [0|4294967295] "" MCU
+
+BO_ 1443 SLIDE_SDO_TX: 8 SLIDE
+ SG_ sdo_cmd : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ sdo_index : 8|16@1+ (1,0) [0|65535] "" MCU
+ SG_ sdo_subindex : 24|8@1+ (1,0) [0|255] "" MCU
+ SG_ sdo_data : 32|32@1+ (1,0) [0|4294967295] "" MCU
+
+BO_ 1571 SLIDE_SDO_RX: 8 MCU
+ SG_ sdo_cmd : 0|8@1+ (1,0) [0|255] "" SLIDE
+ SG_ sdo_index : 8|16@1+ (1,0) [0|65535] "" SLIDE
+ SG_ sdo_subindex : 24|8@1+ (1,0) [0|255] "" SLIDE
+ SG_ sdo_data : 32|32@1+ (1,0) [0|4294967295] "" SLIDE
+
+BO_ 1827 SLIDE_HEARTBEAT: 1 SLIDE
+ SG_ nmt_state : 0|8@1+ (1,0) [0|127] "" MCU
+
+BO_ 2147484437 VESC_HEAD_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_HEAD
+
+BO_ 2147484181 VESC_HEAD_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_HEAD
+
+BO_ 2147485973 VESC_HEAD_STATUS: 8 VESC_HEAD
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487765 VESC_HEAD_STATUS_4: 8 VESC_HEAD
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490581 VESC_HEAD_STATUS_5: 8 VESC_HEAD
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
+BO_TX_BU_ 257 : MCU,J1;
+BO_TX_BU_ 259 : MCU,J3;
+BO_TX_BU_ 260 : MCU,J4;
+BO_TX_BU_ 261 : MCU,J5;
+BO_TX_BU_ 262 : MCU,J6;
+
+CM_ "Orchard rover CAN at 1 Mbit/s. Wire-level: MKS (J1, J3-J6), CANopen CiA 301/402 (J2 DMA882-CAN) and VESC frames are their native protocols. Rates and status: docs/electrical-architecture.md. ASCII only because DBC tools assume cp1252.";
+CM_ BO_ 16 "Master alive frame, 50 Hz. Loss for 100 ms (5 frames) => software safe stop (G3). NOT the E-stop: E-stop and brake are hard-wired, see docs/electrical-architecture.md";
+CM_ SG_ 16 robot_state "firmware/core/include/orc_safety.h orc_state_t. Sent on chassis and arm buses.";
+CM_ SG_ 16 fault_flags "bit0 operator link, bit1 internal comm, bit2 estop chain open, bit3 electrical (incl. 24V_A collapse, cause ARM_RAIL_COLLAPSE), bit4 tilt/IMU, bit5 watchdog, bit6 residual voltage, bit7 other";
+CM_ SG_ 16 crc8 "CRC-8/SAE-J1850 (poly 0x1D, init 0xFF, xorout 0xFF) over [ID low, ID high, bytes 0..2]. hb_counter must change every frame. Same rule on TOOL_CMD. firmware/core/src/orc_codec.c";
+CM_ BO_ 17 "Read-back of hard-wired safety chain. Report only: nothing on CAN can close the chain.";
+CM_ BO_ 257 "MKS SERVO42D/57D CAN manual V1.0.9 native frame, node J1. Same ID both directions, real DLC per code, checksum=(ID+bytes)&0xFF in last byte: use orchard_rover.can_bus.encode_mks. TrafficSpec=code:dlc:hz. Provisional driver: F4 open.";
+CM_ BO_ 0 "CANopen NMT (CiA 301), event only. J2 node-id 0x22. MCU sends reset-communication until boot-up, start after SDO setup. MKS SERVO on the same bus treat ID 0 as broadcast but drop it: checksum (0+cmd)&0xFF never equals node 0x22 (can_bus.validate checks).";
+CM_ BO_ 128 "CANopen SYNC, MCU is the SYNC producer, 100 Hz (arm TX slot 9). J2 latches RPDO1 and sends TPDO1 on each SYNC (transmission type 1).";
+CM_ BO_ 162 "J2 DMA882-CAN emergency (0x80+node), event only. Error code != 0 while the arm is powered => driver fault bit 1 (SF-12). Code 0 = error reset.";
+CM_ BO_ 418 "J2 TPDO1 (0x180+node), sync type 1, 100 Hz: statusword 0x6041, position actual 0x6064, error code 0x603F. Freshness = joint 1 G3 source (ORC_TO_MKS_MS 50 ms). DMA882-CAN is open loop: 0x6064 is the drive step count, not a measurement (SF-10 needs D10).";
+CM_ BO_ 546 "J2 RPDO1 (0x200+node), sync type 1, 100 Hz: controlword 0x6040, target position 0x607A in cyclic synchronous position mode (0x6060 = 8). Set-point slewed in the MCU gateway like MKS F5.";
+CM_ BO_ 1442 "J2 SDO server -> client (0x580+node). Setup only, not periodic.";
+CM_ BO_ 1570 "J2 SDO client -> server (0x600+node). Expedited download of the setup table orc_gateway.c k_co_setup, not periodic.";
+CM_ BO_ 1793 "MCU CANopen heartbeat (0x700+1), 50 Hz, state 5 operational. J2 consumes it (0x1016, 100 ms) and does a quick stop on loss (0x6007 = 3, provisional).";
+CM_ BO_ 1826 "J2 heartbeat (0x700+node), 10 Hz (0x1017 = 100 ms). Boot-up (state 0) makes the MCU redo the SDO setup.";
+CM_ SG_ 0 nmt_command "1 start, 2 stop, 128 pre-operational, 129 reset node, 130 reset communication";
+CM_ SG_ 418 statusword "CiA 402: bit0 ready to switch on, 1 switched on, 2 operation enabled, 3 fault, 5 quick stop, 6 switch on disabled";
+CM_ SG_ 546 controlword "CiA 402: 0x06 shutdown, 0x07 switch on, 0x0F enable operation, 0x00 disable voltage, 0x80 fault reset";
+CM_ BO_ 259 "MKS SERVO42D/57D CAN manual V1.0.9 native frame, node J3. Same ID both directions, real DLC per code, checksum=(ID+bytes)&0xFF in last byte: use orchard_rover.can_bus.encode_mks. TrafficSpec=code:dlc:hz. Provisional driver: F4 open.";
+CM_ BO_ 260 "MKS SERVO42D/57D CAN manual V1.0.9 native frame, node J4. Same ID both directions, real DLC per code, checksum=(ID+bytes)&0xFF in last byte: use orchard_rover.can_bus.encode_mks. TrafficSpec=code:dlc:hz. Provisional driver: F4 open.";
+CM_ BO_ 261 "MKS SERVO42D/57D CAN manual V1.0.9 native frame, node J5. Same ID both directions, real DLC per code, checksum=(ID+bytes)&0xFF in last byte: use orchard_rover.can_bus.encode_mks. TrafficSpec=code:dlc:hz. Provisional driver: F4 open.";
+CM_ BO_ 262 "MKS SERVO42D/57D CAN manual V1.0.9 native frame, node J6. Same ID both directions, real DLC per code, checksum=(ID+bytes)&0xFF in last byte: use orchard_rover.can_bus.encode_mks. TrafficSpec=code:dlc:hz. Provisional driver: F4 open.";
+CM_ BO_ 2147484427 "CAN_PACKET_SET_RPM. Electrical RPM. G4 100 Hz.";
+CM_ BO_ 2147484171 "CAN_PACKET_SET_CURRENT_BRAKE. Event frame, not periodic, not in bus load.";
+CM_ BO_ 2147485963 "CAN_PACKET_STATUS, 100 Hz via can_status_rate_1.";
+CM_ BO_ 2147487755 "CAN_PACKET_STATUS_4, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147490571 "CAN_PACKET_STATUS_5, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147484428 "CAN_PACKET_SET_RPM. Electrical RPM. G4 100 Hz.";
+CM_ BO_ 2147484172 "CAN_PACKET_SET_CURRENT_BRAKE. Event frame, not periodic, not in bus load.";
+CM_ BO_ 2147485964 "CAN_PACKET_STATUS, 100 Hz via can_status_rate_1.";
+CM_ BO_ 2147487756 "CAN_PACKET_STATUS_4, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147490572 "CAN_PACKET_STATUS_5, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147484429 "CAN_PACKET_SET_RPM. Electrical RPM. G4 100 Hz.";
+CM_ BO_ 2147484173 "CAN_PACKET_SET_CURRENT_BRAKE. Event frame, not periodic, not in bus load.";
+CM_ BO_ 2147485965 "CAN_PACKET_STATUS, 100 Hz via can_status_rate_1.";
+CM_ BO_ 2147487757 "CAN_PACKET_STATUS_4, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147490573 "CAN_PACKET_STATUS_5, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147484430 "CAN_PACKET_SET_RPM. Electrical RPM. G4 100 Hz.";
+CM_ BO_ 2147484174 "CAN_PACKET_SET_CURRENT_BRAKE. Event frame, not periodic, not in bus load.";
+CM_ BO_ 2147485966 "CAN_PACKET_STATUS, 100 Hz via can_status_rate_1.";
+CM_ BO_ 2147487758 "CAN_PACKET_STATUS_4, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147490574 "CAN_PACKET_STATUS_5, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147484431 "CAN_PACKET_SET_RPM. Electrical RPM. G4 100 Hz.";
+CM_ BO_ 2147484175 "CAN_PACKET_SET_CURRENT_BRAKE. Event frame, not periodic, not in bus load.";
+CM_ BO_ 2147485967 "CAN_PACKET_STATUS, 100 Hz via can_status_rate_1.";
+CM_ BO_ 2147487759 "CAN_PACKET_STATUS_4, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147490575 "CAN_PACKET_STATUS_5, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147484432 "CAN_PACKET_SET_RPM. Electrical RPM. G4 100 Hz.";
+CM_ BO_ 2147484176 "CAN_PACKET_SET_CURRENT_BRAKE. Event frame, not periodic, not in bus load.";
+CM_ BO_ 2147485968 "CAN_PACKET_STATUS, 100 Hz via can_status_rate_1.";
+CM_ BO_ 2147487760 "CAN_PACKET_STATUS_4, 10 Hz via can_status_rate_2.";
+CM_ BO_ 2147490576 "CAN_PACKET_STATUS_5, 10 Hz via can_status_rate_2.";
+CM_ BO_ 528 "Electric pruner command. Trigger is dropped by the tool node if this frame is lost for 100 ms.";
+CM_ BO_ 163 "Phase 1 weeder slide drive (CiA 402 closed-loop stepper on 36V_T, node 0x23, WD-03 not chosen) emergency, event only. Error code != 0 while enabled => weeder fault (SF-12).";
+CM_ BO_ 419 "Slide TPDO1, sync type 1, 100 Hz: statusword, position actual, error code. Same mapping as J2. With TPDO2: G3 source ORC_SRC_SLIDE (50 ms).";
+CM_ BO_ 547 "Slide RPDO1, sync type 1, 100 Hz: controlword + CSP target. Set-point slewed in the MCU gateway: 0.8 m/s, 3 m/s2 (weeder.py), homing creep 50 mm/s.";
+CM_ BO_ 675 "Slide TPDO2, sync type 1, 100 Hz: 0x60FD digital inputs. bit2 home switch at the stow end (NO, 1 = at home), bit16 feeler NC (1 = open = tree or broken wire), bit17 swing-away angle switch NC (1 = tripped or broken wire). Bit numbers provisional until the drive is chosen.";
+CM_ BO_ 1443 "Slide SDO server -> client. Setup only.";
+CM_ BO_ 1571 "Slide SDO client -> server: setup table orc_gateway.c k_slide_setup (J2 table + TPDO2), not periodic.";
+CM_ BO_ 1827 "Slide heartbeat 10 Hz. Boot-up makes the MCU redo the setup and home again.";
+CM_ BO_ 2147484437 "Phase 1 weeder head VESC (id 21, WD-02) on the tool bus. SET_RPM 100 Hz while the head relay KHD (TOOL_EN) is closed.";
+CM_ BO_ 2147484181 "Head brake current (10 A provisional), same slot as SET_RPM: sent instead of it whenever the head must not turn. Not counted separately in the bus load.";
+CM_ BO_ 2147485973 "Head VESC STATUS 100 Hz: G3 source ORC_SRC_HEAD in WEED once booted (1.5 s after KHD closes).";
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ BO_ "TrafficSpec" STRING ;
+BA_DEF_ BO_ "BusSegment" STRING ;
+BA_DEF_ BO_ "Phase" STRING ;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "TrafficSpec" "";
+BA_DEF_DEF_ "BusSegment" "";
+BA_DEF_DEF_ "Phase" "";
+BA_ "GenMsgCycleTime" BO_ 16 20;
+BA_ "BusSegment" BO_ 16 "both";
+BA_ "GenMsgCycleTime" BO_ 17 20;
+BA_ "BusSegment" BO_ 17 "chassis";
+BA_ "TrafficSpec" BO_ 257 "F5:8:100,31:8:100,F1q:2:10,F1r:3:10";
+BA_ "BusSegment" BO_ 257 "arm";
+BA_ "BusSegment" BO_ 0 "arm";
+BA_ "GenMsgCycleTime" BO_ 128 10;
+BA_ "BusSegment" BO_ 128 "arm";
+BA_ "BusSegment" BO_ 162 "arm";
+BA_ "GenMsgCycleTime" BO_ 418 10;
+BA_ "BusSegment" BO_ 418 "arm";
+BA_ "GenMsgCycleTime" BO_ 546 10;
+BA_ "BusSegment" BO_ 546 "arm";
+BA_ "BusSegment" BO_ 1442 "arm";
+BA_ "BusSegment" BO_ 1570 "arm";
+BA_ "GenMsgCycleTime" BO_ 1793 20;
+BA_ "BusSegment" BO_ 1793 "arm";
+BA_ "GenMsgCycleTime" BO_ 1826 100;
+BA_ "BusSegment" BO_ 1826 "arm";
+BA_ "TrafficSpec" BO_ 259 "F5:8:100,31:8:100,F1q:2:10,F1r:3:10";
+BA_ "BusSegment" BO_ 259 "arm";
+BA_ "TrafficSpec" BO_ 260 "F5:8:100,31:8:100,F1q:2:10,F1r:3:10";
+BA_ "BusSegment" BO_ 260 "arm";
+BA_ "TrafficSpec" BO_ 261 "F5:8:100,31:8:100,F1q:2:10,F1r:3:10";
+BA_ "BusSegment" BO_ 261 "arm";
+BA_ "TrafficSpec" BO_ 262 "F5:8:100,31:8:100,F1q:2:10,F1r:3:10";
+BA_ "BusSegment" BO_ 262 "arm";
+BA_ "GenMsgCycleTime" BO_ 2147484427 10;
+BA_ "BusSegment" BO_ 2147484427 "chassis";
+BA_ "BusSegment" BO_ 2147484171 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147485963 10;
+BA_ "BusSegment" BO_ 2147485963 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147487755 100;
+BA_ "BusSegment" BO_ 2147487755 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147490571 100;
+BA_ "BusSegment" BO_ 2147490571 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147484428 10;
+BA_ "BusSegment" BO_ 2147484428 "chassis";
+BA_ "BusSegment" BO_ 2147484172 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147485964 10;
+BA_ "BusSegment" BO_ 2147485964 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147487756 100;
+BA_ "BusSegment" BO_ 2147487756 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147490572 100;
+BA_ "BusSegment" BO_ 2147490572 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147484429 10;
+BA_ "BusSegment" BO_ 2147484429 "chassis";
+BA_ "BusSegment" BO_ 2147484173 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147485965 10;
+BA_ "BusSegment" BO_ 2147485965 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147487757 100;
+BA_ "BusSegment" BO_ 2147487757 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147490573 100;
+BA_ "BusSegment" BO_ 2147490573 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147484430 10;
+BA_ "BusSegment" BO_ 2147484430 "chassis";
+BA_ "BusSegment" BO_ 2147484174 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147485966 10;
+BA_ "BusSegment" BO_ 2147485966 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147487758 100;
+BA_ "BusSegment" BO_ 2147487758 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147490574 100;
+BA_ "BusSegment" BO_ 2147490574 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147484431 10;
+BA_ "BusSegment" BO_ 2147484431 "chassis";
+BA_ "BusSegment" BO_ 2147484175 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147485967 10;
+BA_ "BusSegment" BO_ 2147485967 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147487759 100;
+BA_ "BusSegment" BO_ 2147487759 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147490575 100;
+BA_ "BusSegment" BO_ 2147490575 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147484432 10;
+BA_ "BusSegment" BO_ 2147484432 "chassis";
+BA_ "BusSegment" BO_ 2147484176 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147485968 10;
+BA_ "BusSegment" BO_ 2147485968 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147487760 100;
+BA_ "BusSegment" BO_ 2147487760 "chassis";
+BA_ "GenMsgCycleTime" BO_ 2147490576 100;
+BA_ "BusSegment" BO_ 2147490576 "chassis";
+BA_ "GenMsgCycleTime" BO_ 528 20;
+BA_ "BusSegment" BO_ 528 "arm";
+BA_ "GenMsgCycleTime" BO_ 529 50;
+BA_ "BusSegment" BO_ 529 "arm";
+BA_ "GenMsgCycleTime" BO_ 768 20;
+BA_ "BusSegment" BO_ 768 "chassis";
+BA_ "GenMsgCycleTime" BO_ 769 20;
+BA_ "BusSegment" BO_ 769 "chassis";
+BA_ "GenMsgCycleTime" BO_ 1024 100;
+BA_ "BusSegment" BO_ 1024 "chassis";
+BA_ "GenMsgCycleTime" BO_ 1025 100;
+BA_ "BusSegment" BO_ 1025 "chassis";
+
+BA_ "BusSegment" BO_ 163 "arm";
+BA_ "Phase" BO_ 163 "1";
+BA_ "GenMsgCycleTime" BO_ 419 10;
+BA_ "BusSegment" BO_ 419 "arm";
+BA_ "Phase" BO_ 419 "1";
+BA_ "GenMsgCycleTime" BO_ 547 10;
+BA_ "BusSegment" BO_ 547 "arm";
+BA_ "Phase" BO_ 547 "1";
+BA_ "GenMsgCycleTime" BO_ 675 10;
+BA_ "BusSegment" BO_ 675 "arm";
+BA_ "Phase" BO_ 675 "1";
+BA_ "BusSegment" BO_ 1443 "arm";
+BA_ "Phase" BO_ 1443 "1";
+BA_ "BusSegment" BO_ 1571 "arm";
+BA_ "Phase" BO_ 1571 "1";
+BA_ "GenMsgCycleTime" BO_ 1827 100;
+BA_ "BusSegment" BO_ 1827 "arm";
+BA_ "Phase" BO_ 1827 "1";
+BA_ "GenMsgCycleTime" BO_ 2147484437 10;
+BA_ "BusSegment" BO_ 2147484437 "arm";
+BA_ "Phase" BO_ 2147484437 "1";
+BA_ "BusSegment" BO_ 2147484181 "arm";
+BA_ "Phase" BO_ 2147484181 "1";
+BA_ "GenMsgCycleTime" BO_ 2147485973 10;
+BA_ "BusSegment" BO_ 2147485973 "arm";
+BA_ "Phase" BO_ 2147485973 "1";
+BA_ "GenMsgCycleTime" BO_ 2147487765 100;
+BA_ "BusSegment" BO_ 2147487765 "arm";
+BA_ "Phase" BO_ 2147487765 "1";
+BA_ "GenMsgCycleTime" BO_ 2147490581 100;
+BA_ "BusSegment" BO_ 2147490581 "arm";
+BA_ "Phase" BO_ 2147490581 "1";
+BA_ "Phase" BO_ 257 "2";
+BA_ "Phase" BO_ 259 "2";
+BA_ "Phase" BO_ 260 "2";
+BA_ "Phase" BO_ 261 "2";
+BA_ "Phase" BO_ 262 "2";
+BA_ "Phase" BO_ 162 "2";
+BA_ "Phase" BO_ 418 "2";
+BA_ "Phase" BO_ 546 "2";
+BA_ "Phase" BO_ 1442 "2";
+BA_ "Phase" BO_ 1570 "2";
+BA_ "Phase" BO_ 1826 "2";
+BA_ "Phase" BO_ 528 "2";
+BA_ "Phase" BO_ 529 "2";
+
+VAL_ 16 robot_state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" 8 "WEED" ;
+VAL_ 257 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
+VAL_ 0 nmt_command 1 "START" 2 "STOP" 128 "PRE_OPERATIONAL" 129 "RESET_NODE" 130 "RESET_COMMUNICATION" ;
+VAL_ 1793 nmt_state 0 "BOOT_UP" 4 "STOPPED" 5 "OPERATIONAL" 127 "PRE_OPERATIONAL" ;
+VAL_ 1826 nmt_state 0 "BOOT_UP" 4 "STOPPED" 5 "OPERATIONAL" 127 "PRE_OPERATIONAL" ;
+VAL_ 259 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
+VAL_ 260 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
+VAL_ 261 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
+VAL_ 262 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
+VAL_ 1827 nmt_state 0 "BOOT_UP" 4 "STOPPED" 5 "OPERATIONAL" 127 "PRE_OPERATIONAL" ;

@@ -1,0 +1,54 @@
+=== 차체 배치·커버 (F11, I2, I5) — 잠정 ===
+
+배터리 팩 X -445~-155, Y ±95, Z 332~442
+제어함 X -110~190, Y ±200, Z 360~510 (power_budget.BOX_MM (400.0, 300.0, 150.0), 눕힘), 뚜껑 위 (+Z), 방열판 ±Y 벽 2 장 세로 핀 36
+
+F11 간격 — 1차 (제초·운반·순찰: 구동체 + 적재대 + 예초 장치) (기준 ≥ 15 mm):
+  diff_bar_swing        52.0  deck_rim ↔ diff_bar  통과
+  suspension_travel     31.1  tray ↔ drive_unit_R_L  통과
+  weeder_suspension     25.0  weeder_bracket ↔ rocker_plate_R  통과
+  weeder_frame         211.9  weeder_rail ↔ frame_rail_low_R  통과
+  weeder_body           40.0  weeder_bracket ↔ deck_crossmember_f  통과
+
+F11 간격 — 2차 보관 (전정: 구동체 + J1 + 팔) (기준 ≥ 15 mm):
+  diff_bar_swing       182.0  ctrl_sun_shade ↔ diff_post  통과
+  suspension_travel     31.1  tray ↔ drive_unit_R_L  통과
+  J1                    66.5  ctrl_sun_shade ↔ J1_motor_cover  통과
+  arm_transport        343.0  key_switch ↔ T3_fold_back:arm[5]  통과
+
+질량·무게중심 — 1차 (구동체 좌표):
+  구조 (CAD) 50.03 kg, Z 322 | 구동 유닛 22.90 kg, Z 125 | 전장·배터리 23.40 kg, Z 405
+  예초 장치·적재대 11.39 kg, Z 451 (빼면 96.33 kg = weeder.CHASSIS_KG). 팔 DC-DC·홀드업·팔 베이스 하네스 0.35·J1 커버 뺌
+  합계 107.72 kg, CG (9, -79, 312)
+  가정 구동체 for_drive('6WD', phase=1) 107.72 kg: 전장 없이 84.33 kg (여분 23.39 kg) → 전장·배터리는 가정값에 들어 있지 않다. 초과 +0.00 kg
+
+질량·무게중심 — 2차 (구동체 좌표):
+  구조 (CAD) 50.03 kg, Z 322 | 구동 유닛 22.90 kg, Z 125 | 전장·배터리 26.11 kg, Z 404
+  합계 99.05 kg, CG (-25, 1, 298)
+  가정 구동체 for_drive('6WD', phase=2) 99.05 kg: 전장 없이 72.94 kg (여분 26.11 kg) → 전장·배터리는 가정값에 들어 있지 않다. 초과 -0.00 kg
+
+받침 (R10, 판 2 t + 리브 3×30): 가운데 리브 배터리 6.30 + 제어함 12.71 kg 의 절반씩, 경간 760, ×3 σ 51.5 MPa → 안전율 3.11 (기준 2.5), 정하중 처짐 0.61 mm (기준 2.0)
+차양 (E7 조건안): Al 1 t, 뚜껑 위 25, 0.47 kg. 방열판 0.33 K/W (핀 36): E7 여유 차양 3.2 °C, 차양 없음 -4.5 °C (한계 열저항 0.373 K/W)
+
+커버 질량 (ASA, 2차 팔 관절):
+  J2_motor_cover        118 g
+  J3_motor_cover         98 g
+  j4_motor_cover         34 g
+  j5_motor_cover         42 g
+  j6_motor_cover         11 g
+  J1_motor_cover        115 g
+
+경고 표시 위치 (I5, 1차: 팔 W1·W2·W3·W5·W11 빼고 예초·적재 W12~W16, 2026-11-23):
+  W4L  끼임    rover            (-150, 400, 700) +Y  서스펜션·차동 링크·바퀴 끼임 (좌)
+  W4R  끼임    rover            (-150, -400, 700) -Y  서스펜션·차동 링크·바퀴 끼임 (우)
+  W6L  비상정지  rover            (-500, 380, 655) -X  비상정지 (좌): 누르면 주 접촉기·브레이크 체결
+  W6R  비상정지  rover            (-500, -380, 655) -X  비상정지 (우)
+  W7   배터리   rover            (-445, 0, 386) -X  Li-ion 36 V 0.9 kWh: 단락·충격·침수 금지, 충전 0~45 °C, 손상 시 격리
+  W8   배터리   rover            (-500, -180, 700) -X  충전구: 지정 충전기 42 V만, 충전 중 주행 금지
+  W9   전기    rover            (40, 0, 512) +Z  제어함: 주 버스 차단 후 열 것, 홀드업 콘덴서 방전 대기
+  W10  고온    rover            (40, 140, 512) +Z  방열판 (±Y 벽)·초퍼 저항 (뒤 벽) 고온
+  W12  비산    rover            (350, -408, 600) -Y  예초 중 비산물: 헤드에서 15 m 안 접근 금지, 조작자는 뒤쪽 10 m·보안경 (SF-W, L1)
+  W13  절단    rover            (350, -1200, 440) +Z  회전 줄날: 정비 전 정비 플러그 (H-W1) 분리·잠금, 헤드 정지 확인 (SF-W6)
+  W14  끼임    rover            (350, -850, 440) +Z  슬라이드 캐리지·벨트 끼임: 레일에 손 넣지 말 것 (최대 0.8 m/s)
+  W15  적재    rover            (440, 0, 723) +Z  적재 30 kg 이하, 끈 2개 이상, 테 위 300 mm 이하 (S23)
+  W16  접근    rover            (-480, 0, 720) +Z  제초 중 15 m, 운반·순찰 중 3 m 접근 금지, 원격 조작 중

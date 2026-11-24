@@ -1,0 +1,128 @@
+{
+ "id": "CH-34",
+ "joint": "피벗",
+ "name": "로커 상자 스탠드오프",
+ "bom_item": "로커 상자 스탠드오프 Ø30 + M10 관통 볼트",
+ "bom_part": "Al 선반 + M10 10.9",
+ "stage": 2,
+ "qty_per_set": 10,
+ "material": "Al 6061-T6 (잠정)",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "CH-34.pdf",
+  "CH-34.step"
+ ],
+ "bodies": [
+  "로커 판 ↔ 상자 판 ×10"
+ ],
+ "dims": [
+  {
+   "key": "od_0",
+   "kind": "dia",
+   "nominal": 30.0,
+   "label": "Ø30",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    22.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_0",
+   "kind": "dia",
+   "nominal": 10.2,
+   "label": "Ø10.2 관통 (M10)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    22.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_0",
+   "kind": "len",
+   "nominal": 22.0,
+   "label": "길이 22",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (판 간격 = 길이)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    22.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "parallel",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "양 끝면 평행도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

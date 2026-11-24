@@ -1,10 +1,11 @@
-=== 운반 자세 간섭 검토 (최소 거리 mm, 합격 ≥ 15) ===
+=== 운반 자세 간섭 검토 (최소 거리 mm, 합격 ≥ 15, 툴 장착: 단계 5 에 가위 날 끝까지) ===
+구매품 외형 9 개 포함: J1:j1_motor_driver, J2_motor_driver, J3_motor_driver, j4_motor_brake, j4_motor_driver, j5_motor_brake, j5_motor_driver, j6_motor_brake, j6_motor_driver
 자세               J1   J2    J3   J5 |    min  최악 쌍                       |   Xmax   Zmax    Y반폭  판정
-T1_fold_fwd       0   80  -120   60 |   72.1  arm[1]↔J1:gs_clevis          |    841   1526    142  OK
-T2_fold_tight     0   90  -120   30 |   72.1  arm[1]↔J1:gs_clevis          |    793   1534    142  OK
-T3_fold_back    180   60  -120   60 |   92.3  arm[3]↔arm[1]                |    382   1467    142  OK
-T4_low_fwd        0   45  -120   75 |   72.1  arm[1]↔J1:gs_clevis          |    891   1387    142  OK
-T5_side          90   80  -120   40 |   92.3  arm[3]↔arm[1]                |    384   1526    538  OK
+T1_fold_fwd       0   80  -120   60 |   72.1  arm[1]↔J1:gs_clevis          |   1142   1526    282  OK
+T2_fold_tight     0   90  -120   30 |   72.1  arm[1]↔J1:gs_clevis          |   1130   1534    282  OK
+T3_fold_back    180   60  -120   60 |  130.0  arm[1]↔J1:gs_clevis          |    382   1467    282  OK
+T4_low_fwd        0   45  -120   75 |   72.1  arm[1]↔J1:gs_clevis          |   1228   1387    282  OK
+T5_side          90   80  -120   40 |  116.5  arm[1]↔J1:gs_clevis          |    388   1526    875  OK
 
 [T1_fold_fwd] 15 mm 미만 쌍:
    (없음)

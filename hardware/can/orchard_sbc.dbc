@@ -1,0 +1,208 @@
+VERSION "orchard-rover SBC-MCU link 0.3, phase 1 weeder, provisional"
+
+NS_ :
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	BA_DEF_DEF_
+
+BS_:
+
+BU_: SBC MCU
+
+BO_ 32 SBC_HEARTBEAT: 4 SBC
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ sbc_state : 8|8@1+ (1,0) [0|255] "" MCU
+ SG_ sbc_flags : 16|8@1+ (1,0) [0|255] "" MCU
+ SG_ crc8 : 24|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 33 SBC_OP_DRIVE: 8 SBC
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ request : 8|4@1+ (1,0) [0|15] "" MCU
+ SG_ deadman : 12|1@1+ (1,0) [0|1] "" MCU
+ SG_ tool_hold : 13|1@1+ (1,0) [0|1] "" MCU
+ SG_ v : 16|16@1- (0.001,0) [-32.768|32.767] "m/s" MCU
+ SG_ w : 32|16@1- (0.001,0) [-32.768|32.767] "rad/s" MCU
+ SG_ op_age : 48|8@1+ (1,0) [0|255] "ms" MCU
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 34 SBC_OP_ARM_A: 8 SBC
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ j1_target : 8|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
+ SG_ j2_target : 24|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
+ SG_ j3_target : 40|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 35 SBC_OP_ARM_B: 8 SBC
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ j4_target : 8|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
+ SG_ j5_target : 24|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
+ SG_ j6_target : 40|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 36 SBC_OP_WEED: 8 SBC
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ slide_target : 8|16@1+ (1,0) [0|1000] "mm" MCU
+ SG_ head_rpm : 24|16@1+ (1,0) [0|5000] "rpm" MCU
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 55 MCU_WEEDER: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ mode : 8|2@1+ (1,0) [0|3] "" SBC
+ SG_ slide_state : 10|3@1+ (1,0) [0|7] "" SBC
+ SG_ homed : 16|1@1+ (1,0) [0|1] "" SBC
+ SG_ home_sw : 17|1@1+ (1,0) [0|1] "" SBC
+ SG_ feeler : 18|1@1+ (1,0) [0|1] "" SBC
+ SG_ swing : 19|1@1+ (1,0) [0|1] "" SBC
+ SG_ head_run : 20|1@1+ (1,0) [0|1] "" SBC
+ SG_ head_turning : 21|1@1+ (1,0) [0|1] "" SBC
+ SG_ slide_stale : 22|1@1+ (1,0) [0|1] "" SBC
+ SG_ head_stale : 23|1@1+ (1,0) [0|1] "" SBC
+ SG_ slide_pos : 24|16@1- (1,0) [-32768|32767] "mm" SBC
+ SG_ head_rpm : 40|16@1- (1,0) [-32768|32767] "rpm" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 48 MCU_STATUS: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ state : 8|8@1+ (1,0) [0|255] "" SBC
+ SG_ cause : 16|8@1+ (1,0) [0|255] "" SBC
+ SG_ cause_detail : 24|8@1+ (1,0) [0|255] "" SBC
+ SG_ op_link_ok : 32|1@1+ (1,0) [0|1] "" SBC
+ SG_ comm_ok : 33|1@1+ (1,0) [0|1] "" SBC
+ SG_ estop_chain_ok : 34|1@1+ (1,0) [0|1] "" SBC
+ SG_ tilt_warn : 35|1@1+ (1,0) [0|1] "" SBC
+ SG_ deploy_forbidden : 36|1@1+ (1,0) [0|1] "" SBC
+ SG_ main_power_on : 37|1@1+ (1,0) [0|1] "" SBC
+ SG_ stop_complete : 38|1@1+ (1,0) [0|1] "" SBC
+ SG_ log_overflow : 39|1@1+ (1,0) [0|1] "" SBC
+ SG_ lamp : 40|4@1+ (1,0) [0|15] "" SBC
+ SG_ arm_rail_ok : 44|1@1+ (1,0) [0|1] "" SBC
+ SG_ arm_dcdc_en : 45|1@1+ (1,0) [0|1] "" SBC
+ SG_ tilt : 48|8@1+ (0.1,0) [0|25.5] "deg" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 49 MCU_SNAPSHOT: 8 MCU
+ SG_ v_bus : 0|16@1+ (0.01,0) [0|655.35] "V" SBC
+ SG_ i_bus : 16|16@1- (0.1,0) [-3276.8|3276.7] "A" SBC
+ SG_ temp_max : 32|8@1- (1,0) [-128|127] "degC" SBC
+ SG_ v_after_k1 : 40|16@1+ (0.01,0) [0|655.35] "V" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 50 MCU_JOINT_A: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ j1_pos : 8|16@1- (0.01,0) [-327.68|327.67] "deg" SBC
+ SG_ j2_pos : 24|16@1- (0.01,0) [-327.68|327.67] "deg" SBC
+ SG_ j3_pos : 40|16@1- (0.01,0) [-327.68|327.67] "deg" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 51 MCU_JOINT_B: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ j4_pos : 8|16@1- (0.01,0) [-327.68|327.67] "deg" SBC
+ SG_ j5_pos : 24|16@1- (0.01,0) [-327.68|327.67] "deg" SBC
+ SG_ j6_pos : 40|16@1- (0.01,0) [-327.68|327.67] "deg" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 52 MCU_WHEEL_A: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ fl_vel : 8|16@1- (0.001,0) [-32.768|32.767] "rad/s" SBC
+ SG_ ml_vel : 24|16@1- (0.001,0) [-32.768|32.767] "rad/s" SBC
+ SG_ rl_vel : 40|16@1- (0.001,0) [-32.768|32.767] "rad/s" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 53 MCU_WHEEL_B: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ fr_vel : 8|16@1- (0.001,0) [-32.768|32.767] "rad/s" SBC
+ SG_ mr_vel : 24|16@1- (0.001,0) [-32.768|32.767] "rad/s" SBC
+ SG_ rr_vel : 40|16@1- (0.001,0) [-32.768|32.767] "rad/s" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 54 MCU_DRIVER: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ joint_stale : 8|6@1+ (1,0) [0|63] "" SBC
+ SG_ wheel_stale : 14|6@1+ (1,0) [0|63] "" SBC
+ SG_ hot_wheel : 20|4@1+ (1,0) [0|6] "" SBC
+ SG_ joint_fault : 24|6@1+ (1,0) [0|63] "" SBC
+ SG_ wheel_fault : 30|6@1+ (1,0) [0|63] "" SBC
+ SG_ temp_fet_max : 40|8@1- (1,0) [-128|127] "degC" SBC
+ SG_ arm_rejects : 48|8@1+ (1,0) [0|255] "" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 56 MCU_LOG_A: 8 MCU
+ SG_ seq : 0|16@1+ (1,0) [0|65535] "" SBC
+ SG_ t_ms : 16|32@1+ (1,0) [0|4294967295] "ms" SBC
+ SG_ state : 48|8@1+ (1,0) [0|255] "" SBC
+ SG_ cause : 56|8@1+ (1,0) [0|255] "" SBC
+
+BO_ 57 MCU_LOG_B: 8 MCU
+ SG_ seq : 0|16@1+ (1,0) [0|65535] "" SBC
+ SG_ kind : 16|4@1+ (1,0) [0|15] "" SBC
+ SG_ boot : 20|4@1+ (1,0) [0|15] "" SBC
+ SG_ detail : 24|8@1+ (1,0) [0|255] "" SBC
+ SG_ temp : 32|8@1- (1,0) [-128|127] "degC" SBC
+ SG_ v_bus : 40|8@1+ (0.2,0) [0|51] "V" SBC
+ SG_ i_bus : 48|16@1- (0.1,0) [-3276.8|3276.7] "A" SBC
+
+BO_ 63 SBC_LOG_REQ: 4 SBC
+ SG_ ring : 0|8@1+ (1,0) [0|1] "" MCU
+ SG_ from_seq : 8|16@1+ (1,0) [0|65535] "" MCU
+ SG_ count : 24|8@1+ (1,0) [0|255] "" MCU
+
+CM_ "SBC-MCU link on a third CAN bus (MCU FDCAN3) at 1 Mbit/s, classic frames. Separate from the chassis and arm buses so operator traffic never adds load there. The MCU is the only gateway: the SBC never talks to joint or wheel drivers; the MCU limits and forwards SBC targets to the arm and chassis buses (firmware/core/src/orc_gateway.c). E2E on SBC_*, MCU_STATUS, MCU_SNAPSHOT, MCU_JOINT_*, MCU_WHEEL_*, MCU_DRIVER: crc8 = CRC-8/SAE-J1850 (poly 0x1D, init 0xFF, xorout 0xFF) over [ID low byte, ID high byte, data 0..dlc-2]; byte 0 rolling counter must change (MCU_SNAPSHOT: CRC only). Codec: firmware/core/src/orc_codec.c. ASCII only.";
+CM_ BO_ 32 "SBC alive, 50 Hz. MCU: stale 60 ms => safe stop (G3, SF-03).";
+CM_ BO_ 33 "Operator drive command forwarded by the SBC, 50 Hz. op_age = age of the operator packet at the SBC when sent. MCU link judgement uses rx time - op_age: stale 60 ms => SAFE_STOP_CAT1 (G11, SF-02). request acts only on a 0 -> n edge.";
+CM_ BO_ 34 "Joint position targets J1..J3, 100 Hz (G4). MCU rejects the whole command outside motion_check.LIMITS (SF-07).";
+CM_ BO_ 35 "Joint position targets J4..J6, 100 Hz (G4).";
+CM_ BO_ 36 "Phase 1 weeder command, 50 Hz (sent in every mode; used in WEED). slide_target = head centre from the body side 450..950 mm (row line 900, outer band 550); head_rpm 0 = default 4000, max 5000. Outside the range => whole command rejected, last one kept.";
+CM_ BO_ 55 "Phase 1 weeder status, 50 Hz. mode 0 OFF 1 PATROL 2 WEED; slide_state orc_slide_mode_t; slide_pos valid when homed.";
+CM_ BO_ 48 "MCU state for the operator display (SF-11), 50 Hz.";
+CM_ BO_ 49 "Voltage, current, temperature for G12 logging on the SBC, 10 Hz.";
+CM_ BO_ 50 "Joint positions J1..J3 (ROS/URDF sign, motor sign/ratio/offset removed by the MCU), 100 Hz. Last value is kept while a driver is stale; see MCU_DRIVER.joint_stale.";
+CM_ BO_ 51 "Joint positions J4..J6, 100 Hz.";
+CM_ BO_ 52 "Wheel speeds FL ML RL (ROS sign: + = forward on both sides, mirror sign removed by the MCU), 100 Hz.";
+CM_ BO_ 53 "Wheel speeds FR MR RR, 100 Hz.";
+CM_ BO_ 54 "Driver health for SBC error propagation (G4), 100 Hz. *_stale bit i = no feedback from driver i for longer than ORC_TO_MKS_MS / ORC_TO_VESC_MS. joint_fault = MKS driver error, wheel_fault = VESC fault. hot_wheel = 1 + index of the hottest VESC FET (0 = none), temp_fet_max its temperature. arm_rejects = rolling count of SBC_OP_ARM commands rejected by the MCU (SF-07).";
+CM_ BO_ 56 "Fault/event log entry part A (G12). Event frame; cycle time is the worst-case dump rate used for bus load.";
+CM_ BO_ 57 "Fault/event log entry part B (G12). Same seq as part A.";
+CM_ BO_ 63 "SBC asks for log entries: ring 0 events, 1 snapshots. Event frame, not in bus load.";
+CM_ SG_ 33 request "0 NONE 1 ENABLE 2 DISABLE 3 DRIVE 4 ARM 5 TOOL 6 IDLE 7 RESUME 8 RESET 9 STOP 10 WEED. Phase 1 build rejects ARM and TOOL, phase 2 rejects WEED.";
+CM_ SG_ 48 cause "firmware/core/include/orc_safety.h orc_cause_t";
+CM_ SG_ 48 arm_rail_ok "24V_A sense (PSB U25 on the arm DC-DC output before the ideal diode, about 18 V threshold) reads present. Raw input; collapse while expected up => FAULT cause 35 ARM_RAIL_COLLAPSE.";
+CM_ SG_ 48 arm_dcdc_en "MCU leg of the arm DC-DC remote on/off (PSB Q17, in series with SR delayed channel B: can only cut). On after K1 closes, off in INOPERABLE and FAULT.";
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ BO_ "BusSegment" STRING ;
+BA_DEF_ BO_ "Phase" STRING ;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "BusSegment" "sbc";
+BA_DEF_DEF_ "Phase" "";
+BA_ "GenMsgCycleTime" BO_ 32 20;
+BA_ "GenMsgCycleTime" BO_ 33 20;
+BA_ "GenMsgCycleTime" BO_ 34 10;
+BA_ "GenMsgCycleTime" BO_ 35 10;
+BA_ "GenMsgCycleTime" BO_ 48 20;
+BA_ "GenMsgCycleTime" BO_ 49 100;
+BA_ "GenMsgCycleTime" BO_ 50 10;
+BA_ "GenMsgCycleTime" BO_ 51 10;
+BA_ "GenMsgCycleTime" BO_ 52 10;
+BA_ "GenMsgCycleTime" BO_ 53 10;
+BA_ "GenMsgCycleTime" BO_ 54 10;
+BA_ "GenMsgCycleTime" BO_ 56 10;
+BA_ "GenMsgCycleTime" BO_ 57 10;
+BA_ "GenMsgCycleTime" BO_ 36 20;
+BA_ "GenMsgCycleTime" BO_ 55 20;
+BA_ "Phase" BO_ 36 "1";
+BA_ "Phase" BO_ 55 "1";
+BA_ "Phase" BO_ 34 "2";
+BA_ "Phase" BO_ 35 "2";
+BA_ "Phase" BO_ 50 "2";
+BA_ "Phase" BO_ 51 "2";
+
+VAL_ 33 request 0 "NONE" 1 "ENABLE" 2 "DISABLE" 3 "DRIVE" 4 "ARM" 5 "TOOL" 6 "IDLE" 7 "RESUME" 8 "RESET" 9 "STOP" 10 "WEED" ;
+VAL_ 48 state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" 8 "WEED" ;
+VAL_ 48 cause 0 "NONE" 1 "POWER_ON" 2 "REQUEST" 3 "ESTOP_CHAIN" 4 "OP_LINK_LOSS" 5 "SBC_TIMEOUT" 6 "POWER_HB_TIMEOUT" 7 "IMU_TIMEOUT" 8 "VESC_TIMEOUT" 9 "MKS_TIMEOUT" 10 "TOOL_TIMEOUT" 11 "UNDERVOLTAGE" 12 "OVERVOLTAGE" 13 "OVERCURRENT" 14 "OVERTEMP" 15 "DRIVER_FAULT" 16 "TILT_ARM" 17 "TILT_DRIVE" 18 "CHARGER" 19 "ARM_NOT_STOWED" 20 "POSITION_TRUST" 21 "TOOL_HOLD_RELEASED" 22 "INDICATOR_FAULT" 23 "SELF_TEST_TIMEOUT" 24 "SAFE_STOP_TIMEOUT" 25 "RESIDUAL_VOLTAGE" 26 "K1_STUCK" 27 "PRECHARGE_TIMEOUT" 28 "WATCHDOG" 29 "LOOP_OVERRUN" 30 "BAD_TIME" 31 "FORBIDDEN_TRANSITION" 32 "CMD_LIMIT" 33 "GUARD" 34 "IMU_FAULT" 35 "ARM_RAIL_COLLAPSE" 36 "SLIDE_TIMEOUT" 37 "HEAD_TIMEOUT" 38 "SWING_TRIP" 39 "WEEDER_FAULT" ;
+VAL_ 48 lamp 0 "OFF" 1 "READY" 2 "ACTIVE" 3 "TOOL" 4 "STOP" 5 "FAULT" ;
+VAL_ 56 state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" 8 "WEED" ;
+VAL_ 57 kind 0 "BOOT" 1 "TRANSITION" 2 "FAULT" 3 "REJECT" 4 "WATCHDOG" 5 "SNAPSHOT" ;
+VAL_ 55 mode 0 "OFF" 1 "PATROL" 2 "WEED" ;
+VAL_ 55 slide_state 0 "OFF" 1 "HOMING" 2 "PARK" 3 "TRACK" 4 "DODGE" ;

@@ -1,0 +1,1768 @@
+{
+ "nets": {
+  "GND_C1": {
+   "name": "GND_C1",
+   "domain": "C1",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C1_H": {
+   "name": "C1_H",
+   "domain": "C1",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C1_L": {
+   "name": "C1_L",
+   "domain": "C1",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C1_TM": {
+   "name": "C1_TM",
+   "domain": "C1",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C1_ISO5": {
+   "name": "C1_ISO5",
+   "domain": "C1",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "GND_C2": {
+   "name": "GND_C2",
+   "domain": "C2",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C2_H": {
+   "name": "C2_H",
+   "domain": "C2",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C2_L": {
+   "name": "C2_L",
+   "domain": "C2",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C2_TM": {
+   "name": "C2_TM",
+   "domain": "C2",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "C2_ISO5": {
+   "name": "C2_ISO5",
+   "domain": "C2",
+   "width": 0.0,
+   "current": 0.0,
+   "cls": ""
+  },
+  "24V_IN": {
+   "name": "24V_IN",
+   "domain": "AUX",
+   "width": 0.8,
+   "current": 1,
+   "cls": ""
+  },
+  "24V_P": {
+   "name": "24V_P",
+   "domain": "AUX",
+   "width": 0.8,
+   "current": 1,
+   "cls": ""
+  },
+  "24V_EXT": {
+   "name": "24V_EXT",
+   "domain": "AUX",
+   "width": 0.8,
+   "current": 2,
+   "cls": ""
+  },
+  "LAMP_N": {
+   "name": "LAMP_N",
+   "domain": "AUX",
+   "width": 0.8,
+   "current": 2,
+   "cls": ""
+  },
+  "BUZ_N": {
+   "name": "BUZ_N",
+   "domain": "AUX",
+   "width": 0.8,
+   "current": 2,
+   "cls": ""
+  }
+ },
+ "parts": {
+  "J1": {
+   "group": "IF",
+   "fields": {
+    "Vrated": "250V",
+    "Vmax": "25.2V",
+    "Irated": "1A",
+    "Imax": "0.2A",
+    "MPN": "2×10 IDC 박스 헤더",
+    "Harness": "보드 사이 리본",
+    "Rating": "잠정"
+   },
+   "value": "J_IF",
+   "dnp": false
+  },
+  "R1": {
+   "group": "IF",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "R2": {
+   "group": "IF",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "R3": {
+   "group": "IF",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "R4": {
+   "group": "IF",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "R5": {
+   "group": "IF",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "R6": {
+   "group": "IF",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "R7": {
+   "group": "IF",
+   "fields": {},
+   "value": "4.7k",
+   "dnp": false
+  },
+  "R8": {
+   "group": "IF",
+   "fields": {},
+   "value": "4.7k",
+   "dnp": false
+  },
+  "R9": {
+   "group": "IF",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "D1": {
+   "group": "IF",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D2": {
+   "group": "IF",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "53.3V",
+    "Irated": "3A",
+    "Imax": "0.5A",
+    "MPN": "SS310 (역류 방지)",
+    "Rating": "잠정"
+   },
+   "value": "SS310",
+   "dnp": false
+  },
+  "U1": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "53.3V",
+    "Irated": "1A",
+    "Imax": "0.55A",
+    "MPN": "LM5164DDAR",
+    "Rating": "잠정"
+   },
+   "value": "LM5164",
+   "dnp": false
+  },
+  "R10": {
+   "group": "PWR",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "R11": {
+   "group": "PWR",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "R12": {
+   "group": "PWR",
+   "fields": {
+    "Note": "RON 잠정"
+   },
+   "value": "100k",
+   "dnp": false
+  },
+  "C1": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "5V"
+   },
+   "value": "2.2n",
+   "dnp": false
+  },
+  "L1": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "53.3V",
+    "Irated": "1.3A",
+    "Imax": "0.55A",
+    "MPN": "Bourns SRN6045TA-470M",
+    "Rating": "잠정"
+   },
+   "value": "47u",
+   "dnp": false
+  },
+  "R13": {
+   "group": "PWR",
+   "fields": {},
+   "value": "31.6k",
+   "dnp": false
+  },
+  "R14": {
+   "group": "PWR",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "C2": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "53.3V"
+   },
+   "value": "2.2u",
+   "dnp": false
+  },
+  "C3": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "53.3V"
+   },
+   "value": "2.2u",
+   "dnp": false
+  },
+  "C4": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "22u",
+   "dnp": false
+  },
+  "C5": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "22u",
+   "dnp": false
+  },
+  "U2": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "15V",
+    "Vmax": "5.5V",
+    "Irated": "1A",
+    "Imax": "0.2A",
+    "MPN": "AMS1117-3.3",
+    "Rating": "잠정"
+   },
+   "value": "AMS1117-3.3",
+   "dnp": false
+  },
+  "C6": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "10u",
+   "dnp": false
+  },
+  "C7": {
+   "group": "PWR",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "10u",
+   "dnp": false
+  },
+  "FB1": {
+   "group": "PWR",
+   "fields": {
+    "Irated": "0.5A",
+    "Imax": "0.02A",
+    "MPN": "BLM18PG601SN1",
+    "Rating": "잠정"
+   },
+   "value": "600R@100MHz",
+   "dnp": false
+  },
+  "R15": {
+   "group": "PWR",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "R16": {
+   "group": "PWR",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "R17": {
+   "group": "PWR",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "R18": {
+   "group": "PWR",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "U3": {
+   "group": "MCU",
+   "fields": {
+    "MPN": "STM32G474RET6 (FDCAN ×3, 512 KB)",
+    "Rating": "잠정",
+    "Vnote": "25% 규칙 예외: 조정 레일 3.3 V ±2 % (최대 3.37 V), 동작 상한 3.6 V, 절대 최대 4.0 V",
+    "Note": "AF: FDCAN1 PA11/PA12, FDCAN2 PB12/PB13, FDCAN3 PA8/PA15, I2C3 PC8/PC9, SPI1 PA4~7 (CubeMX 확인 필요)"
+   },
+   "value": "STM32G474RET6",
+   "dnp": false
+  },
+  "C8": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C9": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C10": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C11": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C12": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "4.7u",
+   "dnp": false
+  },
+  "C13": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "1u",
+   "dnp": false
+  },
+  "C14": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C15": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "R19": {
+   "group": "MCU",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "Y1": {
+   "group": "MCU",
+   "fields": {
+    "MPN": "ABM8-8.000MHZ-B2-T (CL 10 pF)",
+    "Rating": "잠정"
+   },
+   "value": "8MHz",
+   "dnp": false
+  },
+  "C16": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "3.6V"
+   },
+   "value": "12p",
+   "dnp": false
+  },
+  "C17": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "3.6V"
+   },
+   "value": "12p",
+   "dnp": false
+  },
+  "J2": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "3.6V",
+    "Irated": "1A",
+    "Imax": "0.1A",
+    "MPN": "Cortex Debug 10P 1.27 mm",
+    "Rating": "잠정"
+   },
+   "value": "SWD",
+   "dnp": false
+  },
+  "J3": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "3.6V",
+    "Irated": "1A",
+    "Imax": "0.01A",
+    "MPN": "핀 헤더 1×3",
+    "Rating": "잠정"
+   },
+   "value": "UART",
+   "dnp": false
+  },
+  "R20": {
+   "group": "MCU",
+   "fields": {},
+   "value": "1k",
+   "dnp": false
+  },
+  "D3": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "5V",
+    "Vmax": "3.3V",
+    "Irated": "0.02A",
+    "Imax": "0.002A",
+    "MPN": "0603 LED",
+    "Rating": "잠정"
+   },
+   "value": "LED",
+   "dnp": false
+  },
+  "R21": {
+   "group": "MCU",
+   "fields": {},
+   "value": "1k",
+   "dnp": false
+  },
+  "D4": {
+   "group": "MCU",
+   "fields": {
+    "Vrated": "5V",
+    "Vmax": "3.3V",
+    "Irated": "0.02A",
+    "Imax": "0.002A",
+    "MPN": "0603 LED",
+    "Rating": "잠정"
+   },
+   "value": "LED",
+   "dnp": false
+  },
+  "U4": {
+   "group": "CAN1",
+   "fields": {
+    "MPN": "ADM3053BRWZ (절연 2.5 kVrms, isoPower)",
+    "Rating": "잠정",
+    "Vnote": "25% 규칙 예외: VCC 4.5~5.5 V 동작, 공급 5.1 V 최대, 절대 최대 6 V",
+    "Note": "팔 CAN (J1~J6, 툴 노드). CANH/CANL 버스 쪽 정격은 데이터시트 확인"
+   },
+   "value": "ADM3053",
+   "dnp": false
+  },
+  "C18": {
+   "group": "CAN1",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "10u",
+   "dnp": false
+  },
+  "C19": {
+   "group": "CAN1",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C20": {
+   "group": "CAN1",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C21": {
+   "group": "CAN1",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "10u",
+   "dnp": false
+  },
+  "C22": {
+   "group": "CAN1",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "R22": {
+   "group": "CAN1",
+   "fields": {},
+   "value": "62",
+   "dnp": false
+  },
+  "R23": {
+   "group": "CAN1",
+   "fields": {},
+   "value": "62",
+   "dnp": false
+  },
+  "C23": {
+   "group": "CAN1",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "5V"
+   },
+   "value": "4.7n",
+   "dnp": false
+  },
+  "D5": {
+   "group": "CAN1",
+   "fields": {
+    "Vrated": "24V",
+    "Vmax": "5V",
+    "MPN": "NUP2105LT1G",
+    "Rating": "잠정"
+   },
+   "value": "NUP2105L",
+   "dnp": false
+  },
+  "J4": {
+   "group": "CAN1",
+   "fields": {
+    "Vmax": "5V",
+    "Imax": "0.1A",
+    "Harness": "H-A2 팔 CAN (STP, 베이스 M12 A 5P), D1",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_CAN1",
+   "dnp": false
+  },
+  "U5": {
+   "group": "CAN2",
+   "fields": {
+    "MPN": "ADM3053BRWZ (절연 2.5 kVrms, isoPower)",
+    "Rating": "잠정",
+    "Vnote": "25% 규칙 예외: VCC 4.5~5.5 V 동작, 공급 5.1 V 최대, 절대 최대 6 V",
+    "Note": "차체 CAN (VESC ×6). CANH/CANL 버스 쪽 정격은 데이터시트 확인"
+   },
+   "value": "ADM3053",
+   "dnp": false
+  },
+  "C24": {
+   "group": "CAN2",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "10u",
+   "dnp": false
+  },
+  "C25": {
+   "group": "CAN2",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C26": {
+   "group": "CAN2",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C27": {
+   "group": "CAN2",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "10u",
+   "dnp": false
+  },
+  "C28": {
+   "group": "CAN2",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "R24": {
+   "group": "CAN2",
+   "fields": {},
+   "value": "62",
+   "dnp": false
+  },
+  "R25": {
+   "group": "CAN2",
+   "fields": {},
+   "value": "62",
+   "dnp": false
+  },
+  "C29": {
+   "group": "CAN2",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "5V"
+   },
+   "value": "4.7n",
+   "dnp": false
+  },
+  "D6": {
+   "group": "CAN2",
+   "fields": {
+    "Vrated": "24V",
+    "Vmax": "5V",
+    "MPN": "NUP2105LT1G",
+    "Rating": "잠정"
+   },
+   "value": "NUP2105L",
+   "dnp": false
+  },
+  "J5": {
+   "group": "CAN2",
+   "fields": {
+    "Vmax": "5V",
+    "Imax": "0.1A",
+    "Harness": "D2 차체 CAN (STP 0.25 mm²)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_CAN2",
+   "dnp": false
+  },
+  "U6": {
+   "group": "CAN3",
+   "fields": {
+    "Vrated": "7V",
+    "Vmax": "5.1V",
+    "MPN": "MCP2562T-E/SN",
+    "Rating": "잠정"
+   },
+   "value": "MCP2562",
+   "dnp": false
+  },
+  "C30": {
+   "group": "CAN3",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C31": {
+   "group": "CAN3",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "R26": {
+   "group": "CAN3",
+   "fields": {},
+   "value": "62",
+   "dnp": false
+  },
+  "R27": {
+   "group": "CAN3",
+   "fields": {},
+   "value": "62",
+   "dnp": false
+  },
+  "C32": {
+   "group": "CAN3",
+   "fields": {
+    "Vrated": "50V",
+    "Vmax": "5V"
+   },
+   "value": "4.7n",
+   "dnp": false
+  },
+  "D7": {
+   "group": "CAN3",
+   "fields": {
+    "Vrated": "24V",
+    "Vmax": "5V",
+    "MPN": "NUP2105LT1G",
+    "Rating": "잠정"
+   },
+   "value": "NUP2105L",
+   "dnp": false
+  },
+  "J6": {
+   "group": "CAN3",
+   "fields": {
+    "Vmax": "5V",
+    "Imax": "0.1A",
+    "Harness": "D3 SBC↔MCU (함 안)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_CAN3",
+   "dnp": false
+  },
+  "U7": {
+   "group": "IMU",
+   "fields": {
+    "Vrated": "4.8V",
+    "Vmax": "3.6V",
+    "MPN": "ISM330DHCXTR",
+    "Rating": "잠정"
+   },
+   "value": "ISM330DHCX",
+   "dnp": false
+  },
+  "C33": {
+   "group": "IMU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C34": {
+   "group": "IMU",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "1u",
+   "dnp": false
+  },
+  "R28": {
+   "group": "IMU",
+   "fields": {
+    "Note": "보조 SPI SDx/SCx 미사용, GND로"
+   },
+   "value": "10k",
+   "dnp": false
+  },
+  "J7": {
+   "group": "ESTOP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.1A",
+    "Harness": "S1 → SR S11/S12/S21/S22 (함 안)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_SR_IN",
+   "dnp": false
+  },
+  "J8": {
+   "group": "ESTOP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.1A",
+    "Harness": "H-C9 차체 비상정지 버튼 좌 (4C×0.5, M12 A 5P)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_ESTOP_L",
+   "dnp": false
+  },
+  "J9": {
+   "group": "ESTOP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.1A",
+    "Harness": "H-C9 차체 비상정지 버튼 우 (4C×0.5, M12 A 5P)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_ESTOP_R",
+   "dnp": false
+  },
+  "J10": {
+   "group": "ESTOP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.3A",
+    "Harness": "S2 무선 수신기 안전 출력 2채널 + 전원 (함 안)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_RX",
+   "dnp": false
+  },
+  "J13": {
+   "group": "ESTOP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.1A",
+    "Harness": "H-C13 충전구 덮개 스위치 S-CH (2NC 사슬 2채널 + 보조 NC, 6C×0.5, M12 A 8P)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_CHG",
+   "dnp": false
+  },
+  "J11": {
+   "group": "ESTOP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.1A",
+    "Harness": "S3 워치독 릴레이 KW (코일, 접점 2채널)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_KW",
+   "dnp": false
+  },
+  "D8": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D9": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D10": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D11": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D12": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D13": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D14": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D15": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "D16": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정",
+    "Note": "함 밖 케이블 서지"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "RN1": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "4x100k",
+   "dnp": false
+  },
+  "RN2": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "4x15k",
+   "dnp": false
+  },
+  "RN3": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "4x100k",
+   "dnp": false
+  },
+  "RN4": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "4x15k",
+   "dnp": false
+  },
+  "D17": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "D18": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "D19": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "D20": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "D21": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "D22": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "D23": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "D24": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "R29": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "R30": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "15k",
+   "dnp": false
+  },
+  "D25": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "R31": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "R32": {
+   "group": "ESTOP",
+   "fields": {},
+   "value": "15k",
+   "dnp": false
+  },
+  "D26": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.0005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "R33": {
+   "group": "ESTOP",
+   "fields": {
+    "Pmax": "0.043W",
+    "Prated": "0.25W",
+    "Note": "24 V 선간 단락 때 소비"
+   },
+   "value": "10k",
+   "dnp": false
+  },
+  "R34": {
+   "group": "ESTOP",
+   "fields": {
+    "Pmax": "0.088W",
+    "Prated": "0.25W",
+    "Note": "24 V 선간 단락 때 소비"
+   },
+   "value": "4.7k",
+   "dnp": false
+  },
+  "D27": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.005A",
+    "MPN": "BAT54S",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "C35": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "F1": {
+   "group": "ESTOP",
+   "fields": {
+    "Vrated": "32V",
+    "Vmax": "25.2V",
+    "Irated": "2A",
+    "Imax": "0.8A",
+    "MPN": "Littelfuse 0297002",
+    "Rating": "잠정"
+   },
+   "value": "2A",
+   "dnp": false
+  },
+  "U8": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "6.5V",
+    "Vmax": "3.6V",
+    "MPN": "TPS3430WDRCR",
+    "Rating": "잠정",
+    "Note": "SET0=1, SET1=0, CWD 커패시터로 창 설정 (데이터시트 표로 확인, 잠정)"
+   },
+   "value": "TPS3430",
+   "dnp": false
+  },
+  "C36": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "10n",
+   "dnp": false
+  },
+  "C37": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "C38": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "1u",
+   "dnp": false
+  },
+  "D28": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "30V",
+    "Vmax": "3.6V",
+    "Irated": "0.2A",
+    "Imax": "0.005A",
+    "MPN": "BAT54S (펌프 다이오드 2개)",
+    "Rating": "잠정"
+   },
+   "value": "BAT54S",
+   "dnp": false
+  },
+  "C39": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "1u",
+   "dnp": false
+  },
+  "R35": {
+   "group": "KW",
+   "fields": {},
+   "value": "4.7k",
+   "dnp": false
+  },
+  "R36": {
+   "group": "KW",
+   "fields": {},
+   "value": "47k",
+   "dnp": false
+  },
+  "Q1": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "80V",
+    "Vmax": "53.3V",
+    "Irated": "0.5A",
+    "Imax": "0.03A",
+    "MPN": "MMBTA06",
+    "Rating": "잠정"
+   },
+   "value": "MMBTA06",
+   "dnp": false
+  },
+  "D29": {
+   "group": "KW",
+   "fields": {
+    "Vrated": "75V",
+    "Vmax": "53.3V",
+    "Irated": "0.15A",
+    "Imax": "0.03A",
+    "MPN": "BAS16W (코일 환류)",
+    "Rating": "잠정"
+   },
+   "value": "BAS16W",
+   "dnp": false
+  },
+  "R37": {
+   "group": "KW",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "R38": {
+   "group": "KW",
+   "fields": {},
+   "value": "10k",
+   "dnp": false
+  },
+  "U9": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "7V",
+    "Vmax": "5.1V",
+    "MPN": "SN74AHCT1G125DBVR",
+    "Rating": "잠정"
+   },
+   "value": "74AHCT1G125",
+   "dnp": false
+  },
+  "R39": {
+   "group": "LAMP",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "C40": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "Q2": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "78.5V",
+    "Irated": "40A",
+    "Imax": "0.5A",
+    "MPN": "BSC082N10LSG",
+    "Rating": "잠정"
+   },
+   "value": "BSC082N10LSG",
+   "dnp": false
+  },
+  "R40": {
+   "group": "LAMP",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "D30": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "U10": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "7V",
+    "Vmax": "5.1V",
+    "MPN": "SN74AHCT1G125DBVR",
+    "Rating": "잠정"
+   },
+   "value": "74AHCT1G125",
+   "dnp": false
+  },
+  "R41": {
+   "group": "LAMP",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "C41": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "5.5V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "Q3": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "100V",
+    "Vmax": "78.5V",
+    "Irated": "40A",
+    "Imax": "0.5A",
+    "MPN": "BSC082N10LSG",
+    "Rating": "잠정"
+   },
+   "value": "BSC082N10LSG",
+   "dnp": false
+  },
+  "R42": {
+   "group": "LAMP",
+   "fields": {},
+   "value": "100k",
+   "dnp": false
+  },
+  "D31": {
+   "group": "LAMP",
+   "fields": {
+    "Vrated": "33V",
+    "Vmax": "25.2V",
+    "MPN": "SMAJ33CA",
+    "Rating": "잠정"
+   },
+   "value": "SMAJ33CA",
+   "dnp": false
+  },
+  "J12": {
+   "group": "LAMP",
+   "fields": {
+    "Vmax": "25.2V",
+    "Imax": "0.6A",
+    "Harness": "H-C10 경고등·부저 (M12 A 4P)",
+    "Vrated": "160V",
+    "Irated": "8A",
+    "MPN": "Phoenix MC 1,5/x-G-3,81 + MC 1,5/x-ST-3,81",
+    "Rating": "잠정"
+   },
+   "value": "J_LAMP",
+   "dnp": false
+  },
+  "TP1": {
+   "group": "TP",
+   "fields": {},
+   "value": "24V_P",
+   "dnp": false
+  },
+  "TP2": {
+   "group": "TP",
+   "fields": {},
+   "value": "+5V",
+   "dnp": false
+  },
+  "TP3": {
+   "group": "TP",
+   "fields": {},
+   "value": "+3V3",
+   "dnp": false
+  },
+  "TP4": {
+   "group": "TP",
+   "fields": {},
+   "value": "GND",
+   "dnp": false
+  },
+  "TP5": {
+   "group": "TP",
+   "fields": {},
+   "value": "C1_H",
+   "dnp": false
+  },
+  "TP6": {
+   "group": "TP",
+   "fields": {},
+   "value": "C1_L",
+   "dnp": false
+  },
+  "TP7": {
+   "group": "TP",
+   "fields": {},
+   "value": "GND_C1",
+   "dnp": false
+  },
+  "TP8": {
+   "group": "TP",
+   "fields": {},
+   "value": "C2_H",
+   "dnp": false
+  },
+  "TP9": {
+   "group": "TP",
+   "fields": {},
+   "value": "C2_L",
+   "dnp": false
+  },
+  "TP10": {
+   "group": "TP",
+   "fields": {},
+   "value": "GND_C2",
+   "dnp": false
+  },
+  "TP11": {
+   "group": "TP",
+   "fields": {},
+   "value": "C3_H",
+   "dnp": false
+  },
+  "TP12": {
+   "group": "TP",
+   "fields": {},
+   "value": "C3_L",
+   "dnp": false
+  },
+  "TP13": {
+   "group": "TP",
+   "fields": {},
+   "value": "E1_KW",
+   "dnp": false
+  },
+  "TP14": {
+   "group": "TP",
+   "fields": {},
+   "value": "E2_KW",
+   "dnp": false
+  },
+  "TP15": {
+   "group": "TP",
+   "fields": {},
+   "value": "KW_X",
+   "dnp": false
+  },
+  "TP16": {
+   "group": "TP",
+   "fields": {},
+   "value": "KW_COIL_N",
+   "dnp": false
+  },
+  "TP17": {
+   "group": "TP",
+   "fields": {},
+   "value": "WDI",
+   "dnp": false
+  },
+  "TP18": {
+   "group": "TP",
+   "fields": {},
+   "value": "NRST",
+   "dnp": false
+  },
+  "TP19": {
+   "group": "TP",
+   "fields": {},
+   "value": "CHG_DET",
+   "dnp": false
+  },
+  "H1": {
+   "group": "TP",
+   "fields": {},
+   "value": "M3",
+   "dnp": false
+  },
+  "H2": {
+   "group": "TP",
+   "fields": {},
+   "value": "M3",
+   "dnp": false
+  },
+  "H3": {
+   "group": "TP",
+   "fields": {},
+   "value": "M3",
+   "dnp": false
+  },
+  "H4": {
+   "group": "TP",
+   "fields": {},
+   "value": "M3",
+   "dnp": false
+  },
+  "R43": {
+   "group": "IF2",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "R44": {
+   "group": "IF2",
+   "fields": {
+    "Note": "풀업: 리본 빠짐·PSB 무전원 = 높음 = 24V_A 없음"
+   },
+   "value": "10k",
+   "dnp": false
+  },
+  "R45": {
+   "group": "IF2",
+   "fields": {},
+   "value": "100",
+   "dnp": false
+  },
+  "C42": {
+   "group": "IF2",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "10n",
+   "dnp": false
+  },
+  "U11": {
+   "group": "IND",
+   "fields": {
+    "Vrated": "6V",
+    "Vmax": "3.6V",
+    "MPN": "TCA9538PWR (PCA9538PW 핀 호환)",
+    "Rating": "잠정",
+    "Note": "입력 허용 5.5 V. INT 미사용 (앱이 20 ms 이하로 폴링)"
+   },
+   "value": "TCA9538",
+   "dnp": false
+  },
+  "R46": {
+   "group": "IND",
+   "fields": {
+    "Note": "리셋 풀업 (전원 투입 리셋은 칩 내부 POR)"
+   },
+   "value": "10k",
+   "dnp": false
+  },
+  "R47": {
+   "group": "IND",
+   "fields": {
+    "Note": "남는 입력 P2~P7 풀다운 (나중에 입력으로 쓸 자리)"
+   },
+   "value": "10k",
+   "dnp": false
+  },
+  "C43": {
+   "group": "IND",
+   "fields": {
+    "Vrated": "16V",
+    "Vmax": "3.6V"
+   },
+   "value": "100n",
+   "dnp": false
+  },
+  "R48": {
+   "group": "IND",
+   "fields": {
+    "Vmax": "25.2V",
+    "Note": "FET 드레인 되읽기 상단"
+   },
+   "value": "100k",
+   "dnp": false
+  },
+  "R49": {
+   "group": "IND",
+   "fields": {
+    "Note": "하단: 24 V → 3.1 V, 꺼짐·부하 끊김 때 0 V 로 끌어내림"
+   },
+   "value": "15k",
+   "dnp": false
+  },
+  "R50": {
+   "group": "IND",
+   "fields": {
+    "Vmax": "25.2V",
+    "Note": "FET 드레인 되읽기 상단"
+   },
+   "value": "100k",
+   "dnp": false
+  },
+  "R51": {
+   "group": "IND",
+   "fields": {
+    "Note": "하단: 24 V → 3.1 V, 꺼짐·부하 끊김 때 0 V 로 끌어내림"
+   },
+   "value": "15k",
+   "dnp": false
+  }
+ }
+}

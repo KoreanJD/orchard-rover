@@ -1,0 +1,139 @@
+# ros2_control 하드웨어 매개변수 (orchard_hw/OrchardSystem). description.py 가 URDF <ros2_control> 로 옮긴다.
+# 모든 값 잠정: 드라이버(F4)·허브 컨트롤러(F5) 미선정, 부호는 조립 후 J 시험에서 확정.
+#
+# SBC 는 MCU 하고만 통신한다 (hardware/can/orchard_sbc.dbc, MCU FDCAN3). 관절·휠 드라이버 프레임은 MCU 게이트웨이
+# (firmware/core/src/orc_gateway.c) 가 만든다. docs/software-architecture.md 6절.
+#
+# 부호 규약 (docs/software-architecture.md 6절)
+#   SBC ↔ MCU: ROS 관절각 (0.01°, + = URDF 축 둘레 오른손 회전), ROS 휠 속도 (+ = 차체 전진, 좌우 같음).
+#   MCU → 드라이버: 모터 카운트 = sign × (각도 − offset) × ratio × 16384 / 2π,
+#                    ERPM = sign × rad/s × 60/2π × gear_ratio × pole_pairs (오른쪽 sign = −1, 거울 배치).
+#   아래 ratio, sign, offset_deg, gear_ratio, pole_pairs 는 MCU 의 firmware/core/include/orc_config.h 와 같은 값을
+#   참고로 둔 것이다 (SBC 는 쓰지 않는다. tests/test_firmware_core.py 가 같은지 확인).
+
+[hardware]
+sbc_bus = "mock"          # SocketCAN 이름 (can0 = MCU FDCAN3) 또는 mock (모의 MCU 게이트웨이)
+cycle_s = 0.01            # 100 Hz (controller_manager update_rate 와 같게)
+timeout_cycles = 5        # MCU_JOINT·MCU_WHEEL 50 ms 없으면 TIMEOUT
+status_timeout_cycles = 6 # MCU_STATUS (50 Hz) 60 ms 없으면 링크 TIMEOUT
+max_fet_temp_c = 80.0     # MCU_DRIVER.temp_fet_max 가 넘으면 OVER_TEMP (MCU 자체 고장 판정은 85 °C)
+keep_out_guard = true     # KF·KR 지령 거부 (motion_check.KEEP_OUT 와 같은 식). MCU 는 관절 한계(SF-07)만 본다
+vel_window_cycles = 5     # 관절 속도 = 위치 차분 / 5 주기 (위치 분해능 0.01°)
+mock_operator = true      # 모의 버스에서만: 조작자 GPIO 를 아무도 안 쓰면 데드맨을 누른 것으로 친다
+video_guard = true        # SF-17 영상 신선도 (2026-11-24): 조작기가 video_age_ms 를 안 보내면 정지
+video_warn_ms = 300.0     # 화면 경고
+video_stop_ms = 500.0     # 주행·헤드 정지 (0.5 m/s 에서 0.25 m)
+
+# 관절: node = 관절 번호 (SBC_OP_ARM / MCU_JOINT 순서, MKS CAN ID − 0x100), ratio = arm_check.JOINT_DRIVES
+# J2 는 MKS 가 아니라 Leadshine DMA882-CAN (CANopen CiA 402, 노드 canopen_node, 위치 단위 10000 /rev 잠정).
+# 드라이버 프레임은 MCU 게이트웨이 몫이라 SBC 는 canopen_node 를 쓰지 않는다 (참고값, tests/test_ros_bringup.py)
+# mock_initial_deg = 모의 버스 시작 자세 (운반 자세 T3)
+[joints.J1]
+node = 1
+ratio = 45.0
+sign = 1
+offset_deg = 0.0
+max_vel_deg_s = 45.0
+mock_initial_deg = 180.0
+
+[joints.J2]
+node = 2
+canopen_node = 0x22
+ratio = 250.0
+sign = 1
+offset_deg = 0.0
+max_vel_deg_s = 27.0
+mock_initial_deg = 60.0
+
+[joints.J3]
+node = 3
+ratio = 45.0
+sign = 1
+offset_deg = 0.0
+max_vel_deg_s = 30.0
+mock_initial_deg = -120.0
+
+[joints.J4]
+node = 4
+ratio = 45.0
+sign = 1
+offset_deg = 0.0
+max_vel_deg_s = 45.0
+mock_initial_deg = 0.0
+
+[joints.J5]
+node = 5
+ratio = 45.0
+sign = 1
+offset_deg = 0.0
+max_vel_deg_s = 45.0
+mock_initial_deg = 60.0
+
+[joints.J6]
+node = 6
+ratio = 20.0
+sign = 1
+offset_deg = 0.0
+max_vel_deg_s = 60.0
+mock_initial_deg = 0.0
+
+# 휠: unit = VESC CAN ID (DBC: FL 11, ML 12, RL 13, FR 14, MR 15, RR 16) = MCU_WHEEL 순서. 위치는 rocker_bogie_params (mm)
+[wheels.wheel_FL]
+unit = 11
+gear_ratio = 32.0
+pole_pairs = 4.0
+sign = 1
+x_mm = 450.0
+y_mm = 529.0
+
+[wheels.wheel_ML]
+unit = 12
+gear_ratio = 32.0
+pole_pairs = 4.0
+sign = 1
+x_mm = 0.0
+y_mm = 529.0
+
+[wheels.wheel_RL]
+unit = 13
+gear_ratio = 32.0
+pole_pairs = 4.0
+sign = 1
+x_mm = -450.0
+y_mm = 529.0
+
+[wheels.wheel_FR]
+unit = 14
+gear_ratio = 32.0
+pole_pairs = 4.0
+sign = -1
+x_mm = 450.0
+y_mm = -529.0
+
+[wheels.wheel_MR]
+unit = 15
+gear_ratio = 32.0
+pole_pairs = 4.0
+sign = -1
+x_mm = 0.0
+y_mm = -529.0
+
+[wheels.wheel_RR]
+unit = 16
+gear_ratio = 32.0
+pole_pairs = 4.0
+sign = -1
+x_mm = -450.0
+y_mm = -529.0
+
+[wheel_geometry]
+radius_mm = 125.0         # rocker_bogie_params wheel_d 250
+track_mm = 1058.0         # 휠 속도 → SBC_OP_DRIVE v, w (MCU ORC_TRACK_WIDTH_MM, controllers.yaml wheel_separation)
+max_rpm = 93.75          # drive_unit.DriveUnitParams.wheel_max_rpm (3000 / 32)
+
+# 1차 예초 장치 (GPIO orchard_weeder 명령 범위). firmware/core/include/orc_config.h ORC_SLIDE_MIN_MM·ORC_SLIDE_MAX_MM·
+# ORC_HEAD_RPM_MAX 와 같다 (tests/test_ros_bringup.py). 범위 밖 지령은 MCU 가 거부한다. 모두 잠정 (WD-01..03 미선정)
+[weeder]
+slide_min_mm = 450        # 차체 옆면에서 헤드 중심, 안쪽 끝 = 홈 스위치 = 운반 (순찰) 자리
+slide_max_mm = 950        # 열 선 900 + 여유 (docs/weeder-design.md)
+head_rpm_max = 5000       # 0 이면 MCU 기본 4000

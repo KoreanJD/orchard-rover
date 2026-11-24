@@ -5,3 +5,5 @@ output/arm/frames/
 output/**/_*.png
 *.egg-info/
 .venv/
+*.FCBak
+*.tmp

@@ -1,0 +1,260 @@
+{
+ "id": "CH-15",
+ "joint": "피벗",
+ "name": "로커 고정 축 (단붙이, 중공)",
+ "bom_item": "로커 고정 축 (단붙이, 중공)",
+ "bom_part": "SCM440 조질 선반 (Ø36/Ø32/Ø25, 구멍 Ø10)",
+ "stage": 2,
+ "qty_per_set": 2,
+ "material": "SCM440 조질 (잠정)",
+ "treatment": "무전해 니켈 10~15 µm (노출 강 부품, sealing-design 12절, 잠정). 끼워맞춤 치수는 도금 후 값",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "CH-15.pdf",
+  "CH-15.step"
+ ],
+ "bodies": [
+  "고정 축"
+ ],
+ "dims": [
+  {
+   "key": "head",
+   "kind": "dia",
+   "nominal": 36.0,
+   "label": "Ø36 h6",
+   "tol": "0 / -0.016",
+   "status": "잠정",
+   "basis": "도면 선정 (클램프 안쪽 층 H7)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "root",
+   "kind": "dia",
+   "nominal": 32.0,
+   "label": "Ø32 p6",
+   "tol": "+0.042 / +0.026",
+   "status": "잠정",
+   "basis": "도면 선정 (클램프 H7 압입, rocker-bogie-suspension P2)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    8.0,
+    30.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "journal",
+   "kind": "dia",
+   "nominal": 25.0,
+   "label": "Ø25 g6",
+   "tol": "-0.007 / -0.020",
+   "status": "잠정",
+   "basis": "도면 선정 (32005X 내륜 정지 하중, KM5 예압 조정 위해 축방향 이동)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    30.0,
+    89.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore",
+   "kind": "dia",
+   "nominal": 10.0,
+   "label": "Ø10 관통",
+   "tol": "",
+   "status": "잠정",
+   "basis": "rocker-bogie-suspension P2 중공 (건드릴)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    89.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 89.0,
+   "label": "전장 89",
+   "tol": "±0.1",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    89.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "head_t",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "머리 8",
+   "tol": "0 / -0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (안쪽 층 깊이 안)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "shoulder",
+   "kind": "len",
+   "nominal": 30.0,
+   "label": "어깨 30",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정 (안쪽 32005X 내륜 뒷면 위치)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    30.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "journal_runout",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "저널 원주 흔들림 (뿌리 축 A)",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "shoulder_perp",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "어깨 면 ↔ 축 A 직각도",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

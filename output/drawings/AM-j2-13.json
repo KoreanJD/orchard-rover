@@ -1,0 +1,128 @@
+{
+ "id": "AM-j2-13",
+ "joint": "J2",
+ "name": "J2 출력 핀 부시",
+ "bom_item": "J2 출력 핀 부시",
+ "bom_part": "SUJ2 담금질·연삭, 바깥 Ø10 k6 / 안 Ø8 +0.005/+0.015 × 13.5",
+ "stage": 1,
+ "qty_per_set": 8,
+ "material": "SUJ2 담금질 (잠정)",
+ "treatment": "처리 없음, 방청유",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j2-13.pdf",
+  "AM-j2-13.step"
+ ],
+ "bodies": [
+  "핀 부시"
+ ],
+ "dims": [
+  {
+   "key": "bush_od",
+   "kind": "dia",
+   "nominal": 10.0,
+   "label": "바깥 Ø10 k6",
+   "tol": "+0.010 / +0.001",
+   "status": "잠정",
+   "basis": "도면 선정 (플랜지 Ø10 H7 에 압입 + Loctite 638)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    13.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bush_id",
+   "kind": "dia",
+   "nominal": 8.0,
+   "label": "안 Ø8",
+   "tol": "+0.015 / +0.005",
+   "status": "잠정",
+   "basis": "도면 선정 (핀 Ø8 m6 ↔ 죔새 최대 10 µm, cycloid_check 부시 원주 응력)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    13.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bush_l",
+   "kind": "len",
+   "nominal": 13.5,
+   "label": "길이 13.5",
+   "tol": "0 / -0.1",
+   "status": "잠정",
+   "basis": "도면 선정 (플랜지 막힘 구멍 깊이와 같음)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    13.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "coax",
+   "kind": "gtol",
+   "nominal": 0.005,
+   "label": "안지름 ↔ 바깥지름 동축도 Ø",
+   "tol": "0.005",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

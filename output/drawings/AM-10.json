@@ -1,0 +1,551 @@
+{
+ "id": "AM-10",
+ "joint": "J4",
+ "name": "J4 하우징",
+ "bom_item": "J4 하우징",
+ "bom_part": "Al 6061-T6 CNC, 감속기 받침 벽 4t (Ø28, M4 ×4 PCD 36) + 플랜지 M6 ×4 관통 (2026-11-13)",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹 (시트·인로 마스킹)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-10.pdf",
+  "AM-10.step"
+ ],
+ "bodies": [
+  "J4 하우징"
+ ],
+ "dims": [
+  {
+   "key": "flange",
+   "kind": "bbox",
+   "nominal": 90.0,
+   "label": "90 □ 플랜지 (R8)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "od",
+   "kind": "dia",
+   "nominal": 76.0,
+   "label": "Ø76",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    8.0,
+    86.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "motor",
+   "kind": "dia",
+   "nominal": 58.0,
+   "label": "Ø58 (모터 여유)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0.0,
+    12.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "pilot",
+   "kind": "dia",
+   "nominal": 42.0,
+   "label": "Ø42 H7",
+   "tol": "+0.025 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (유성 감속기 Ø42 몸통, 품번 미선정)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    12.0,
+    60.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "clear",
+   "kind": "dia",
+   "nominal": 46.0,
+   "label": "Ø46 (축 여유)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    64.0,
+    71.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat",
+   "kind": "dia",
+   "nominal": 65.0,
+   "label": "Ø65 H7",
+   "tol": "+0.030 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (6810-2RZ 외륜 정지 하중, sealing 4.3)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    71.0,
+    79.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 86.0,
+   "label": "86",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    86.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange_t",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "8",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat_floor",
+   "kind": "len",
+   "nominal": 71.0,
+   "label": "시트 어깨 71",
+   "tol": "±0.02",
+   "status": "잠정",
+   "basis": "도면 선정 (6810 축방향 위치 = 어깨)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    71.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "ring_groove",
+   "kind": "dia",
+   "nominal": 68.0,
+   "label": "멈춤링 홈 Ø68",
+   "tol": "+0.3 / 0",
+   "status": "잠정",
+   "basis": "JIS B 2804 홀용 C형 멈춤링 호칭 65 홈 (이와타 JO-65, MISUMI 221000767588, 2026-11-19 확인)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    79.0,
+    81.7
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "ring_groove_w",
+   "kind": "len",
+   "nominal": 2.7,
+   "label": "홈 폭 2.7",
+   "tol": "+0.14 / 0",
+   "status": "잠정",
+   "basis": "JO-65 홈 폭 2.7 (+0.14/0), MISUMI 221000767588",
+   "critical": true,
+   "body": 0,
+   "z": [
+    79.0,
+    81.7
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "ring_groove_pos",
+   "kind": "len",
+   "nominal": 8.0,
+   "label": "어깨 → 홈 8",
+   "tol": "+0.05 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (6810 폭 7 + 스페이서 1: 어깨 → 홈 뒷면, 축방향 유격 ≤ 0.2)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    71.0,
+    79.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "ring_land",
+   "kind": "len",
+   "nominal": 4.3,
+   "label": "홈 앞 살 4.3",
+   "tol": "",
+   "status": "잠정",
+   "basis": "JIS B 2804 n 최소 2.5 (호칭 65), Al 이라 여유",
+   "critical": false,
+   "body": 0,
+   "z": [
+    81.7,
+    86.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "wall_bore",
+   "kind": "dia",
+   "nominal": 28.0,
+   "label": "받침 벽 구멍 Ø28",
+   "tol": "",
+   "status": "잠정",
+   "basis": "도면 선정 (감속기 출력 보스·축 여유, 품번 미선정)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    60.0,
+    64.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gear_face",
+   "kind": "len",
+   "nominal": 60.0,
+   "label": "감속기 자리 60",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (감속기 출력면 자리 = 감속기 축방향 위치, 2026-11-13 W3-c)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    60.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "wall",
+   "kind": "len",
+   "nominal": 4.0,
+   "label": "받침 벽 4",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    60.0,
+    64.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "gear_m4",
+   "kind": "pattern",
+   "nominal": 4.5,
+   "label": "4× Ø4.5 관통 (M4, 감속기 출력면 탭에), PCD 36, 위상 45°",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "유성 감속기 Ø42 품번 미선정 — 출력면 체결 PCD 확인 후 확정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 36.0,
+   "phase": 45.0,
+   "depth": 4.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange_m6",
+   "kind": "pattern",
+   "nominal": 6.6,
+   "label": "4× Ø6.6 관통 (M6, 연결 브라켓 AM-09 탭에), 플랜지 모서리 (±36, ±36)",
+   "tol": "±0.1",
+   "status": "잠정",
+   "basis": "도면 선정 (볼트 머리가 몸통 Ø76 밖)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 4,
+   "pcd": 101.8234,
+   "phase": 45.0,
+   "depth": 8.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "seat_coax",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "시트 ↔ 인로 동축도 Ø",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "flange_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "플랜지 면 ↔ 시트 축 직각도",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

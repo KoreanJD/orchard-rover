@@ -1,0 +1,305 @@
+{
+ "id": "AM-15",
+ "joint": "J5",
+ "name": "손목 블록",
+ "bom_item": "손목 블록",
+ "bom_part": "Al 6061-T6 CNC, +Y 축 Ø8 D-보어, 앞벽 Ø22 H7 + M3 ×4",
+ "stage": 3,
+ "qty_per_set": 1,
+ "material": "Al 6061-T6",
+ "treatment": "황산 아노다이징 15~25 µm + 봉공 (sealing-design 12절, 잠정). 끼워맞춤면·나사부·접합면은 마스킹 (축 끼움부 마스킹)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "AM-15.pdf",
+  "AM-15.step"
+ ],
+ "bodies": [
+  "손목 블록"
+ ],
+ "dims": [
+  {
+   "key": "bx",
+   "kind": "bbox",
+   "nominal": 50.0,
+   "label": "50 (X)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    10.0,
+    70.0
+   ],
+   "center": [
+    10.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "stub_n",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "-Y 축 Ø12 k5",
+   "tol": "+0.009 / +0.001",
+   "status": "잠정",
+   "basis": "도면 선정 (6001 내륜 회전 하중, 요크 -Y 포켓)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    -0.0,
+    10.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "stub_p",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "+Y 축 Ø12",
+   "tol": "",
+   "status": "잠정",
+   "basis": "CAD 표현 (J5 감속기 출력면까지)",
+   "critical": false,
+   "body": 0,
+   "z": [
+    70.0,
+    84.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "stub_bore",
+   "kind": "dia",
+   "nominal": 8.0,
+   "label": "+Y 축 Ø8 H7 D-보어 깊이 12",
+   "tol": "+0.015 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J5 감속기 출력축 Ø8 D-컷 + Loctite 648, 2026-11-13 W3-c)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    72.0,
+    84.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "stub_flat",
+   "kind": "plane",
+   "nominal": -3.5,
+   "label": "D-컷 평면 (축에서 3.5)",
+   "tol": "+0.03 / 0",
+   "status": "잠정",
+   "basis": "도면 선정 (J1~J3 모터축 D-컷과 같은 형식)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y1",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 84.0,
+   "label": "84",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    84.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "block",
+   "kind": "len",
+   "nominal": 60.0,
+   "label": "블록 60",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    10.0,
+    70.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "front",
+   "kind": "plane",
+   "nominal": 35.0,
+   "label": "앞면 (J5 축에서 35)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "floor",
+   "kind": "plane",
+   "nominal": 30.0,
+   "label": "포켓 바닥 (앞벽 5)",
+   "tol": "±0.05",
+   "status": "잠정",
+   "basis": "도면 선정 (J6 모터 전면 밀착)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "stub_coax",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "양쪽 축 동축도 Ø",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "front_perp",
+   "kind": "gtol",
+   "nominal": 0.02,
+   "label": "앞면 ↔ J5 축 평행도 (J6 축은 J5 축에 수직)",
+   "tol": "0.02",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

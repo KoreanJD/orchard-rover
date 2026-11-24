@@ -1,0 +1,360 @@
+{
+ "id": "DR-06",
+ "joint": "구동",
+ "name": "휠축 Ø25 중공 (F·M·R)",
+ "bom_item": "휠축 Ø25 중공 Ø10, 키홈·스냅링 홈",
+ "bom_part": "S45C 조질, 건드릴 Ø10, 무전해 니켈",
+ "stage": 2,
+ "qty_per_set": 6,
+ "material": "S45C 조질 (잠정)",
+ "treatment": "무전해 니켈 10~15 µm (노출 강 부품, sealing-design 12절, 잠정). 끼워맞춤 치수는 도금 후 값",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "A",
+ "date": "2026-11-09",
+ "files": [
+  "DR-06.pdf",
+  "DR-06.step"
+ ],
+ "bodies": [
+  "휠축 전방 F ×2",
+  "휠축 보기 M·R ×4"
+ ],
+ "dims": [
+  {
+   "key": "od_F",
+   "kind": "dia",
+   "nominal": 25.0,
+   "label": "Ø25 j6",
+   "tol": "+0.009 / -0.004",
+   "status": "잠정",
+   "basis": "도면 선정 (6005 내륜 회전 하중·가벼운 하중, 베어링을 축 따라 끼움)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    178.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_F",
+   "kind": "dia",
+   "nominal": 10.0,
+   "label": "Ø10 관통 (건드릴)",
+   "tol": "",
+   "status": "잠정",
+   "basis": "drive-unit-design 14절 R6 중공 건드릴",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    178.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_F",
+   "kind": "len",
+   "nominal": 178.0,
+   "label": "전장 178",
+   "tol": "0 / -0.2",
+   "status": "잠정",
+   "basis": "도면 선정 (바깥 끝 = 전폭 끝 Y 591)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    178.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "key_F",
+   "kind": "len",
+   "nominal": 30.0,
+   "label": "키홈 30 (바깥 끝에서 47)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    101.0,
+    131.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "key_t1_F",
+   "kind": "plane",
+   "nominal": 8.5,
+   "label": "키홈 바닥 (축 중심에서 8.5)",
+   "tol": "+0.2 / 0",
+   "status": "확정",
+   "basis": "JIS B 1301 8×7 축 홈 t1 4",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "key_w_F",
+   "kind": "plane",
+   "nominal": 4.0,
+   "label": "키홈 폭 8 N9",
+   "tol": "0 / -0.036",
+   "status": "잠정",
+   "basis": "도면 선정 (JIS B 1301 보통형 축 홈)",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y",
+   "pts": []
+  },
+  {
+   "key": "od_M",
+   "kind": "dia",
+   "nominal": 25.0,
+   "label": "Ø25 j6",
+   "tol": "+0.009 / -0.004",
+   "status": "잠정",
+   "basis": "도면 선정 (6005 내륜 회전 하중·가벼운 하중, 베어링을 축 따라 끼움)",
+   "critical": true,
+   "body": 1,
+   "z": [
+    0,
+    158.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_M",
+   "kind": "dia",
+   "nominal": 10.0,
+   "label": "Ø10 관통 (건드릴)",
+   "tol": "",
+   "status": "잠정",
+   "basis": "drive-unit-design 14절 R6 중공 건드릴",
+   "critical": false,
+   "body": 1,
+   "z": [
+    0,
+    158.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "L_M",
+   "kind": "len",
+   "nominal": 158.0,
+   "label": "전장 158",
+   "tol": "0 / -0.2",
+   "status": "잠정",
+   "basis": "도면 선정 (바깥 끝 = 전폭 끝 Y 591)",
+   "critical": true,
+   "body": 1,
+   "z": [
+    0,
+    158.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "key_M",
+   "kind": "len",
+   "nominal": 30.0,
+   "label": "키홈 30 (바깥 끝에서 47)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 1,
+   "z": [
+    81.0,
+    111.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "key_t1_M",
+   "kind": "plane",
+   "nominal": 8.5,
+   "label": "키홈 바닥 (축 중심에서 8.5)",
+   "tol": "+0.2 / 0",
+   "status": "확정",
+   "basis": "JIS B 1301 8×7 축 홈 t1 4",
+   "critical": true,
+   "body": 1,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "x",
+   "pts": []
+  },
+  {
+   "key": "key_w_M",
+   "kind": "plane",
+   "nominal": 4.0,
+   "label": "키홈 폭 8 N9",
+   "tol": "0 / -0.036",
+   "status": "잠정",
+   "basis": "도면 선정 (JIS B 1301 보통형 축 홈)",
+   "critical": true,
+   "body": 1,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "y",
+   "pts": []
+  },
+  {
+   "key": "runout",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "6005 자리 원주 흔들림 (두 자리 공통 축 A–B)",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

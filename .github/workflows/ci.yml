@@ -1,0 +1,60 @@
+# 빠른 계산 시험과 느린 CAD 시험을 따로 돌린다 (WBS G13). 분류는 tests/conftest.py 참고.
+# Q9(PR마다 전체 pytest)를 지키려고 두 시험 모두 PR에서 돌린다. 빠른 쪽 결과가 먼저 나온다.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.suite }} tests
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: fast
+            marker: not slow
+            test_minutes: 5   # G13 합격 기준. 넘으면 실패한다.
+          - suite: slow
+            marker: slow
+            test_minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libraries for OCP, VTK, cairosvg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libglu1-mesa libxrender1 libcairo2
+
+      - id: python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # cadquery 설치(OCP, VTK 포함)가 오래 걸려 가상환경 전체를 캐시한다.
+      - id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('pyproject.toml', 'docker/constraints.txt') }}
+
+      - name: Install dependencies
+        if: steps.venv-cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -c docker/constraints.txt -e ".[dev,tools]"
+
+      - name: Run ${{ matrix.suite }} tests
+        timeout-minutes: ${{ matrix.test_minutes }}
+        run: .venv/bin/python -m pytest -m "${{ matrix.marker }}" --durations=15 -q

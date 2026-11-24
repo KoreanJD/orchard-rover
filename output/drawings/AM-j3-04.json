@@ -1,0 +1,497 @@
+{
+ "id": "AM-j3-04",
+ "joint": "J3",
+ "name": "J3 편심 캠 (입력축)",
+ "bom_item": "J3 편심 캠 (입력축)",
+ "bom_part": "강 선반 + 연삭",
+ "stage": 1,
+ "qty_per_set": 1,
+ "material": "SCM440 조질 (잠정)",
+ "treatment": "처리 없음, 방청유 (감속기 안쪽, 그리스 보호. sealing-design 12절, 잠정)",
+ "general_tolerance": "KS B ISO 2768-mK",
+ "rev": "B",
+ "date": "2026-11-08",
+ "files": [
+  "AM-j3-04.pdf",
+  "AM-j3-04.step"
+ ],
+ "bodies": [
+  "편심 캠"
+ ],
+ "dims": [
+  {
+   "key": "hub",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "Ø12 j5",
+   "tol": "+0.005 / -0.003",
+   "status": "잠정",
+   "basis": "도면 선정 (6901 A 내륜)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    8.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lobe1",
+   "kind": "dia",
+   "nominal": 15.0,
+   "label": "Ø15 j5 (+e)",
+   "tol": "+0.005 / -0.003",
+   "status": "잠정",
+   "basis": "도면 선정 (6002 #1 내륜)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    8.5,
+    17.5
+   ],
+   "center": [
+    1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "rib1",
+   "kind": "dia",
+   "nominal": 18.0,
+   "label": "Ø18 리브 (+e)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    17.5,
+    18.0
+   ],
+   "center": [
+    1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "rib2",
+   "kind": "dia",
+   "nominal": 18.0,
+   "label": "Ø18 리브 (-e)",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    18.0,
+    18.5
+   ],
+   "center": [
+    -1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lobe2",
+   "kind": "dia",
+   "nominal": 15.0,
+   "label": "Ø15 j5 (-e)",
+   "tol": "+0.005 / -0.003",
+   "status": "잠정",
+   "basis": "도면 선정 (6002 #2 내륜)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    18.5,
+    27.5
+   ],
+   "center": [
+    -1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "journal",
+   "kind": "dia",
+   "nominal": 12.0,
+   "label": "Ø12 j5",
+   "tol": "+0.005 / -0.003",
+   "status": "잠정",
+   "basis": "도면 선정 (6901 B 내륜)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    27.5,
+    36.8
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore",
+   "kind": "dia",
+   "nominal": 8.0,
+   "label": "Ø8 H7",
+   "tol": "+0.015 / 0",
+   "status": "잠정",
+   "basis": "reducer-design 2절 (Ø8 H7, 물림 19)",
+   "critical": true,
+   "body": 0,
+   "z": [
+    0,
+    19.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": 8.02,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "ecc",
+   "kind": "ecc",
+   "nominal": 1.0,
+   "label": "편심 e 1, 두 로브 180°",
+   "tol": "±0.005",
+   "status": "잠정",
+   "basis": "reducer-design 1절 e 1.0 / 공차 도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    1.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 15.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "total",
+   "kind": "len",
+   "nominal": 36.8,
+   "label": "36.8 전장",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    36.8
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lobe1_start",
+   "kind": "len",
+   "nominal": 8.5,
+   "label": "8.5",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    8.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lobe1_end",
+   "kind": "len",
+   "nominal": 17.5,
+   "label": "17.5 로브1",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    17.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "rib_mid",
+   "kind": "len",
+   "nominal": 18.0,
+   "label": "18",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    18.0
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lobe2_start",
+   "kind": "len",
+   "nominal": 18.5,
+   "label": "18.5 로브2",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    18.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lobe2_end",
+   "kind": "len",
+   "nominal": 27.5,
+   "label": "27.5",
+   "tol": "",
+   "status": "확정",
+   "basis": "CAD",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    27.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_depth",
+   "kind": "len",
+   "nominal": 19.5,
+   "label": "19.5 보어",
+   "tol": "",
+   "status": "확정",
+   "basis": "reducer-design 2절 물림 19",
+   "critical": false,
+   "body": 0,
+   "z": [
+    0,
+    19.5
+   ],
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "journal_runout",
+   "kind": "gtol",
+   "nominal": 0.005,
+   "label": "허브·저널 원주 흔들림 (공통 축 A–B)",
+   "tol": "0.005",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "lobe_runout",
+   "kind": "gtol",
+   "nominal": 0.005,
+   "label": "로브 원주 흔들림 (각 로브 축)",
+   "tol": "0.005",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  },
+  {
+   "key": "bore_coax",
+   "kind": "gtol",
+   "nominal": 0.01,
+   "label": "보어 ↔ 공통 축 동축도 Ø",
+   "tol": "0.01",
+   "status": "잠정",
+   "basis": "도면 선정",
+   "critical": true,
+   "body": 0,
+   "z": null,
+   "center": [
+    0.0,
+    0.0
+   ],
+   "n": 0,
+   "pcd": 0.0,
+   "phase": 0.0,
+   "depth": 0.0,
+   "cad": null,
+   "ref_d": 0.0,
+   "axis": "z",
+   "pts": []
+  }
+ ]
+}

@@ -20,7 +20,7 @@ orchard_rover/
   shoulder_joint.py        J2/J3 조인트: 사이클로이드 감속기(파라메트릭 프로파일) + 가스 스프링
   wrist_joint.py           J4 롤 / J5 피치 / J6 롤 + ISO 9409-1-50 플랜지
   arm_assembly.py          상완·전완·손목 조립
-  base_joint.py            J1 베이스 요 + 구동체 결합 (전체 로봇 STEP)
+  base_joint.py            전체 조립 (기본 1차 orchard_robot_full.step: 구동체 + 예초 장치 + 적재대, 2차 팔 orchard_robot_phase2.step)
   arm_check.py             관절 토크·스테퍼 속도-토크·처짐·전도·부품 강도 검증
   arm_workspace.py         순기구학·IK·작업 영역·궤적 애니메이션
   arm_pose_render.py       자세별 컬러 렌더 (matplotlib)
@@ -28,8 +28,8 @@ orchard_rover/
   transport_check.py       운반 자세 간섭 검토 (OCC 최소 거리)
   motion_check.py          관절 가동 범위 간섭 검토 (부품 단위, 단일 관절 스윕 + 조합 자세)
   plate_dxf.py             팔·J1 판재 부품 가공 도면 DXF
-  urdf_export.py           MoveIt2 용 URDF·SRDF·링크 STL (output/urdf/orchard_rover_description)
-tests/                     pytest 69개 (지지 경로·가동 범위·부품 강도·DXF 포함·URDF 순기구학)
+  urdf_export.py           1차 URDF (구동체 + 예초 슬라이드, output/urdf_phase1/orchard_rover_description), 2차 MoveIt2 팔 URDF·SRDF (output/urdf/orchard_rover_description). calc_gate 기본 케이스는 phase1-weed-carry
+tests/                     pytest 1,029개 (지지 경로·가동 범위·부품 강도·DXF 포함·URDF 순기구학)
 docs/                      설계 기록 (서스펜션 / 팔 사양 / 케이블 라우팅)
 output/                    생성물: STEP · STL · DXF · PNG · GIF · 보고서
 ```
@@ -40,6 +40,8 @@ output/                    생성물: STEP · STL · DXF · PNG · GIF · 보고
 pip install -e ".[dev]"
 # Windows 에서 cadquery 설치가 어려우면: conda install -c conda-forge cadquery
 ```
+
+전장·펌웨어·ROS 도구 설치는 [작업 분할 3절](docs/productization-wbs.md#3-도구-준비)을 참고합니다.
 
 ## 사용
 
@@ -70,12 +72,13 @@ pytest
 | J2 / J3 | NEMA23 + 사이클로이드 1:50 / 1:45 + 브레이크, J2 가스 스프링 MISUMI FGSS22120C (392 N) |
 | 툴 인터페이스 | ISO 9409-1-50-4-M6, 36 V + CAN, 집게 / 전동 가위 / 예초기 |
 | 전원 | Milwaukee M18 2S2P (36 V) |
-| 운반 자세 | J1 180 / J2 60 / J3 −120 / J5 60 — 차체 안, 높이 1.6 m |
+| 운반 자세 | J1 180 / J2 60 / J3 −120 / J5 60 — 차체 안, 높이 1.47 m |
 
 ## 설계 문서
 - [Rocker-Bogie 서스펜션](docs/rocker-bogie-suspension.md)
 - [로봇팔 사양 (6축)](docs/robot-arm-spec.md)
 - [케이블 라우팅](docs/robot-arm-cable-routing.md)
+- [자율 주행·자율 제초 (2차, `ros/orchard_autonomy`)](docs/autonomy-plan.md)
 
 ## 상태
 - 완료: 구동체, J1~J6 CAD, 전체 조립, 작업 영역·궤적, 케이블 라우팅, 운반 자세 검토

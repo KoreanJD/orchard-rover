@@ -1,0 +1,118 @@
+{
+ "16.0": {
+  "rocker_out": {
+   "key": "rocker_out",
+   "part": "로커 판",
+   "load": "전방 휠 수직 + 횡력 0.5 N (×3)",
+   "size": 6.0,
+   "nodes": 159756,
+   "elements": 95525,
+   "fea_sf": 1.5645443456654586,
+   "fea_vm": 176.40918952834602,
+   "peak_sf_all": 0.8571579707932195,
+   "hand_sf": 4.548885891800629,
+   "hand_ref": "rocker_bending_outplane",
+   "diff": -0.656059883039592,
+   "pass": false,
+   "at": [
+    50.44599041950798,
+    433.0,
+    268.1438670016573
+   ],
+   "max_disp": 11.069836957909054,
+   "variant": 0
+  },
+  "rocker_brake": {
+   "key": "rocker_brake",
+   "part": "로커 판",
+   "load": "비상정지 reach_diag 수직 + 제동력 + 토크 반력 (×3)",
+   "size": 6.0,
+   "nodes": 159756,
+   "elements": 95525,
+   "fea_sf": 2.8936942835489017,
+   "fea_vm": 95.37980621142412,
+   "peak_sf_all": 1.7046857320594804,
+   "hand_sf": 7.908605937556319,
+   "hand_ref": "rocker_bending_inplane",
+   "diff": -0.634108171984224,
+   "pass": true,
+   "at": [
+    239.7723009624259,
+    449.0,
+    230.3566444013289
+   ],
+   "max_disp": 5.070646546287071,
+   "variant": 0
+  }
+ },
+ "20.0": {
+  "rocker_out": {
+   "key": "rocker_out",
+   "part": "로커 판",
+   "load": "전방 휠 수직 + 횡력 0.5 N (×3)",
+   "size": 6.0,
+   "nodes": 193105,
+   "elements": 119143,
+   "fea_sf": 2.314707155427509,
+   "fea_vm": 119.23754560175665,
+   "peak_sf_all": 1.2480202042310977,
+   "hand_sf": 7.110124791707052,
+   "hand_ref": "rocker_bending_outplane",
+   "diff": -0.674449151985731,
+   "pass": false,
+   "at": [
+    51.31042442278054,
+    433.0,
+    267.6818174006136
+   ],
+   "max_disp": 5.808594652971866,
+   "variant": 0
+  },
+  "rocker_brake": {
+   "key": "rocker_brake",
+   "part": "로커 판",
+   "load": "비상정지 reach_diag 수직 + 제동력 + 토크 반력 (×3)",
+   "size": 6.0,
+   "nodes": 193105,
+   "elements": 119143,
+   "fea_sf": 4.061397153517268,
+   "fea_vm": 67.95690979420158,
+   "peak_sf_all": 2.5363134692678924,
+   "hand_sf": 9.88793370934744,
+   "hand_ref": "rocker_bending_inplane",
+   "diff": -0.5892572429285328,
+   "pass": true,
+   "at": [
+    239.7723009624259,
+    453.0,
+    230.3566444013289
+   ],
+   "max_disp": 2.8120964328486764,
+   "variant": 0
+  }
+ },
+ "24.0": {
+  "rocker_out": {
+   "key": "rocker_out",
+   "part": "로커 판",
+   "load": "전방 휠 수직 + 횡력 0.5 N (×3)",
+   "size": 6.0,
+   "nodes": 219150,
+   "elements": 137186,
+   "fea_sf": 3.180556101247691,
+   "fea_vm": 86.77727768792658,
+   "peak_sf_all": 1.5708457440618457,
+   "hand_sf": 10.242136386395151,
+   "hand_ref": "rocker_bending_outplane",
+   "diff": -0.6894636059062355,
+   "pass": true,
+   "at": [
+    49.68830767867325,
+    433.0,
+    268.7656811572373
+   ],
+   "max_disp": 3.4431254762994405,
+   "variant": 0
+  }
+ }
+}
