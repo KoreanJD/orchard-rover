@@ -521,6 +521,16 @@ def _rows() -> List[Row]:
     a(_r("RC-04", REMOTE, "전방 카메라 IP65", 1, BUY, "USB 또는 IP 카메라", EST, 80_000, PROVISIONAL, 2))
     a(_r("RC-05", REMOTE, "손목 카메라 (GMSL2 동축 PoC, IP 등급) + 굴곡형 동축 케이블 (동적 10×d 이하)", 1, BUY, "미선정", EST, 100_000, PROVISIONAL, 3,
          "H-A6 길이 초과 미결", cad="arm/wrist_camera", refs=("wrist_camera",)))
+    # 2차 자율 키트 (2026-11-24, docs/autonomy-plan.md 3절). 1차 차체에 붙는 부품이지만 S20 에 따라 2차 몫
+    AUTO = "autonomy-plan.md 3절 (2026-11-24 웹 조사, 환율 USD 1,400·EUR 1,600)"
+    a(_r("AU-01", REMOTE, "3D 라이다 (360°, 0.1~40 m, IP67, 6.5 W, 265 g)", 1, BUY, "Livox Mid-360",
+         AUTO + ". livoxtech.com 정가 US$979 (관세 따라 바뀜)", 1_370_000, PROVISIONAL, 3,
+         "열 따라가기·장애물 보호장 (SF-13). 0.27 kg", mass=0.265))
+    a(_r("AU-02", REMOTE, "RTK GNSS 수신기 + L1/L2 안테나 (NTRIP 보정)", 1, BUY,
+         "u-blox ZED-F9P 보드 (ArduSimple simpleRTK2B 급) + ANN-MB 안테나", AUTO + ". 보드 €172 + 안테나 어림 €70",
+         390_000, PROVISIONAL, 3, "머리땅 회전·작업 구역 (SF-14). 보정은 국토지리정보원 VRS (무료, 가입 필요)", mass=0.20))
+    a(_r("AU-03", REMOTE, "라이다·안테나 마운트 + 케이블 (M12, 이더넷)", 1, BUY, "기성 라이다 브래킷 + 기성 케이블", EST, 50_000,
+         PROVISIONAL, 3, "적재대 앞 높이 0.9 m 마운트 (어림)", mass=0.25))
 
     # =====================================================================
     # 툴 (A6 전동 가위 1 종, H2 모델 미정)
@@ -622,6 +632,7 @@ PHASE2_IDS = frozenset({
     "EL-23", "EL-24",                                                          # 팔·툴 M12 8P·L 5P (H-A3·A5, H-T1)
     "RC-05",                                                                   # 손목 카메라
     "EL-14", "TS-01", "TS-02", "TS-05",                                        # 1단계 팔 시험대
+    "AU-01", "AU-02", "AU-03",                                                 # 2차 자율 키트 (autonomy-plan.md)
 })
 
 

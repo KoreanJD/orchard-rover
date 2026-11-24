@@ -78,6 +78,7 @@ pytest
 - [Rocker-Bogie 서스펜션](docs/rocker-bogie-suspension.md)
 - [로봇팔 사양 (6축)](docs/robot-arm-spec.md)
 - [케이블 라우팅](docs/robot-arm-cable-routing.md)
+- [자율 주행·자율 제초 (2차, `ros/orchard_autonomy`)](docs/autonomy-plan.md)
 
 ## 상태
 - 완료: 구동체, J1~J6 CAD, 전체 조립, 작업 영역·궤적, 케이블 라우팅, 운반 자세 검토

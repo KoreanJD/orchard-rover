@@ -24,6 +24,10 @@ SLOW_MODULES = {
 }
 
 SLOW_TESTS = {
+    "test_autonomy.py": {                                   # 2026-11-24 닫힌 고리 시뮬레이션 (임무 하나 약 20초)
+        "test_closed_loop_mission_completes",
+        "test_closed_loop_lidar_dropout_and_missing_trees",
+    },
     "test_rocker_bogie.py": {
         "test_frame_members_are_profiles_without_overlap",  # 58초
         "test_assembly_builds_at_pose",                     # 10초

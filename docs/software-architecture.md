@@ -36,7 +36,7 @@ flowchart LR
         TOOL[tool_node<br/>전동 가위 H2]
         CM[ros2_control<br/>controller_manager G4]
         LOG[rosbag2, foxglove_bridge G12]
-        NAV[Nav2, robot_localization G7]
+        NAV[orchard_autonomy 열 따라가기·덮기 계획 G7<br/>robot_localization]
         PERCEPT[인지 G8, G9]
     end
 
