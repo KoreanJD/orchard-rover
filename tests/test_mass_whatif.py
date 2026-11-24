@@ -196,7 +196,7 @@ def test_integrated_state_cad_rollup_and_gates() -> None:
     pytest.importorskip("cadquery")
     from orchard_rover import enclosure as en
     from orchard_rover import tool_module as tm
-    items = en.mass_items()
+    items = en.mass_items(phase=2)          # 팔·툴 연구는 2차 구성 (2026-11-19 범위 변경)
     s = w.integrated_state()
     assert s["chassis_kg"] == pytest.approx(sum(i.mass for i in items))
     assert sum(i.mass for i in items if i.group == "drive") == pytest.approx(6 * s["drive_unit_kg"])

@@ -1,4 +1,8 @@
-"""J1 베이스 요 조인트 + 구동체 마운트, 전체 로봇(구동체 + 팔) 조립.
+"""J1 베이스 요 조인트 + 구동체 마운트, 전체 로봇 조립.
+
+전체 조립 build_full_robot(phase): 2026-11-19 범위 변경으로 기본은 1차 (구동체 + 적재대 + 오른쪽 예초 장치, build_phase1).
+J1·팔·가스 스프링 조립은 phase=2 (2차 보관, 전정) 로 그대로 남는다. 내보내기는 1차 orchard_robot_full.step 과
+2차 orchard_robot_phase2.step 둘 다.
 
 구동체 좌표계 사용 (X 전방, Y 좌측, Z 상방, 지면 Z=0).
 J1 축 = Z, 위치 X=+300 (차동 바 스윙 영역 X=−150±120 회피), 상단 레일 위.
@@ -357,9 +361,27 @@ def j1_crossmembers(b: BaseJointParams, p: SuspensionParams) -> List[FrameMember
                         inner, 2) for dx in (-b.crossmember_dx, b.crossmember_dx)]
 
 
-def frame_cut_list(b: BaseJointParams, p: SuspensionParams) -> str:
-    """HFS5-4040 절단 목록: 길이별 수량, 끝단 M5 탭·렌치 홀, 총 길이·질량 (카탈로그 1.28 kg/m)."""
-    members = frame_members(p) + j1_crossmembers(b, p)
+def deck_crossmembers(p: SuspensionParams) -> List[FrameMember]:
+    """1차 적재대 받침 크로스멤버 2본: j1_crossmembers 와 같은 부재 (HFS5-4040, 같은 길이), X 만 weeder.DECK_SUPPORT_X.
+
+    2026-11-19 C 단계 판단: J1 크로스멤버는 프레임 구조재가 아니다 (프레임은 앞뒤 상·하 가로대와 차동 크로스로 닫혀 있고,
+    J1 크로스멤버는 J1 베이스판만 받친다). 1차에서는 같은 부재를 적재대 받침으로 옮겨 쓴다 (BOM CH-02 수량 그대로).
+    """
+    from orchard_rover.weeder import DECK_SUPPORT_X
+    inner = 2 * (p.frame_half_w - p.frame_profile / 2) - p.frame_profile
+    return [FrameMember(f"crossmember_{'f' if x > min(DECK_SUPPORT_X) else 'r'}", "Y", (x, 0.0, p.z_frame_top_rail),
+                        inner, 2) for x in DECK_SUPPORT_X]
+
+
+def frame_cut_list(b: BaseJointParams, p: SuspensionParams, phase: int = 1) -> str:
+    """HFS5-4040 절단 목록: 길이별 수량, 끝단 M5 탭·렌치 홀, 총 길이·질량 (카탈로그 1.28 kg/m).
+
+    phase 1 은 크로스멤버 2본이 적재대 받침 (deck_crossmembers), 2 는 J1 베이스판 받침 (j1_crossmembers). 부재는 같다.
+    """
+    extra = deck_crossmembers(p) if phase == 1 else j1_crossmembers(b, p)
+    if phase == 1:
+        extra = [FrameMember(f"deck_{m.name}", m.axis, m.center, m.length, m.butt_ends) for m in extra]
+    members = frame_members(p) + extra
     by_len: Dict[float, List[FrameMember]] = {}
     for m in members:
         by_len.setdefault(m.length, []).append(m)
@@ -441,13 +463,55 @@ def gas_spring_home(p2: ShoulderParams, origin: Tuple[float, float, float]) -> c
             .translate((ox + bx, oy + gas_spring_y(p2), oz + bz)))
 
 
-def build_full_robot(theta_left: float = 0.0, with_enclosure: bool = False) -> Tuple[cq.Assembly, Dict[str, float]]:
-    """구동체 + J1 + 팔 전체 조립.
+PHASES = (1, 2)
 
-    with_enclosure: 제어함·배터리·받침·버튼·경광등 (F11) 과 관절 커버 (I2) 를 더한다 (enclosure.add_to_assembly).
+
+def build_phase1(theta_left: float = 0.0, with_enclosure: bool = False,
+                 slide: float = None) -> Tuple[cq.Assembly, Dict[str, float]]:
+    """1차 (2026-11-19 범위 변경: 제초·운반·순찰) 전체 조립: 구동체 + 적재대 (받침 크로스멤버 2 + 판·테·고리) + 예초 장치.
+
+    J1·팔·가스 스프링·J1 커버·팔 커버는 없다 (2차 보관, build_full_robot(phase=2)). 예초 장치는 weeder.P (오른쪽, X 350),
+    slide = 헤드 중심의 차체 옆면 거리 (기본 slide_max).
+    """
+    from orchard_rover import weeder as wd
+    p = SuspensionParams()
+    full = cq.Assembly(name="orchard_robot")
+    full.add(build_rover(p, theta_left), name="rover")
+    deck = cq.Assembly(name="deck")
+    for m in deck_crossmembers(p):
+        deck.add(make_profile(m.length, m.axis).translate(m.center), name=m.name, color=cq.Color(0.55, 0.55, 0.58))
+    for n, s in wd.build_deck_cad().items():
+        deck.add(s, name=n, color=cq.Color(0.75, 0.78, 0.8) if n != "deck_tie_rings" else cq.Color(0.9, 0.6, 0.1))
+    full.add(deck, name="deck")
+    wa = cq.Assembly(name="weeder")
+    for n, s in wd.build_cad(wd.P, slide).items():
+        col = (cq.Color(0.95, 0.45, 0.05) if n in ("weeder_head", "weeder_guard", "weeder_line")
+               else cq.Color(0.3, 0.3, 0.32) if n in ("weeder_rail", "weeder_slide_motor", "weeder_head_driver")
+               else cq.Color(0.6, 0.6, 0.62))
+        wa.add(s, name=n, color=col)
+    full.add(wa, name="weeder")
+    if with_enclosure:
+        from orchard_rover.enclosure import add_to_assembly
+        add_to_assembly(full, 0.0, 0.0, phase=1)
+    info = {"phase": 1, "z_rail_top": z_rail_top(p), "deck_top_z": wd.Z_TOP_RAIL_TOP + wd.DECK_T,
+            "weeder_mount_x": wd.P.mount_x, "weeder_side": wd.P.side,
+            "head_y": wd.P.side * wd.mount_layout(wd.P, slide)["head_y"]}
+    return full, info
+
+
+def build_full_robot(theta_left: float = 0.0, with_enclosure: bool = False,
+                     phase: int = 1) -> Tuple[cq.Assembly, Dict[str, float]]:
+    """전체 조립. phase 1 (기본, 2026-11-19 범위 변경) = 구동체 + 적재대 + 예초 장치 (build_phase1),
+    phase 2 (2차 보관, 전정) = 구동체 + J1 + 팔 + 가스 스프링.
+
+    with_enclosure: 제어함·배터리·받침·버튼·경광등 (F11) 과 (2차) 관절 커버 (I2) 를 더한다 (enclosure.add_to_assembly).
     내보내는 STEP (export) 은 True 다. 기본값 False 는 BOM CAD 대조 (bom.cad_leaf_keys, K4) 가 배치 부품 BOM 줄이
     생기기 전까지 쓰는 범위다 (2026-11-07, 통합 때 BOM 줄을 더하고 기본값을 True 로 바꾼다).
     """
+    if phase == 1:
+        return build_phase1(theta_left, with_enclosure)
+    if phase != 2:
+        raise ValueError(f"phase 는 1 또는 2: {phase}")
     p = SuspensionParams()
     b = BaseJointParams()
     p2 = ShoulderParams()
@@ -462,17 +526,22 @@ def build_full_robot(theta_left: float = 0.0, with_enclosure: bool = False) -> T
     full.add(gas_spring_home(p2, (b.x_mount, 0.0, z_j2)), name="gas_spring", color=cq.Color(0.2, 0.7, 0.3))
     if with_enclosure:
         from orchard_rover.enclosure import add_to_assembly
-        add_to_assembly(full, b.x_mount, z_j2)
-    info = {"z_j2_axis": z_j2, "z_rail_top": z_rail_top(p), "x_mount": b.x_mount,
+        add_to_assembly(full, b.x_mount, z_j2, phase=2)
+    info = {"phase": 2, "z_j2_axis": z_j2, "z_rail_top": z_rail_top(p), "x_mount": b.x_mount,
             "tip_x_home": b.x_mount + 950.0, "tip_z_home": z_j2}
     return full, info
 
 
 def export(out: Path) -> Dict[str, float]:
+    """1차 전체 조립 STEP·그림 (orchard_robot_full.*, robot_*.svg/png) 과 절단 목록, 2차 (팔) 조립 STEP
+    (orchard_robot_phase2.step, 2차 보관본) 을 쓴다."""
     out.mkdir(parents=True, exist_ok=True)
-    full, info = build_full_robot(0.0, with_enclosure=True)
+    full2, _ = build_full_robot(0.0, with_enclosure=True, phase=2)
+    full2.save(str(out / "orchard_robot_phase2.step"))
+    full, info = build_full_robot(0.0, with_enclosure=True, phase=1)
     full.save(str(out / "orchard_robot_full.step"))
-    (out / "frame_cut_list.txt").write_text(frame_cut_list(BaseJointParams(), SuspensionParams()), encoding="utf-8")
+    (out / "frame_cut_list.txt").write_text(frame_cut_list(BaseJointParams(), SuspensionParams(), phase=1),
+                                            encoding="utf-8")
     comp = cq.Workplane().add(full.toCompound())
     views = {"iso": (1, -1.2, 0.8), "side": (0, -1, 0), "front": (1, 0, 0)}
     for n, d in views.items():

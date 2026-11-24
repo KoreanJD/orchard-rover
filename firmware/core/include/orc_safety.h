@@ -31,7 +31,12 @@ typedef enum {
     ORC_ST_SAFE_STOP_CAT0 = 5,/* all axes stop now, arm brakes now */
     ORC_ST_SAFE_STOP_CAT1 = 6,/* drive/tool stop now, arm controlled ramp then brakes */
     ORC_ST_FAULT = 7,         /* latched, K1 off, KW pulse stopped */
+#if ORC_PHASE1
+    ORC_ST_WEED = 8,          /* phase 1: teleop drive <= 0.25 m/s + side weeder (slide, head), SF-15 */
+    ORC_ST_COUNT = 9
+#else
     ORC_ST_COUNT = 8
+#endif
 } orc_state_t;
 
 /* Operator request carried in SBC_OP_DRIVE.request. Acted on only on a NONE -> X edge. */
@@ -46,7 +51,8 @@ typedef enum {
     ORC_REQ_RESUME = 7,   /* SAFE_STOP_* -> READY */
     ORC_REQ_RESET = 8,    /* FAULT -> INOPERABLE */
     ORC_REQ_STOP = 9,     /* operator soft stop: -> SAFE_STOP_CAT1 */
-    ORC_REQ_COUNT = 10
+    ORC_REQ_WEED = 10,    /* phase 1: READY -> WEED (rejected in phase 2) */
+    ORC_REQ_COUNT = 11
 } orc_request_t;
 
 /* Cause codes: why the current state was entered, or why a request was rejected. Logged (G12). */
@@ -87,7 +93,11 @@ typedef enum {
     ORC_C_GUARD = 33,           /* request rejected by a guard; detail = failed guard */
     ORC_C_IMU_FAULT = 34,
     ORC_C_ARM_RAIL_COLLAPSE = 35, /* 24V_A lost while it should be up; detail = 24V_A pre-diode ADC volts */
-    ORC_C_COUNT = 36
+    ORC_C_SLIDE_TIMEOUT = 36,   /* phase 1: weeder slide drive TPDO stale (G3) */
+    ORC_C_HEAD_TIMEOUT = 37,    /* phase 1: head VESC STATUS stale (G3) */
+    ORC_C_SWING_TRIP = 38,      /* phase 1 SF-15: swing-away arm angle switch open while weeding */
+    ORC_C_WEEDER_FAULT = 39,    /* phase 1 SF-12: detail 1 slide drive fault, 2 head fault, 3 homing timeout */
+    ORC_C_COUNT = 40
 } orc_cause_t;
 
 /* Receive sources with a freshness timeout. */
@@ -99,6 +109,10 @@ typedef enum {
     ORC_SRC_POWER_BUS,
     ORC_SRC_VESC0, ORC_SRC_VESC1, ORC_SRC_VESC2, ORC_SRC_VESC3, ORC_SRC_VESC4, ORC_SRC_VESC5,
     ORC_SRC_MKS0, ORC_SRC_MKS1, ORC_SRC_MKS2, ORC_SRC_MKS3, ORC_SRC_MKS4, ORC_SRC_MKS5,
+#if ORC_PHASE1
+    ORC_SRC_SLIDE,   /* weeder slide drive TPDO1 + TPDO2 (both fresh) */
+    ORC_SRC_HEAD,    /* head VESC STATUS */
+#endif
     ORC_SRC_COUNT
 } orc_src_t;
 
@@ -127,6 +141,18 @@ typedef enum {
 } orc_lamp_t;
 
 typedef enum { ORC_ARM_OFF = 0, ORC_ARM_HOLD = 1, ORC_ARM_TRACK = 2, ORC_ARM_RAMP = 3 } orc_arm_mode_t;
+
+/* Weeder mode (phase 1), MCU_WEEDER.mode. OFF = no motion state, PATROL = DRIVE, WEED = WEED. */
+typedef enum { ORC_WM_OFF = 0, ORC_WM_PATROL = 1, ORC_WM_WEED = 2 } orc_weeder_mode_t;
+
+/* Slide sub-state (phase 1), MCU_WEEDER.slide_state */
+typedef enum {
+    ORC_SL_OFF = 0,      /* drive disabled, motor brake holds */
+    ORC_SL_HOMING = 1,   /* creep inward to the home switch (gateway sets the offset) */
+    ORC_SL_PARK = 2,     /* to the stow position (home switch), head not running */
+    ORC_SL_TRACK = 3,    /* head on the operator target (row line 900 mm or band 550 mm) */
+    ORC_SL_DODGE = 4     /* feeler hit: target - 305 mm until the trunk is behind the head */
+} orc_slide_mode_t;
 
 typedef enum { ORC_PC_OFF = 0, ORC_PC_PRECHARGE = 1, ORC_PC_ON = 2 } orc_precharge_t;
 
@@ -168,6 +194,18 @@ typedef struct {
     /* 24V_A sense (PSB U25 optocoupler on A_IN -> MCU PB4, low = present, docs/safety-circuit.md 2):
      * true = arm DC-DC output above about 18 V. Open line / PSB unpowered reads false (not present). */
     bool arm_rail_ok;
+    /* phase 1 weeder (filled by the gateway from the tool bus; zeros = nothing known):
+     * slide drive TPDO1 (position) + TPDO2 (0x60FD digital inputs), head VESC STATUS / STATUS_4 */
+    int16_t slide_pos_mm;      /* head centre from the body side, valid when slide_homed */
+    bool slide_homed;          /* home switch found since the drive booted */
+    bool slide_home_sw;        /* home switch active = slide at the stow end (valid without homing) */
+    bool slide_moving;
+    bool slide_fault;          /* drive fault, EMCY, enable timeout, SDO setup failure */
+    bool feeler_hit;           /* feeler NC switch open: tree, or broken wire (fail-safe = dodge) */
+    bool swing_tripped;        /* swing-away arm angle NC switch open: contact, or broken wire */
+    int32_t head_erpm;         /* VESC STATUS erpm (motor electrical) */
+    int16_t head_temp_fet_dc;
+    int16_t head_temp_motor_dc;
     /* local */
     bool indicator_ok;         /* SF-11 lamp/beeper current feedback */
     bool self_test_ok;
@@ -186,6 +224,12 @@ typedef struct {
 typedef struct {
     int16_t target_cdeg[6];
 } orc_arm_cmd_t;
+
+/* Phase 1 weeder command (SBC_OP_WEED, 50 Hz). */
+typedef struct {
+    int16_t slide_target_mm;   /* head centre target 450..950 (row line 900, outer band 550) */
+    uint16_t head_rpm;         /* 0 = ORC_HEAD_RPM_DEFAULT, else <= ORC_HEAD_RPM_MAX */
+} orc_weed_cmd_t;
 
 typedef struct {
     orc_state_t state;
@@ -213,7 +257,26 @@ typedef struct {
     uint8_t fault_flags;       /* ORC_FF_* for SAFETY_HEARTBEAT */
     uint8_t status2_flags;     /* ORC_SF2_*, MCU_STATUS byte 5 high nibble */
     bool stop_complete;
+    /* phase 1 weeder. tool_enable above = TOOL_EN = head relay KHD (head VESC power, series with SR channel B) */
+    uint8_t weeder_mode;       /* orc_weeder_mode_t */
+    uint8_t slide_mode;        /* orc_slide_mode_t */
+    bool slide_enable;         /* CiA 402 operation enabled (off = motor brake) */
+    int16_t slide_target_mm;
+    uint16_t slide_speed_mmps; /* set-point speed limit for the gateway */
+    bool head_brake;           /* VESC SET_CURRENT_BRAKE instead of SET_RPM */
+    int32_t head_erpm_cmd;
+    uint8_t weeder_flags;      /* ORC_WF_*, MCU_WEEDER */
 } orc_outputs_t;
+
+/* MCU_WEEDER.flags */
+#define ORC_WF_HOMED        0x01u
+#define ORC_WF_HOME_SW      0x02u
+#define ORC_WF_FEELER       0x04u
+#define ORC_WF_SWING        0x08u
+#define ORC_WF_HEAD_RUN     0x10u /* head commanded to run */
+#define ORC_WF_HEAD_TURNING 0x20u /* |head rpm| > ORC_HEAD_TURNING_RPM */
+#define ORC_WF_SLIDE_STALE  0x40u
+#define ORC_WF_HEAD_STALE   0x80u
 
 /* MCU_STATUS.flags */
 #define ORC_SF_OP_LINK_OK      0x01u
@@ -316,6 +379,21 @@ typedef struct {
     orc_log_t *log;
     const orc_inputs_t *cur_in; /* inputs of the tick in progress, log context only */
     uint32_t last_snapshot_ms;
+    /* phase 1 weeder */
+    struct {
+        orc_weed_cmd_t cmd;
+        bool cmd_valid;
+        uint32_t cmd_rejects;
+        orc_slide_mode_t slide;
+        int16_t dodge_target_mm;
+        bool feeler_released;      /* feeler let go during DODGE: count travel */
+        int32_t return_travel_um;  /* travel since release, micrometres */
+        uint32_t homing_since;
+        bool homing_active;
+        uint32_t head_power_on_ms; /* TOOL_EN (KHD) went on */
+        uint32_t head_stop_since;  /* head run request went away while KHD still on */
+        bool head_stopping;
+    } weed;
     /* outputs of last step */
     orc_outputs_t out;
 } orc_ctx_t;
@@ -328,6 +406,11 @@ void orc_rx(orc_ctx_t *c, orc_src_t src, uint32_t now_ms);
 void orc_rx_operator(orc_ctx_t *c, const orc_op_cmd_t *cmd, uint32_t now_ms);
 /* Returns false and logs ORC_C_CMD_LIMIT if any target is outside the joint limits (SF-07). */
 bool orc_rx_arm_cmd(orc_ctx_t *c, const orc_arm_cmd_t *cmd, uint32_t now_ms);
+/* Phase 1 weeder command. Returns false (kept the last one) if the target is outside the slide range or the
+ * speed above the limit. */
+bool orc_rx_weed_cmd(orc_ctx_t *c, const orc_weed_cmd_t *cmd, uint32_t now_ms);
+/* head speed in motor erpm for a mechanical rpm */
+int32_t orc_head_rpm_to_erpm(int32_t rpm);
 
 /* Watchdog checkpoints. */
 void orc_wd_register(orc_ctx_t *c, orc_task_t task, uint32_t max_gap_ms, uint32_t now_ms);

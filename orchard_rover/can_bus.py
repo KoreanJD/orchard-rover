@@ -11,6 +11,11 @@ analysis", 2007). 프레임 사이 3비트(IFS)가 포함된다. 재전송은 �
 
 게이트에서는 인자 없는 bus_load_percent()를 쓴다. cantools는 pyproject의 [tools] 선택 의존성이라
 함수 안에서 불러온다.
+
+단계 (2026-11-19 범위 변경): DBC 메시지 속성 Phase 가 "1" (1차 측면 예초 장치: 슬라이드 CANopen 노드 0x23,
+헤드 VESC id 21, 툴 버스 = 비워진 팔 버스), "2" (2차 팔: MKS, J2 CANopen, 가위 툴 노드), "" (공통)이다.
+traffic(), split_bus_load() 의 기본은 지금까지와 같은 2차 구성이고, bus_load_percent() 는 두 구성 중 큰 값
+(게이트 F6-busload, 40 % 이하)이다. 1차 값은 bus_load_percent(phase=1).
 """
 
 from __future__ import annotations
@@ -35,6 +40,9 @@ CANOPEN_FUNCTION = {               # CiA 301 7.3.3 미리 정한 연결 세트
     "RPDO2": 0x300, "TPDO3": 0x380, "RPDO3": 0x400, "TPDO4": 0x480, "RPDO4": 0x500,
     "SDO_TX": 0x580, "SDO_RX": 0x600, "HEARTBEAT": 0x700,
 }
+SLIDE_NODE_ID = 0x23              # 잠정. 1차 예초 슬라이드 드라이버 (CiA 402), COB-ID 가 J2·MKS·툴·IMU·전원과 안 겹침
+HEAD_VESC_ID = 21                  # 잠정. 1차 예초 헤드 VESC (휠은 11~16, 차체 버스)
+PHASES = (1, 2)
 NMT_COMMANDS = {"START": 0x01, "STOP": 0x02, "PRE_OPERATIONAL": 0x80, "RESET_NODE": 0x81, "RESET_COMMUNICATION": 0x82}
 
 
@@ -80,14 +88,23 @@ def _attribute(message, name: str):
     return attributes[name].value if name in attributes else None
 
 
-def traffic() -> List[Traffic]:
-    """DBC의 GenMsgCycleTime과 TrafficSpec에서 주기 프레임 목록을 만든다.
+def message_phase(message) -> str:
+    """DBC Phase 속성: "1" 1차 전용, "2" 2차 전용, "" 공통."""
+    return _attribute(message, "Phase") or ""
+
+
+def traffic(phase: int = 2) -> List[Traffic]:
+    """DBC의 GenMsgCycleTime과 TrafficSpec에서 주기 프레임 목록을 만든다. phase 구성(1 또는 2)의 메시지만.
 
     MKS는 한 ID에 코드별로 DLC와 주기가 다르고 양방향이어서 TrafficSpec("코드:DLC:Hz,...")에 적었다.
     주기가 없는 메시지(비상 명령 등 이벤트 프레임)는 부하에 넣지 않는다.
     """
+    if phase not in PHASES:
+        raise ValueError(f"phase 1 또는 2: {phase}")
     items: List[Traffic] = []
     for m in load_database().messages:
+        if message_phase(m) not in ("", str(phase)):
+            continue
         bus = _attribute(m, "BusSegment") or ""
         spec = _attribute(m, "TrafficSpec") or ""
         if spec:
@@ -105,21 +122,23 @@ def _load(items: Sequence[Traffic], bitrate: float = BITRATE_BPS) -> float:
     return 100.0 * sum(t.bits_per_s for t in items) / bitrate
 
 
-def bus_load_percent() -> float:
-    """버스 하나에 전부 올렸을 때의 부하 %, 최악 스터핑, 1 Mbit/s. 게이트 F6-busload 값."""
-    return _load(traffic())
+def bus_load_percent(phase: Optional[int] = None) -> float:
+    """버스 하나에 전부 올렸을 때의 부하 %, 최악 스터핑, 1 Mbit/s. phase 없으면 1·2차 중 큰 값 (게이트 F6-busload)."""
+    if phase is None:
+        return max(_load(traffic(p)) for p in PHASES)
+    return _load(traffic(phase))
 
 
-def split_bus_load() -> Dict[str, float]:
-    """팔 버스와 차체 버스로 나눴을 때의 부하 %. SAFETY_HEARTBEAT는 양쪽에 보낸다."""
-    items = traffic()
+def split_bus_load(phase: int = 2) -> Dict[str, float]:
+    """팔 버스(1차: 툴 버스)와 차체 버스로 나눴을 때의 부하 %. SAFETY_HEARTBEAT는 양쪽에 보낸다."""
+    items = traffic(phase)
     return {segment: _load([t for t in items if t.bus in (segment, "both")])
             for segment in ("arm", "chassis")}
 
 
 def load_scenarios() -> Dict[str, float]:
     """기준값과 대안의 부하 %를 비교한다. F6 초과 또는 여유 부족 때의 대안 판단용."""
-    items = traffic()
+    items = traffic(2)
     nominal_bits = sum(frame_bits(t.dlc, t.extended, False) * t.rate_hz for t in items)
 
     def wheels_at(hz: float) -> float:
@@ -129,8 +148,9 @@ def load_scenarios() -> Dict[str, float]:
 
     split = split_bus_load()
     joints = len(MKS_JOINTS)        # MKS 응답·질의 시나리오는 MKS 관절에만 해당
-    base = bus_load_percent()
+    base = bus_load_percent(2)
     sync = 100.0 * frame_bits(0) * 100 / BITRATE_BPS
+    split1 = split_bus_load(1)
     return {
         "단일 버스, 최악 스터핑": base,
         "단일 버스, 스터핑 없음(하한)": 100.0 * nominal_bits / BITRATE_BPS,
@@ -142,19 +162,29 @@ def load_scenarios() -> Dict[str, float]:
         "단일 버스, J2 MKS 프레임이던 때(2026-11-09 이전)": j2_mks_baseline_percent(),
         "분할: 팔 버스": split["arm"],
         "분할: 차체 버스": split["chassis"],
+        "1차 (예초·운반·순찰) 단일 버스": bus_load_percent(1),
+        "1차 분할: 툴 버스 (팔 포트)": split1["arm"],
+        "1차 분할: 차체 버스": split1["chassis"],
+        "1차 단일 버스, 예초 프레임만": weeder_load_percent(),
+        "1차 + 2차 동시 (팔과 예초 장치를 함께 단다면, 참고)": _load(traffic(2)) + weeder_load_percent(),
     }
+
+
+def weeder_load_percent() -> float:
+    """1차 예초 장치 프레임(슬라이드 CANopen, 헤드 VESC)만의 부하 %. 공통 SYNC·MCU 하트비트는 뺐다."""
+    return _load([t for t in traffic(1) if t.name.startswith(("SLIDE_", "VESC_HEAD_"))])
 
 
 def j2_load_percent() -> float:
     """J2 CANopen 프레임(SYNC, MCU 하트비트 포함)의 부하 %."""
     names = ("CANOPEN_SYNC", "J2_", "MCU_CO_HEARTBEAT")
-    return _load([t for t in traffic() if t.name.startswith(names)])
+    return _load([t for t in traffic(2) if t.name.startswith(names)])
 
 
 def j2_mks_baseline_percent() -> float:
     """비교용: J2를 다른 관절처럼 MKS(F5·31H 100 Hz, F1 질의·응답 10 Hz)로 적었던 때의 단일 버스 부하 %."""
     mks_j2 = 100.0 * (2 * frame_bits(8) * 100 + frame_bits(2) * 10 + frame_bits(3) * 10) / BITRATE_BPS
-    return bus_load_percent() - j2_load_percent() + mks_j2
+    return bus_load_percent(2) - j2_load_percent() + mks_j2
 
 
 # ---------------------------------------------------------------------------
@@ -284,6 +314,23 @@ def canopen_issues() -> List[str]:
             issues.append(f"{name} ID가 노드 {J2_NODE_ID:#x}의 {function}와 다르다")
     if db.get_message_by_name("MCU_CO_HEARTBEAT").frame_id != cob_id("HEARTBEAT", CANOPEN_MASTER_NODE_ID):
         issues.append("MCU_CO_HEARTBEAT ID가 마스터 노드와 다르다")
+    # 1차 예초 슬라이드 노드 (0x23)
+    slide_names = {m.name for m in db.messages if m.name.startswith("SLIDE_")}
+    others = {m.frame_id for m in db.messages if not m.is_extended_frame and m.name not in co_names | slide_names}
+    for function in CANOPEN_FUNCTION:
+        if function not in ("NMT", "SYNC") and cob_id(function, SLIDE_NODE_ID) in others:
+            issues.append(f"슬라이드 노드 {SLIDE_NODE_ID:#x}의 {function}가 다른 프레임과 겹친다")
+    for command in NMT_COMMANDS:
+        if mks_accepts_broadcast(nmt_frame(command, SLIDE_NODE_ID)):
+            issues.append(f"슬라이드 NMT {command}가 MKS 브로드캐스트 체크섬을 통과한다")
+    for name, function in (("SLIDE_EMCY", "EMCY"), ("SLIDE_TPDO1", "TPDO1"), ("SLIDE_RPDO1", "RPDO1"),
+                           ("SLIDE_TPDO2", "TPDO2"), ("SLIDE_SDO_TX", "SDO_TX"), ("SLIDE_SDO_RX", "SDO_RX"),
+                           ("SLIDE_HEARTBEAT", "HEARTBEAT")):
+        if db.get_message_by_name(name).frame_id != cob_id(function, SLIDE_NODE_ID):
+            issues.append(f"{name} ID가 노드 {SLIDE_NODE_ID:#x}의 {function}와 다르다")
+    for m in db.messages:
+        if m.name.startswith("VESC_HEAD_") and (m.frame_id & 0xFF) != HEAD_VESC_ID:
+            issues.append(f"{m.name} 제어기 id가 {HEAD_VESC_ID}가 아니다")
     return issues
 
 
@@ -316,10 +363,14 @@ def load_sbc_database():
     return cantools.database.load_file(str(SBC_DBC_PATH), strict=True, encoding="ascii")
 
 
-def sbc_bus_load_percent() -> float:
-    """SBC 링크 부하 %. 주기 메시지만, 최악 스터핑, 1 Mbit/s. 기록 덤프(MCU_LOG_*)는 최악 100 Hz로 들어 있다."""
+def sbc_bus_load_percent(phase: Optional[int] = None) -> float:
+    """SBC 링크 부하 %. 주기 메시지만, 최악 스터핑, 1 Mbit/s. 기록 덤프(MCU_LOG_*)는 최악 100 Hz로 들어 있다.
+    phase 없으면 1·2차 중 큰 값."""
+    if phase is None:
+        return max(sbc_bus_load_percent(p) for p in PHASES)
     return _load([Traffic(m.name, m.frame_id, m.is_extended_frame, m.length, 1000.0 / m.cycle_time, "sbc")
-                  for m in load_sbc_database().messages if m.cycle_time])
+                  for m in load_sbc_database().messages
+                  if m.cycle_time and message_phase(m) in ("", str(phase))])
 
 
 def e2e_crc(frame_id: int, payload: bytes) -> int:
@@ -345,6 +396,7 @@ def report() -> str:
     for name, value in load_scenarios().items():
         lines.append(f"{name}: {value:.2f} %")
     lines.append(f"J2 CANopen 프레임: {j2_load_percent():.2f} %")
+    lines.append(f"SBC 링크: 1차 {sbc_bus_load_percent(1):.2f} %, 2차 {sbc_bus_load_percent(2):.2f} %")
     lines.append(f"합격 기준: {LOAD_LIMIT_PERCENT:.0f} % 이하")
     return "\n".join(lines)
 

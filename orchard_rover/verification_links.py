@@ -1,4 +1,4 @@
-"""목표(S1~S21), 안전 기능(SF), 시험(J1) 사이의 연결을 문서에서 읽어 검사한다.
+"""목표(S1~S24), 안전 기능(SF), 시험(J1) 사이의 연결을 문서에서 읽어 검사한다.
 
     python -m orchard_rover.verification_links
 
@@ -20,7 +20,7 @@ FUNCTION_DOC = "docs/safety-functions.md"
 PLAN_DOC = "docs/verification-plan.md"
 RISK_FILES = ("docs/risk-assessment.csv", "docs/fmea.csv")
 
-EXPECTED_TARGETS = [f"S{i}" for i in range(1, 22)]
+EXPECTED_TARGETS = [f"S{i}" for i in range(1, 25)]     # S22~S24 1차 제초·운반·순찰 (2026-11-19)
 FUNCTION_FIELDS = ("감지 조건", "반응 시간", "안전 상태", "시험 방법", "시험 ID", "담당 WBS")
 PLAN_FIELDS = ("시험 ID", "방법", "시험 내용", "합격 기준", "담당 WBS", "단계")
 METHODS = {"자동", "검토", "측정", "현장"}
@@ -101,7 +101,7 @@ def _check_targets(root: Path, by_target: dict[str, list[dict]]) -> list[str]:
     errors = []
     targets = system_targets(root)
     if targets != EXPECTED_TARGETS:
-        errors.append(f"QA 문서의 시스템 목표가 S1~S21과 다름: {targets}")
+        errors.append(f"QA 문서의 시스템 목표가 S1~S24와 다름: {targets}")
     errors += [f"시험 연결 없음: {s}" for s in targets if s not in by_target]
     return errors
 

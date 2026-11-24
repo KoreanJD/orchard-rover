@@ -128,3 +128,62 @@ def test_effort_matches_drive_capacity() -> None:
 
     for j, d in JOINT_DRIVES.items():
         assert EFFORT[j] == pytest.approx(d.capacity(), abs=0.05), j
+
+
+# --- 1차 (2026-11-19 범위 변경: 제초·운반·순찰, 팔 없음) ---
+@pytest.fixture(scope="module")
+def pkg1(tmp_path_factory):
+    from orchard_rover.urdf_export import export_phase1
+
+    out = tmp_path_factory.mktemp("urdf1")
+    export_phase1(out, visual_tol=3.0, collision_tol=6.0)
+    return out / PKG
+
+
+@pytest.fixture(scope="module")
+def urdf1(pkg1):
+    return ET.parse(pkg1 / "urdf" / "orchard_rover.urdf").getroot()
+
+
+def test_phase1_tree_is_rover_plus_weeder_slide(pkg1, urdf1) -> None:
+    from orchard_rover import weeder as wd
+    from orchard_rover.urdf_export import PHASE1_LINKS, SLIDE_JOINT
+
+    assert {e.get("name") for e in urdf1.findall("link")} == set(PHASE1_LINKS)
+    joints = urdf1.findall("joint")
+    assert [(j.get("name"), j.get("type")) for j in joints] == [(SLIDE_JOINT, "prismatic")]
+    j = joints[0]
+    assert [float(v) for v in j.find("axis").get("xyz").split()] == [0.0, wd.P.side, 0.0]
+    lim = j.find("limit")
+    assert float(lim.get("lower")) == pytest.approx(wd.P.slide_min / 1000)
+    assert float(lim.get("upper")) == pytest.approx(wd.P.slide_max / 1000)
+    assert float(lim.get("velocity")) == pytest.approx(wd.P.slide_speed)
+    for link in PHASE1_LINKS:
+        for kind in ("visual", "collision"):
+            assert (pkg1 / "meshes" / kind / f"{link}.stl").stat().st_size > 1000
+    assert not (pkg1 / "srdf").exists()
+
+
+@pytest.mark.parametrize("q_mm", [450.0, 700.0, 950.0])
+def test_phase1_slide_fk_matches_cad(urdf1, q_mm) -> None:
+    """관절 값 q (헤드 중심의 차체 옆면 거리) 에서 URDF 순기구학으로 옮긴 헤드 중심 = weeder.build_cad(slide=q) 의 헤드."""
+    from orchard_rover import weeder as wd
+    from orchard_rover.urdf_export import phase1_link_shapes
+
+    j = urdf1.find("joint")
+    o = np.array([float(v) for v in j.find("origin").get("xyz").split()]) * 1000
+    axis = np.array([float(v) for v in j.find("axis").get("xyz").split()])
+    head_local = dict(phase1_link_shapes()["weeder_head"])["weeder_head"].Center().toTuple()
+    got = o + axis * q_mm + np.array(head_local)
+    want = np.array(wd.build_cad(slide=q_mm)["weeder_head"].val().Center().toTuple())
+    assert np.allclose(got, want, atol=0.01), (got, want)
+
+
+def test_phase1_masses_follow_rollup(urdf1) -> None:
+    from orchard_rover import enclosure as en
+    from orchard_rover import weeder as wd
+
+    m = {e.get("name"): float(e.find("inertial/mass").get("value")) for e in urdf1.findall("link")}
+    moving = sum(pt.kg for pt in wd.parts() if pt.moves)
+    assert m["weeder_head"] == pytest.approx(moving)
+    assert m["base_link"] + m["weeder_head"] == pytest.approx(en.mass_summary(1)["total_kg"])

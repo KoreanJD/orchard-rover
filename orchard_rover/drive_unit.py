@@ -65,7 +65,7 @@ GEARBOX_EMERGENCY_FLOOR_NM = GEARBOX_EMERGENCY_NM   # 카탈로그 확정 값이
 def gate_params(case: str = "6wd-real-arm") -> SuspensionParams:
     """calc_gate 와 같은 방식으로 케이스 파라미터를 만든다 (gates.toml [cases])."""
     cfg = tomllib.loads(GATES_TOML.read_text(encoding="utf-8"))
-    overrides = {k: v for k, v in cfg["cases"][case].items() if k != "note"}
+    overrides = {k: v for k, v in cfg["cases"][case].items() if k not in ("note", "phase")}
     return dataclasses.replace(SuspensionParams(), **overrides)
 
 

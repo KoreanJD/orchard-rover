@@ -1,7 +1,9 @@
 # 판정 항목. limit은 docs/design-targets-qa.md의 값과 같아야 한다.
 # op: ">=" 또는 "<=". expr이 없으면 "미구현"으로 판정한다.
 # expr에서 쓸 수 있는 이름: p(SuspensionParams), sf(p.safety_factors()), arm(arm_check), tip(tip_speed),
-# tc(traction_check), pb(power_budget), cyc(cycloid_check), can(can_bus)
+# tc(traction_check), pb(power_budget), cyc(cycloid_check), can(can_bus), wd(weeder), phase(케이스의 phase)
+# phase: 케이스의 단계 (1 = 1차 제초·운반·순찰, 2 = 2차 전정·팔, 없으면 2). 항목에 phase 가 있으면 그 단계 케이스에서만 판정한다
+# (팔 관절·팔 전개 전도는 2차, 예초 장치 전도·제초 시간은 1차). calc_gate.py 기본 케이스는 phase1-weed-carry (2026-11-19 C 단계)
 
 [cases.default]
 note = "코드 기본값 (전방 2WD, 구동체 60 kg + 팔 15 kg + 툴 3 kg = 78 kg)"
@@ -232,6 +234,7 @@ wbs = "C6"
 # --- 팔 부품 강도 (Q4) ---
 [[gate]]
 id = "Q4-arm-parts"
+phase = 2
 name = "팔 부품 최소 안전율"
 expr = "min(v['SF'] for v in arm.plate_strength().values())"
 op = ">="
@@ -241,6 +244,7 @@ wbs = "D8"
 # --- 시스템 목표 ---
 [[gate]]
 id = "S4-arm-speed"
+phase = 2
 name = "팔 끝 속도 m/s (전 가동 범위, 관절 최고 속도 조합, tip_speed 제한 후)"
 expr = "tip.worst_case()['limited_m_s']"
 op = "<="
@@ -265,11 +269,39 @@ wbs = "C2"
 
 [[gate]]
 id = "S8-tipover"
+phase = 2
 name = "횡경사 15° 측면 전개 전도 마진"
 expr = "arm.tipover(base_mass=p.robot_mass_kg, arm_mass=p.arm_mass_kg, tool=p.tool_mass_kg)['margin_slope']"
 op = ">="
 limit = 1.5
 wbs = "G10"
+
+[[gate]]
+id = "S8-weeder-tilt"
+phase = 1
+name = "횡경사 15° 예초 장치 쪽 내리막 전도 비 (적재·빈 차 중 작은 값)"
+expr = "min(wd.side_tilt()['ratio'], wd.side_tilt(loaded=False)['ratio'])"
+op = ">="
+limit = 1.5
+wbs = "G10"
+
+[[gate]]
+id = "SF16-slide-force"
+phase = 1
+name = "SF-16 슬라이드 전류 제한 추력 N (효율 1, 2026-11-24)"
+expr = "wd.slide_force()['force_limit_n']"
+op = "<="
+limit = 100.0
+wbs = "G3"
+
+[[gate]]
+id = "SF16-slide-drive"
+phase = 1
+name = "SF-16 전류 제한 안에서 0.8 m/s·3 m/s² 이동 힘 여유비"
+expr = "wd.slide_force()['drive_ratio']"
+op = ">="
+limit = 1.5
+wbs = "G3"
 
 [[gate]]
 id = "S9-turn"
@@ -282,11 +314,11 @@ wbs = "C2"
 [[gate]]
 id = "S11-mass"
 name = "완성 질량 kg"
-expr = "p.robot_mass_kg + arm.budget_totals()['total_kg']"
+expr = "p.total_mass_kg if phase == 1 else p.robot_mass_kg + arm.budget_totals()['total_kg']"
 op = "<="
 limit = 140.0
 wbs = "D8"
-note = "팔은 질량 시트, 구동체 질량은 가정값. 한도 140 kg은 2026-11-08 사용자 결정 (100 → 110 → 125 → 140, 잠정)"
+note = "2차: 팔은 질량 시트, 구동체 질량은 가정값. 1차: 구동체 (예초 장치·적재대 포함) + 적재 (팔 자리) + 툴 0. 한도 140 kg은 2026-11-08 사용자 결정 (100 → 110 → 125 → 140, 잠정)"
 
 [[gate]]
 id = "S12-stop-flat"
@@ -346,9 +378,19 @@ op = ">="
 limit = 2.0
 wbs = "E1, E2"
 
+[[gate]]
+id = "S14-weeding"
+phase = 1
+name = "제초 연속 작업 시간 h (헤드 350 W + 0.25 m/s 주행, 적재 포함 질량)"
+expr = "wd.power()['weeding_h']"
+op = ">="
+limit = 1.0
+wbs = "E1, E2"
+
 # --- 관절 토크 (D8, D9) ---
 [[gate]]
 id = "D9-j1"
+phase = 2
 name = "J1 15° 경사 토크 여유비 (용량 − 씰 기동 마찰)"
 expr = "arm.j1_slope_check(15.0)['ratio']"
 op = ">="
@@ -358,6 +400,7 @@ wbs = "D9"
 # 구매품 일부는 판매처 값이나 어림값이다. 출처별 비율은 mass_budget.py 참고.
 [[gate]]
 id = "D8-joints"
+phase = 2
 name = "전 관절 (용량 − 출력축 씰 기동 마찰) / 실질량 기준 필요 토크"
 expr = "min(v['ratio'] for v in arm.joint_margins().values())"
 op = ">="
@@ -368,6 +411,7 @@ note = "2026-11-07 씰 마찰 항 (arm_check.SEAL_FRICTION, sealing-design.md 5�
 # --- 감속기 (D5) ---
 [[gate]]
 id = "D5-contact"
+phase = 2
 name = "감속기 접촉 응력·핀 굽힘·입력축 안전율"
 expr = "cyc.min_sf()"
 op = ">="
@@ -376,6 +420,7 @@ wbs = "D5"
 
 [[gate]]
 id = "D5-l10"
+phase = 2
 name = "캠 베어링 L10 시간"
 expr = "cyc.min_cam_l10_h()"
 op = ">="
@@ -408,8 +453,12 @@ limit = 40.0
 wbs = "F6"
 
 [cases.phase1-weed-carry]
-note = "2026-11-19 범위 변경 (제초·운반·순찰) 어림: 구동체 99.05 − 팔 전장 2.25 (팔 DC-DC 1.15, 홀드업 1.10) + 예초 장치 7.89 + 적재대 3.03 = 107.7 kg (weeder.mass_summary), 적재 30 kg 을 팔 자리 (CG reach 0) 에 둠, 툴 3 kg 은 게이트 식의 고정값이라 구동체에서 뺌. 합계 137.7 kg. 예초 장치 옆 쏠림 (전도) 은 weeder.side_tilt 에서 따로 본다. 팔 관절 게이트 (D5·D8·D9·S4) 는 2차 팔 값 그대로라 이 케이스에서는 참고"
+note = "1차 (2026-11-19 범위 변경: 제초·운반·순찰, C 단계 CAD 롤업). 구동체 107.73 kg = enclosure.mass_items(phase=1) (= for_drive('6WD', phase=1)): 2차 구동체 99.05 − 팔 DC-DC 1.15 − 홀드업 1.10 − 팔 베이스 하네스 0.35 − J1 커버 0.115 + 예초 장치 8.36 (2026-11-20 예초 전장 WD-07~10 +0.48, 2026-11-23 하네스 계산 +0.06·케이블 체인 +0.25, 품번 후보로 헤드 VESC −0.17·슬라이드 −0.15) + 적재대 3.03 (J1 크로스멤버 2 본은 적재대 받침으로 옮겨 남김). 적재 30 kg 을 팔 자리 (CG reach 0) 에 두고 툴 0, 합계 137.72 kg. 구동체 CG (8.7, -78.5) 는 롤업 값 (예초 장치 오른쪽). 팔 관절·팔 전개 전도 항목 (phase 2) 은 판정하지 않고 예초 장치 쪽 전도·제초 시간 (phase 1) 을 본다"
+phase = 1
 drive_config = "6WD"
-robot_mass_kg = 104.7   # weeder.mass_summary 빈 차 107.7 − 툴 고정 3 (2026-11-19 B 단계)
+robot_mass_kg = 107.72  # enclosure.mass_summary(1) 107.722 (2026-11-23 하네스·체인·품번 후보). 11-20 107.73, 11-19 C 단계 107.25
 arm_mass_kg = 30.0      # 적재 30 kg (S23)
 arm_cg_reach = 0.0
+tool_mass_kg = 0.0
+body_cg_x = 8.7         # enclosure.mass_summary(1) cg_x 8.69 (11-20 8.72)
+body_cg_y = -78.5       # 같은 롤업 cg_y -78.53 (예초 장치 오른쪽, 11-20 −78.22)

@@ -537,7 +537,9 @@ def distribution(config: str = "6WD", arm_mm2: float | None = None) -> dict[str,
                                         upstream=("arm_dcdc",), v_ref=ARM_RAIL_V))
     # 프리차지는 접촉기 우회 경로, 초퍼는 회생 때만 흐른다. 부하 전압 강하 판정 대상이 아니므로 위쪽 강하를 넣지 않는다.
     results["precharge"] = size_branch(Branch("프리차지 경로", precharge()["peak_a"], LEN_DCDC))
-    results["chopper"] = size_branch(Branch("초퍼 저항", CHOPPER_ON_V / CHOPPER_R, LEN_MAIN, grouping=1.0))
+    # 2026-11-23: 4 → 6 mm² 지정. 4 mm² 는 DTP 사이즈 12 접점 (12~14 AWG, 25 A) 에 들어가지 않고 30 A 퓨즈보다 커넥터가
+    # 약하다. 24V_A 와 같은 DTHD 사이즈 8 단극 (8~10 AWG, 60 A, TE 확정) 에 맞춰 6 mm² 로 (harness-list H-C8)
+    results["chopper"] = size_branch(Branch("초퍼 저항", CHOPPER_ON_V / CHOPPER_R, LEN_MAIN, grouping=1.0, mm2=6.0))
     return results
 
 

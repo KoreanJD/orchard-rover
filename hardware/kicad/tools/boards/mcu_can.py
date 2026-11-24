@@ -272,4 +272,22 @@ def build() -> Board:
     b.R("10k", "+3V3", "A24_SNS", Note="풀업: 리본 빠짐·PSB 무전원 = 높음 = 24V_A 없음")
     b.R("100", "A24_SNS", "A24_SNS_M")
     b.C("10n", "A24_SNS_M", "GND", v="16V", vmax="3.6V")
+
+    # ------------------------------------------------------------ SF-11 경고등·부저 되읽기 (2026-11-23)
+    # 남은 MCU 핀이 없어 I2C3 (PSB 와 같은 버스) 에 확장기를 더한다. FET 드레인을 100k/15k 로 나눠 읽는다.
+    # 꺼짐: 부하가 드레인을 24 V 로 올림 (높음). 부하 끊김·FET 단락은 낮음. 켜짐: FET 가 낮춤, 안 켜지면 높음.
+    # TCA9538 입력은 5.5 V 허용 (VCC 3.3 V): TVS 클램프 33 V 에서도 33 × 15/115 = 4.3 V 라 클램프 다이오드 없음.
+    # 주소 0x70 (A1 A0 = 0): PSB TCA9535 0x20, INA228 0x40, ADS1115 0x48~0x4B 와 겹치지 않음. 남는 입력 6 개는 10k 하나로 풀다운.
+    b.group("IND", "SF-11 경고등·부저 드레인 되읽기 → TCA9538 (I2C 0x70), 100k/15k 분압")
+    b.add("U?", "Interface_Expansion:PCA9538PW", "TCA9538", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
+          {1: "GND", 2: "GND", 3: "IND_RST", 4: "LAMP_SNS", 5: "BUZ_SNS", 6: "IND_SPARE", 7: "IND_SPARE", 8: "GND",
+           9: "IND_SPARE", 10: "IND_SPARE", 11: "IND_SPARE", 12: "IND_SPARE", 13: None, 14: "SCL", 15: "SDA", 16: "+3V3"},
+          Vrated="6V", Vmax="3.6V", MPN="TCA9538PWR (PCA9538PW 핀 호환)", Rating="잠정",
+          Note="입력 허용 5.5 V. INT 미사용 (앱이 20 ms 이하로 폴링)")
+    b.R("10k", "+3V3", "IND_RST", Note="리셋 풀업 (전원 투입 리셋은 칩 내부 POR)")
+    b.R("10k", "IND_SPARE", "GND", Note="남는 입력 P2~P7 풀다운 (나중에 입력으로 쓸 자리)")
+    b.C("100n", "+3V3", "GND", v="16V", vmax="3.6V")
+    for drain, sns in (("LAMP_N", "LAMP_SNS"), ("BUZ_N", "BUZ_SNS")):
+        b.R("100k", drain, sns, Vmax=V24, Note="FET 드레인 되읽기 상단")
+        b.R("15k", sns, "GND", Note="하단: 24 V → 3.1 V, 꺼짐·부하 끊김 때 0 V 로 끌어내림")
     return b

@@ -72,6 +72,25 @@ TEST(Codec, GoldenFramesMatchSbcDbc)
       auto d = decode_op_arm(frame_from(r), u8(1));
       ASSERT_TRUE(d.has_value());
       EXPECT_EQ(*d, t);
+    } else if (k == "op_weed") {
+      OpWeed w;
+      w.slide_target_mm = static_cast<uint16_t>(v[2]);
+      w.head_rpm = static_cast<uint16_t>(v[3]);
+      expect_same(encode_op_weed(u8(1), w), r);
+      auto d = decode_op_weed(frame_from(r));
+      ASSERT_TRUE(d.has_value());
+      EXPECT_EQ(d->slide_target_mm, w.slide_target_mm);
+      EXPECT_EQ(d->head_rpm, w.head_rpm);
+    } else if (k == "mcu_weeder") {
+      auto d = decode_mcu_weeder(frame_from(r));
+      ASSERT_TRUE(d.has_value());
+      EXPECT_EQ(d->counter, u8(1));
+      EXPECT_EQ(d->mode, u8(2));
+      EXPECT_EQ(d->slide_state, u8(3));
+      EXPECT_EQ(d->flags, u8(4));
+      EXPECT_EQ(d->slide_pos_mm, static_cast<int16_t>(v[5]));
+      EXPECT_EQ(d->head_rpm, static_cast<int16_t>(v[6]));
+      expect_same(encode_mcu_weeder(*d), r);
     } else if (k == "log_req") {
       expect_same(encode_log_req(u8(1), static_cast<uint16_t>(v[2]), u8(3)), r);
     } else if (k == "mcu_status") {

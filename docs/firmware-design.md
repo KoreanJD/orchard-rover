@@ -19,6 +19,7 @@ MCU는 STM32G474(FDCAN 3개)로 가정했다(F3 미결정, `잠정`). 보드가 
 | G3 내부 통신 끊김 | 수신원 16개 모두 50~90 ms에 안전 정지 진입 (기준 100 ms) | 호스트 통과, 실측 필요 |
 | G12 기록 | 사건 128개 + 스냅숏 64개 링 버퍼, 항목마다 시각·전압·전류·온도·상태·원인·CRC | 호스트 통과, 저장 장치 없음 |
 | F6 부하 | 단일 버스 38.95 % (변화 없음). 펌웨어는 3버스: 차체 21.09 %, 팔 18.34 %, SBC 14.11 % (게이트웨이 피드백 5개 100 Hz 포함) | 계산 통과 |
+| 빌드 단계 (2026-11-19) | `CONFIG_ORC_PHASE` 1 = 측면 예초 장치·운반·순찰 (기본), 2 = 팔 + 가위. 1차: WEED 상태, 슬라이드·헤드 게이트웨이, 팔·J2·24V_A 감시 끔. 호스트 1차 13개 시험 검사 13,995개, 2차 2,400개 실패 0. west build 두 보드 경고 0 (13절) | 호스트 통과, 실측 필요 |
 | SBC → 드라이버 추가 지연 | 지령 최악 약 11 ms (송신 일정 10 ms 칸 + 1 ms 주기), 피드백 최악 10 ms. G11·S19·G3 판정 경로에는 영향 없음 (8.1절) | 호스트 통과, 실측 필요 |
 
 ## 1. 구조
@@ -325,9 +326,64 @@ MCB 오버레이의 MCU 핀은 `tests/test_firmware_core.py::test_mcb_overlay_ma
 
 ## 12. 남은 일
 
-1. F7 보드: 보드 정의 `orchard_mcb`와 오버레이를 만들었다(2026-11-18, 빌드만). 남은 것: (a) **MCB에 SF-11 경고등·부저 전류 피드백 입력이 없다.** 오버레이에 `indicator-ok-gpios`가 없으면 `indicator_ok`는 거짓이라 ENABLE이 거부된다(안전 쪽). 회로에 입력을 더하거나(남은 MCU 핀 없음: PC15·PB4를 2026-11-18에 썼다, TCA9535도 16점 다 씀) 판정 방식을 정해야 한다. (b) 경고등·부저(PB10/PB11), LED(PC13/PC14), KW_MON(PB14), V24_MON·V5_MON(PB0/PB1), IMU SPI 경로는 앱이 아직 쓰지 않는다. (c) INA228 션트 값 250 µΩ, ADS1115 분압비, FDCAN 비트 타이밍은 보드에서 확인. (d) CubeMX AF 대조.
+1. F7 보드: 보드 정의 `orchard_mcb`와 오버레이를 만들었다(2026-11-18, 빌드만). 남은 것: (a) ~~SF-11 피드백 입력 없음~~ **2026-11-23 해결**: MCB에 TCA9538 (I2C3 0x70) 을 더해 경광등·부저 FET 드레인을 100k/15k로 되읽는다. 앱이 패턴을 내고 (`orc_indicator_drive`) 코어 모듈 `orc_indicator` 가 지령과 되읽기를 비교해 100 ms 어긋나면 표시 고장을 잠근다 (호스트 시험 `test_sf11_indicator`). (b) ~~앱 미사용 핀~~ **2026-11-23 연결**: 경광등·부저 PB10/PB11, LED PC13 (1 Hz 깜박임)·PC14 (고장), KW_MON PB14 (시동 점검 + 펌프와 어긋나면 기록, 펌프 꺼짐인데 코일 켜짐이면 재ENABLE 금지), V24_MON·V5_MON (voltage-divider 센서, 시동 점검 20~28 V·4.6~5.4 V), IMU ISM330DHCX SPI1 50 Hz 폴링 → `ORC_SRC_IMU` 신선도 (축 방향 `잠정`, M-W8). 네 빌드 (MCB·NUCLEO × 1·2차) 경고 0. (c) INA228 션트 값 250 µΩ, ADS1115 분압비, FDCAN 비트 타이밍은 보드에서 확인. (d) CubeMX AF 대조.
 2. D10 출력단 엔코더 입력을 `position_trust_ok`, `arm_stowed`에 연결.
 3. SBC 쪽: `orchard_sbc.dbc` 송수신은 `ros/orchard_hw`에 구현했다(2026-11-08). 남은 것: `teleop_bridge`가 조작 패킷 도착 후 10 ms 안에 GPIO에 써서 op_age 40 ms 미만 보장, 기록 디스크 저장과 시각 맞춤.
 6. 게이트웨이: VESC 고장은 아직 휠별이 아니다(`driver_fault_mask` 비트 6 하나, `MCU_DRIVER.wheel_fault`는 6개 모두 표시). F5 선정 뒤 휠별로 나눈다.
 4. 보드에서 J7-02, J7-03과 지터 측정.
 5. F4, F5 선정 뒤 MKS·VESC 프레임과 감속비, 극쌍을 다시 확인.
+
+## 13. 빌드 단계와 1차 예초 장치 (2026-11-19 범위 변경)
+
+**단계 선택**: `firmware/app/Kconfig`의 `CONFIG_ORC_PHASE` (기본 1)가 `-DORC_PHASE`로 코어에 간다(`orc_config.h`). 호스트 시험은 같은 소스를 두 번 빌드한다(`firmware/tests/Makefile`: `test_core` = 2차, `test_core_p1` = 1차).
+
+```
+west build -p always -b orchard_mcb -d ~/orchard_mcb_build /mnt/d/orchard-rover/firmware/app                              # 1차 (기본)
+west build -p always -b orchard_mcb -d ~/orchard_mcb_p2_build /mnt/d/orchard-rover/firmware/app -- -DCONFIG_ORC_PHASE=2  # 2차 팔
+```
+
+| 항목 | 1차 (`ORC_PHASE=1`) | 2차 |
+|---|---|---|
+| 상태 | 8 WEED 추가 (READY ↔ WEED, WEED → 정지·고장). ARM·TOOL 요청은 보호 조건 9로 거부 | 지금과 같음. WEED 요청 거부 |
+| 팔 노드 (MKS, J2 CANopen, 툴 노드) | 수신원 감시 안 함, 프레임 안 보냄 (NMT 리셋도 없음), 위치 신뢰·운반 자세 판정 안 함 | 지금과 같음 |
+| 24V_A 붕괴 감시, MCU 쪽 팔 DC-DC EN | 끔 (감지가 늘 "없음"이어도 고장 아님), EN 늘 꺼짐 | 지금과 같음 |
+| 팔 포트 (FDCAN1 MCB) | 툴 버스: 1칸 슬라이드 CANopen, 0칸 헤드 VESC (KHD 닫힘 동안), 8칸 MCU CANopen 하트비트, 9칸 SYNC | 팔 버스 |
+| SBC 링크 | `SBC_OP_WEED` 수신, `MCU_WEEDER` 20 ms (0칸), `MCU_JOINT_*` 안 보냄 | 지금과 같음 |
+| 순찰 (DRIVE) | 슬라이드 홈 스위치(운반 자세) 필수, 헤드 전원·회전 없을 것, 1 m/s | 팔 운반 자세 필수 |
+| 수신원 (G3) | SBC, 전원, IMU, VESC 6, 슬라이드(DRIVE·WEED), 헤드(WEED, KHD 닫고 1.5 s 뒤부터) | MKS 6, 툴 포함 16개 |
+
+**예초 상태 머신** (`orc_safety.c` `weeder_outputs`, 모드 OFF / PATROL / WEED):
+
+| WEED 안 조건 | 슬라이드 | 헤드 | TOOL_EN (KHD) |
+|---|---|---|---|
+| 원점 모름 | HOMING: 50 mm/s로 안쪽으로, 홈 스위치에서 게이트웨이가 450 mm로 영점. 15 s 넘으면 FAULT (WEEDER_FAULT 3) | 제동 | 닫음 (VESC 부팅) |
+| 링크·누름 유지(`tool_hold`)·예초 지령·VESC 부팅 1.5 s·헤드 보고 중 하나라도 없음 | PARK: 450 mm (홈) | 제동 | 링크가 있고 스윙이 제자리면 닫음 |
+| 위가 모두 있음 | TRACK: 조작자 목표 (열 선 900, 바깥 띠 550) | 지령 rpm (기본 4,000, 최대 5,000) | 닫음 |
+| 촉수 열림 | DODGE: 목표 − 305 mm. 촉수가 풀린 뒤 775 mm(촉수 앞섬 550 − 밑동 80 + 305) 주행하면 TRACK | 계속 회전 | 닫음 |
+| WEED 밖 (READY, DRIVE, 정지, 고장) | OFF (브레이크) | 제동 | 헤드가 도는 동안 최대 2 s 닫아 제동, 그 뒤 열림 |
+
+- 제초 중 주행은 0.25 m/s 상한(빠른 쪽 바퀴 기준), 후진 금지(촉수가 앞만 본다). 스윙 트립 → SAFE_STOP_CAT1 (SWING_TRIP), 15° 초과·IMU 고장 → CAT1. 슬라이드 드라이버 고장 → FAULT (WEEDER_FAULT 1), 헤드 FET·모터 과열 → FAULT (OVERTEMP 15, 16).
+- WEED → READY(IDLE)는 휠·슬라이드 정지, 홈 스위치, 헤드 정지일 때만 받는다(보호 조건 10). 순서: 헤드 스위치를 놓음 → 헤드 제동·슬라이드 주차 → IDLE. READY가 되면 KHD가 바로 열린다. WEED 안에서는 헤드가 서 있어도 KHD를 닫아 둔다(다시 누를 때 VESC 재부팅 1.5 s를 피함).
+- 헤드 VESC가 조용하면(KHD 열림, 끊김) 게이트웨이는 마지막 회전수를 3 s 유지한 뒤 0으로 본다(관성 정지 가정). 그래서 안전 정지 시간 초과(3 s, FAULT)에는 헤드를 넣지 않고 슬라이드·휠만 본다. `stop_complete`에는 헤드 정지와 KHD 열림이 들어간다.
+
+**호스트 시험 결과** (gcc 13.3, ASan·UBSan, WSL, 2026-11-20): 2차 40개 시험·검사 2,400개 실패 0 (지금까지와 같음). 1차 13개 시험·검사 13,995개 실패 0. 주요 시간:
+
+| 항목 | 요구 | 결과 |
+|---|---:|---:|
+| 링크 끊김 → 전기 제동 지령 / 스프링 체결 (1차) | 200 ms | 61 / 155 ms |
+| 내부 통신 끊김 최악 (1차 12개 수신원) | 100 ms | 60 ms |
+| 누름 해제 → 헤드 제동 지령 / 헤드 정지 | 200 ms / 3 s | 16 ms / 0.52 s |
+| 링크 끊김 → 헤드 제동 지령 / 헤드 정지 | 200 ms / 3 s | 61 ms / 0.72 s |
+| 스윙 트립 → 슬라이드 유지 + 헤드 제동 / 헤드 정지 | 100 ms / 3 s | 1 ms / 0.66 s |
+| 비상정지 (KT 개방) → 헤드 관성 정지 (감속 1,500 rpm/s 가정) | 3 s | 2.67 s |
+| 촉수 → 비킴 305 mm 완료 (감지 50 ms 포함, 0.25 m/s) | 0.98 s | 0.64 s. 헤드-밑동 최소 거리 305 mm (접촉 255), 되돌림 778 mm 뒤 |
+| 슬라이드 홈 이탈 → 주행 지령 0 (순찰) | 100 ms | 1 ms |
+| 슬라이드 드라이버 고장 / 헤드 과열 → 정지 | 100 ms | 1 / 51 ms |
+
+게이트웨이 시험(`test_p1_gateway_weeder`): 슬라이드 SDO 33개(TPDO2 0x60FD 매핑, SF-16 전류 제한·따라오기 오차 4개 포함), 툴 버스 1 ms 1프레임, CSP 세트포인트 최고 1,142 카운트/10 ms(0.8 m/s, ZLW 70 mm/rev. 2026-11-24 이전 60 mm/rev 1,333)와 가속 50 카운트/10 ms²(3 m/s²) 안, 홈 스위치에서 450 mm 영점, TPDO2 끊기면 촉수·스윙 트립·홈 아님, 드라이버 재부팅 → 재설정·재원점, `MCU_WEEDER` 50 Hz, 헤드 프레임 100 Hz(KHD 닫힘 동안만).
+
+SF-16 슬라이드 힘 제한 (2026-11-24): SDO 0x6075 5000 mA·0x6073 450 ‰ (추력 92.9 N), 0x6065 20 mm·0x6066 20 ms. MCU 는 TPDO1 마다 실제 위치를 최근 세트포인트 3개 (TPDO 지연 0~2 주기) 와 비교해 20 mm 넘는 상태가 50 ms 이어지거나 원점 뒤 위치가 450~950 ± 10 mm 밖이면 `ORC_J2F_FOLLOW` 를 래치한다 → `slide_fault` → `ORC_C_WEEDER_FAULT` → SR → KT. 드라이버 재부팅 (KT 로 36V_T 를 다시 켬) 때만 풀린다. 시험: 캐리지를 붙잡고 300 mm 지령 → 100~200 ms 안 고장, 놓아도 유지, 재부팅 뒤 풀림.
+
+**west build** (Zephyr 4.5.0, SDK 1.0.1, 경고 0): `nucleo_g474re` 1차 FLASH 64,388 B (12.28 %), RAM 21,668 B. `orchard_mcb` 1차 FLASH 85,088 B (16.23 %), RAM 30,628 B (23.37 %). `orchard_mcb` 2차 FLASH 84,624 B, RAM 30,756 B. 보드 실행은 없다.
+
+**pytest**: `tests/test_firmware_core.py`가 두 빌드를 모두 돌린다(1차 시간 요구값 표 `REQUIRED_LIMITS_P1`). `ORC_WEST_BUILD=1`이면 위 세 빌드.

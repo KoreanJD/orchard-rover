@@ -244,7 +244,7 @@ def test_bracket_replaces_j2_adapter_and_spring_anchors() -> None:
     from orchard_rover.base_joint import build_full_robot
     from orchard_rover.shoulder_joint import ADAPTER_T
 
-    full, info = build_full_robot(0.0)
+    full, info = build_full_robot(0.0, phase=2)        # 팔은 2차 보관 (2026-11-19 범위 변경)
     shapes = {}
 
     def walk(a, loc):
@@ -284,9 +284,12 @@ def test_full_robot_integration() -> None:
     b, p = BaseJointParams(), SuspensionParams()
     swing_half = p.derived["diff_bar_half_len"] * math.sin(math.radians(25)) + 40
     assert b.x_mount - b.plate_x / 2 > p.derived["x_diff_pivot"] + swing_half
-    full, info = build_full_robot(0.0)
+    full, info = build_full_robot(0.0, phase=2)
     assert 930 <= info["z_j2_axis"] <= 980
     assert len(full.toCompound().Solids()) > 60
+    # 1차 (기본) 조립에는 J1·팔이 없다
+    full1, info1 = build_full_robot(0.0)
+    assert info1["phase"] == 1 and {c.name for c in full1.children} == {"rover", "deck", "weeder"}
 
 
 def test_cable_routing_constraints() -> None:

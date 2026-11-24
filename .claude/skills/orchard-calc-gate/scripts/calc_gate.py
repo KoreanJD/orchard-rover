@@ -19,6 +19,7 @@ from orchard_rover import can_bus as can  # noqa: E402
 from orchard_rover import cycloid_check as cyc  # noqa: E402
 from orchard_rover import power_budget as pb  # noqa: E402
 from orchard_rover import traction_check as tc  # noqa: E402
+from orchard_rover import weeder as wd  # noqa: E402
 from orchard_rover.rocker_bogie_params import SuspensionParams  # noqa: E402
 
 PASS, FAIL, TODO = "통과(계산)", "미달", "미구현"
@@ -36,7 +37,8 @@ def evaluate(gate: dict, names: dict) -> tuple[float | None, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--case", default="default", help="gates.toml의 [cases] 이름")
+    ap.add_argument("--case", default="phase1-weed-carry",
+                    help="gates.toml의 [cases] 이름 (기본 1차 phase1-weed-carry, 2026-11-19 범위 변경)")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "calc_gate.md")
     args = ap.parse_args()
 
@@ -45,12 +47,17 @@ def main() -> int:
     if case is None:
         ap.error(f"없는 케이스: {args.case} (가능: {', '.join(cfg['cases'])})")
 
-    overrides = {k: v for k, v in case.items() if k != "note"}
+    phase = case.get("phase", 2)
+    overrides = {k: v for k, v in case.items() if k not in ("note", "phase")}
     p = dataclasses.replace(SuspensionParams(), **overrides)
-    names = {"p": p, "sf": p.safety_factors(), "arm": arm, "tip": tip, "tc": tc, "pb": pb, "cyc": cyc, "can": can}
+    names = {"p": p, "sf": p.safety_factors(), "arm": arm, "tip": tip, "tc": tc, "pb": pb, "cyc": cyc, "can": can,
+             "wd": wd, "phase": phase}
 
-    rows = []
+    rows, skipped = [], []
     for gate in cfg["gate"]:
+        if gate.get("phase", phase) != phase:
+            skipped.append(gate["id"])
+            continue
         value, verdict = evaluate(gate, names)
         rows.append((gate, value, verdict))
 
@@ -62,6 +69,7 @@ def main() -> int:
         "",
         f"통과(계산) {count[PASS]} · 미달 {count[FAIL]} · 미구현 {count[TODO]}",
         "",
+        *([f"{phase}차 케이스라 판정하지 않은 다른 단계 항목: {', '.join(skipped)}", ""] if skipped else []),
         "| ID | 항목 | 값 | 기준 | 판정 | WBS |",
         "|---|---|---:|---|---|---|",
     ]

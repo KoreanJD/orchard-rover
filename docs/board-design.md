@@ -9,8 +9,9 @@
 | 보드 | PSB 전원·안전 분배 (250×180 mm, 4층, 외층 2 oz), MCB MCU·CAN 캐리어 (140×100 mm, 4층, 1 oz) | - |
 | F7 ERC (kicad-cli 10.0.7) | PSB 오류 0 경고 0, MCB 오류 0 경고 0 | 통과(자동) |
 | F7 정격 여유 1.25배 | PSB 미달 0 미기재 0, MCB 미달 0, 예외 3 (MCU, ADM3053 ×2: 조정 레일, 4절) | 통과(자동, 값은 `잠정`) |
-| F8 DRC (회로도 일치 포함) | PSB 오류 0 경고 16 (실크), MCB 오류 0 경고 52 (실크). 미배선 0, 회로도 불일치 0 (2026-11-18 24V_A 감지 U25·DC-DC 끄기 Q17·J_IF 16/17 추가 후 두 보드 재배치·재배선. 배선기가 남긴 0.25 mm 끊긴 토막 1개(MCB I2C_INT)는 지웠다) | 통과(자동) |
+| F8 DRC (회로도 일치 포함) | PSB 오류 0 경고 0, MCB 오류 0 경고 0 (2026-11-24 `silkfix.py` 로 실크 글자 자리 고름: PSB 옮김 198·숨김 8, MCB 옮김 127·숨김 38, MCB 제목은 뒷면 실크. 이전 경고 PSB 16·MCB 63, 모두 실크). 미배선 0, 회로도 불일치 0 (2026-11-18 24V_A 감지 U25·DC-DC 끄기 Q17·J_IF 16/17 추가 후 두 보드 재배치·재배선. 배선기가 남긴 0.25 mm 끊긴 토막 1개(MCB I2C_INT)는 지웠다) | 통과(자동) |
 | E5 | 이중 채널 차단, 브레이크 양극 차단, 정지 범주 C 배선을 회로도에 옮김 | **사용자 검토 필요** |
+| 실장 변형 (2026-11-19) | PSB 팔 전용 회로 49개 (BOM 43개) 1차 DNP, 2차 실장 선택. ERC 0, DRC 오류 0 그대로 | 9절 |
 
 ERC·DRC 통과는 연결 규칙과 제작 규칙 위반이 없다는 뜻이다. 회로가 옳다는 뜻이 아니다. 안전 회로(E5)는 사용자가 직접 검토해야 한다.
 
@@ -22,7 +23,7 @@ ERC·DRC 통과는 연결 규칙과 제작 규칙 위반이 없다는 뜻이다.
 | `hardware/kicad/mcu_can/mcu_can.kicad_sch`, `.kicad_pcb`, `.kicad_pro`, `.kicad_dru` | MCB |
 | `hardware/kicad/tools/boards/power_safety.py`, `mcu_can.py` | **회로 정의 (원본)**. 부품, 핀별 넷, 정격 필드 |
 | `hardware/kicad/tools/boards/*_layout.py` | 배치 좌표, 도메인 영역, 존 |
-| `hardware/kicad/tools/schgen.py`, `pcbgen.py`, `router.py` | 회로도 생성, PCB 생성, 격자 배선기 |
+| `hardware/kicad/tools/schgen.py`, `pcbgen.py`, `router.py`, `silkfix.py` | 회로도 생성, PCB 생성, 격자 배선기, 실크 글자 자리 고르기 (pcbgen 끝에서 자동, 2026-11-24) |
 | `hardware/kicad/*/review/` | ERC·DRC 원본 보고서, `route.json`(배선기 미배선 목록) |
 | `tests/test_kicad_boards.py` | ERC·DRC 오류 0, 하네스 커넥터, 정격 여유 |
 
@@ -359,3 +360,29 @@ SR 출력 4개가 코일과 인에이블을 직접 먹인다. MCU 기능 스위�
 4. 배선기 결과 사람 검토: 자동 격자 배선이라 꺾임이 많고 CAN 쌍이 묶여 있지 않다. 제작 전 KiCad에서 정리 권장.
 5. 열: 24V_A FET 2병렬(각 0.28 W), 블리드 FET 순간 전류, LM5164.
 6. PSB 크기 250×180 mm는 제어함(F11, 400×300 가정)에 들어가지만 비용이 크다. 커넥터 줄이기로 줄일 여지가 있다.
+
+## 9. 실장 변형: 1차 DNP (2026-11-19 범위 변경)
+
+1차(밑동 제초·운반·순찰)에는 팔이 없다. 팔 전용 회로는 지우지 않고 **2차 실장 선택**으로 둔다. 기판(배치·배선)은 두 변형이 같고, 실장만 다르다.
+
+- 회로 정의 `boards/power_safety.py`의 `phase2_only()`가 고른 부품에 필드 `Variant = 2차 전용 (1차 DNP)`를 붙이고, `ORC_BOARD_PHASE`(기본 1)가 1이면 KiCad DNP 표시를 켠다. `schgen.py`가 회로도 `(dnp yes)`를, `pcbgen.py`·`variant.py`가 PCB 풋프린트 DNP 속성을 쓴다. 이미 배선된 PCB는 `variant.py`로 DNP·필드만 옮겼다(배치·배선 변화 없음).
+- 2차로 돌릴 때: `ORC_BOARD_PHASE=2 build.py power_safety` → `variant.py power_safety` → kicad-review.
+
+| 묶음 | 참조 | 부품 | 1차에서 없어도 되는 이유 |
+|---|---|---|---|
+| J2 버스 홀드업 | J13, U17, Q10, Q11, Q12, R50~R55 일부, C (J2 뱅크·지연), D (BZX84C12 ×2, BAS16W) | LTC4359, BSC035N10NS5 ×2, 블리드 지연 | J2 드라이버 없음 |
+| 24V_A 홀드업 | J14~J19 (M5 러그, BOM 밖), U18, Q13~Q16, SMCJ36CA, 블리드 지연 | LTC4359, BSC040N08NS5 ×3, ZXMN10A07F | 팔 DC-DC 없음 |
+| 팔 DC-DC 원격 on/off | U10, 4.7 kΩ (SR_BD → DCDC_LED), J9 | PC817, MSTB 2P | 팔 DC-DC 없음 |
+| DC-DC 끄기 (2026-11-18) | U24, Q17, 100 kΩ ×2, 100 nF | 74AHCT1G125, ZXMN10A07F | 같음 |
+| 24V_A 감지 (2026-11-18) | U25, BZX84C16, 2.2 kΩ, 4.7 kΩ | PC817 | 같음 (펌웨어 1차는 PB4를 보지 않는다) |
+
+DNP 49개 (참조 전체: C26 C27 C28 C29 C36 D41~D48 J9 J13~J19 Q10~Q17 R37 R50~R59 R68~R71 U10 U17 U18 U24 U25). PSB 264개 중 BOM에 드는 것 43개가 빠진다. 비용 차이는 약 3만 원 안팎(LTC4359 ×2, 전력 FET 5개가 대부분)이라 EL-16 금액은 그대로 둔다.
+
+**1차에도 실장하는 것** (빼면 안 됨)
+
+- A·BUS 도메인 절연 측정(U13~U16, U19~U23): 펌웨어가 ADS1115 0x49·0x4A를 그대로 읽는다. 0x4A를 빼면 I2C 읽기가 실패해 ADC 작업 감시가 멈춘다. 1차에 A 측정점은 0 V로 읽힌다(잔류 전압 판정 통과).
+- DRV_EN 출력(Q6/Q7)과 J_ARM: 1차에 TOOL_EN(J_ARM 4번)이 헤드 전원 스위치 KHD를 몬다([안전 회로](safety-circuit.md) 12절). DRV_EN·팔 브레이크 핀은 비워 둔다.
+- KJ2 코일 출력(J_COIL1 5번): 보드 위 부품이 아니라 그대로. KJ2 릴레이 자체(EL-07 중 1개)는 1차에 사지 않는다.
+- MCB는 바꾸지 않았다. PB4 풀업, PC15 출력은 그대로 있고 1차 펌웨어가 쓰지 않는다.
+
+**검토 결과 (2026-11-20, kicad-cli 10.0.7)**: PSB ERC 오류 0 경고 0, DRC 오류 0 경고 16 (실크, 이전과 같음), 정격 미달 0 미기재 0. `tests/test_kicad_boards.py` 19개 통과. MCB는 변경 없음.

@@ -45,8 +45,25 @@
 		t1-ch-gpios = <&gpiob 2 GPIO_ACTIVE_HIGH>;        /* T1_CH, 26, 100k/15k divider */
 		t2-ch-gpios = <&gpiob 9 GPIO_ACTIVE_HIGH>;        /* T2_CH, 62 */
 
-		/* No indicator-ok-gpios: the MCB has no lamp/beeper current feedback yet (SF-11). The app then keeps
-		 * indicator_ok false and ENABLE is refused. Open item in docs/mcu-board.md 5. */
+		/* SF-11 beacon / beeper (2026-11-23): low-side FET gates PB10 / PB11 (74AHCT1G125 buffers), drain read-back
+		 * on the MCB TCA9538 (P0, P1). The app drives the pattern (orc_indicator) and computes indicator_ok. */
+		lamp-gpios = <&gpiob 10 GPIO_ACTIVE_HIGH>;        /* LAMP_ON, 29 */
+		buzzer-gpios = <&gpiob 11 GPIO_ACTIVE_HIGH>;      /* BUZ_ON, 30 */
+		lamp-sense-gpios = <&mcb_io 0 GPIO_ACTIVE_HIGH>;  /* LAMP_SNS: high = drain at 24 V */
+		buzzer-sense-gpios = <&mcb_io 1 GPIO_ACTIVE_HIGH>;/* BUZ_SNS */
+
+		/* KW coil monitor (Q1 collector through 100k/10k): low = KW energised (pump running), high = KW off */
+		kw-mon-gpios = <&gpiob 14 GPIO_ACTIVE_LOW>;       /* KW_MON, 35; "1" = KW energised */
+
+		/* board LEDs (1k to GND, PC13/PC14 low-drive pins, about 1.3 mA): run = 1 Hz blink from the control loop,
+		 * fault = FAULT/STOP lamp state or SF-11 indicator fault (2026-11-23) */
+		led-run-gpios = <&gpioc 13 GPIO_ACTIVE_HIGH>;     /* LED_RUN, 2 */
+		led-fault-gpios = <&gpioc 14 GPIO_ACTIVE_HIGH>;   /* LED_FLT, 3 */
+
+		/* IMU (SF-05) and MCB supply monitors */
+		imu-sensor = <&imu>;
+		v24-sensor = <&v24_mon>;
+		v5-sensor = <&v5_mon>;
 
 		/* rails on the PSB ADS1115s, in orc_rail_t order, then bus after K1, then pack voltage */
 		io-channels = <&psb_adc_aux 2>,   /* 24V_WBRK  WBRK_P   1:11 */

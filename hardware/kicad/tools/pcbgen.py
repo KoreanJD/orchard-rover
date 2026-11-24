@@ -187,6 +187,8 @@ def build(name: str, info: bool = False):
             if fld is not None:
                 fld.SetVisible(False)
                 fld.SetLayer(pcbnew.F_Fab)
+        if meta["parts"].get(ref, {}).get("dnp"):
+            fp.SetDNP(True)   # 실장 변형 (power_safety.py PHASE2_ONLY, variant.py)
         for pad in fp.Pads():
             n = padnet.get((ref, pad.GetNumber()))
             if n:
@@ -237,11 +239,15 @@ def build(name: str, info: bool = False):
         seg.SetLayer(pcbnew.Edge_Cuts)
         seg.SetWidth(MM(0.1))
         board.Add(seg)
-    for txt, (x, y), size in L.SILK_TEXT:
+    for item in L.SILK_TEXT:
+        txt, (x, y), size = item[:3]
+        back = len(item) > 3 and item[3] == "B"     # 뒷면 실크 (앞면에 자리가 없을 때, 2026-11-24)
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt)
         t.SetPosition(V(x, y))
-        t.SetLayer(pcbnew.F_SilkS)
+        t.SetLayer(pcbnew.B_SilkS if back else pcbnew.F_SilkS)
+        if back:
+            t.SetMirrored(True)
         t.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
         t.SetTextThickness(MM(size * 0.15))
         t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
@@ -314,6 +320,10 @@ def build(name: str, info: bool = False):
     (rep / "route.json").write_text(json.dumps({"unrouted": result["unrouted"], "stats": result["stats"]},
                                                ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{name}: 트랙 {len(result['tracks'])}, 비아 {len(result['vias'])}, 미배선 연결 {len(result['unrouted'])}")
+    # 실크 글자 자리 고르기 (2026-11-24): 구리는 건드리지 않고 참조 글자만 옮기거나 숨긴다
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import silkfix
+    silkfix.main(name)
     for u in result["unrouted"][:30]:
         print("  미배선:", u)
 

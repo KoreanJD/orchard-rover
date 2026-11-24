@@ -12,6 +12,19 @@
 #ifndef ORC_CONFIG_H
 #define ORC_CONFIG_H
 
+/* ---- build phase (2026-11-19 scope change, docs/requirements-review.md 6.2) ------------------
+ *   1 = weeding + transport + teleop patrol: side weeder (slide CANopen drive + head VESC on the freed arm bus,
+ *       now the "tool bus"), no arm. Arm nodes, J2 CANopen, 24V_A collapse monitor and arm DC-DC leg are off.
+ *   2 = arm J1..J6 + shears (kept for phase 2, docs and code not deleted).
+ * Zephyr: CONFIG_ORC_PHASE (firmware/app/Kconfig) -> -DORC_PHASE. Host tests build both (firmware/tests/Makefile). */
+#ifndef ORC_PHASE
+#define ORC_PHASE 1
+#endif
+#if ORC_PHASE != 1 && ORC_PHASE != 2
+#error "ORC_PHASE must be 1 (weeder) or 2 (arm)"
+#endif
+#define ORC_PHASE1 (ORC_PHASE == 1)
+
 /* ---- requirements (never lower) ---------------------------------------------------- */
 #define ORC_REQ_LINK_LOSS_TO_BRAKE_MS      200u  /* [REQ] G11 / SF-02: link loss -> braking start  */
 #define ORC_REQ_COMM_LOSS_TO_SAFESTOP_MS   100u  /* [REQ] G3 / SF-03: internal comm loss -> safe stop entry */
@@ -151,6 +164,63 @@
 #define ORC_CO_ENABLE_TIMEOUT_MS            80u  /* [FW] CiA 402 enable must finish < ORC_ARM_BRAKE_RELEASE_DELAY_MS */
 #define ORC_CO_J2_ACC_COUNTS               188   /* [FW] set-point acceleration, counts per 10 ms per 10 ms:
                                                     0 -> 1125 rpm (1875 counts / 10 ms) in 100 ms (잠정) */
+
+/* ---- phase 1 side weeder (docs/weeder-design.md, orchard_rover/weeder.py, docs/safety-functions.md SF-15) -----
+ * Geometry: head centre measured from the body side, slide range 450..950 mm, row line 900 mm, feeler 550 mm ahead
+ * of the head. Everything 잠정 until the parts are chosen (WD-01..03) and measured. */
+#define ORC_WEED_MAX_SPEED_MMPS            250   /* [REQ] S22 weeding speed limit (weeder.P.weed_speed) */
+#define ORC_WEED_DODGE_SPEED_MAX_MMPS      350   /* [CIR] weeder.dodge_check: dodge still fits up to 0.35 m/s */
+#define ORC_SLIDE_MIN_MM                   450
+#define ORC_SLIDE_MAX_MM                   950
+#define ORC_SLIDE_STOW_MM                  450   /* home switch at the inner end = transport (patrol) position */
+#define ORC_SLIDE_POS_TOL_MM                 5   /* [FW] "arrived" window */
+#define ORC_SLIDE_SPEED_MMPS               800   /* weeder.P.slide_speed 0.8 m/s */
+#define ORC_SLIDE_ACCEL_MMPS2             3000   /* weeder.P.slide_accel 3 m/s^2 */
+#define ORC_SLIDE_HOME_SPEED_MMPS           50   /* [FW] creep toward the home switch */
+#define ORC_SLIDE_HOME_TIMEOUT_MS        15000u  /* [FW] 500 mm stroke at 50 mm/s = 10 s + margin -> weeder fault */
+#define ORC_WEED_TRUNK_R_MM                 80   /* weeder.TRUNK_R (assumed) */
+#define ORC_WEED_HEAD_R_MM                 175   /* weeder.P.head_d / 2 */
+#define ORC_WEED_TRUNK_MARGIN_MM            50   /* weeder.P.trunk_margin */
+#define ORC_WEED_RETRACT_MM  (ORC_WEED_TRUNK_R_MM + ORC_WEED_HEAD_R_MM + ORC_WEED_TRUNK_MARGIN_MM) /* 305 dodge */
+#define ORC_WEED_FEELER_LEAD_MM            550   /* weeder.P.feeler_lead */
+#define ORC_WEED_DETECT_MS                  50u  /* [CIR] feeler switch + TPDO2 + tick, weeder.dodge_check detect_s */
+/* travel after the feeler lets go before the head may return: the trunk centre is lead - trunk r ahead of the head
+ * centre, and must end up retract distance behind it (775 mm) */
+#define ORC_WEED_RETURN_MM   (ORC_WEED_FEELER_LEAD_MM - ORC_WEED_TRUNK_R_MM + ORC_WEED_RETRACT_MM)
+#define ORC_HEAD_RPM_MAX                  5000   /* [FW] line head speed limit (tip of the 350 mm circle 92 m/s), 잠정 */
+#define ORC_HEAD_RPM_DEFAULT              4000   /* [FW] used when the SBC sends 0 */
+#define ORC_HEAD_POLE_PAIRS                  7   /* outrunner BLDC (WD-01 not chosen), 잠정 */
+#define ORC_HEAD_TURNING_RPM               300   /* [FW] |rpm| above this counts as turning */
+#define ORC_HEAD_BRAKE_MA                10000   /* [FW] VESC brake current on stop, 잠정 */
+#define ORC_HEAD_BOOT_MS                  1500u  /* [FW] head VESC boot after TOOL_EN closes the head relay KHD, 잠정 */
+#define ORC_HEAD_BRAKE_WINDOW_MS          2000u  /* [FW] keep KHD closed while braking; then TOOL_EN off anyway */
+#define ORC_REQ_HEAD_BRAKE_CMD_MS          200u  /* [REQ] SF-15 (SF-09 200 ms): release / link loss -> head brake cmd */
+#define ORC_REQ_HEAD_STOP_MS              3000u  /* [REQ] SF-15 proposal: head standstill (lawn-mower practice 3 s) */
+#define ORC_REQ_SWING_TO_STOP_MS           100u  /* [REQ] SF-15 proposal: swing trip -> slide hold + head brake */
+#define ORC_TO_SLIDE_MS                     50u  /* slide TPDO1 + TPDO2 10 ms (SYNC), 5 frames */
+#define ORC_TO_HEAD_MS                      50u  /* head VESC STATUS 10 ms, 5 frames */
+/* slide drive: CiA 402 closed-loop stepper on 36V_T, CSP like J2. 2026-11-24 candidates: Nanotec CL4-E-2-12 (WD-07)
+ * + Leadshine CS-M22323B (5 A, 2.3 N.m, 24 V brake) on igus ZLW-1040 (70 mm/rev), 잠정 until the parts arrive */
+#define ORC_CO_SLIDE_NODE                 0x23u  /* COB-IDs 0x0A3 0x1A3 0x223 0x2A3 0x5A3 0x623 0x723: clear of all */
+#define ORC_SLIDE_COUNTS_PER_REV         10000   /* drive position unit per motor rev, 잠정 */
+#define ORC_SLIDE_MM_PER_REV                70   /* igus ZLW-1040 belt axis 70 mm/rev (2026-11-24, was HTD 3M 20T 60) */
+#define ORC_SLIDE_SIGN                       1   /* counts = sign x mm x cpr / mm_per_rev + home offset */
+#define ORC_SLIDE_DI_HOME          0x00000004u   /* 0x60FD bit 2 home switch (inner end, NO: 1 = at home; broken wire = not home) */
+#define ORC_SLIDE_DI_FEELER        0x00010000u   /* 0x60FD bit 16 (drive DI1): feeler NC, open = 1 = tree or wire */
+#define ORC_SLIDE_DI_SWING         0x00020000u   /* 0x60FD bit 17 (drive DI2): swing angle switch NC, open = 1 */
+/* SF-16 slide force limit and power cut (2026-11-24).
+ * Drive current limit (SDO 0x6075 / 0x6073): 45 % of 5 A rated = 2.25 A -> 0.45 x 2.3 N.m = 1.035 N.m
+ * -> thrust <= 1.035 x 2 pi / 0.070 m = 92.9 N at 100 % belt efficiency (requirement 100 N; weeder.slide_force).
+ * Following error: the drive faults itself (0x6065 / 0x6066) and the MCU checks independently below; both end in
+ * slide_fault -> ORC_C_WEEDER_FAULT -> SR -> KT opens 36V_T (motor brake engages unpowered). */
+#define ORC_SLIDE_MOTOR_RATED_MA          5000u  /* CS-M22323B phase current (leadshine.com) -> 0x6075 */
+#define ORC_SLIDE_CURRENT_PERMILLE         450u  /* [REQ] SF-16 -> 0x6073, per mille of 0x6075 */
+#define ORC_SLIDE_FOLLOW_MM                 20   /* [REQ] SF-16 position error window */
+#define ORC_SLIDE_FOLLOW_DRIVE_MS           20u  /* [FW] drive 0x6066 following error time-out */
+#define ORC_SLIDE_FOLLOW_MS                 50u  /* [FW] MCU check: error > window this long -> fault (SF-16 0.2 s) */
+#define ORC_SLIDE_END_MARGIN_MM             10   /* [FW] homed position outside MIN..MAX by more -> fault */
+/* head VESC (WD-02) controller id on the tool bus. Wheels use 11..16 on the chassis bus */
+#define ORC_VESC_HEAD_ID                    21u
 
 /* ---- watchdog (SF-03) ---------------------------------------------------------------- */
 #define ORC_KW_HALF_PERIOD_MS                5u  /* 10 ms pulse period, KW expiry 20 ms [CIR] */

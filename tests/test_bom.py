@@ -96,11 +96,29 @@ def test_budget_plan_bom_column_matches() -> None:
 
 
 @pytest.mark.slow
-def test_every_cad_part_maps_to_bom_row() -> None:
-    """K4 누락 0: 전체 조립의 모든 잎 부품이 BOM 줄 하나에 붙고, CAD 개수 × 개당 수량 = BOM 수량."""
-    cov = bom.cad_coverage()
-    assert cov["leaves"] > 200
+@pytest.mark.parametrize("phase, min_leaves", [(1, 150), (2, 200)])
+def test_every_cad_part_maps_to_bom_row(phase, min_leaves) -> None:
+    """K4 누락 0: 전체 조립의 모든 잎 부품이 BOM 줄 하나에 붙고, CAD 개수 × 개당 수량 = BOM 수량.
+
+    1차 (기본) 조립 (구동체 + 적재대 + 예초 장치) ↔ 1차 줄, 2차 (구동체 + J1 + 팔) ↔ 예초 장치·적재대를 뺀 줄."""
+    keys = bom.cad_leaf_keys(phase)
+    cov = bom.cad_coverage(keys, phase=phase)
+    assert cov["leaves"] > min_leaves
     assert cov["missing"] == []
     assert cov["multi"] == []
     assert cov["qty_mismatch"] == {}
     assert cov["unused"] == []
+    tops = {k.split("/")[0] for k in keys}
+    if phase == 1:
+        assert tops == {"rover", "deck", "weeder"}
+    else:
+        assert {"J1", "arm", "gas_spring"} <= tops and not {"deck", "weeder"} & tops
+
+
+def test_cad_rows_split_by_phase() -> None:
+    """1차 대조 줄 = 1차 줄 (팔·가위 줄 없음), 2차 대조 줄 = 예초 장치·적재대를 뺀 줄 (팔 줄 그대로)."""
+    one = {r.id for r in bom.cad_rows(1)}
+    two = {r.id for r in bom.cad_rows(2)}
+    assert {"WD-01", "WD-06", "DK-01", "CH-02"} <= one and not {"WD-01", "DK-01"} & two
+    assert all(bom.phase(r) == 1 for r in bom.cad_rows(1))
+    assert {r.id for r in bom.ROWS if r.group == bom.ARM_DRIVE} <= two

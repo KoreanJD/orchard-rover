@@ -491,10 +491,23 @@ def _cfg() -> dict:
     return tomllib.loads(GATES_TOML.read_text(encoding="utf-8"))
 
 
+def _phase2_gates(cfg: dict) -> List[dict]:
+    """이 연구는 2차 (팔·툴) 구성이다: 1차 전용 항목 (gates.toml phase = 1, 2026-11-19 범위 변경) 은 뺀다."""
+    return [g for g in cfg["gate"] if g.get("phase", 2) == 2]
+
+
+def _gate_names(p: SuspensionParams) -> Dict[str, object]:
+    """calc_gate 와 같은 eval 이름 (phase 2)."""
+    from orchard_rover import arm_check as arm, can_bus as can, cycloid_check as cyc, power_budget as pb
+    from orchard_rover import tip_speed as tip, traction_check as tc, weeder as wd
+    return {"p": p, "sf": p.safety_factors(), "arm": arm, "tip": tip, "tc": tc, "pb": pb, "cyc": cyc, "can": can,
+            "wd": wd, "phase": 2}
+
+
 def params(keys: Iterable[str] = (), chassis: Optional[float] = None, **extra) -> SuspensionParams:
     """게이트 케이스 값 + 이 what-if 의 구동체·팔 질량 (+ 선택안 overrides, extra)."""
     keys = tuple(keys)
-    case = {k: v for k, v in _cfg()["cases"][CASE].items() if k != "note"}
+    case = {k: v for k, v in _cfg()["cases"][CASE].items() if k not in ("note", "phase")}
     case.update(BASELINE_PARAMS)
     a = arm_kg(keys)
     case.update(robot_mass_kg=chassis_kg(keys) if chassis is None else chassis,
@@ -515,8 +528,8 @@ def gate_values(keys: Iterable[str] = (), chassis: Optional[float] = None, **ext
     out: Dict[str, Dict[str, object]] = {}
     with patched(keys):
         p = params(keys, chassis, **extra)
-        names = {"p": p, "sf": p.safety_factors(), "arm": arm, "tip": tip, "tc": tc, "pb": pb, "cyc": cyc, "can": can}
-        for g in cfg["gate"]:
+        names = _gate_names(p)
+        for g in _phase2_gates(cfg):
             v = float(eval(g["expr"], {"math": math}, names))  # noqa: S307 - 저장소 안의 고정 식 (calc_gate 와 같음)
             out[g["id"]] = {"value": v, "limit": g["limit"], "op": g["op"]}
     out["S11-mass"]["limit"] = S11_LIMIT_KG
@@ -580,7 +593,7 @@ def rocker_fix(keys: Iterable[str] = ()) -> Dict[str, float]:
     단일 판 6061 로 2.5 에 필요한 두께, 덧판 질량 (P → 포크 S 끝, 폭 arm_w), 두 판 상자 (M1) 질량을 낸다.
     """
     keys = tuple(keys)
-    case = {k: v for k, v in _cfg()["cases"][CASE].items() if k != "note"}
+    case = {k: v for k, v in _cfg()["cases"][CASE].items() if k not in ("note", "phase")}
     case.update(BASELINE_PARAMS)
     p0 = dataclasses.replace(SuspensionParams(), **case)
     sf0 = p0.safety_factors()
@@ -627,7 +640,7 @@ def integrated_state(chassis: Optional[float] = None, gates: bool = True) -> Dic
     cfg = _cfg()
     if chassis is None:
         from orchard_rover import enclosure as en
-        chassis = en.mass_summary()["total_kg"]
+        chassis = en.mass_summary(phase=2)["total_kg"]
     t = mb.totals()
     reach = mb.moment_full(0.0) * 1000.0 / G / t["arm_kg"]
     limit = next(g["limit"] for g in cfg["gate"] if g["id"] == "S11-mass")
@@ -637,12 +650,12 @@ def integrated_state(chassis: Optional[float] = None, gates: bool = True) -> Dic
     if gates:
         from orchard_rover import arm_check as arm, can_bus as can, cycloid_check as cyc, power_budget as pb
         from orchard_rover import tip_speed as tip, traction_check as tc
-        case = {k: v for k, v in cfg["cases"][CASE].items() if k != "note"}
+        case = {k: v for k, v in cfg["cases"][CASE].items() if k not in ("note", "phase")}
         case.update(robot_mass_kg=chassis, arm_mass_kg=t["arm_kg"], arm_cg_reach=reach)
         p = dataclasses.replace(SuspensionParams(), **case)
-        names = {"p": p, "sf": p.safety_factors(), "arm": arm, "tip": tip, "tc": tc, "pb": pb, "cyc": cyc, "can": can}
+        names = _gate_names(p)
         vals: Dict[str, Dict[str, object]] = {}
-        for g in cfg["gate"]:
+        for g in _phase2_gates(cfg):
             v = float(eval(g["expr"], {"math": math}, names))  # noqa: S307 - 저장소 안의 고정 식
             ok = v >= g["limit"] if g["op"] == ">=" else v <= g["limit"]
             vals[g["id"]] = {"value": v, "limit": g["limit"], "op": g["op"], "ok": ok}

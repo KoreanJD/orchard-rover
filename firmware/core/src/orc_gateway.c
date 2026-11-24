@@ -10,7 +10,7 @@ static const uint16_t k_speed[6] = ORC_JOINT_SPEED_RPM;
 static const int8_t k_wsign[6] = ORC_WHEEL_SIGN;
 static const uint16_t k_cpr[6] = ORC_JOINT_COUNTS_PER_REV;
 
-/* J2 SDO setup (CiA 301 / CiA 402 object indexes; that DMA882-CAN accepts each one is 잠정) */
+/* CANopen SDO setup tables (CiA 301 / CiA 402 object indexes; that the drives accept each one is 잠정) */
 typedef struct {
     uint16_t index;
     uint8_t sub;
@@ -18,7 +18,14 @@ typedef struct {
     uint32_t value;
 } co_sdo_t;
 
+typedef struct {
+    uint8_t node;
+    const co_sdo_t *setup;
+    size_t n;
+} co_node_t;
+
 #define PDO_OFF 0x80000000u
+/* J2 (Leadshine DMA882-CAN, phase 2) */
 static const co_sdo_t k_co_setup[] = {
     {0x1017, 0, 2, ORC_CO_J2_HB_MS},                                                  /* heartbeat producer */
     {0x1016, 1, 4, ((uint32_t)ORC_CO_MASTER_NODE << 16) | ORC_CO_J2_HB_CONSUMER_MS}, /* consume MCU hb */
@@ -46,7 +53,53 @@ static const co_sdo_t k_co_setup[] = {
 };
 #define CO_SETUP_N (sizeof k_co_setup / sizeof k_co_setup[0])
 
+/* phase 1 weeder slide (CiA 402 closed-loop stepper on 36V_T, WD-03, 잠정): same as J2 plus TPDO2 = 0x60FD digital
+ * inputs (home switch, feeler, swing angle switch). Quick stop 3 m/s^2 = 500 000 counts/s^2. */
+#define SLIDE_QS_DECEL ((uint32_t)ORC_SLIDE_ACCEL_MMPS2 * ORC_SLIDE_COUNTS_PER_REV / ORC_SLIDE_MM_PER_REV)
+#define SLIDE_FOLLOW_COUNTS ((uint32_t)ORC_SLIDE_FOLLOW_MM * ORC_SLIDE_COUNTS_PER_REV / ORC_SLIDE_MM_PER_REV)
+static const co_sdo_t k_slide_setup[] = {
+    {0x1017, 0, 2, ORC_CO_J2_HB_MS},
+    {0x1016, 1, 4, ((uint32_t)ORC_CO_MASTER_NODE << 16) | ORC_CO_J2_HB_CONSUMER_MS},
+    {0x6007, 0, 2, (uint16_t)ORC_CO_ABORT_OPTION},
+    {0x605A, 0, 2, (uint16_t)ORC_CO_QUICKSTOP_OPTION},
+    {0x6085, 0, 4, SLIDE_QS_DECEL},
+    {0x6060, 0, 1, 8},
+    {0x60C2, 1, 1, ORC_CMD_PERIOD_MS},
+    {0x60C2, 2, 1, 0xFDu},
+    {0x1400, 1, 4, PDO_OFF | ORC_ID_SLIDE_RPDO1},
+    {0x1600, 0, 1, 0},
+    {0x1600, 1, 4, 0x60400010u},
+    {0x1600, 2, 4, 0x607A0020u},
+    {0x1600, 0, 1, 2},
+    {0x1400, 2, 1, 1},
+    {0x1400, 1, 4, ORC_ID_SLIDE_RPDO1},
+    {0x1800, 1, 4, PDO_OFF | ORC_ID_SLIDE_TPDO1},
+    {0x1A00, 0, 1, 0},
+    {0x1A00, 1, 4, 0x60410010u},
+    {0x1A00, 2, 4, 0x60640020u},
+    {0x1A00, 3, 4, 0x603F0010u},
+    {0x1A00, 0, 1, 3},
+    {0x1800, 2, 1, 1},
+    {0x1800, 1, 4, ORC_ID_SLIDE_TPDO1},
+    {0x1801, 1, 4, PDO_OFF | ORC_ID_SLIDE_TPDO2},        /* TPDO2: digital inputs u32, sync type 1 */
+    {0x1A01, 0, 1, 0},
+    {0x1A01, 1, 4, 0x60FD0020u},
+    {0x1A01, 0, 1, 1},
+    {0x1801, 2, 1, 1},
+    {0x1801, 1, 4, ORC_ID_SLIDE_TPDO2},
+    /* SF-16 (2026-11-24): current limit -> thrust <= 92.9 N, drive's own following error window */
+    {0x6075, 0, 4, ORC_SLIDE_MOTOR_RATED_MA},                                  /* motor rated current mA */
+    {0x6073, 0, 2, ORC_SLIDE_CURRENT_PERMILLE},                                /* max current per mille */
+    {0x6065, 0, 4, SLIDE_FOLLOW_COUNTS},                                       /* following error window */
+    {0x6066, 0, 2, ORC_SLIDE_FOLLOW_DRIVE_MS},                                 /* following error time-out */
+};
+#define SLIDE_SETUP_N (sizeof k_slide_setup / sizeof k_slide_setup[0])
+
+static const co_node_t k_j2_node = {ORC_CO_J2_NODE, k_co_setup, CO_SETUP_N};
+static const co_node_t k_slide_node = {ORC_CO_SLIDE_NODE, k_slide_setup, SLIDE_SETUP_N};
+
 size_t orc_gw_j2_setup_len(void) { return CO_SETUP_N; }
+size_t orc_gw_slide_setup_len(void) { return SLIDE_SETUP_N; }
 
 void orc_gw_init(orc_gw_t *g)
 {
@@ -119,6 +172,17 @@ bool orc_gw_rx_sbc(orc_gw_t *g, orc_ctx_t *c, const orc_frame_t *f, uint32_t now
             orc_rx_operator(c, &op, now_ms);
         }
         return true;
+    case ORC_ID_SBC_OP_WEED: {
+        orc_weed_cmd_t wc;
+        if (orc_e2e_accept(&g->e2e_weed, f) && orc_dec_op_weed(f, &wc)) {
+            if (orc_rx_weed_cmd(c, &wc, now_ms)) {
+                g->weed_forwarded++;
+            } else {
+                g->weed_rejected++;
+            }
+        }
+        return true;
+    }
     case ORC_ID_SBC_OP_ARM_A:
     case ORC_ID_SBC_OP_ARM_B:
         if (orc_e2e_accept(f->id == ORC_ID_SBC_OP_ARM_A ? &g->e2e_arm_a : &g->e2e_arm_b, f) &&
@@ -165,7 +229,7 @@ bool orc_gw_joint_frame(const orc_gw_t *g, const orc_outputs_t *o, uint8_t j, or
     }
 }
 
-/* ---- J2 CANopen ---------------------------------------------------------------------- */
+/* ---- CANopen engine (J2 phase 2, weeder slide phase 1) ---------------------------------- */
 static uint64_t isqrt64(uint64_t v)
 {
     uint64_t r = 0, bit = 1ull << 62;
@@ -190,14 +254,10 @@ static void co_phase(orc_co_t *co, orc_co_phase_t p, uint32_t now)
     co->phase_ms = now;
 }
 
-/* One 10 ms step of the CSP set-point toward target: speed limit x permille, acceleration limit, exact landing. */
-static void co_slew(orc_gw_t *g, int32_t target, uint16_t permille)
+/* One 10 ms step of the CSP set-point toward target: speed limit vmax (counts per period), acceleration limit a
+ * (counts per period per period), exact landing. */
+static void co_slew(orc_co_t *co, int32_t target, int64_t vmax, int64_t a)
 {
-    orc_co_t *co = &g->j2;
-    const int64_t a = ORC_CO_J2_ACC_COUNTS;
-    /* rpm x cpr / 60 = counts/s; x ORC_CMD_PERIOD_MS / 1000 = counts per period */
-    int64_t vmax = ((int64_t)g->cfg.joint_speed_rpm[ORC_MKS_J2] * permille * g->cfg.joint_cpr[ORC_MKS_J2] *
-                    ORC_CMD_PERIOD_MS) / (1000LL * 60LL * 1000LL);
     if (vmax < 1) vmax = 1;
     int64_t err = (int64_t)target - co->sp;
     int64_t v;
@@ -216,16 +276,15 @@ static void co_slew(orc_gw_t *g, int32_t target, uint16_t permille)
     co->sp_v = (int32_t)v;
 }
 
-static uint16_t co_controlword(orc_gw_t *g, const orc_outputs_t *o, uint32_t now)
+/* CiA 402 enable sequence. want = power stage on. Returns the controlword for this period. */
+static uint16_t co_cw(orc_co_t *co, bool want, uint32_t now)
 {
-    orc_co_t *co = &g->j2;
     orc_ds402_t st = orc_ds402_state(co->statusword);
-    bool want = o->arm_power_enable && o->arm_mode != ORC_ARM_OFF; /* DRV_EN also gates the J2 enable input */
     uint16_t cw;
     if (!want) {
         co->enable_timeout = false;
         if (st == ORC_DS_FAULT) {
-            /* fault reset needs a 0 -> 1 edge of bit 7; only while the arm is unpowered (like an MKS power cycle) */
+            /* fault reset needs a 0 -> 1 edge of bit 7; only while unpowered (like an MKS power cycle) */
             cw = (co->controlword & ORC_CW_FAULT_RESET) ? ORC_CW_DISABLE_VOLTAGE : ORC_CW_FAULT_RESET;
         } else {
             cw = ORC_CW_SHUTDOWN; /* power stage off, ready to switch on */
@@ -246,24 +305,29 @@ static uint16_t co_controlword(orc_gw_t *g, const orc_outputs_t *o, uint32_t now
         }
     }
     co->want_prev = want;
-    if (!want || st != ORC_DS_OPERATION_ENABLED) {
-        co->sp = co->pos_actual; /* no jump when the drive becomes enabled */
-        co->sp_v = 0;
-    } else if (o->arm_mode == ORC_ARM_TRACK || o->arm_mode == ORC_ARM_RAMP) {
-        co_slew(g, orc_gw_joint_counts(&g->cfg, ORC_MKS_J2, o->arm_target_cdeg[ORC_MKS_J2]), o->arm_speed_permille);
-    } else {
-        co->sp_v = 0; /* HOLD: stop now and hold (same as MKS F6 speed 0) */
-    }
     return cw;
 }
 
-bool orc_gw_j2_frame(orc_gw_t *g, const orc_outputs_t *o, uint32_t now_ms, orc_frame_t *f)
+/* CSP set-point: follows the drive while it is not enabled (no jump at enable), slews when move, else stops. */
+static void co_setpoint(orc_co_t *co, bool want, bool move, int32_t target, int64_t vmax, int64_t a)
 {
-    orc_co_t *co = &g->j2;
+    if (!want || orc_ds402_state(co->statusword) != ORC_DS_OPERATION_ENABLED) {
+        co->sp = co->pos_actual;
+        co->sp_v = 0;
+    } else if (move) {
+        co_slew(co, target, vmax, a);
+    } else {
+        co->sp_v = 0; /* HOLD: stop now and hold (same as MKS F6 speed 0) */
+    }
+}
+
+/* NMT and SDO frames until the node runs. Returns true when f holds a frame. Does nothing in RUN. */
+static bool co_bring_up(orc_co_t *co, const co_node_t *nd, uint32_t now_ms, orc_frame_t *f)
+{
     switch (co->phase) {
     case ORC_CO_WAIT_BOOT:
         if (!co->reset_sent || (uint32_t)(now_ms - co->phase_ms) >= ORC_CO_BOOT_RETRY_MS) {
-            orc_enc_co_nmt(f, ORC_NMT_RESET_COMM, ORC_CO_J2_NODE);
+            orc_enc_co_nmt(f, ORC_NMT_RESET_COMM, nd->node);
             co->reset_sent = true;
             co->phase_ms = now_ms;
             return true;
@@ -278,36 +342,29 @@ bool orc_gw_j2_frame(orc_gw_t *g, const orc_outputs_t *o, uint32_t now_ms, orc_f
                 return false;
             }
         }
-        if (co->sdo_idx < CO_SETUP_N) {
-            const co_sdo_t *e = &k_co_setup[co->sdo_idx];
-            orc_enc_j2_sdo_write(f, e->index, e->sub, e->value, e->size);
+        if (co->sdo_idx < nd->n) {
+            const co_sdo_t *e = &nd->setup[co->sdo_idx];
+            orc_enc_co_sdo_write(f, nd->node, e->index, e->sub, e->value, e->size);
             co->sdo_wait = true;
             co->sdo_sent_ms = now_ms;
             return true;
         }
-        orc_enc_co_nmt(f, ORC_NMT_START, ORC_CO_J2_NODE);
+        orc_enc_co_nmt(f, ORC_NMT_START, nd->node);
         co_phase(co, ORC_CO_RUN, now_ms);
         co->want_prev = false;
         return true;
     case ORC_CO_START:
-        orc_enc_co_nmt(f, ORC_NMT_START, ORC_CO_J2_NODE);
+        orc_enc_co_nmt(f, ORC_NMT_START, nd->node);
         co_phase(co, ORC_CO_RUN, now_ms);
         co->want_prev = false;
         return true;
-    case ORC_CO_RUN: {
-        uint16_t cw = co_controlword(g, o, now_ms);
-        co->controlword = cw;
-        orc_enc_j2_rpdo1(f, cw, co->sp);
-        return true;
-    }
     default:
-        return false; /* setup failed: fault until the drive boots again */
+        return false; /* RUN: caller sends RPDO1. SETUP_FAILED: fault until the drive boots again */
     }
 }
 
-uint8_t orc_gw_j2_fault(const orc_gw_t *g)
+static uint8_t co_fault(const orc_co_t *co)
 {
-    const orc_co_t *co = &g->j2;
     uint8_t m = 0;
     if (co->phase == ORC_CO_SETUP_FAILED) m |= ORC_J2F_SETUP;
     if (co->phase == ORC_CO_RUN && co->want_prev) {
@@ -319,33 +376,22 @@ uint8_t orc_gw_j2_fault(const orc_gw_t *g)
     return m;
 }
 
-orc_gw_rx_t orc_gw_rx_arm(orc_gw_t *g, const orc_frame_t *f, uint32_t now_ms, int32_t *j2_cdeg)
+/* EMCY, heartbeat (boot-up -> full setup again) and SDO replies of one node. */
+static orc_gw_rx_t co_rx_common(orc_co_t *co, const co_node_t *nd, const orc_frame_t *f, uint32_t now_ms)
 {
-    orc_co_t *co = &g->j2;
     uint8_t u8, cmd, sub;
-    uint16_t sw, err, idx;
+    uint16_t err, idx;
     uint32_t data;
-    int32_t pos;
-    if (orc_dec_j2_tpdo1(f, &sw, &pos, &err)) {
-        if (co->phase != ORC_CO_RUN) return ORC_GW_RX_USED; /* PDO from before a reset */
-        co->statusword = sw;
-        co->pos_actual = pos;
-        co->error_code = err;
-        co->tpdo_seen = true;
-        co->rx_tpdo++;
-        *j2_cdeg = orc_gw_joint_cdeg(&g->cfg, ORC_MKS_J2, pos);
-        return ORC_GW_RX_J2_POS;
-    }
-    if (orc_dec_j2_emcy(f, &err, &u8)) {
+    if (orc_dec_co_emcy(f, nd->node, &err, &u8)) {
         co->emcy_code = err;
         co->emcy_active = err != 0u; /* 0x0000 = error reset / no error */
         co->rx_emcy++;
         return ORC_GW_RX_USED;
     }
-    if (orc_dec_j2_heartbeat(f, &u8)) {
+    if (orc_dec_co_heartbeat(f, nd->node, &u8)) {
         co->nmt_state = u8;
         if (u8 == ORC_NMT_ST_BOOTUP) {
-            /* (re)booted: J2 lost power or was reset -> full setup again */
+            /* (re)booted: the drive lost power or was reset -> full setup again */
             uint32_t boots = co->boots + 1u, rx_tpdo = co->rx_tpdo, rx_emcy = co->rx_emcy;
             memset(co, 0, sizeof *co);
             co->boots = boots;
@@ -357,9 +403,9 @@ orc_gw_rx_t orc_gw_rx_arm(orc_gw_t *g, const orc_frame_t *f, uint32_t now_ms, in
         }
         return ORC_GW_RX_USED;
     }
-    if (orc_dec_j2_sdo_reply(f, &cmd, &idx, &sub, &data)) {
-        if (co->phase == ORC_CO_SETUP && co->sdo_wait && co->sdo_idx < CO_SETUP_N &&
-            idx == k_co_setup[co->sdo_idx].index && sub == k_co_setup[co->sdo_idx].sub) {
+    if (orc_dec_co_sdo_reply(f, nd->node, &cmd, &idx, &sub, &data)) {
+        if (co->phase == ORC_CO_SETUP && co->sdo_wait && co->sdo_idx < nd->n &&
+            idx == nd->setup[co->sdo_idx].index && sub == nd->setup[co->sdo_idx].sub) {
             co->sdo_wait = false;
             if (cmd == 0x60u) {
                 co->sdo_idx++;
@@ -372,6 +418,226 @@ orc_gw_rx_t orc_gw_rx_arm(orc_gw_t *g, const orc_frame_t *f, uint32_t now_ms, in
         return ORC_GW_RX_USED;
     }
     return ORC_GW_RX_NONE;
+}
+
+/* ---- J2 (phase 2) ----------------------------------------------------------------------- */
+bool orc_gw_j2_frame(orc_gw_t *g, const orc_outputs_t *o, uint32_t now_ms, orc_frame_t *f)
+{
+    orc_co_t *co = &g->j2;
+    if (co->phase != ORC_CO_RUN) {
+        return co_bring_up(co, &k_j2_node, now_ms, f);
+    }
+    bool want = o->arm_power_enable && o->arm_mode != ORC_ARM_OFF; /* DRV_EN also gates the J2 enable input */
+    uint16_t cw = co_cw(co, want, now_ms);
+    /* rpm x cpr / 60 = counts/s; x ORC_CMD_PERIOD_MS / 1000 = counts per period */
+    int64_t vmax = ((int64_t)g->cfg.joint_speed_rpm[ORC_MKS_J2] * o->arm_speed_permille *
+                    g->cfg.joint_cpr[ORC_MKS_J2] * ORC_CMD_PERIOD_MS) / (1000LL * 60LL * 1000LL);
+    bool move = o->arm_mode == ORC_ARM_TRACK || o->arm_mode == ORC_ARM_RAMP;
+    co_setpoint(co, want, move, orc_gw_joint_counts(&g->cfg, ORC_MKS_J2, o->arm_target_cdeg[ORC_MKS_J2]), vmax,
+                ORC_CO_J2_ACC_COUNTS);
+    co->controlword = cw;
+    orc_enc_j2_rpdo1(f, cw, co->sp);
+    return true;
+}
+
+uint8_t orc_gw_j2_fault(const orc_gw_t *g)
+{
+    return co_fault(&g->j2);
+}
+
+orc_gw_rx_t orc_gw_rx_arm(orc_gw_t *g, const orc_frame_t *f, uint32_t now_ms, int32_t *j2_cdeg)
+{
+    orc_co_t *co = &g->j2;
+    uint16_t sw, err;
+    int32_t pos;
+    if (orc_dec_j2_tpdo1(f, &sw, &pos, &err)) {
+        if (co->phase != ORC_CO_RUN) return ORC_GW_RX_USED; /* PDO from before a reset */
+        co->statusword = sw;
+        co->pos_actual = pos;
+        co->error_code = err;
+        co->tpdo_seen = true;
+        co->rx_tpdo++;
+        *j2_cdeg = orc_gw_joint_cdeg(&g->cfg, ORC_MKS_J2, pos);
+        return ORC_GW_RX_J2_POS;
+    }
+    return co_rx_common(co, &k_j2_node, f, now_ms);
+}
+
+/* ---- weeder slide and head (phase 1, tool bus) -------------------------------------------- */
+#define SLIDE_MOVING_COUNTS ((int32_t)(ORC_SLIDE_COUNTS_PER_REV / ORC_SLIDE_MM_PER_REV / 5)) /* 0.2 mm / 10 ms */
+
+int32_t orc_gw_slide_counts(const orc_gw_t *g, int32_t mm)
+{
+    int64_t c = (int64_t)ORC_SLIDE_SIGN * mm * ORC_SLIDE_COUNTS_PER_REV;
+    return clamp32(div_round(c, ORC_SLIDE_MM_PER_REV) + g->wd.offset, INT32_MIN + 1, INT32_MAX);
+}
+
+int32_t orc_gw_slide_mm(const orc_gw_t *g, int32_t counts)
+{
+    int64_t d = ((int64_t)counts - g->wd.offset) * ORC_SLIDE_SIGN * ORC_SLIDE_MM_PER_REV;
+    return clamp32(div_round(d, ORC_SLIDE_COUNTS_PER_REV), INT32_MIN, INT32_MAX);
+}
+
+bool orc_gw_slide_frame(orc_gw_t *g, const orc_outputs_t *o, uint32_t now_ms, orc_frame_t *f)
+{
+    orc_gw_weeder_t *wd = &g->wd;
+    orc_co_t *co = &wd->co;
+    if (co->phase != ORC_CO_RUN) {
+        return co_bring_up(co, &k_slide_node, now_ms, f);
+    }
+    bool want = o->slide_enable;
+    uint16_t cw = co_cw(co, want, now_ms);
+    /* mm/s x counts/mm x period = counts per period; mm/s^2 -> counts per period^2 */
+    int64_t vmax = ((int64_t)o->slide_speed_mmps * ORC_SLIDE_COUNTS_PER_REV * ORC_CMD_PERIOD_MS) /
+                   ((int64_t)ORC_SLIDE_MM_PER_REV * 1000LL);
+    int64_t a = ((int64_t)ORC_SLIDE_ACCEL_MMPS2 * ORC_SLIDE_COUNTS_PER_REV * ORC_CMD_PERIOD_MS * ORC_CMD_PERIOD_MS) /
+                ((int64_t)ORC_SLIDE_MM_PER_REV * 1000000LL);
+    bool homing = o->slide_mode == ORC_SL_HOMING && !wd->homed;
+    int32_t target;
+    if (homing) {
+        /* creep inward (toward smaller mm) until the home switch: target always a few periods ahead */
+        target = clamp32((int64_t)co->sp - (int64_t)ORC_SLIDE_SIGN * (vmax < 1 ? 1 : vmax) * 4, INT32_MIN + 1,
+                         INT32_MAX);
+    } else {
+        target = orc_gw_slide_counts(g, o->slide_target_mm);
+    }
+    wd->sp_old[1] = wd->sp_old[0];
+    wd->sp_old[0] = co->sp;
+    co_setpoint(co, want, homing || wd->homed, target, vmax, a);
+    co->controlword = cw;
+    orc_enc_co_rpdo1(f, ORC_CO_SLIDE_NODE, cw, co->sp);
+    return true;
+}
+
+uint8_t orc_gw_slide_fault(const orc_gw_t *g)
+{
+    return (uint8_t)(co_fault(&g->wd.co) | (g->wd.follow_fault ? ORC_J2F_FOLLOW : 0u));
+}
+
+static int64_t abs64(int64_t v) { return v < 0 ? -v : v; }
+
+/* SF-16 MCU check on each TPDO1 while the drive is enabled: error against the nearest of the last three set-points
+ * (covers the 0..2 period TPDO lag at 0.8 m/s = 8 mm per period), and a homed position past an end. */
+static void slide_follow_check(orc_gw_t *g, uint32_t now_ms)
+{
+    orc_gw_weeder_t *wd = &g->wd;
+    const orc_co_t *co = &wd->co;
+    if (!co->want_prev || orc_ds402_state(co->statusword) != ORC_DS_OPERATION_ENABLED) {
+        wd->follow_on = false;
+        return;
+    }
+    int64_t e = abs64((int64_t)co->pos_actual - co->sp);
+    int64_t e1 = abs64((int64_t)co->pos_actual - wd->sp_old[0]);
+    int64_t e2 = abs64((int64_t)co->pos_actual - wd->sp_old[1]);
+    if (e1 < e) e = e1;
+    if (e2 < e) e = e2;
+    bool bad = e > (int64_t)SLIDE_FOLLOW_COUNTS;
+    if (wd->homed) {
+        int32_t mm = orc_gw_slide_mm(g, co->pos_actual);
+        bad = bad || mm < ORC_SLIDE_MIN_MM - ORC_SLIDE_END_MARGIN_MM || mm > ORC_SLIDE_MAX_MM + ORC_SLIDE_END_MARGIN_MM;
+    }
+    if (!bad) {
+        wd->follow_on = false;
+        return;
+    }
+    if (!wd->follow_on) {
+        wd->follow_on = true;
+        wd->follow_ms = now_ms;
+    }
+    if ((uint32_t)(now_ms - wd->follow_ms) >= ORC_SLIDE_FOLLOW_MS) wd->follow_fault = true;
+}
+
+void orc_gw_head_frame(const orc_gw_t *g, const orc_outputs_t *o, orc_frame_t *f)
+{
+    (void)g;
+    if (o->head_brake) {
+        orc_enc_vesc_brake_id(f, ORC_VESC_HEAD_ID, ORC_HEAD_BRAKE_MA);
+    } else {
+        orc_enc_vesc_rpm_id(f, ORC_VESC_HEAD_ID, o->head_erpm_cmd);
+    }
+}
+
+orc_gw_rx_t orc_gw_rx_tool(orc_gw_t *g, const orc_frame_t *f, uint32_t now_ms)
+{
+    orc_gw_weeder_t *wd = &g->wd;
+    orc_co_t *co = &wd->co;
+    uint16_t sw, err;
+    int32_t pos, erpm;
+    int16_t cur, ta, tb;
+    uint32_t di;
+    if (orc_dec_co_tpdo1(f, ORC_CO_SLIDE_NODE, &sw, &pos, &err)) {
+        if (co->phase != ORC_CO_RUN) return ORC_GW_RX_USED;
+        co->statusword = sw;
+        co->error_code = err;
+        co->tpdo_seen = true;
+        co->rx_tpdo++;
+        if (wd->tpdo1_seen) {
+            int32_t d = pos - wd->prev_pos;
+            wd->moving = d > SLIDE_MOVING_COUNTS || d < -SLIDE_MOVING_COUNTS;
+        }
+        wd->prev_pos = pos;
+        co->pos_actual = pos;
+        wd->tpdo1_seen = true;
+        wd->tpdo1_ms = now_ms;
+        slide_follow_check(g, now_ms);
+        return ORC_GW_RX_USED;
+    }
+    if (orc_dec_slide_tpdo2(f, &di)) {
+        if (co->phase != ORC_CO_RUN) return ORC_GW_RX_USED;
+        wd->di = di;
+        wd->tpdo2_seen = true;
+        wd->tpdo2_ms = now_ms;
+        bool p1 = wd->tpdo1_seen && (uint32_t)(now_ms - wd->tpdo1_ms) < ORC_TO_SLIDE_MS;
+        if ((di & ORC_SLIDE_DI_HOME) && p1 && !wd->homed) {
+            /* home switch = ORC_SLIDE_STOW_MM: the offset makes the present position read that value */
+            wd->homed = true;
+            wd->offset = 0;
+            wd->offset = co->pos_actual - orc_gw_slide_counts(g, ORC_SLIDE_STOW_MM);
+        }
+        return p1 ? ORC_GW_RX_SLIDE : ORC_GW_RX_USED;
+    }
+    if (orc_dec_vesc_status_id(f, ORC_VESC_HEAD_ID, &erpm, &cur)) {
+        wd->head_erpm = erpm;
+        wd->head_seen = true;
+        wd->head_ms = now_ms;
+        return ORC_GW_RX_HEAD;
+    }
+    if (orc_dec_vesc_status4_id(f, ORC_VESC_HEAD_ID, &ta, &tb)) {
+        wd->head_temp_fet_dc = ta;
+        wd->head_temp_motor_dc = tb;
+        return ORC_GW_RX_USED;
+    }
+    uint32_t boots = co->boots;
+    orc_gw_rx_t r = co_rx_common(co, &k_slide_node, f, now_ms);
+    if (co->boots != boots) {
+        /* drive rebooted (36V_T cycled by KT): position unknown until the home switch again */
+        wd->homed = false;
+        wd->offset = 0;
+        wd->tpdo1_seen = wd->tpdo2_seen = false;
+        wd->moving = false;
+        wd->follow_on = wd->follow_fault = false; /* SF-16 latch clears only when KT cycled the drive */
+    }
+    return r;
+}
+
+void orc_gw_weeder_inputs(const orc_gw_t *g, uint32_t now_ms, orc_inputs_t *in)
+{
+    const orc_gw_weeder_t *wd = &g->wd;
+    bool p1 = wd->tpdo1_seen && (uint32_t)(now_ms - wd->tpdo1_ms) < ORC_TO_SLIDE_MS;
+    bool p2 = wd->tpdo2_seen && (uint32_t)(now_ms - wd->tpdo2_ms) < ORC_TO_SLIDE_MS;
+    int32_t mm = orc_gw_slide_mm(g, wd->co.pos_actual);
+    in->slide_pos_mm = (int16_t)clamp32(mm, INT16_MIN, INT16_MAX);
+    in->slide_homed = wd->homed && p1;
+    in->slide_moving = p1 && wd->moving; /* silent = unpowered = motor brake; staleness is a G3 stop */
+    in->slide_home_sw = p2 && (wd->di & ORC_SLIDE_DI_HOME) != 0u;
+    in->feeler_hit = !p2 || (wd->di & ORC_SLIDE_DI_FEELER) != 0u;   /* fail-safe: unknown = tree ahead */
+    in->swing_tripped = !p2 || (wd->di & ORC_SLIDE_DI_SWING) != 0u; /* fail-safe: unknown = tripped */
+    in->slide_fault = orc_gw_slide_fault(g) != 0u;
+    /* a silent head may still be coasting: keep the last speed for the standstill target, then 0 */
+    bool head_recent = wd->head_seen && (uint32_t)(now_ms - wd->head_ms) < ORC_REQ_HEAD_STOP_MS;
+    in->head_erpm = head_recent ? wd->head_erpm : 0;
+    in->head_temp_fet_dc = wd->head_temp_fet_dc;
+    in->head_temp_motor_dc = wd->head_temp_motor_dc;
 }
 
 void orc_gw_wheel_frame(const orc_gw_t *g, const orc_outputs_t *o, uint8_t w, orc_frame_t *f)
@@ -397,6 +663,10 @@ void orc_gw_driver_status(const orc_ctx_t *c, const orc_inputs_t *in, uint32_t n
         }
     }
     d->joint_fault = in->driver_fault_mask & 0x3Fu;
+    if (ORC_PHASE1) {
+        d->joint_stale = 0; /* no arm in phase 1: weeder health is in MCU_WEEDER */
+        d->joint_fault = 0;
+    }
     d->wheel_fault = (in->driver_fault_mask & 0x40u) ? 0x3Fu : 0u; /* VESC fault is not per wheel yet */
     int32_t t = hot / 10;
     d->temp_fet_max_c = (int8_t)(t < -128 ? -128 : (t > 127 ? 127 : t));
@@ -412,12 +682,30 @@ size_t orc_gw_schedule(orc_gw_t *g, const orc_ctx_t *c, const orc_outputs_t *o, 
     if (slot < 6u) {
         uint8_t i = (uint8_t)slot;
         orc_gw_wheel_frame(g, o, i, PUSH(ORC_BUS_CHASSIS));
-        bool arm_tx = (i == ORC_MKS_J2) ? orc_gw_j2_frame(g, o, now_ms, &out[n].f)
-                                        : orc_gw_joint_frame(g, o, i, &out[n].f);
+        bool arm_tx = false;
+        if (ORC_PHASE1) {
+            /* tool bus (the arm port): 0 head VESC while its relay KHD is closed, 1 slide CANopen */
+            if (i == 0u && o->tool_enable) {
+                orc_gw_head_frame(g, o, &out[n].f);
+                arm_tx = true;
+            } else if (i == 1u) {
+                arm_tx = orc_gw_slide_frame(g, o, now_ms, &out[n].f);
+            }
+        } else {
+            arm_tx = (i == ORC_MKS_J2) ? orc_gw_j2_frame(g, o, now_ms, &out[n].f)
+                                       : orc_gw_joint_frame(g, o, i, &out[n].f);
+        }
         if (arm_tx) {
             out[n++].bus = ORC_BUS_ARM; /* MKS: nothing while arm OFF. J2: NMT / SDO / RPDO1 */
         }
-        if (slot < 4u) {
+        if (ORC_PHASE1 && slot < 2u) {
+            if (slot == 0u && (now_ms % ORC_STATUS_PERIOD_MS) == 0u) {
+                int32_t rpm = in->head_erpm / ORC_HEAD_POLE_PAIRS;
+                orc_enc_mcu_weeder(PUSH(ORC_BUS_SBC), g->cnt_weeder++, o->weeder_mode, o->slide_mode,
+                                   o->weeder_flags, in->slide_pos_mm,
+                                   (int16_t)(rpm > INT16_MAX ? INT16_MAX : (rpm < INT16_MIN ? INT16_MIN : rpm)));
+            }
+        } else if (slot < 4u) {
             int16_t v[3];
             uint8_t half = (uint8_t)(slot & 1u);
             for (int k = 0; k < 3; k++) {
@@ -440,7 +728,7 @@ size_t orc_gw_schedule(orc_gw_t *g, const orc_ctx_t *c, const orc_outputs_t *o, 
         *PUSH(ORC_BUS_CHASSIS) = hb;
         *PUSH(ORC_BUS_ARM) = hb;
         orc_enc_mcu_status(PUSH(ORC_BUS_SBC), g->cnt_status++, o, c->tilt_cdeg);
-    } else if (slot == 7u && (now_ms % ORC_STATUS_PERIOD_MS) == 7u) {
+    } else if (!ORC_PHASE1 && slot == 7u && (now_ms % ORC_STATUS_PERIOD_MS) == 7u) {
         orc_enc_tool_cmd(PUSH(ORC_BUS_ARM), g->cnt_tool++, o->tool_enable, o->tool_enable, 200);
     } else if (slot == 8u) {
         if ((now_ms % ORC_CO_MCU_HB_MS) == 8u) {

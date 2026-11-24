@@ -37,7 +37,7 @@ def test_vectors_cover_all_link_messages_and_zones() -> None:
     rows = (DATA / "golden_frames.csv").read_text(encoding="utf-8").splitlines()[1:]
     kinds = {r.split(",")[0] for r in rows}
     assert {"sbc_hb", "op_drive", "op_arm", "log_req", "mcu_status", "mcu_snapshot", "mcu_joint", "mcu_wheel",
-            "mcu_driver", "mcu_log_a", "mcu_log_b", "twist", "cdeg"} <= kinds
+            "mcu_driver", "mcu_log_a", "mcu_log_b", "twist", "cdeg", "op_weed", "mcu_weeder"} <= kinds
     # orchard_sbc.dbc 의 모든 메시지 ID 가 기준 벡터에 있다 (SBC 가 쓰는 프레임 전부)
     ids = {int(r.split(",")[9], 16) for r in rows if not r.startswith(("twist", "cdeg"))}
     assert ids == {m.frame_id for m in load_sbc_database().messages}

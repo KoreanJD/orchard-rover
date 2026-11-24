@@ -8,6 +8,7 @@
 #ifndef ORC_SIM_H
 #define ORC_SIM_H
 
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -38,7 +39,107 @@ typedef struct {
     bool a24_sense_stuck_ok;  /* fault injection: sense reads present regardless */
     bool a24_live_prev;
     uint32_t a24_on_at, a24_off_at;
+    /* phase 1 weeder plant: slide drive + gateway profile, head VESC + head physics (all in float, test only) */
+    double slide_mm, slide_v;  /* physical position (head centre from body side) and speed */
+    bool slide_homed;          /* gateway found the home switch since the drive powered up */
+    bool slide_up_prev;
+    bool tree_ahead;           /* feeler deflected by a trunk */
+    bool swing;                /* swing-away arm deflected */
+    bool slide_fault_inj;      /* fault injection: drive fault */
+    bool slide_dead;           /* fault injection: drive stops reporting */
+    bool home_switch_broken;   /* fault injection: home switch never closes */
+    double head_rpm;           /* physical head speed */
+    double head_brake_rpm_s;   /* VESC brake deceleration (default 8000 rpm/s, 잠정) */
+    double head_coast_rpm_s;   /* unpowered coast-down (line drag, default 1500 rpm/s, 잠정) */
+    bool head_powered_prev;
+    uint32_t head_on_at;
+    int32_t head_report_erpm;  /* what the gateway last heard */
+    uint32_t head_report_at;
+    bool head_reporting;
+    uint32_t slide_seen_at;
 } sim_t;
+
+#if ORC_PHASE1
+/* Slide drive + gateway CSP profile (speed, acceleration limits) and head VESC, closed loop with the core outputs. */
+static void sim_weeder(sim_t *s)
+{
+    const orc_outputs_t *o = s->o;
+    orc_inputs_t *in = &s->in;
+    const double dt = 0.001;
+    bool bus = in->k1_closed && in->sr_drive_closed; /* 36V_T = K1 + KT (SR channel B immediate) */
+    bool slide_up = bus && !s->slide_dead;
+    if (slide_up && !s->slide_up_prev) {
+        s->slide_homed = false; /* drive (re)booted: position unknown */
+    }
+    s->slide_up_prev = slide_up;
+    bool home_sw = s->slide_mm <= ORC_SLIDE_STOW_MM + 2.0 && !s->home_switch_broken;
+    double v_target = 0.0;
+    if (slide_up && o->slide_enable) {
+        if (o->slide_mode == ORC_SL_HOMING && !s->slide_homed) {
+            v_target = -(double)o->slide_speed_mmps;
+        } else if (s->slide_homed) {
+            double err = (double)o->slide_target_mm - s->slide_mm;
+            double vmax = (double)o->slide_speed_mmps;
+            double vb = sqrt(2.0 * ORC_SLIDE_ACCEL_MMPS2 * fabs(err));
+            v_target = (vb < vmax ? vb : vmax) * (err < 0 ? -1.0 : 1.0);
+            if (fabs(err) < 0.5) v_target = 0.0;
+        }
+    }
+    double dv = ORC_SLIDE_ACCEL_MMPS2 * dt;
+    if (!(slide_up && o->slide_enable)) {
+        s->slide_v = 0.0; /* motor brake */
+    } else if (v_target > s->slide_v + dv) {
+        s->slide_v += dv;
+    } else if (v_target < s->slide_v - dv) {
+        s->slide_v -= dv;
+    } else {
+        s->slide_v = v_target;
+    }
+    s->slide_mm += s->slide_v * dt;
+    if (s->slide_mm < ORC_SLIDE_MIN_MM - 5.0) s->slide_mm = ORC_SLIDE_MIN_MM - 5.0; /* hard stop */
+    if (s->slide_mm > ORC_SLIDE_MAX_MM + 5.0) s->slide_mm = ORC_SLIDE_MAX_MM + 5.0;
+    home_sw = s->slide_mm <= ORC_SLIDE_STOW_MM + 2.0 && !s->home_switch_broken;
+    if (slide_up && home_sw && !s->slide_homed) {
+        s->slide_homed = true; /* gateway: offset so this point reads ORC_SLIDE_STOW_MM */
+        s->slide_mm = ORC_SLIDE_STOW_MM;
+    }
+    s->feed[ORC_SRC_SLIDE] = slide_up;
+    in->slide_pos_mm = (int16_t)lround(s->slide_mm);
+    in->slide_homed = slide_up && s->slide_homed;
+    in->slide_home_sw = slide_up && home_sw;
+    /* gateway: a silent drive is not "moving" (unpowered = motor brake; staleness is judged as G3), and its
+     * sensors read tripped once TPDO2 is older than ORC_TO_SLIDE_MS */
+    if (slide_up) s->slide_seen_at = s->now;
+    bool sensors_ok = s->now - s->slide_seen_at < ORC_TO_SLIDE_MS;
+    in->slide_moving = slide_up && fabs(s->slide_v) > 20.0;
+    in->feeler_hit = !sensors_ok || s->tree_ahead;
+    in->swing_tripped = !sensors_ok || s->swing;
+    in->slide_fault = s->slide_fault_inj;
+
+    /* head: KHD (TOOL_EN) after KT; VESC boots, then follows SET_RPM or brakes; unpowered it coasts */
+    bool powered = bus && o->tool_enable;
+    if (powered && !s->head_powered_prev) s->head_on_at = s->now;
+    s->head_powered_prev = powered;
+    bool booted = powered && s->now - s->head_on_at >= 300u; /* faster than ORC_HEAD_BOOT_MS on purpose */
+    double target_rpm = (booted && !o->head_brake) ? (double)o->head_erpm_cmd / ORC_HEAD_POLE_PAIRS : 0.0;
+    if (booted && !o->head_brake) {
+        double step = 5000.0 * dt; /* spin-up 1 s */
+        s->head_rpm += (target_rpm > s->head_rpm + step) ? step : (target_rpm < s->head_rpm - step ? -step : target_rpm - s->head_rpm);
+    } else {
+        double dec = (booted ? s->head_brake_rpm_s : s->head_coast_rpm_s) * dt;
+        s->head_rpm = s->head_rpm > dec ? s->head_rpm - dec : 0.0;
+    }
+    s->head_reporting = booted;
+    s->feed[ORC_SRC_HEAD] = booted;
+    if (booted) {
+        s->head_report_erpm = (int32_t)lround(s->head_rpm * ORC_HEAD_POLE_PAIRS);
+        s->head_report_at = s->now;
+    }
+    /* gateway rule: a silent head keeps its last speed for ORC_REQ_HEAD_STOP_MS (it may be coasting) */
+    in->head_erpm = (s->now - s->head_report_at < ORC_REQ_HEAD_STOP_MS) ? s->head_report_erpm : 0;
+    in->tool_power_sensed = o->tool_enable;
+}
+#endif
 
 static void sim_plant(sim_t *s)
 {
@@ -57,6 +158,9 @@ static void sim_plant(sim_t *s)
         in->joint_moving[i] = s->arm_motion && (o->arm_mode == ORC_ARM_TRACK || o->arm_mode == ORC_ARM_RAMP);
     }
     in->tool_power_sensed = o->tool_enable;
+#if ORC_PHASE1
+    sim_weeder(s);
+#endif
     if (s->sr_arm_prev && !in->sr_arm_closed) {
         s->sr_arm_open_at = s->now;
     }
@@ -115,7 +219,11 @@ static void sim_init(sim_t *s)
         const int16_t stow[6] = ORC_STOW_POSE_CDEG; /* stowed T3 (180 / 60 / -120 / 0 / 60 / 0) */
         memcpy(in->joint_pos_cdeg, stow, sizeof stow);
     }
-    const uint32_t per[ORC_SRC_COUNT] = {20, 20, 20, 50, 100, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10};
+    const uint32_t per[ORC_SRC_COUNT] = {20, 20, 20, 50, 100, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10,
+#if ORC_PHASE1
+                                         10, 10 /* slide TPDO1+2, head STATUS */
+#endif
+    };
     for (int i = 0; i < ORC_SRC_COUNT; i++) {
         s->period[i] = per[i];
         s->feed[i] = true;
@@ -125,6 +233,15 @@ static void sim_init(sim_t *s)
     s->sr_arm_prev = true;
     s->a24_rise_ms = 160;
     s->a24_off_at = (uint32_t)-1000; /* bank empty at power-on */
+    s->slide_mm = ORC_SLIDE_STOW_MM; /* parked on the home switch */
+    s->head_brake_rpm_s = 8000.0;
+    s->head_coast_rpm_s = 1500.0;
+    s->head_report_at = (uint32_t)-100000;
+#if ORC_PHASE1
+    s->feed[ORC_SRC_SLIDE] = false; /* follow the plant */
+    s->feed[ORC_SRC_HEAD] = false;
+    s->op.tool_hold = false;
+#endif
 }
 
 static void sim_tick(sim_t *s)

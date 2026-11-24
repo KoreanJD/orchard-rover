@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\orchard-rover\\hardware\\kicad\\mcu_can\\mcu_can.kicad_sch")
-		(date "2026-11-19T00:02:34")
+		(date "2026-11-23T22:38:50")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -2812,6 +2812,72 @@
 				(tstamps "/")
 			)
 			(tstamps "b6d38152-0d0e-5c49-bdc0-206eb0cf38d3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C43")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "Vrated") "16V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Vrated")
+				(value "16V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a99f1bf1-1c7b-58c1-ac33-f201e3497ab9")
 			(units
 				(unit
 					(name "A")
@@ -10155,6 +10221,378 @@
 			)
 		)
 		(comp
+			(ref "R46")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Note") "리셋 풀업 (전원 투입 리셋은 칩 내부 POR)")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "리셋 풀업 (전원 투입 리셋은 칩 내부 POR)")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3bf12d8f-5c7c-5975-8287-9e3f82605a21")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R47")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Note") "남는 입력 P2~P7 풀다운 (나중에 입력으로 쓸 자리)")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "남는 입력 P2~P7 풀다운 (나중에 입력으로 쓸 자리)")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "1d1e0f92-f752-509c-a464-2aed653cccc1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R48")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Vmax") "25.2V")
+				(field
+					(name "Note") "FET 드레인 되읽기 상단")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Vmax")
+				(value "25.2V")
+			)
+			(property
+				(name "Note")
+				(value "FET 드레인 되읽기 상단")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c66a0f1a-2020-5b00-98bc-dd90fa6581e9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R49")
+			(value "15k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Note") "하단: 24 V → 3.1 V, 꺼짐·부하 끊김 때 0 V 로 끌어내림")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "하단: 24 V → 3.1 V, 꺼짐·부하 끊김 때 0 V 로 끌어내림")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c5608a63-ac32-5a7a-8ab7-0564196ff81d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R50")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Vmax") "25.2V")
+				(field
+					(name "Note") "FET 드레인 되읽기 상단")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Vmax")
+				(value "25.2V")
+			)
+			(property
+				(name "Note")
+				(value "FET 드레인 되읽기 상단")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3efc1962-0ca4-5e0f-a462-dc1836a8a3e2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R51")
+			(value "15k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Note") "하단: 24 V → 3.1 V, 꺼짐·부하 끊김 때 0 V 로 끌어내림")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "하단: 24 V → 3.1 V, 꺼짐·부하 끊김 때 0 V 로 끌어내림")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "dc240c21-36bd-56ec-b09c-5c481fa1b1a3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "RN1")
 			(value "4x100k")
 			(footprint "Resistor_SMD:R_Array_Convex_4x0603")
@@ -12696,6 +13134,132 @@
 			)
 		)
 		(comp
+			(ref "U11")
+			(value "TCA9538")
+			(footprint "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
+			(fields
+				(field
+					(name "Vrated") "6V")
+				(field
+					(name "Vmax") "3.6V")
+				(field
+					(name "MPN") "TCA9538PWR (PCA9538PW 핀 호환)")
+				(field
+					(name "Rating") "잠정")
+				(field
+					(name "Note") "입력 허용 5.5 V. INT 미사용 (앱이 20 ms 이하로 폴링)")
+				(field
+					(name "Footprint") "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Interface_Expansion")
+				(part "PCA9538PW")
+				(description "8-bit I/O expander, I2C / SMBus interface, interrupt and reset pins, TSSOP-16")
+			)
+			(property
+				(name "Vrated")
+				(value "6V")
+			)
+			(property
+				(name "Vmax")
+				(value "3.6V")
+			)
+			(property
+				(name "MPN")
+				(value "TCA9538PWR (PCA9538PW 핀 호환)")
+			)
+			(property
+				(name "Rating")
+				(value "잠정")
+			)
+			(property
+				(name "Note")
+				(value "입력 허용 5.5 V. INT 미사용 (앱이 20 ms 이하로 폴링)")
+			)
+			(property
+				(name "Sheetname")
+				(value "mcu_can")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mcu_can.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "NXP IO-expander")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TSSOP*4.4x5mm?P0.65mm*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d9d9bf34-178d-5aa9-8df3-25244498fcc6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "12")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "Y1")
 			(value "8MHz")
 			(footprint "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
@@ -13848,6 +14412,109 @@
 			)
 		)
 		(libpart
+			(lib "Interface_Expansion")
+			(part "PCA9538PW")
+			(description "8-bit I/O expander, I2C / SMBus interface, interrupt and reset pins, TSSOP-16")
+			(docs "https://www.nxp.com/docs/en/data-sheet/PCA9538.pdf")
+			(footprints
+				(fp "TSSOP*4.4x5mm?P0.65mm*")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "PCA9538PW")
+				(field
+					(name "Footprint") "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
+				(field
+					(name "Datasheet") "https://www.nxp.com/docs/en/data-sheet/PCA9538.pdf")
+				(field
+					(name "Description") "8-bit I/O expander, I2C / SMBus interface, interrupt and reset pins, TSSOP-16")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A0")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "A1")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "~{RESET}")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "IO0")
+					(type "bidirectional")
+				)
+				(pin
+					(num "5")
+					(name "IO1")
+					(type "bidirectional")
+				)
+				(pin
+					(num "6")
+					(name "IO2")
+					(type "bidirectional")
+				)
+				(pin
+					(num "7")
+					(name "IO3")
+					(type "bidirectional")
+				)
+				(pin
+					(num "8")
+					(name "V_{SS}")
+					(type "power_in")
+				)
+				(pin
+					(num "9")
+					(name "IO4")
+					(type "bidirectional")
+				)
+				(pin
+					(num "10")
+					(name "IO5")
+					(type "bidirectional")
+				)
+				(pin
+					(num "11")
+					(name "IO6")
+					(type "bidirectional")
+				)
+				(pin
+					(num "12")
+					(name "IO7")
+					(type "bidirectional")
+				)
+				(pin
+					(num "13")
+					(name "~{INT}")
+					(type "open_collector")
+				)
+				(pin
+					(num "14")
+					(name "SCL")
+					(type "input")
+				)
+				(pin
+					(num "15")
+					(name "SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "16")
+					(name "V_{DD}")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
 			(lib "MCU_ST_STM32G4")
 			(part "STM32G474RETx")
 			(description "STMicroelectronics Arm Cortex-M4 MCU, 512KB flash, 128KB RAM, 170 MHz, 1.71-3.6V, 52 GPIO, LQFP64")
@@ -14644,6 +15311,10 @@
 			(uri "${KICAD10_SYMBOL_DIR}/Interface_CAN_LIN.kicad_sym")
 		)
 		(library
+			(logical "Interface_Expansion")
+			(uri "${KICAD10_SYMBOL_DIR}/Interface_Expansion.kicad_sym")
+		)
+		(library
 			(logical "MCU_ST_STM32G4")
 			(uri "${KICAD10_SYMBOL_DIR}/MCU_ST_STM32G4.kicad_sym")
 		)
@@ -14727,6 +15398,11 @@
 			)
 			(node
 				(ref "C37")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C43")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -14833,6 +15509,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R46")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R7")
 				(pin "1")
 				(pintype "passive")
@@ -14852,6 +15533,12 @@
 				(pin "1")
 				(pinfunction "1_1")
 				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "16")
+				(pinfunction "V_{DD}_16")
+				(pintype "power_in")
 			)
 			(node
 				(ref "U2")
@@ -15371,6 +16058,11 @@
 				(pinfunction "D_5")
 				(pintype "passive")
 			)
+			(node
+				(ref "R50")
+				(pin "1")
+				(pintype "passive")
+			)
 		)
 		(net
 			(code "16")
@@ -15395,6 +16087,27 @@
 		)
 		(net
 			(code "17")
+			(name "/BUZ_SNS")
+			(class "Default")
+			(node
+				(ref "R50")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R51")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "5")
+				(pinfunction "IO1_5")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "18")
 			(name "/C1_H")
 			(class "C1")
 			(node
@@ -15428,7 +16141,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "19")
 			(name "/C1_ISO5")
 			(class "C1")
 			(node
@@ -15455,7 +16168,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "20")
 			(name "/C1_L")
 			(class "C1")
 			(node
@@ -15489,7 +16202,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "21")
 			(name "/C1_TM")
 			(class "C1")
 			(node
@@ -15509,7 +16222,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "/C2_H")
 			(class "C2")
 			(node
@@ -15543,7 +16256,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "/C2_ISO5")
 			(class "C2")
 			(node
@@ -15570,7 +16283,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "/C2_L")
 			(class "C2")
 			(node
@@ -15604,7 +16317,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "/C2_TM")
 			(class "C2")
 			(node
@@ -15624,7 +16337,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "/C3_H")
 			(class "Default")
 			(node
@@ -15658,7 +16371,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "/C3_L")
 			(class "Default")
 			(node
@@ -15692,7 +16405,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
 			(name "/C3_TM")
 			(class "Default")
 			(node
@@ -15712,7 +16425,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "29")
 			(name "/CAN1_RX")
 			(class "Default")
 			(node
@@ -15729,7 +16442,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "30")
 			(name "/CAN1_TX")
 			(class "Default")
 			(node
@@ -15746,7 +16459,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "31")
 			(name "/CAN2_RX")
 			(class "Default")
 			(node
@@ -15763,7 +16476,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "32")
 			(name "/CAN2_TX")
 			(class "Default")
 			(node
@@ -15780,7 +16493,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "33")
 			(name "/CAN3_RX")
 			(class "Default")
 			(node
@@ -15797,7 +16510,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "/CAN3_TX")
 			(class "Default")
 			(node
@@ -15814,7 +16527,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "/CHG_DET")
 			(class "Default")
 			(node
@@ -15847,7 +16560,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "/CHG_DET_M")
 			(class "Default")
 			(node
@@ -15874,7 +16587,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "/DCDC_EN_F")
 			(class "Default")
 			(node
@@ -15890,7 +16603,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "/DCDC_EN_F_M")
 			(class "Default")
 			(node
@@ -15906,7 +16619,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "39")
 			(name "/DRV_EN_F")
 			(class "Default")
 			(node
@@ -15922,7 +16635,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "40")
 			(name "/DRV_EN_F_M")
 			(class "Default")
 			(node
@@ -15938,7 +16651,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "41")
 			(name "/E1_CH")
 			(class "Default")
 			(node
@@ -15966,7 +16679,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "42")
 			(name "/E1_KW")
 			(class "Default")
 			(node
@@ -15995,7 +16708,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "43")
 			(name "/E1_L")
 			(class "Default")
 			(node
@@ -16024,7 +16737,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "44")
 			(name "/E1_R")
 			(class "Default")
 			(node
@@ -16053,7 +16766,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "/E1_RX")
 			(class "Default")
 			(node
@@ -16076,7 +16789,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "/E1_SRC")
 			(class "Default")
 			(node
@@ -16099,7 +16812,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "/E2_CH")
 			(class "Default")
 			(node
@@ -16127,7 +16840,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "/E2_KW")
 			(class "Default")
 			(node
@@ -16156,7 +16869,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "/E2_L")
 			(class "Default")
 			(node
@@ -16185,7 +16898,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "/E2_R")
 			(class "Default")
 			(node
@@ -16214,7 +16927,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "51")
 			(name "/E2_RX")
 			(class "Default")
 			(node
@@ -16237,7 +16950,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "52")
 			(name "/E2_SRC")
 			(class "Default")
 			(node
@@ -16260,7 +16973,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "53")
 			(name "/GND")
 			(class "Default")
 			(node
@@ -16405,6 +17118,11 @@
 			)
 			(node
 				(ref "C42")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C43")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -16779,6 +17497,21 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R47")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R49")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R51")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "RN2")
 				(pin "5")
 				(pinfunction "R4.2_5")
@@ -16853,6 +17586,24 @@
 				(ref "U10")
 				(pin "3")
 				(pinfunction "GND_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U11")
+				(pin "1")
+				(pinfunction "A0_1")
+				(pintype "input")
+			)
+			(node
+				(ref "U11")
+				(pin "2")
+				(pinfunction "A1_2")
+				(pintype "input")
+			)
+			(node
+				(ref "U11")
+				(pin "8")
+				(pinfunction "V_{SS}_8")
 				(pintype "power_in")
 			)
 			(node
@@ -17018,7 +17769,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "54")
 			(name "/GND_C1")
 			(class "C1")
 			(node
@@ -17086,7 +17837,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "55")
 			(name "/GND_C2")
 			(class "C2")
 			(node
@@ -17154,7 +17905,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "56")
 			(name "/I2C_INT")
 			(class "Default")
 			(node
@@ -17176,7 +17927,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "57")
 			(name "/IMU_AUXPD")
 			(class "Default")
 			(node
@@ -17198,7 +17949,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "/IMU_CS")
 			(class "Default")
 			(node
@@ -17215,7 +17966,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "/IMU_INT1")
 			(class "Default")
 			(node
@@ -17232,7 +17983,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "/IMU_INT2")
 			(class "Default")
 			(node
@@ -17249,7 +18000,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "/IMU_MISO")
 			(class "Default")
 			(node
@@ -17266,7 +18017,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "62")
 			(name "/IMU_MOSI")
 			(class "Default")
 			(node
@@ -17283,7 +18034,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "/IMU_SCK")
 			(class "Default")
 			(node
@@ -17300,7 +18051,69 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
+			(name "/IND_RST")
+			(class "Default")
+			(node
+				(ref "R46")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "3")
+				(pinfunction "~{RESET}_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "65")
+			(name "/IND_SPARE")
+			(class "Default")
+			(node
+				(ref "R47")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "10")
+				(pinfunction "IO5_10")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U11")
+				(pin "11")
+				(pinfunction "IO6_11")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U11")
+				(pin "12")
+				(pinfunction "IO7_12")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U11")
+				(pin "6")
+				(pinfunction "IO2_6")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U11")
+				(pin "7")
+				(pinfunction "IO3_7")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U11")
+				(pin "9")
+				(pinfunction "IO4_9")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "66")
 			(name "/K1_EN")
 			(class "Default")
 			(node
@@ -17316,7 +18129,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "67")
 			(name "/K1_EN_M")
 			(class "Default")
 			(node
@@ -17332,7 +18145,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "68")
 			(name "/K2_EN")
 			(class "Default")
 			(node
@@ -17348,7 +18161,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "69")
 			(name "/K2_EN_M")
 			(class "Default")
 			(node
@@ -17364,7 +18177,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "70")
 			(name "/KW_B")
 			(class "Default")
 			(node
@@ -17385,7 +18198,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "71")
 			(name "/KW_COIL_N")
 			(class "Default")
 			(node
@@ -17419,7 +18232,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "72")
 			(name "/KW_J")
 			(class "Default")
 			(node
@@ -17435,7 +18248,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "73")
 			(name "/KW_MON")
 			(class "Default")
 			(node
@@ -17456,7 +18269,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "74")
 			(name "/KW_PUMP")
 			(class "Default")
 			(node
@@ -17472,7 +18285,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "75")
 			(name "/KW_X")
 			(class "Default")
 			(node
@@ -17505,7 +18318,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "76")
 			(name "/LAMP_G")
 			(class "Default")
 			(node
@@ -17526,7 +18339,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "77")
 			(name "/LAMP_N")
 			(class "Default")
 			(node
@@ -17547,9 +18360,14 @@
 				(pinfunction "D_5")
 				(pintype "passive")
 			)
+			(node
+				(ref "R48")
+				(pin "1")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "75")
+			(code "78")
 			(name "/LAMP_ON")
 			(class "Default")
 			(node
@@ -17570,7 +18388,28 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "79")
+			(name "/LAMP_SNS")
+			(class "Default")
+			(node
+				(ref "R48")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R49")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "4")
+				(pinfunction "IO0_4")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "80")
 			(name "/LED_FLT")
 			(class "Default")
 			(node
@@ -17586,7 +18425,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "81")
 			(name "/LED_FLT_K")
 			(class "Default")
 			(node
@@ -17602,7 +18441,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "82")
 			(name "/LED_RUN")
 			(class "Default")
 			(node
@@ -17618,7 +18457,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "83")
 			(name "/LED_RUN_K")
 			(class "Default")
 			(node
@@ -17634,7 +18473,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "84")
 			(name "/NRST")
 			(class "Default")
 			(node
@@ -17662,7 +18501,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "85")
 			(name "/SCL")
 			(class "Default")
 			(node
@@ -17677,6 +18516,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "U11")
+				(pin "14")
+				(pinfunction "SCL_14")
+				(pintype "input")
+			)
+			(node
 				(ref "U3")
 				(pin "40")
 				(pinfunction "PC8_40")
@@ -17684,7 +18529,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "86")
 			(name "/SDA")
 			(class "Default")
 			(node
@@ -17699,6 +18544,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "U11")
+				(pin "15")
+				(pinfunction "SDA_15")
+				(pintype "bidirectional")
+			)
+			(node
 				(ref "U3")
 				(pin "41")
 				(pinfunction "PC9_41")
@@ -17706,7 +18557,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "87")
 			(name "/SWCLK")
 			(class "Default")
 			(node
@@ -17723,7 +18574,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "88")
 			(name "/SWDIO")
 			(class "Default")
 			(node
@@ -17740,7 +18591,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "89")
 			(name "/SWO")
 			(class "Default")
 			(node
@@ -17757,7 +18608,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "90")
 			(name "/T1_CH")
 			(class "Default")
 			(node
@@ -17784,7 +18635,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "91")
 			(name "/T1_KW")
 			(class "Default")
 			(node
@@ -17813,7 +18664,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "92")
 			(name "/T1_L")
 			(class "Default")
 			(node
@@ -17842,7 +18693,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "93")
 			(name "/T1_R")
 			(class "Default")
 			(node
@@ -17871,7 +18722,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "94")
 			(name "/T1_RX")
 			(class "Default")
 			(node
@@ -17900,7 +18751,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "95")
 			(name "/T2_CH")
 			(class "Default")
 			(node
@@ -17927,7 +18778,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "96")
 			(name "/T2_KW")
 			(class "Default")
 			(node
@@ -17956,7 +18807,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "97")
 			(name "/T2_L")
 			(class "Default")
 			(node
@@ -17985,7 +18836,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "98")
 			(name "/T2_R")
 			(class "Default")
 			(node
@@ -18014,7 +18865,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "99")
 			(name "/T2_RX")
 			(class "Default")
 			(node
@@ -18043,7 +18894,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "100")
 			(name "/TOOL_EN_F")
 			(class "Default")
 			(node
@@ -18059,7 +18910,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "101")
 			(name "/TOOL_EN_F_M")
 			(class "Default")
 			(node
@@ -18075,7 +18926,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "102")
 			(name "/U1_BST")
 			(class "Default")
 			(node
@@ -18091,7 +18942,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "103")
 			(name "/U1_EN")
 			(class "Default")
 			(node
@@ -18112,7 +18963,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "104")
 			(name "/U1_FB")
 			(class "Default")
 			(node
@@ -18133,7 +18984,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "105")
 			(name "/U1_RON")
 			(class "Default")
 			(node
@@ -18149,7 +19000,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "106")
 			(name "/U1_SW")
 			(class "Default")
 			(node
@@ -18171,7 +19022,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "107")
 			(name "/UART_RX")
 			(class "Default")
 			(node
@@ -18188,7 +19039,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "108")
 			(name "/UART_TX")
 			(class "Default")
 			(node
@@ -18205,7 +19056,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "109")
 			(name "/V5_MON")
 			(class "Default")
 			(node
@@ -18226,7 +19077,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "110")
 			(name "/V24_MON")
 			(class "Default")
 			(node
@@ -18247,7 +19098,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "111")
 			(name "/WDI")
 			(class "Default")
 			(node
@@ -18270,7 +19121,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "112")
 			(name "/WD_CWD")
 			(class "Default")
 			(node
@@ -18286,7 +19137,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "113")
 			(name "/XIN")
 			(class "Default")
 			(node
@@ -18308,7 +19159,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "114")
 			(name "/XOUT")
 			(class "Default")
 			(node
@@ -18330,7 +19181,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "115")
 			(name "unconnected-(D29-NC-Pad2)")
 			(class "Default")
 			(node
@@ -18341,7 +19192,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "116")
 			(name "unconnected-(J1-Pin_18-Pad18)")
 			(class "Default")
 			(node
@@ -18352,7 +19203,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "117")
 			(name "unconnected-(J2-Pin_7-Pad7)")
 			(class "Default")
 			(node
@@ -18363,7 +19214,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "118")
 			(name "unconnected-(J2-Pin_8-Pad8)")
 			(class "Default")
 			(node
@@ -18374,7 +19225,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "119")
 			(name "unconnected-(U1-PGOOD-Pad6)")
 			(class "Default")
 			(node
@@ -18385,7 +19236,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "120")
 			(name "unconnected-(U4-NC-Pad2)")
 			(class "Default")
 			(node
@@ -18396,7 +19247,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "121")
 			(name "unconnected-(U4-VREF-Pad14)")
 			(class "C1")
 			(node
@@ -18407,7 +19258,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "122")
 			(name "unconnected-(U5-NC-Pad2)")
 			(class "Default")
 			(node
@@ -18418,7 +19269,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "123")
 			(name "unconnected-(U5-VREF-Pad14)")
 			(class "C2")
 			(node
@@ -18429,7 +19280,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "124")
 			(name "unconnected-(U7-OCS_AUX-Pad10)")
 			(class "Default")
 			(node
@@ -18440,7 +19291,7 @@
 			)
 		)
 		(net
-			(code "121")
+			(code "125")
 			(name "unconnected-(U7-SDO_AUX-Pad11)")
 			(class "Default")
 			(node
@@ -18451,7 +19302,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "126")
 			(name "unconnected-(U8-CRST-Pad4)")
 			(class "Default")
 			(node
@@ -18462,7 +19313,7 @@
 			)
 		)
 		(net
-			(code "123")
+			(code "127")
 			(name "unconnected-(U8-NC-Pad9)")
 			(class "Default")
 			(node
@@ -18470,6 +19321,17 @@
 				(pin "9")
 				(pinfunction "NC_9")
 				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "128")
+			(name "unconnected-(U11-~{INT}-Pad13)")
+			(class "Default")
+			(node
+				(ref "U11")
+				(pin "13")
+				(pinfunction "~{INT}_13")
+				(pintype "open_collector+no_connect")
 			)
 		)
 	)

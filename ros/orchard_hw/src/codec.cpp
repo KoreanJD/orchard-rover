@@ -147,6 +147,54 @@ std::optional<std::array<int16_t, 3>> decode_op_arm(const CanFrame & f, uint8_t 
   return three_dec(f, half ? kIdOpArmB : kIdOpArmA);
 }
 
+CanFrame encode_op_weed(uint8_t counter, const OpWeed & w)
+{
+  CanFrame f = frame(kIdOpWeed, 8);
+  f.data[0] = counter;
+  put_le16(&f.data[1], w.slide_target_mm);
+  put_le16(&f.data[3], w.head_rpm);
+  e2e_seal(f);
+  return f;
+}
+
+std::optional<OpWeed> decode_op_weed(const CanFrame & f)
+{
+  if (!is(f, kIdOpWeed, 8) || !e2e_crc_ok(f)) {
+    return std::nullopt;
+  }
+  OpWeed w;
+  w.slide_target_mm = le16(&f.data[1]);
+  w.head_rpm = le16(&f.data[3]);
+  return w;
+}
+
+std::optional<McuWeeder> decode_mcu_weeder(const CanFrame & f)
+{
+  if (!is(f, kIdMcuWeeder, 8) || !e2e_crc_ok(f)) {
+    return std::nullopt;
+  }
+  McuWeeder w;
+  w.counter = f.data[0];
+  w.mode = f.data[1] & 0x03;
+  w.slide_state = (f.data[1] >> 2) & 0x07;
+  w.flags = f.data[2];
+  w.slide_pos_mm = static_cast<int16_t>(le16(&f.data[3]));
+  w.head_rpm = static_cast<int16_t>(le16(&f.data[5]));
+  return w;
+}
+
+CanFrame encode_mcu_weeder(const McuWeeder & w)
+{
+  CanFrame f = frame(kIdMcuWeeder, 8);
+  f.data[0] = w.counter;
+  f.data[1] = static_cast<uint8_t>((w.mode & 0x03) | ((w.slide_state & 0x07) << 2));
+  f.data[2] = w.flags;
+  put_le16(&f.data[3], static_cast<uint16_t>(w.slide_pos_mm));
+  put_le16(&f.data[5], static_cast<uint16_t>(w.head_rpm));
+  e2e_seal(f);
+  return f;
+}
+
 // ---- MCU → SBC ----
 std::optional<McuStatus> decode_mcu_status(const CanFrame & f)
 {

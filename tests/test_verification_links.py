@@ -1,4 +1,4 @@
-"""J1: S1~S21과 B5 안전 기능이 모두 시험에 연결되는지 검사한다."""
+"""J1: S1~S24와 B5 안전 기능이 모두 시험에 연결되는지 검사한다."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def test_all_links_present() -> None:
 
 def test_every_target_has_test_and_criterion() -> None:
     rows = {r["대상"]: r for r in vl.plan_rows()}
-    assert vl.system_targets() == [f"S{i}" for i in range(1, 22)]
+    assert vl.system_targets() == [f"S{i}" for i in range(1, 25)]
     for sid in vl.system_targets():
         assert rows[sid]["합격 기준"], sid
 
@@ -114,4 +114,4 @@ def test_new_function_without_test_is_reported(copy_root: Path) -> None:
 
 def test_target_removed_from_qa_is_reported(copy_root: Path) -> None:
     _drop_row(copy_root, vl.QA_DOC, "| S21 |")
-    assert any("S1~S21" in e for e in vl.check_links(copy_root))
+    assert any("S1~S24" in e for e in vl.check_links(copy_root))

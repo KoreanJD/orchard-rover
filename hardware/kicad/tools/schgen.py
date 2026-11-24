@@ -40,6 +40,7 @@ class Part:
     fields: dict = field(default_factory=dict)
     in_bom: bool = True
     on_board: bool = True
+    dnp: bool = False      # 실장 안 함 (변형). 보드 정의가 단계별로 정한다 (power_safety.py PHASE2_ONLY)
 
 
 @dataclass
@@ -293,7 +294,7 @@ def _instance(board, p: Part, u: int, sym, ox, oy, root, x0, y0, x1, y1):
     out = []
     node = ["symbol", ["lib_id", QStr(p.lib)], ["at", ox, oy, 0], ["unit", u],
             ["exclude_from_sim", "no"], ["in_bom", "yes" if p.in_bom else "no"],
-            ["on_board", "yes" if p.on_board else "no"], ["dnp", "no"],
+            ["on_board", "yes" if p.on_board else "no"], ["dnp", "yes" if p.dnp else "no"],
             ["uuid", QStr(uid(board.name, p.ref, u))]]
     node.append(_prop("Reference", p.ref, ox, snap(oy - y1 - 2.54, GRID)))
     node.append(_prop("Value", p.value, ox, snap(oy - y0 + 2.54, GRID)))
@@ -340,6 +341,6 @@ def export_meta(board: Board, out: Path):
     """PCB 생성기가 쓰는 넷 속성(도메인, 선폭, 전류)과 부품 배치 그룹."""
     meta = {
         "nets": {n: vars(v) for n, v in board.netinfo.items()},
-        "parts": {p.ref: {"group": p.group, "fields": p.fields, "value": p.value} for p in board.parts},
+        "parts": {p.ref: {"group": p.group, "fields": p.fields, "value": p.value, "dnp": p.dnp} for p in board.parts},
     }
     out.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")

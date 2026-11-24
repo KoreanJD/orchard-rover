@@ -1,4 +1,4 @@
-VERSION "orchard-rover SBC-MCU link 0.2, provisional"
+VERSION "orchard-rover SBC-MCU link 0.3, phase 1 weeder, provisional"
 
 NS_ :
 	CM_
@@ -40,6 +40,28 @@ BO_ 35 SBC_OP_ARM_B: 8 SBC
  SG_ j5_target : 24|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
  SG_ j6_target : 40|16@1- (0.01,0) [-327.68|327.67] "deg" MCU
  SG_ crc8 : 56|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 36 SBC_OP_WEED: 8 SBC
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ slide_target : 8|16@1+ (1,0) [0|1000] "mm" MCU
+ SG_ head_rpm : 24|16@1+ (1,0) [0|5000] "rpm" MCU
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" MCU
+
+BO_ 55 MCU_WEEDER: 8 MCU
+ SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
+ SG_ mode : 8|2@1+ (1,0) [0|3] "" SBC
+ SG_ slide_state : 10|3@1+ (1,0) [0|7] "" SBC
+ SG_ homed : 16|1@1+ (1,0) [0|1] "" SBC
+ SG_ home_sw : 17|1@1+ (1,0) [0|1] "" SBC
+ SG_ feeler : 18|1@1+ (1,0) [0|1] "" SBC
+ SG_ swing : 19|1@1+ (1,0) [0|1] "" SBC
+ SG_ head_run : 20|1@1+ (1,0) [0|1] "" SBC
+ SG_ head_turning : 21|1@1+ (1,0) [0|1] "" SBC
+ SG_ slide_stale : 22|1@1+ (1,0) [0|1] "" SBC
+ SG_ head_stale : 23|1@1+ (1,0) [0|1] "" SBC
+ SG_ slide_pos : 24|16@1- (1,0) [-32768|32767] "mm" SBC
+ SG_ head_rpm : 40|16@1- (1,0) [-32768|32767] "rpm" SBC
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] "" SBC
 
 BO_ 48 MCU_STATUS: 8 MCU
  SG_ counter : 0|8@1+ (1,0) [0|255] "" SBC
@@ -131,6 +153,8 @@ CM_ BO_ 32 "SBC alive, 50 Hz. MCU: stale 60 ms => safe stop (G3, SF-03).";
 CM_ BO_ 33 "Operator drive command forwarded by the SBC, 50 Hz. op_age = age of the operator packet at the SBC when sent. MCU link judgement uses rx time - op_age: stale 60 ms => SAFE_STOP_CAT1 (G11, SF-02). request acts only on a 0 -> n edge.";
 CM_ BO_ 34 "Joint position targets J1..J3, 100 Hz (G4). MCU rejects the whole command outside motion_check.LIMITS (SF-07).";
 CM_ BO_ 35 "Joint position targets J4..J6, 100 Hz (G4).";
+CM_ BO_ 36 "Phase 1 weeder command, 50 Hz (sent in every mode; used in WEED). slide_target = head centre from the body side 450..950 mm (row line 900, outer band 550); head_rpm 0 = default 4000, max 5000. Outside the range => whole command rejected, last one kept.";
+CM_ BO_ 55 "Phase 1 weeder status, 50 Hz. mode 0 OFF 1 PATROL 2 WEED; slide_state orc_slide_mode_t; slide_pos valid when homed.";
 CM_ BO_ 48 "MCU state for the operator display (SF-11), 50 Hz.";
 CM_ BO_ 49 "Voltage, current, temperature for G12 logging on the SBC, 10 Hz.";
 CM_ BO_ 50 "Joint positions J1..J3 (ROS/URDF sign, motor sign/ratio/offset removed by the MCU), 100 Hz. Last value is kept while a driver is stale; see MCU_DRIVER.joint_stale.";
@@ -141,15 +165,17 @@ CM_ BO_ 54 "Driver health for SBC error propagation (G4), 100 Hz. *_stale bit i 
 CM_ BO_ 56 "Fault/event log entry part A (G12). Event frame; cycle time is the worst-case dump rate used for bus load.";
 CM_ BO_ 57 "Fault/event log entry part B (G12). Same seq as part A.";
 CM_ BO_ 63 "SBC asks for log entries: ring 0 events, 1 snapshots. Event frame, not in bus load.";
-CM_ SG_ 33 request "0 NONE 1 ENABLE 2 DISABLE 3 DRIVE 4 ARM 5 TOOL 6 IDLE 7 RESUME 8 RESET 9 STOP";
+CM_ SG_ 33 request "0 NONE 1 ENABLE 2 DISABLE 3 DRIVE 4 ARM 5 TOOL 6 IDLE 7 RESUME 8 RESET 9 STOP 10 WEED. Phase 1 build rejects ARM and TOOL, phase 2 rejects WEED.";
 CM_ SG_ 48 cause "firmware/core/include/orc_safety.h orc_cause_t";
 CM_ SG_ 48 arm_rail_ok "24V_A sense (PSB U25 on the arm DC-DC output before the ideal diode, about 18 V threshold) reads present. Raw input; collapse while expected up => FAULT cause 35 ARM_RAIL_COLLAPSE.";
 CM_ SG_ 48 arm_dcdc_en "MCU leg of the arm DC-DC remote on/off (PSB Q17, in series with SR delayed channel B: can only cut). On after K1 closes, off in INOPERABLE and FAULT.";
 
 BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
 BA_DEF_ BO_ "BusSegment" STRING ;
+BA_DEF_ BO_ "Phase" STRING ;
 BA_DEF_DEF_ "GenMsgCycleTime" 0;
 BA_DEF_DEF_ "BusSegment" "sbc";
+BA_DEF_DEF_ "Phase" "";
 BA_ "GenMsgCycleTime" BO_ 32 20;
 BA_ "GenMsgCycleTime" BO_ 33 20;
 BA_ "GenMsgCycleTime" BO_ 34 10;
@@ -163,10 +189,20 @@ BA_ "GenMsgCycleTime" BO_ 53 10;
 BA_ "GenMsgCycleTime" BO_ 54 10;
 BA_ "GenMsgCycleTime" BO_ 56 10;
 BA_ "GenMsgCycleTime" BO_ 57 10;
+BA_ "GenMsgCycleTime" BO_ 36 20;
+BA_ "GenMsgCycleTime" BO_ 55 20;
+BA_ "Phase" BO_ 36 "1";
+BA_ "Phase" BO_ 55 "1";
+BA_ "Phase" BO_ 34 "2";
+BA_ "Phase" BO_ 35 "2";
+BA_ "Phase" BO_ 50 "2";
+BA_ "Phase" BO_ 51 "2";
 
-VAL_ 33 request 0 "NONE" 1 "ENABLE" 2 "DISABLE" 3 "DRIVE" 4 "ARM" 5 "TOOL" 6 "IDLE" 7 "RESUME" 8 "RESET" 9 "STOP" ;
-VAL_ 48 state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" ;
-VAL_ 48 cause 0 "NONE" 1 "POWER_ON" 2 "REQUEST" 3 "ESTOP_CHAIN" 4 "OP_LINK_LOSS" 5 "SBC_TIMEOUT" 6 "POWER_HB_TIMEOUT" 7 "IMU_TIMEOUT" 8 "VESC_TIMEOUT" 9 "MKS_TIMEOUT" 10 "TOOL_TIMEOUT" 11 "UNDERVOLTAGE" 12 "OVERVOLTAGE" 13 "OVERCURRENT" 14 "OVERTEMP" 15 "DRIVER_FAULT" 16 "TILT_ARM" 17 "TILT_DRIVE" 18 "CHARGER" 19 "ARM_NOT_STOWED" 20 "POSITION_TRUST" 21 "TOOL_HOLD_RELEASED" 22 "INDICATOR_FAULT" 23 "SELF_TEST_TIMEOUT" 24 "SAFE_STOP_TIMEOUT" 25 "RESIDUAL_VOLTAGE" 26 "K1_STUCK" 27 "PRECHARGE_TIMEOUT" 28 "WATCHDOG" 29 "LOOP_OVERRUN" 30 "BAD_TIME" 31 "FORBIDDEN_TRANSITION" 32 "CMD_LIMIT" 33 "GUARD" 34 "IMU_FAULT" 35 "ARM_RAIL_COLLAPSE" ;
+VAL_ 33 request 0 "NONE" 1 "ENABLE" 2 "DISABLE" 3 "DRIVE" 4 "ARM" 5 "TOOL" 6 "IDLE" 7 "RESUME" 8 "RESET" 9 "STOP" 10 "WEED" ;
+VAL_ 48 state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" 8 "WEED" ;
+VAL_ 48 cause 0 "NONE" 1 "POWER_ON" 2 "REQUEST" 3 "ESTOP_CHAIN" 4 "OP_LINK_LOSS" 5 "SBC_TIMEOUT" 6 "POWER_HB_TIMEOUT" 7 "IMU_TIMEOUT" 8 "VESC_TIMEOUT" 9 "MKS_TIMEOUT" 10 "TOOL_TIMEOUT" 11 "UNDERVOLTAGE" 12 "OVERVOLTAGE" 13 "OVERCURRENT" 14 "OVERTEMP" 15 "DRIVER_FAULT" 16 "TILT_ARM" 17 "TILT_DRIVE" 18 "CHARGER" 19 "ARM_NOT_STOWED" 20 "POSITION_TRUST" 21 "TOOL_HOLD_RELEASED" 22 "INDICATOR_FAULT" 23 "SELF_TEST_TIMEOUT" 24 "SAFE_STOP_TIMEOUT" 25 "RESIDUAL_VOLTAGE" 26 "K1_STUCK" 27 "PRECHARGE_TIMEOUT" 28 "WATCHDOG" 29 "LOOP_OVERRUN" 30 "BAD_TIME" 31 "FORBIDDEN_TRANSITION" 32 "CMD_LIMIT" 33 "GUARD" 34 "IMU_FAULT" 35 "ARM_RAIL_COLLAPSE" 36 "SLIDE_TIMEOUT" 37 "HEAD_TIMEOUT" 38 "SWING_TRIP" 39 "WEEDER_FAULT" ;
 VAL_ 48 lamp 0 "OFF" 1 "READY" 2 "ACTIVE" 3 "TOOL" 4 "STOP" 5 "FAULT" ;
-VAL_ 56 state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" ;
+VAL_ 56 state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" 8 "WEED" ;
 VAL_ 57 kind 0 "BOOT" 1 "TRANSITION" 2 "FAULT" 3 "REJECT" 4 "WATCHDOG" 5 "SNAPSHOT" ;
+VAL_ 55 mode 0 "OFF" 1 "PATROL" 2 "WEED" ;
+VAL_ 55 slide_state 0 "OFF" 1 "HOMING" 2 "PARK" 3 "TRACK" 4 "DODGE" ;

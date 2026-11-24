@@ -36,6 +36,7 @@ constexpr uint32_t kIdSbcHeartbeat = 0x020;
 constexpr uint32_t kIdOpDrive = 0x021;
 constexpr uint32_t kIdOpArmA = 0x022;
 constexpr uint32_t kIdOpArmB = 0x023;
+constexpr uint32_t kIdOpWeed = 0x024;      // 1차 예초 장치 지령 (2026-11-19)
 constexpr uint32_t kIdMcuStatus = 0x030;
 constexpr uint32_t kIdMcuSnapshot = 0x031;
 constexpr uint32_t kIdMcuJointA = 0x032;
@@ -43,6 +44,7 @@ constexpr uint32_t kIdMcuJointB = 0x033;
 constexpr uint32_t kIdMcuWheelA = 0x034;
 constexpr uint32_t kIdMcuWheelB = 0x035;
 constexpr uint32_t kIdMcuDriver = 0x036;
+constexpr uint32_t kIdMcuWeeder = 0x037;   // 1차 예초 장치 상태
 constexpr uint32_t kIdMcuLogA = 0x038;
 constexpr uint32_t kIdMcuLogB = 0x039;
 constexpr uint32_t kIdLogReq = 0x03F;
@@ -50,12 +52,14 @@ constexpr uint32_t kIdLogReq = 0x03F;
 // MCU 상태 (firmware/core/include/orc_safety.h orc_state_t)
 enum class McuState : uint8_t
 {
-  Inoperable = 0, Ready = 1, Drive = 2, Arm = 3, Tool = 4, SafeStopCat0 = 5, SafeStopCat1 = 6, Fault = 7
+  Inoperable = 0, Ready = 1, Drive = 2, Arm = 3, Tool = 4, SafeStopCat0 = 5, SafeStopCat1 = 6, Fault = 7,
+  Weed = 8   // 1차 빌드만 (주행 0.25 m/s 이하 + 측면 예초 장치)
 };
 // 조작자 요청 (SBC_OP_DRIVE.request, 0 → n 변화에만 반응)
 enum class Request : uint8_t
 {
-  None = 0, Enable = 1, Disable = 2, Drive = 3, Arm = 4, Tool = 5, Idle = 6, Resume = 7, Reset = 8, Stop = 9
+  None = 0, Enable = 1, Disable = 2, Drive = 3, Arm = 4, Tool = 5, Idle = 6, Resume = 7, Reset = 8, Stop = 9,
+  Weed = 10  // 1차 빌드만. 1차 MCU 는 Arm·Tool 을, 2차 MCU 는 Weed 를 거부한다
 };
 
 uint8_t e2e_crc(uint32_t id, const uint8_t * data, uint8_t dlc);   // data[0..dlc-2] 위
@@ -79,6 +83,16 @@ CanFrame encode_op_arm(uint8_t half, uint8_t counter, const std::array<int16_t, 
 CanFrame encode_log_req(uint8_t ring, uint16_t from_seq, uint8_t count);
 std::optional<OpDrive> decode_op_drive(const CanFrame & f);                          // 모의 MCU 용
 std::optional<std::array<int16_t, 3>> decode_op_arm(const CanFrame & f, uint8_t half);  // 모의 MCU 용
+
+// 1차 예초 장치 지령 (SBC_OP_WEED, 50 Hz). 슬라이드 목표 = 차체 옆면에서 헤드 중심 450..950 mm
+// (열 선 900, 바깥 띠 550), 헤드 rpm 0 = MCU 기본값 4000, 최대 5000. 범위 밖이면 MCU 가 지령 전체를 거부한다.
+struct OpWeed
+{
+  uint16_t slide_target_mm{450};
+  uint16_t head_rpm{0};
+};
+CanFrame encode_op_weed(uint8_t counter, const OpWeed & w);
+std::optional<OpWeed> decode_op_weed(const CanFrame & f);   // 모의 MCU 용
 
 // ---- MCU → SBC ----
 struct McuStatus
@@ -130,6 +144,18 @@ std::optional<McuSnapshot> decode_mcu_snapshot(const CanFrame & f);
 std::optional<std::array<int16_t, 3>> decode_mcu_joint(const CanFrame & f, uint8_t half);  // 0.01°
 std::optional<std::array<int16_t, 3>> decode_mcu_wheel(const CanFrame & f, uint8_t half);  // 0.001 rad/s
 std::optional<McuDriver> decode_mcu_driver(const CanFrame & f);
+// 1차 예초 장치 상태 (MCU_WEEDER, 50 Hz)
+struct McuWeeder
+{
+  uint8_t counter{0};
+  uint8_t mode{0};          // 0 OFF 1 PATROL 2 WEED
+  uint8_t slide_state{0};   // 0 OFF 1 HOMING 2 PARK 3 TRACK 4 DODGE
+  uint8_t flags{0};         // bit0 homed 1 home_sw 2 feeler 3 swing 4 head_run 5 head_turning 6 slide_stale 7 head_stale
+  int16_t slide_pos_mm{0};
+  int16_t head_rpm{0};
+};
+std::optional<McuWeeder> decode_mcu_weeder(const CanFrame & f);
+CanFrame encode_mcu_weeder(const McuWeeder & w);
 bool decode_mcu_log_a(const CanFrame & f, McuLogEntry & e);   // seq, t_ms, state, cause
 bool decode_mcu_log_b(const CanFrame & f, McuLogEntry & e);   // seq, kind, boot, detail, temp, v_bus, i_bus
 

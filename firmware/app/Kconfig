@@ -1,0 +1,14 @@
+# Orchard rover MCU application options (docs/firmware-design.md 13)
+mainmenu "Orchard rover MCU"
+
+config ORC_PHASE
+	int "Build phase: 1 = side weeder / transport / patrol, 2 = arm + shears"
+	range 1 2
+	default 1
+	help
+	  Passed to the portable core as ORC_PHASE (firmware/core/include/orc_config.h).
+	  Phase 1 (2026-11-19 scope): no arm nodes, no J2 CANopen, no 24V_A collapse monitor;
+	  the freed arm CAN port is the tool bus for the weeder slide drive and head VESC.
+	  Phase 2: the arm build kept for later (J1..J6, shears).
+
+source "Kconfig.zephyr"

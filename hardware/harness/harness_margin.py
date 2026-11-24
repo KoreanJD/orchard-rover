@@ -321,14 +321,21 @@ def fuse_checks() -> List[FuseRow]:
         FuseRow("툴 피그테일 S6", "주 버스", pb.TOOL_PEAK_W / pb.V_LOW, 2.5, 15.0, wire_allowable_a(2.5, g), "제어함"),
         FuseRow("팔 브레이크 BRK24 트렁크", "24 V 보조", brake, 0.5, 2.0, wire_allowable_a(0.5, g), "제어함 FU-BA"),
         FuseRow("휠 브레이크 분기 (휠당)", "24 V 보조", wheel, 0.5, 2.0, wire_allowable_a(0.5, g), "제어함 FU-BW1~6"),
-        # H-C8: 초퍼 저항 2.0 Ω, 44 V 에서 22 A. 4 mm² 와 30 A 퓨즈 (2026-11-08, 2.5 mm²/25 A 에서 변경)
-        FuseRow("초퍼 저항선 H-C8", "주 버스", pb.CHOPPER_ON_V / pb.CHOPPER_R, 4.0, 30.0, wire_allowable_a(4.0, 1.0), "제어함 초퍼 분기"),
+        # H-C8: 초퍼 저항 2.0 Ω, 44 V 에서 22 A. 30 A 퓨즈 (2026-11-08, 2.5 mm²/25 A 에서 변경). 2026-11-23 4 → 6 mm²:
+    # 커넥터를 DTHD 사이즈 8 단극 (8~10 AWG, 60 A) 으로 바꾸며 전선 범위에 맞춤 (DTP 사이즈 12 는 25 A 라 퓨즈보다 약함)
+        FuseRow("초퍼 저항선 H-C8", "주 버스", pb.CHOPPER_ON_V / pb.CHOPPER_R, 6.0, 30.0, wire_allowable_a(6.0, 1.0), "제어함 초퍼 분기"),
     ]
     for joint, current in per.items():
         rows.append(FuseRow(f"{joint} 분기 T_{joint}", "24V_A", current, 1.0, TAP_FUSE_A[joint],
                             wire_allowable_a(1.0, SINGLE_CIRCUIT), "분기함"))
     rows.append(FuseRow("J2 분기 T_J2", "주 버스", j2, 1.5, 7.5, wire_allowable_a(1.5, SINGLE_CIRCUIT),
                         "제어함 FU-J2 (분기함 퓨즈 없음)"))
+    # 1차 예초 분기 H-W1 (2026-11-23): 헤드 평균 + 슬라이드 평균 / 저전압 = 12.7 A, FU 20 A (KT 뒤, safety-circuit 12.1절).
+    # 전선은 12 AWG (3.31 mm²) 지만 허용 전류표에 없는 단면이라 한 단계 아래 2.5 mm² 값으로 보수 판정 (회로 1개)
+    from orchard_rover import weeder as wd
+
+    rows.append(FuseRow("예초 분기 36V_T H-W1 (1차)", "주 버스", (wd.P.head_avg_w + wd.P.slide_avg_w) / pb.V_LOW, 2.5,
+                        20.0, wire_allowable_a(2.5, SINGLE_CIRCUIT), "제어함 FU 20 A (KT 뒤)"))
     return rows
 
 

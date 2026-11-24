@@ -13,6 +13,10 @@
   - 차체 비상정지 버튼 ×2: 뒤 기둥 뒷면. 경광등: 좌측 뒤 기둥 위. 충전구·키 스위치: 뒤 상단 크로스 뒷면.
   - 팔 커버 (I2): J1 (크로스멤버 아래 고정), J2 (J1 회전부), J3·J4 (전완), J5 (요크), J6 (손목 블록 뒤).
 
+1차 (2026-11-19 범위 변경, phase=1 기본): J1 커버·팔 커버 없음, 적재대·예초 장치 (weeder) 를 더한다. 질량은
+mass_items(phase) — 1차는 팔 DC-DC·홀드업·팔 베이스 하네스·J1 커버를 빼고 예초 장치·적재대 (group "attachment") 를 더한다.
+간격은 clearance_report(phase) — 1차는 clearance_report_phase1 (적재대·예초 장치 포함), 2차는 아래 그대로.
+
 검사 (F11 `자동` 15 mm, I2 `자동` 가동 범위 간섭 0):
   clearance_report() — 정적 배치 부품 ↔ 차동 바 스윙 (로커 ±14°), J1, 팔 운반 자세 (transport_check.CANDIDATES),
   서스펜션 가동 범위 (로커 ±14° × 보기 ±15°). 팔 커버의 가동 범위 간섭은 motion_check·transport_check 가 함께 본다.
@@ -485,14 +489,21 @@ class Label:
     size: float = 50.0
 
 
-def labels(e: EnclosureParams = EnclosureParams(), p: SuspensionParams = None) -> List[Label]:
-    """경고 표시 위치 표. 팔 쪽 위치는 팔 좌표 홈 자세."""
+# 2차 (팔·가위) 전용 표시. 1차에는 붙이지 않는다
+ARM_ONLY_LABELS = frozenset({"W1", "W2", "W3", "W5", "W11"})
+
+
+def labels(e: EnclosureParams = EnclosureParams(), p: SuspensionParams = None, phase: int = 1) -> List[Label]:
+    """경고 표시 위치 표. 팔 쪽 위치는 팔 좌표 홈 자세.
+
+    phase 1 (2026-11-23, 기본): 팔 표시 (W1·W2·W3·W5·W11) 를 빼고 예초 장치·적재대 표시 W12~W16 을 더한다.
+    위치는 예초 장치의 고정 부품 (장착판, 레일 윗면) 과 적재대 테 (weeder.mount_layout, DECK_*)."""
     p = p or SuspensionParams()
     xr = x_frame_rear(p)
     yc = p.frame_half_w - p.frame_profile / 2
     zt = p.z_frame_top_rail
     _, _, _, _, _, zb1 = battery_box(e, p)
-    return [
+    out = [
         Label("W1", "끼임", "어깨 J2: 상완·가스 스프링과 J1 브라켓 사이 손 끼임", "upper_plate_J2", (150.0, -66.0, 0.0), "-Y"),
         Label("W2", "끼임", "팔꿈치 J3: 상완과 전완 사이 손 끼임", "upper_plate_J3", (430.0, -66.0, 0.0), "-Y"),
         Label("W3", "끼임", "J1 회전: 터릿과 베이스판 사이, 팔 회전 반경 접근 금지", "rover", (370.0, -250.0, 732.0), "+Z", 40.0),
@@ -510,6 +521,33 @@ def labels(e: EnclosureParams = EnclosureParams(), p: SuspensionParams = None) -
               ((e.box_x[0] + e.box_x[1]) / 2, 140.0, e.box_z[1] + e.lid_t), "+Z", 40.0),
         Label("W11", "접근", "작업 중 팔 반경 (약 1.5 m) 접근 금지, 원격 조작 중", "rover", (xr + 20.0, 0.0, zt + 20.0), "+Z", 36.0),
     ]
+    if phase == 2:
+        return out
+    from orchard_rover import weeder as wd
+
+    w = wd.P
+    s = w.side
+    lo = wd.mount_layout(w, w.slide_min)
+    x = w.mount_x
+    z_top = lo["rail_z1"]
+    out = [l for l in out if l.id not in ARM_ONLY_LABELS]
+    out += [
+        # 장착판 바깥 면 (고정, 차체 옆에서 보임)
+        Label("W12", "비산", "예초 중 비산물: 헤드에서 15 m 안 접근 금지, 조작자는 뒤쪽 10 m·보안경 (SF-W, L1)", "rover",
+              (x, s * lo["plate_y1"], 600.0), "-Y" if s < 0 else "+Y", 60.0),
+        # 레일 윗면 바깥 끝 쪽 (헤드 위에서 보이는 자리)
+        Label("W13", "절단", "회전 줄날: 정비 전 정비 플러그 (H-W1) 분리·잠금, 헤드 정지 확인 (SF-W6)", "rover",
+              (x, s * (lo["rail_y1"] - 200.0), z_top), "+Z", 40.0),
+        Label("W14", "끼임", "슬라이드 캐리지·벨트 끼임: 레일에 손 넣지 말 것 (최대 0.8 m/s)", "rover",
+              (x, s * (lo["rail_y0"] + 250.0), z_top), "+Z", 36.0),
+        # 적재대 판 윗면 앞 가장자리 (테 안쪽, 짐을 올릴 때 보이는 자리)
+        Label("W15", "적재", "적재 30 kg 이하, 끈 2개 이상, 테 위 300 mm 이하 (S23)", "rover",
+              (wd.DECK_X[1] - 60.0, 0.0, wd.Z_TOP_RAIL_TOP + wd.DECK_T), "+Z", 40.0),
+        # 뒤 상단 가로대 (W11 자리)
+        Label("W16", "접근", "제초 중 15 m, 운반·순찰 중 3 m 접근 금지, 원격 조작 중", "rover",
+              (xr + 20.0, 0.0, zt + 20.0), "+Z", 36.0),
+    ]
+    return out
 
 
 def label_marker(l: Label, offset: float = 0.5, t: float = 1.0) -> cq.Workplane:
@@ -526,11 +564,14 @@ def label_marker(l: Label, offset: float = 0.5, t: float = 1.0) -> cq.Workplane:
 # ---------------------------------------------------------------------------
 # 전체 조립 (구동체 + 팔 + 배치 + 커버)
 # ---------------------------------------------------------------------------
-def add_to_assembly(full: cq.Assembly, x_mount: float, z_j2: float) -> None:
-    """base_joint.build_full_robot 에서 부른다: 배치 부품 (구동체 좌표), J1 커버, 팔 커버 (팔 좌표 → J2 축)."""
+def add_to_assembly(full: cq.Assembly, x_mount: float, z_j2: float, phase: int = 2) -> None:
+    """base_joint.build_full_robot 에서 부른다: 배치 부품 (구동체 좌표). phase 2 는 J1 커버, 팔 커버 (팔 좌표 → J2 축) 도."""
     enc = cq.Assembly(name="enclosure")
     for n, (s, c) in static_parts().items():
         enc.add(s, name=n, color=c)
+    if phase == 1:
+        full.add(enc, name="enclosure")
+        return
     enc.add(make_j1_cover(), name="J1_motor_cover", color=COL["cover"])
     full.add(enc, name="enclosure")
     cov = cq.Assembly(name="covers")
@@ -582,8 +623,67 @@ FRAME_FIXED = ("pivot_", "rocker_shaft", "rocker_spacer_in", "bump_")
 SUSPENSION_POSES = [(r, b) for r in (-14.0, 0.0, 14.0) for b in (-15.0, 0.0, 15.0)]
 
 
-def clearance_report() -> Dict[str, Tuple[float, str, str]]:
-    """F11 `자동`: 정적 배치 부품 ↔ 각 대상의 최소 거리 (mm, 부품 쌍). 기준 MIN_CLEAR 이상."""
+def phase1_attachment_shapes(slide: float = None) -> Tuple[Dict[str, cq.Shape], Dict[str, cq.Shape]]:
+    """1차 부착물 형상 (구동체 좌표): ({적재대·받침 크로스멤버·예초 장치 고정부}, {예초 장치 가동부 (슬라이드 자세 slide)})."""
+    from orchard_rover import weeder as wd
+    from orchard_rover.base_joint import deck_crossmembers
+    from orchard_rover.rocker_bogie_cad import make_profile
+
+    p = SuspensionParams()
+    fixed = {f"deck_{m.name}": make_profile(m.length, m.axis).translate(m.center).val() for m in deck_crossmembers(p)}
+    fixed.update({n: s.val() for n, s in wd.build_deck_cad().items()})
+    moving = {}
+    for n, s in wd.build_cad(wd.P, slide).items():
+        (moving if n in wd.MOVING else fixed)[n] = s.val()
+    return fixed, moving
+
+
+# 1차 간격 검사에서 프레임과 닿는 것이 정상인 부품 (레일에 볼트로 붙음)
+FRAME_MOUNTED = ("deck_crossmember_", "weeder_bracket", "weeder_boom")
+
+
+def clearance_report_phase1() -> Dict[str, Tuple[float, str, str]]:
+    """F11 `자동` (1차): 배치 부품 + 적재대 ↔ 차동 바 스윙, 배치 부품 + 적재대 + 예초 장치 (슬라이드 양 끝) ↔ 서스펜션
+    가동 범위 (로커 ±14° × 보기 ±15°), 예초 장치 ↔ 프레임 (장착판 제외), 예초 장치 ↔ 배치 부품. 기준 MIN_CLEAR 이상."""
+    from orchard_rover import weeder as wd
+    from orchard_rover.rocker_bogie_cad import build_assembly as build_rover
+
+    p = SuspensionParams()
+    enc = static_shapes()
+    deck_fixed, mov_out = phase1_attachment_shapes(wd.P.slide_max)
+    _, mov_in = phase1_attachment_shapes(wd.P.slide_min)
+    weeder_all = {**{n: s for n, s in deck_fixed.items() if n.startswith("weeder_")},
+                  **{f"{n}@out": s for n, s in mov_out.items()}, **{f"{n}@in": s for n, s in mov_in.items()}}
+    deck = {n: s for n, s in deck_fixed.items() if not n.startswith("weeder_")}
+    body = {**enc, **deck}
+    out: Dict[str, Tuple[float, str, str]] = {}
+    worst = worst_susp = worst_wd = (math.inf, "", "")
+    frame: Dict[str, cq.Shape] = {}
+    for r_deg, b_deg in SUSPENSION_POSES:
+        rov: Dict[str, cq.Shape] = {}
+        _walk(build_rover(p, math.radians(r_deg), math.radians(b_deg)), cq.Location(), rov)
+        diff = {n: s for n, s in rov.items() if n.startswith(("diff_", "link_"))}
+        susp = {n: s for n, s in rov.items() if not n.startswith(("frame_", "diff_", "link_") + FRAME_FIXED)}
+        frame = {n: s for n, s in rov.items() if n.startswith("frame_")}
+        worst = min(worst, _min_dist(body, diff))
+        worst_susp = min(worst_susp, _min_dist(body, susp))
+        worst_wd = min(worst_wd, _min_dist(weeder_all, {**susp, **diff}))
+    out["diff_bar_swing"] = worst
+    out["suspension_travel"] = worst_susp
+    out["weeder_suspension"] = worst_wd
+    free = {n: s for n, s in weeder_all.items() if not n.startswith(FRAME_MOUNTED)}
+    out["weeder_frame"] = _min_dist(free, frame)
+    out["weeder_body"] = _min_dist(weeder_all, body)
+    return out
+
+
+def clearance_report(phase: int = 1) -> Dict[str, Tuple[float, str, str]]:
+    """F11 `자동`: 정적 배치 부품 ↔ 각 대상의 최소 거리 (mm, 부품 쌍). 기준 MIN_CLEAR 이상.
+
+    phase 1 (기본) 은 clearance_report_phase1, phase 2 는 차동 바 스윙·서스펜션·J1·팔 운반 자세.
+    """
+    if phase == 1:
+        return clearance_report_phase1()
     from orchard_rover.base_joint import BaseJointParams, build_j1
     from orchard_rover.rocker_bogie_cad import build_assembly as build_rover
     from orchard_rover.shoulder_joint import ShoulderParams
@@ -656,6 +756,10 @@ PANEL_KG = {"estop": 0.30, "beacon": 0.30, "charge_port": 0.10, "key_switch": 0.
             "ctrl_glands": 12 * 0.02, "ctrl_vent": 0.01, "battery_connector": 0.25}
 CHASSIS_HARNESS_KG = 2.6     # H-C1~C10 (구리 어림: 휠 3C×2.5 차폐 약 7 m, 신호, 팩 50 mm² 1 m, 팔 베이스 2 본). 잠정
                              # 2026-11-13 W3-b: H-C5 24V_A 4→6 mm², H-C13 충전 덮개 6C×0.5 1.05 m 추가로 +0.1
+# 위 하네스 중 팔 베이스 2 본 (H-C5 전원 2×6 + 2×4 + 2×1.5 mm², H-C6 신호 STP·3C·5C·동축, 각 0.85 m) 몫 어림. 1차에서 뺀다 (잠정)
+ARM_BASE_HARNESS_KG = 0.35
+# 제어함 내용물 중 팔 전용 (1차에서 뺌, bom.PHASE2_IDS 의 EL-01·EL-31)
+PHASE2_BOX_ITEMS = ("EL-01", "EL-31")
 BONDING_KG = 0.25            # 2026-11-13 W3-b F12: 본딩 브레이드 6 mm² ×17 (H-C14, 약 5.3 m, 단자 포함) 어림. 잠정
 FASTENERS_KG = 1.0           # 차체 체결류·T너트 (CH-05, CH-06) 어림. 잠정
 WHEEL_KG = 2.37              # bom DR-01 질량: Tente IEP250x50-Ø20 데이터시트 2.37 kg (2026-11-13, 이전 어림 3.0)
@@ -667,12 +771,24 @@ def _centroid(s: cq.Shape) -> Tuple[float, float, float]:
     return (c.x, c.y, c.z)
 
 
-@lru_cache(maxsize=1)
-def mass_items() -> Tuple[MassItem, ...]:
-    """구동체 질량 항목 (CAD 구조 + 구동 유닛 + 전장·배터리). 팔 시트 (mass_budget) 의 품목은 넣지 않는다."""
+def box_contents_kg(phase: int = 1) -> Dict[str, float]:
+    """제어함 내용물 {이름: kg}. phase 1 은 팔 전용 (팔 DC-DC EL-01, 홀드업 EL-31) 을 뺀다."""
+    if phase == 2:
+        return dict(BOX_CONTENTS_KG)
+    return {k: v for k, v in BOX_CONTENTS_KG.items() if not any(t in k for t in PHASE2_BOX_ITEMS)}
+
+
+@lru_cache(maxsize=2)
+def mass_items(phase: int = 1) -> Tuple[MassItem, ...]:
+    """구동체 질량 항목 (CAD 구조 + 구동 유닛 + 전장·배터리). 팔 시트 (mass_budget) 의 품목은 넣지 않는다.
+
+    phase 1 (기본, 2026-11-19 범위 변경): 크로스멤버 2 본은 적재대 받침 자리, 팔 전용 전장 (EL-01, EL-31)·팔 베이스 하네스·
+    J1 커버를 빼고, 예초 장치 (weeder.parts, 오른쪽) 와 적재대 (weeder.DECK_PARTS) 를 group "attachment" 로 더한다.
+    phase 2 (2차, 전정): 크로스멤버는 J1 자리, 팔 전장·J1 커버 포함 (2026-11-19 이전과 같음).
+    """
     import re
 
-    from orchard_rover.base_joint import BaseJointParams, j1_crossmembers
+    from orchard_rover.base_joint import BaseJointParams, deck_crossmembers, j1_crossmembers
     from orchard_rover.rocker_bogie_cad import build_assembly as build_rover, make_profile
 
     from orchard_rover.drive_unit import DriveUnitParams
@@ -704,9 +820,14 @@ def mass_items() -> Tuple[MassItem, ...]:
             items.append(MassItem(n, "structure", s.Volume() * RHO_7075, c, "cad", "CAD 체적 × Al 7075"))
         else:
             items.append(MassItem(n, "structure", s.Volume() * RHO_AL, c, "cad", "CAD 체적 × Al"))
-    for m in j1_crossmembers(BaseJointParams(), p):
-        items.append(MassItem(f"J1_{m.name}", "structure", FRAME_KG_PER_M * m.length / 1000, m.center, "listing",
-                              "HFS5-4040 (팔 시트에 없음)"))
+    if phase == 1:
+        for m in deck_crossmembers(p):
+            items.append(MassItem(f"deck_{m.name}", "structure", FRAME_KG_PER_M * m.length / 1000, m.center, "listing",
+                                  "HFS5-4040 적재대 받침 (2차 J1 크로스멤버와 같은 부재)"))
+    else:
+        for m in j1_crossmembers(BaseJointParams(), p):
+            items.append(MassItem(f"J1_{m.name}", "structure", FRAME_KG_PER_M * m.length / 1000, m.center, "listing",
+                                  "HFS5-4040 (팔 시트에 없음)"))
     items.append(MassItem("fasteners", "structure", FASTENERS_KG, (0.0, 0.0, 500.0), "estimate", "체결류 어림, 프레임 높이"))
     # 전장·배터리
     from orchard_rover.power_budget import BATTERIES, SELECTED_BATTERY
@@ -720,8 +841,8 @@ def mass_items() -> Tuple[MassItem, ...]:
               "ctrl_sun_shade"):
         s = sp[n][0].val()
         items.append(MassItem(n, "electrics", s.Volume() * RHO_AL, _centroid(s), "cad", "CAD 체적 × Al"))
-    items.append(MassItem("ctrl_box_contents", "electrics", sum(BOX_CONTENTS_KG.values()), box_c, "estimate",
-                          "BOX_CONTENTS_KG 합 (품번 미선정)"))
+    items.append(MassItem("ctrl_box_contents", "electrics", sum(box_contents_kg(phase).values()), box_c, "estimate",
+                          "BOX_CONTENTS_KG 합 (품번 미선정)" + (", 팔 DC-DC·홀드업 뺌" if phase == 1 else "")))
     for n, kg in PANEL_KG.items():
         if n == "estop":
             for tag in ("L", "R"):
@@ -729,33 +850,51 @@ def mass_items() -> Tuple[MassItem, ...]:
                                       "estimate", "IP65 버섯 버튼 + 함 어림"))
             continue
         items.append(MassItem(n, "electrics", kg, _centroid(sp[n][0].val()), "estimate", "어림"))
-    items.append(MassItem("J1_motor_cover", "electrics", sum(v.Volume() for v in make_j1_cover(p).vals()) * RHO_ASA,
-                          _centroid(make_j1_cover(p).val()), "cad", "CAD 체적 × ASA"))
-    items.append(MassItem("chassis_harness", "electrics", CHASSIS_HARNESS_KG, (-150.0, 0.0, 330.0), "estimate",
-                          "H-C1~C10 어림, 받침 높이"))
+    if phase == 2:
+        items.append(MassItem("J1_motor_cover", "electrics",
+                              sum(v.Volume() for v in make_j1_cover(p).vals()) * RHO_ASA,
+                              _centroid(make_j1_cover(p).val()), "cad", "CAD 체적 × ASA"))
+        items.append(MassItem("chassis_harness", "electrics", CHASSIS_HARNESS_KG, (-150.0, 0.0, 330.0), "estimate",
+                              "H-C1~C10 어림, 받침 높이"))
+    else:
+        items.append(MassItem("chassis_harness", "electrics", CHASSIS_HARNESS_KG - ARM_BASE_HARNESS_KG,
+                              (-150.0, 0.0, 330.0), "estimate", "H-C1~C10 어림, 팔 베이스 H-C5·C6 뺌, 받침 높이"))
     items.append(MassItem("bonding_braids", "electrics", BONDING_KG, (0.0, 0.0, 300.0), "estimate",
                           "H-C14 본딩 브레이드 어림 (grounding-shielding.md 2.1절)"))
+    if phase == 1:
+        from orchard_rover import weeder as wd
+        for i, part in enumerate(wd.parts()):
+            items.append(MassItem(f"weeder_{i}", "attachment", part.kg, (part.x, wd.P.side * part.y, part.z),
+                                  part.status, f"weeder.parts: {part.name}"))
+        for i, part in enumerate(wd.DECK_PARTS):
+            items.append(MassItem(f"deck_{i}", "attachment", part.kg, (part.x, part.y, part.z), part.status,
+                                  f"weeder.DECK_PARTS: {part.name}"))
     return tuple(items)
 
 
-def mass_summary() -> Dict[str, float]:
-    """구조·구동·전장 질량과 무게중심 (구동체 좌표). 현재 가정 for_drive("6WD") 와 비교."""
-    items = mass_items()
+def mass_summary(phase: int = 1) -> Dict[str, float]:
+    """구조·구동·전장 (·1차 부착물) 질량과 무게중심 (구동체 좌표). 현재 가정 for_drive("6WD", phase) 와 비교.
+
+    phase 1 의 attachment_kg 는 예초 장치 + 적재대, base_kg 는 그것을 뺀 구동체 (weeder.CHASSIS_KG 와 같아야 함).
+    """
+    items = mass_items(phase)
     out: Dict[str, float] = {}
-    for g in ("structure", "drive", "electrics"):
+    groups = ("structure", "drive", "electrics") + (("attachment",) if phase == 1 else ())
+    for g in groups:
         sel = [i for i in items if i.group == g]
         m = sum(i.mass for i in sel)
         out[f"{g}_kg"] = m
         out[f"{g}_z"] = sum(i.mass * i.cg[2] for i in sel) / m
     tot = sum(i.mass for i in items)
     out["total_kg"] = tot
+    out["base_kg"] = tot - out.get("attachment_kg", 0.0)
     for k, ax in enumerate("xyz"):
         out[f"cg_{ax}"] = sum(i.mass * i.cg[k] for i in items) / tot
     nonel = [i for i in items if i.group != "electrics"]
     m0 = sum(i.mass for i in nonel)
     out["no_electrics_kg"] = m0
     out["no_electrics_cg_z"] = sum(i.mass * i.cg[2] for i in nonel) / m0
-    out["assumed_kg"] = SuspensionParams.for_drive("6WD").robot_mass_kg
+    out["assumed_kg"] = SuspensionParams.for_drive("6WD", phase=phase).robot_mass_kg
     out["assumed_slack_kg"] = out["assumed_kg"] - m0          # 가정값 안에서 전장에 쓸 수 있는 몫
     out["excess_kg"] = tot - out["assumed_kg"]
     return out
@@ -774,18 +913,24 @@ def report() -> str:
     lines.append(f"제어함 X {e.box_x[0]:.0f}~{e.box_x[1]:.0f}, Y ±{e.box_half_y:.0f}, Z {e.box_z[0]:.0f}~{e.box_z[1]:.0f} "
                  f"(power_budget.BOX_MM {pb.BOX_MM}, 눕힘), 뚜껑 위 (+Z), 방열판 ±Y 벽 2 장 세로 핀 {e.fin_depth:.0f}")
     lines.append("")
-    lines.append(f"F11 간격 (기준 ≥ {MIN_CLEAR:.0f} mm):")
-    for k, (d, a, b) in clearance_report().items():
-        lines.append(f"  {k:18s} {d:7.1f}  {a} ↔ {b}  {'통과' if d >= MIN_CLEAR else '미달'}")
-    lines.append("")
-    ms = mass_summary()
-    lines.append("질량·무게중심 (구동체 좌표):")
-    lines.append(f"  구조 (CAD) {ms['structure_kg']:.2f} kg, Z {ms['structure_z']:.0f} | 구동 유닛 {ms['drive_kg']:.2f} kg, "
-                 f"Z {ms['drive_z']:.0f} | 전장·배터리 {ms['electrics_kg']:.2f} kg, Z {ms['electrics_z']:.0f}")
-    lines.append(f"  합계 {ms['total_kg']:.2f} kg, CG ({ms['cg_x']:.0f}, {ms['cg_y']:.0f}, {ms['cg_z']:.0f})")
-    lines.append(f"  가정 구동체 for_drive('6WD') {ms['assumed_kg']:.2f} kg: 전장 없이 {ms['no_electrics_kg']:.2f} kg "
-                 f"(여분 {ms['assumed_slack_kg']:.2f} kg) → 전장·배터리는 가정값에 들어 있지 않다. 초과 {ms['excess_kg']:+.2f} kg")
-    lines.append("")
+    for ph, title in ((1, "1차 (제초·운반·순찰: 구동체 + 적재대 + 예초 장치)"), (2, "2차 보관 (전정: 구동체 + J1 + 팔)")):
+        lines.append(f"F11 간격 — {title} (기준 ≥ {MIN_CLEAR:.0f} mm):")
+        for k, (d, a, b) in clearance_report(ph).items():
+            lines.append(f"  {k:18s} {d:7.1f}  {a} ↔ {b}  {'통과' if d >= MIN_CLEAR else '미달'}")
+        lines.append("")
+    for ph in (1, 2):
+        ms = mass_summary(ph)
+        lines.append(f"질량·무게중심 — {ph}차 (구동체 좌표):")
+        lines.append(f"  구조 (CAD) {ms['structure_kg']:.2f} kg, Z {ms['structure_z']:.0f} | 구동 유닛 {ms['drive_kg']:.2f} kg, "
+                     f"Z {ms['drive_z']:.0f} | 전장·배터리 {ms['electrics_kg']:.2f} kg, Z {ms['electrics_z']:.0f}")
+        if ph == 1:
+            lines.append(f"  예초 장치·적재대 {ms['attachment_kg']:.2f} kg, Z {ms['attachment_z']:.0f} "
+                         f"(빼면 {ms['base_kg']:.2f} kg = weeder.CHASSIS_KG). 팔 DC-DC·홀드업·팔 베이스 하네스 "
+                         f"{ARM_BASE_HARNESS_KG:.2f}·J1 커버 뺌")
+        lines.append(f"  합계 {ms['total_kg']:.2f} kg, CG ({ms['cg_x']:.0f}, {ms['cg_y']:.0f}, {ms['cg_z']:.0f})")
+        lines.append(f"  가정 구동체 for_drive('6WD', phase={ph}) {ms['assumed_kg']:.2f} kg: 전장 없이 {ms['no_electrics_kg']:.2f} kg "
+                     f"(여분 {ms['assumed_slack_kg']:.2f} kg) → 전장·배터리는 가정값에 들어 있지 않다. 초과 {ms['excess_kg']:+.2f} kg")
+        lines.append("")
     tc_ = tray_check(e, p)
     lines.append(f"받침 (R10, 판 {e.tray_t:g} t + 리브 {e.rib_t:g}×{e.rib_h:g}): 가운데 리브 배터리 {tc_['battery_kg']:.2f} + "
                  f"제어함 {tc_['ctrl_kg']:.2f} kg 의 절반씩, 경간 {tc_['span_mm']:.0f}, ×{TRAY_DYN:g} σ {tc_['sigma_mpa']:.1f} MPa "
@@ -794,21 +939,21 @@ def report() -> str:
                  f"{pb.SINK_REQUIRED_K_W:g} K/W (핀 {e.fin_depth:g}): E7 여유 차양 {pb.e7_margin_c():.1f} °C, "
                  f"차양 없음 {pb.e7_margin_c(shaded=False):.1f} °C (한계 열저항 {pb.required_sink_k_w():.3f} K/W)")
     lines.append("")
-    lines.append("커버 질량 (ASA):")
+    lines.append("커버 질량 (ASA, 2차 팔 관절):")
     for n, m in cover_masses().items():
         lines.append(f"  {n:18s} {m * 1000:6.0f} g")
     lines.append("")
-    lines.append("경고 표시 위치 (I5):")
+    lines.append("경고 표시 위치 (I5, 1차: 팔 W1·W2·W3·W5·W11 빼고 예초·적재 W12~W16, 2026-11-23):")
     for l in labels(e, p):
         lines.append(f"  {l.id:4s} {l.hazard:5s} {l.frame:16s} ({l.pos[0]:.0f}, {l.pos[1]:.0f}, {l.pos[2]:.0f}) {l.normal}  {l.text}")
     return "\n".join(lines)
 
 
-def label_shapes_world(x_mount: float = 300.0, z_j2: float = 958.0) -> Dict[str, cq.Shape]:
+def label_shapes_world(x_mount: float = 300.0, z_j2: float = 958.0, phase: int = 1) -> Dict[str, cq.Shape]:
     """표지 형상 (구동체 좌표, 팔 홈 자세)."""
     arm_frames = set()
     out = {}
-    for l in labels():
+    for l in labels(phase=phase):
         m = label_marker(l).val()
         if l.frame != "rover":
             arm_frames.add(l.frame)
@@ -817,7 +962,7 @@ def label_shapes_world(x_mount: float = 300.0, z_j2: float = 958.0) -> Dict[str,
     return out
 
 
-def render_labels(out_png: Path) -> None:
+def render_labels(out_png: Path, phase: int = 1) -> None:
     """경고 표시 위치 그림 (matplotlib 3D, 회색 로봇 + 노란 표지 + 번호)."""
     import matplotlib
     matplotlib.use("Agg")
@@ -826,12 +971,17 @@ def render_labels(out_png: Path) -> None:
 
     from orchard_rover.base_joint import build_full_robot
 
-    full, info = build_full_robot(0.0, with_enclosure=True)
+    full, info = build_full_robot(0.0, with_enclosure=True, phase=phase)
     shapes: Dict[str, cq.Shape] = {}
     _walk(full, cq.Location(), shapes)
     fig = plt.figure(figsize=(16, 10), dpi=100)
-    views = [((22, -130), "rear-left"), ((22, -50), "front-left")]
-    lab = label_shapes_world(info["x_mount"], info["z_j2_axis"])
+    views = [((22, -130), "rear-right"), ((22, -50), "front-right")]   # azim −130·−50 = 오른쪽 (−Y, 예초 장치 쪽)
+    lab = label_shapes_world(info.get("x_mount", 300.0), info.get("z_j2_axis", 958.0), phase=phase)
+    # 축 범위: 모든 형상의 경계 상자 + 50 mm, 축 비율은 실제 길이 (1차 예초 헤드가 Y −1.5 m 밖까지 나간다, 2026-11-24)
+    bbs = [s.BoundingBox() for s in list(shapes.values()) + list(lab.values())]
+    lims = [(min(getattr(b, a + "min") for b in bbs) - 50.0, max(getattr(b, a + "max") for b in bbs) + 50.0)
+            for a in "xyz"]
+    lims[2] = (min(0.0, lims[2][0]), lims[2][1])
     for k, (view, title) in enumerate(views):
         ax = fig.add_subplot(1, 2, k + 1, projection="3d")
         polys = []
@@ -849,10 +999,10 @@ def render_labels(out_png: Path) -> None:
         for lid, s in lab.items():
             c = s.Center()
             ax.text(c.x, c.y, c.z + 40, lid, color="#c00000", fontsize=9, weight="bold")
-        ax.set_xlim(-700, 900); ax.set_ylim(-800, 800); ax.set_zlim(0, 1600)
-        ax.set_box_aspect((1, 1, 1))
+        ax.set_xlim(*lims[0]); ax.set_ylim(*lims[1]); ax.set_zlim(*lims[2])
+        ax.set_box_aspect(tuple(h - l for l, h in lims))
         ax.view_init(elev=view[0], azim=view[1])
-        ax.set_title(f"Warning label positions (I5, tentative) — {title}")
+        ax.set_title(f"Warning label positions (I5, phase {phase}, tentative) — {title}")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
     fig.tight_layout()
     fig.savefig(out_png)

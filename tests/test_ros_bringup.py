@@ -126,3 +126,61 @@ def test_overrides_and_initial_pose(robot) -> None:
     j1 = [j for j in robot.find("ros2_control").findall("joint") if j.get("name") == "J1"][0]
     init = [s for s in j1.findall("state_interface") if s.get("name") == "position"][0]
     assert float(_params(init)["initial_value"]) == pytest.approx(math.pi)   # 운반 자세 T3 J1 180°
+
+
+# ---- 1차 (제초·운반·순찰, 팔 없음): output/urdf_phase1 + GPIO orchard_weeder ----
+PHASE1_URDF = ROOT / "output" / "urdf_phase1" / "orchard_rover_description" / "urdf" / "orchard_rover.urdf"
+
+
+@pytest.fixture(scope="module")
+def robot1():
+    if not PHASE1_URDF.exists():
+        pytest.skip("1차 URDF 없음 (python -m orchard_rover.urdf_export)")
+    return ET.fromstring(desc.build(PHASE1_URDF.read_text(encoding="utf-8")))
+
+
+def test_phase1_has_wheels_and_weeder_gpio_but_no_arm(robot1) -> None:
+    rc = robot1.find("ros2_control")
+    joints = {j.get("name"): j for j in rc.findall("joint")}
+    assert set(joints) == {"wheel_FL", "wheel_ML", "wheel_RL", "wheel_FR", "wheel_MR", "wheel_RR", "weeder_slide"}
+    slide = joints["weeder_slide"]
+    assert slide.find("command_interface") is None                       # 지령은 GPIO 로만
+    assert [s.get("name") for s in slide.findall("state_interface")] == ["position", "velocity"]
+    assert _params(slide)["role"] == "weeder_slide" and float(_params(slide)["stow_mm"]) == 450
+    init = _params(slide.find("state_interface"))["initial_value"]
+    assert float(init) == pytest.approx(0.45)
+    gpios = {g.get("name"): g for g in rc.findall("gpio")}
+    assert set(gpios) == {"orchard_link", "orchard_weeder"}
+    w = gpios["orchard_weeder"]
+    assert tuple(c.get("name") for c in w.findall("command_interface")) == desc.WEEDER_COMMANDS
+    assert tuple(s.get("name") for s in w.findall("state_interface")) == desc.WEEDER_STATES
+    assert desc.has_weeder(PHASE1_URDF.read_text(encoding="utf-8"))
+    assert not desc.has_arm(PHASE1_URDF.read_text(encoding="utf-8"))
+
+
+def test_phase1_weeder_limits_match_firmware_and_urdf(robot1) -> None:
+    import re
+    text = (ROOT / "firmware" / "core" / "include" / "orc_config.h").read_text(encoding="utf-8")
+    fw = {k: int(re.search(rf"#define {k}\s+(\d+)", text).group(1))
+          for k in ("ORC_SLIDE_MIN_MM", "ORC_SLIDE_MAX_MM", "ORC_HEAD_RPM_MAX")}
+    w = [g for g in robot1.find("ros2_control").findall("gpio") if g.get("name") == "orchard_weeder"][0]
+    cmd = {c.get("name"): _params(c) for c in w.findall("command_interface")}
+    assert float(cmd["slide_target_mm"]["min"]) == fw["ORC_SLIDE_MIN_MM"]
+    assert float(cmd["slide_target_mm"]["max"]) == fw["ORC_SLIDE_MAX_MM"]
+    assert float(cmd["head_rpm"]["min"]) == 0 and float(cmd["head_rpm"]["max"]) == fw["ORC_HEAD_RPM_MAX"]
+    slide = [j for j in robot1.findall("joint") if j.get("name") == desc.WEEDER_JOINT][0].find("limit")
+    assert float(slide.get("lower")) * 1000 == pytest.approx(fw["ORC_SLIDE_MIN_MM"])
+    assert float(slide.get("upper")) * 1000 == pytest.approx(fw["ORC_SLIDE_MAX_MM"])
+
+
+def test_phase2_arm_urdf_has_no_weeder_gpio(robot) -> None:
+    assert [g.get("name") for g in robot.find("ros2_control").findall("gpio")] == ["orchard_link"]
+    forced = ET.fromstring(desc.build(ARM_URDF.read_text(encoding="utf-8"), weeder=True))
+    assert "orchard_weeder" in [g.get("name") for g in forced.find("ros2_control").findall("gpio")]
+
+
+def test_partial_arm_rejected() -> None:
+    root = ET.fromstring(ARM_URDF.read_text(encoding="utf-8"))
+    root.remove([j for j in root.findall("joint") if j.get("name") == "J6"][0])
+    with pytest.raises(ValueError):
+        desc.build(ET.tostring(root, encoding="unicode"))

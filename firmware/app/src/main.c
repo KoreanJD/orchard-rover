@@ -31,6 +31,7 @@
 
 #include "orc_codec.h"
 #include "orc_gateway.h"
+#include "orc_indicator.h"
 #include "orc_log.h"
 #include "orc_safety.h"
 
@@ -89,6 +90,29 @@ static const struct gpio_dt_spec g_t2_ch = GPIO_DT_SPEC_GET(USER, t2_ch_gpios); 
 #if HAS(indicator_ok_gpios)
 static const struct gpio_dt_spec g_ind_ok = GPIO_DT_SPEC_GET(USER, indicator_ok_gpios);
 #endif
+/* MCB (2026-11-23): the app drives beacon + beeper and judges their drain read-back (orc_indicator.h). */
+#define ORC_IND_DIAG (HAS(lamp_gpios) && HAS(lamp_sense_gpios))
+#if ORC_IND_DIAG
+static const struct gpio_dt_spec g_lamp = GPIO_DT_SPEC_GET(USER, lamp_gpios);
+static const struct gpio_dt_spec g_buzzer = GPIO_DT_SPEC_GET(USER, buzzer_gpios);
+static const struct gpio_dt_spec g_lamp_sns = GPIO_DT_SPEC_GET(USER, lamp_sense_gpios);
+static const struct gpio_dt_spec g_buzzer_sns = GPIO_DT_SPEC_GET(USER, buzzer_sense_gpios);
+static orc_ind_diag_t g_ind; /* under g_lock */
+#endif
+#if HAS(kw_mon_gpios)
+static const struct gpio_dt_spec g_kw_mon = GPIO_DT_SPEC_GET(USER, kw_mon_gpios);
+#endif
+#if HAS(led_run_gpios)
+static const struct gpio_dt_spec g_led_run = GPIO_DT_SPEC_GET(USER, led_run_gpios);
+static const struct gpio_dt_spec g_led_fault = GPIO_DT_SPEC_GET(USER, led_fault_gpios);
+#endif
+#if HAS(imu_sensor)
+static const struct device *const g_imu = DEVICE_DT_GET(DT_PHANDLE(USER, imu_sensor));
+#endif
+#if HAS(v24_sensor)
+static const struct device *const g_v24 = DEVICE_DT_GET(DT_PHANDLE(USER, v24_sensor));
+static const struct device *const g_v5 = DEVICE_DT_GET(DT_PHANDLE(USER, v5_sensor));
+#endif
 /* KW charge pump (MCB: TIM3 CH1 PC6, 1 kHz) runs only while the core keeps toggling kw_pulse (WDI) */
 #if HAS(pwms)
 static const struct pwm_dt_spec g_kw_pump = PWM_DT_SPEC_GET(USER);
@@ -117,8 +141,10 @@ static orc_ctx_t g_ctx;
 static orc_log_t g_log __noinit; /* survives a watchdog reset; CRC-checked at restore */
 static orc_inputs_t g_in;
 static orc_gw_t g_gw; /* joint ratio/sign/offset, wheel sign: orc_config.h */
+#if !ORC_PHASE1
 static uint32_t g_joint_seen_ms[6];
 static int32_t g_joint_prev_cdeg[6];
+#endif
 static orc_e2e_t g_e2e_power_hb;
 static uint32_t g_rx_dropped, g_tx_errors;
 static struct {
@@ -165,10 +191,12 @@ static void tx(orc_bus_t bus, const orc_frame_t *f)
 }
 
 /* ---- receive ------------------------------------------------------------------------- */
+#if !ORC_PHASE1
 static bool crc_only_ok(const orc_frame_t *f)
 {
     return f->data[f->dlc - 1] == orc_e2e_crc(f->id, f->data, f->dlc);
 }
+#endif
 
 static void handle_sbc(const orc_frame_t *f, uint32_t t)
 {
@@ -191,9 +219,9 @@ static void handle_sbc(const orc_frame_t *f, uint32_t t)
     }
 }
 
-/* TODO(board): POWER and IMU are MCU roles (docs/firmware-design.md 5), so these frames are not on the bus.
- * Move the ORC_SRC_POWER_HB / POWER_BUS / IMU orc_rx() calls to the I2C (PSB) and SPI1 (IMU) read paths,
- * called only on a successful read. The CAN branches below stay for bench loopback only. */
+/* POWER and IMU are MCU roles (docs/firmware-design.md 5). On the MCB the freshness sources come from the read
+ * paths: ORC_SRC_POWER_HB / POWER_BUS from the psb thread (I2C), ORC_SRC_IMU from the imu thread (SPI1, 2026-11-23).
+ * The CAN branches below stay for the bench (NUCLEO) and loopback only. */
 static void handle_chassis(const orc_frame_t *f, uint32_t t)
 {
     uint8_t w, ff;
@@ -201,7 +229,7 @@ static void handle_chassis(const orc_frame_t *f, uint32_t t)
     int16_t a, b;
     bool es, k1;
     if (orc_dec_vesc_status(f, &w, &erpm, &a)) {
-        g_in.wheel_erpm[w] = erpm;
+        g_in.wheel_erpm[w] = orc_gw_wheel_motor_erpm(&g_gw.cfg, w, erpm); /* core convention: + = forward */
         orc_rx(&g_ctx, (orc_src_t)(ORC_SRC_VESC0 + w), t);
     } else if (orc_dec_vesc_status4(f, &w, &a, &b)) {
         g_in.vesc_temp_fet_dc[w] = a;
@@ -220,6 +248,7 @@ static void handle_chassis(const orc_frame_t *f, uint32_t t)
     }
 }
 
+#if !ORC_PHASE1
 /* One joint position report (MKS 31H, or J2 TPDO1): ROS sign, offset removed. Same freshness source per
  * joint (ORC_SRC_MKS0 + j, ORC_TO_MKS_MS) so a silent J2 stops the arm exactly like a silent MKS. */
 static void joint_report(uint8_t j, int32_t cdeg, uint32_t t)
@@ -232,7 +261,21 @@ static void joint_report(uint8_t j, int32_t cdeg, uint32_t t)
     g_joint_seen_ms[j] = t;
     orc_rx(&g_ctx, (orc_src_t)(ORC_SRC_MKS0 + j), t);
 }
+#endif
 
+#if ORC_PHASE1
+/* Phase 1: the arm port is the tool bus (weeder slide CANopen node 0x23, head VESC 21). The gateway keeps the state;
+ * orc_gw_weeder_inputs() copies it into the core inputs every tick. */
+static void handle_arm(const orc_frame_t *f, uint32_t t)
+{
+    orc_gw_rx_t r = orc_gw_rx_tool(&g_gw, f, t);
+    if (r == ORC_GW_RX_SLIDE) {
+        orc_rx(&g_ctx, ORC_SRC_SLIDE, t);
+    } else if (r == ORC_GW_RX_HEAD) {
+        orc_rx(&g_ctx, ORC_SRC_HEAD, t);
+    }
+}
+#else
 static void handle_arm(const orc_frame_t *f, uint32_t t)
 {
     uint8_t j, st, ff;
@@ -252,6 +295,7 @@ static void handle_arm(const orc_frame_t *f, uint32_t t)
         orc_rx(&g_ctx, ORC_SRC_TOOL, t);
     }
 }
+#endif
 
 static void rx_thread(void *p1, void *p2, void *p3)
 {
@@ -357,7 +401,7 @@ static void read_local(struct local_in *l)
 #if HAS(indicator_ok_gpios)
     l->ind_ok = gpio_pin_get_dt(&g_ind_ok) == 1;
 #else
-    l->ind_ok = false;
+    l->ind_ok = false; /* MCB: replaced by orc_indicator_ok() in merge_local */
 #endif
     l->ch_node[0] = gpio_pin_get_dt(&g_t1_ch) == 1; /* read error counts as open */
     l->ch_node[1] = gpio_pin_get_dt(&g_t2_ch) == 1;
@@ -380,7 +424,11 @@ static void merge_local(orc_inputs_t *in, const struct local_in *l, uint32_t now
     in->charger_connected = l->charger;
     in->chg_node_closed[0] = l->ch_node[0];
     in->chg_node_closed[1] = l->ch_node[1];
+#if ORC_IND_DIAG
+    in->indicator_ok = orc_indicator_ok(&g_ind, now);
+#else
     in->indicator_ok = l->ind_ok;
+#endif
     in->arm_rail_ok = l->a24_ok;
 }
 
@@ -446,6 +494,17 @@ static void psb_thread(void *p1, void *p2, void *p3)
             orc_rx(&g_ctx, ORC_SRC_POWER_BUS, now);
         }
         k_spin_unlock(&g_lock, key);
+#if ORC_IND_DIAG
+        /* SF-11 read-back on the MCB TCA9538 (same I2C bus). Sample time = after the read. */
+        int ls = gpio_pin_get_dt(&g_lamp_sns), bs = gpio_pin_get_dt(&g_buzzer_sns);
+        if (ls >= 0 && bs >= 0) {
+            bool hi[ORC_IND_CH_COUNT] = {ls == 1, bs == 1};
+            uint32_t t = k_uptime_get_32();
+            key = k_spin_lock(&g_lock);
+            orc_indicator_diag_sample(&g_ind, hi, t);
+            k_spin_unlock(&g_lock, key);
+        }
+#endif
         k_sleep(K_MSEC(1));
     }
 }
@@ -453,9 +512,70 @@ static void psb_thread(void *p1, void *p2, void *p3)
 K_THREAD_DEFINE(g_psb_tid, 2048, psb_thread, NULL, NULL, NULL, 3, 0, 0);
 #endif
 
+#if HAS(imu_sensor)
+/* ---- IMU over SPI1 (MCB, SF-05) -----------------------------------------------------------
+ * 50 Hz poll (IMU_ACCEL period 20 ms, docs/firmware-design.md). Only a successful read refreshes ORC_SRC_IMU, so a
+ * dead IMU or bus stops motion through the 60 ms freshness check like a lost CAN IMU frame did.
+ * Axis map: sensor X = body +X, Y = body +Y, Z = up (잠정, board orientation in the box not fixed). */
+K_SEM_DEFINE(g_imu_go, 0, 1);
+
+static void imu_thread(void *p1, void *p2, void *p3)
+{
+    ARG_UNUSED(p1);
+    ARG_UNUSED(p2);
+    ARG_UNUSED(p3);
+    k_sem_take(&g_imu_go, K_FOREVER);
+    for (;;) {
+        struct sensor_value v[3];
+        if (sensor_sample_fetch_chan(g_imu, SENSOR_CHAN_ACCEL_XYZ) == 0 &&
+            sensor_channel_get(g_imu, SENSOR_CHAN_ACCEL_XYZ, v) == 0) {
+            int32_t a[3];
+            for (int i = 0; i < 3; i++) {
+                a[i] = (int32_t)CLAMP(sensor_value_to_milli(&v[i]), INT32_MIN, INT32_MAX); /* m/s^2 -> mm/s^2 */
+            }
+            uint32_t now = k_uptime_get_32();
+            k_spinlock_key_t key = k_spin_lock(&g_lock);
+            for (int i = 0; i < 3; i++) {
+                g_in.acc_mmps2[i] = a[i];
+            }
+            orc_rx(&g_ctx, ORC_SRC_IMU, now);
+            k_spin_unlock(&g_lock, key);
+        }
+        k_sleep(K_MSEC(20));
+    }
+}
+
+K_THREAD_DEFINE(g_imu_tid, 1536, imu_thread, NULL, NULL, NULL, 4, 0, 0);
+#endif
+
+#if HAS(v24_sensor)
+/* MCB supplies (voltage-divider sensors on ADC1). Window: 24 V 20..28 V, 5 V 4.6..5.4 V (잠정). */
+static bool read_supply_mv(const struct device *dev, int32_t *mv)
+{
+    struct sensor_value v;
+    if (sensor_sample_fetch(dev) != 0 || sensor_channel_get(dev, SENSOR_CHAN_VOLTAGE, &v) != 0) {
+        return false;
+    }
+    *mv = (int32_t)sensor_value_to_milli(&v);
+    return true;
+}
+
+static bool supplies_ok(void)
+{
+    int32_t v24 = 0, v5 = 0;
+    bool ok = read_supply_mv(g_v24, &v24) && read_supply_mv(g_v5, &v5);
+    ok = ok && v24 >= 20000 && v24 <= 28000 && v5 >= 4600 && v5 <= 5400;
+    if (!ok) {
+        LOG_ERR("MCB supply out of window: 24 V %d mV, 5 V %d mV", (int)v24, (int)v5);
+    }
+    return ok;
+}
+#endif
+
 /* Derived arm inputs. D10 output encoders are not wired yet: trust = all joints reporting, and
  * stowed = motor-side position inside 2 deg of the T3 transport pose (ORC_STOW_POSE_CDEG). Both need D10
  * to be real; J2 (DMA882-CAN, open loop) reports its step count, not a measured angle. */
+#if !ORC_PHASE1
 static void derive_arm(orc_inputs_t *in, uint32_t now)
 {
     static const int16_t stow[6] = ORC_STOW_POSE_CDEG;
@@ -472,11 +592,16 @@ static void derive_arm(orc_inputs_t *in, uint32_t now)
     in->position_trust_ok = trust;
     in->arm_stowed = stowed && trust;
 }
+#endif
 
 /* ---- outputs ------------------------------------------------------------------------- */
 #if HAS(pwms)
 static bool g_kw_prev, g_pump_on;
-static uint32_t g_kw_toggle_ms;
+static uint32_t g_kw_toggle_ms, g_pump_edge_ms;
+#endif
+#if HAS(kw_mon_gpios)
+#define KW_MON_SETTLE_MS 50u /* KW coil pick-up / drop-out after the pump edge (잠정, J7 bench) */
+static bool g_kw_mon_bad;
 #endif
 
 static void apply_switches(const orc_outputs_t *o, uint32_t now)
@@ -489,6 +614,22 @@ static void apply_switches(const orc_outputs_t *o, uint32_t now)
     gpio_pin_set_dt(&g_dcdc_en, o->arm_dcdc_enable);
     gpio_pin_set_dt(&g_toolen, o->tool_enable);
     gpio_pin_set_dt(&g_kw, o->kw_pulse);
+#if HAS(led_run_gpios)
+    gpio_pin_set_dt(&g_led_run, (now % 1000u) < 500u);
+    gpio_pin_set_dt(&g_led_fault, o->lamp == ORC_LAMP_FAULT || o->lamp == ORC_LAMP_STOP
+#if ORC_IND_DIAG
+                                      || g_ind.fault
+#endif
+    );
+#endif
+#if ORC_IND_DIAG
+    orc_ind_drive_t drv = orc_indicator_drive(o->lamp, now);
+    gpio_pin_set_dt(&g_lamp, drv.on[ORC_IND_CH_LAMP]);
+    gpio_pin_set_dt(&g_buzzer, drv.on[ORC_IND_CH_BEEP]);
+    k_spinlock_key_t key = k_spin_lock(&g_lock);
+    orc_indicator_diag_command(&g_ind, &drv, now);
+    k_spin_unlock(&g_lock, key);
+#endif
 #if HAS(pwms)
     /* pump only while the pulse keeps toggling: a stopped core stops both KW conditions (docs/mcu-board.md 3) */
     if (o->kw_pulse != g_kw_prev) {
@@ -498,8 +639,27 @@ static void apply_switches(const orc_outputs_t *o, uint32_t now)
     bool alive = (now - g_kw_toggle_ms) <= 2u * ORC_KW_HALF_PERIOD_MS;
     if (alive != g_pump_on) {
         g_pump_on = alive;
+        g_pump_edge_ms = now;
         (void)pwm_set_pulse_dt(&g_kw_pump, alive ? g_kw_pump.period / 2u : 0u);
     }
+#if HAS(kw_mon_gpios)
+    /* KW coil must follow the pump within KW_MON_SETTLE_MS. A coil still energised with the pump stopped means the
+     * watchdog path cannot open: block a new ENABLE (self_test_ok false) and log. Pump on but coil off is the safe
+     * direction (SR chain opens by itself) and is only logged. */
+    if (now - g_pump_edge_ms > KW_MON_SETTLE_MS) {
+        int kw = gpio_pin_get_dt(&g_kw_mon);
+        bool mismatch = kw < 0 || (kw == 1) != g_pump_on;
+        if (mismatch && !g_kw_mon_bad) {
+            g_kw_mon_bad = true;
+            LOG_ERR("KW_MON %d with pump %s", kw, g_pump_on ? "on" : "off");
+            if (!g_pump_on || kw < 0) {
+                k_spinlock_key_t k2 = k_spin_lock(&g_lock);
+                g_in.self_test_ok = false;
+                k_spin_unlock(&g_lock, k2);
+            }
+        }
+    }
+#endif
 #else
     ARG_UNUSED(now);
 #endif
@@ -547,11 +707,24 @@ static bool self_test(void)
     for (int b = 0; b < ORC_BUS_COUNT; b++) {
         ok &= device_is_ready(g_can[b]);
     }
-    const struct gpio_dt_spec *outs[] = {&g_kw, &g_k1, &g_k2, &g_wbrk, &g_abrk, &g_drven, &g_dcdc_en, &g_toolen};
+    const struct gpio_dt_spec *outs[] = {&g_kw, &g_k1, &g_k2, &g_wbrk, &g_abrk, &g_drven, &g_dcdc_en, &g_toolen,
+#if ORC_IND_DIAG
+                                         &g_lamp, &g_buzzer,
+#endif
+#if HAS(led_run_gpios)
+                                         &g_led_run, &g_led_fault,
+#endif
+    };
     const struct gpio_dt_spec *ins[] = {
         &g_sr_drive, &g_sr_arm, &g_k1aux, &g_charger, &g_t1_ch, &g_t2_ch, &g_a24_ok,
 #if HAS(indicator_ok_gpios)
         &g_ind_ok,
+#endif
+#if ORC_IND_DIAG
+        &g_lamp_sns, &g_buzzer_sns,
+#endif
+#if HAS(kw_mon_gpios)
+        &g_kw_mon,
 #endif
 #if HAS(sr_drive2_gpios)
         &g_sr_drive2,
@@ -574,6 +747,16 @@ static bool self_test(void)
 #endif
 #if HAS(pack_sensor)
     ok &= device_is_ready(g_pack);
+#endif
+#if HAS(imu_sensor)
+    ok &= device_is_ready(g_imu);
+#endif
+#if HAS(v24_sensor)
+    ok &= device_is_ready(g_v24) && device_is_ready(g_v5) && supplies_ok();
+#endif
+#if HAS(kw_mon_gpios)
+    /* before the pump runs the KW coil must be off (KW_MON "0"): a stuck-on coil path fails the self test */
+    ok &= gpio_pin_get_dt(&g_kw_mon) == 0;
 #endif
     return ok;
 }
@@ -616,6 +799,9 @@ int main(void)
     orc_init(&g_ctx, &g_log, now);
     orc_gw_init(&g_gw);
     orc_inputs_safe_default(&g_in);
+#if ORC_IND_DIAG
+    orc_indicator_diag_init(&g_ind, now);
+#endif
     k_spin_unlock(&g_lock, key);
 
     bool ok = self_test();
@@ -632,6 +818,9 @@ int main(void)
 #if ORC_PSB_I2C
     k_sem_give(&g_psb_go);
 #endif
+#if HAS(imu_sensor)
+    k_sem_give(&g_imu_go);
+#endif
 
     k_thread_priority_set(k_current_get(), K_PRIO_COOP(2));
     k_timer_start(&g_tick, K_MSEC(ORC_TICK_MS), K_MSEC(ORC_TICK_MS));
@@ -647,10 +836,15 @@ int main(void)
         size_t ntx;
         key = k_spin_lock(&g_lock);
         merge_local(&g_in, &local, now);
+#if ORC_PHASE1
+        /* weeder slide (position, home / feeler / swing switches, drive faults) and head VESC (speed, temps) */
+        orc_gw_weeder_inputs(&g_gw, now, &g_in);
+#else
         derive_arm(&g_in, now);
         /* J2 CANopen faults (statusword, EMCY, enable timeout, SDO setup) -> joint 1 driver fault (SF-12) */
         g_in.driver_fault_mask = (uint8_t)((g_in.driver_fault_mask & ~(1u << ORC_MKS_J2)) |
                                            (orc_gw_j2_fault(&g_gw) ? (1u << ORC_MKS_J2) : 0u));
+#endif
         out = *orc_step(&g_ctx, &g_in, now);
         if (now % ORC_CMD_PERIOD_MS == 9) {
             have_log = next_log_entry(&log_e);

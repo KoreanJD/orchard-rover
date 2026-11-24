@@ -52,6 +52,9 @@ CallbackReturn OrchardSystem::on_init(const hardware_interface::HardwareComponen
   cfg_.status_timeout_cycles = static_cast<int>(dparam(hw, "status_timeout_cycles", 6));
   cfg_.max_fet_temp_c = dparam(hw, "max_fet_temp_c", 80.0);
   cfg_.keep_out_guard = bparam(hw, "keep_out_guard", true);
+  cfg_.video_guard = bparam(hw, "video_guard", false);
+  cfg_.video_warn_ms = dparam(hw, "video_warn_ms", 300.0);
+  cfg_.video_stop_ms = dparam(hw, "video_stop_ms", 500.0);
   cfg_.vel_window_cycles = static_cast<int>(dparam(hw, "vel_window_cycles", 5));
   cfg_.wheel_radius_m = dparam(hw, "wheel_radius_mm", 125.0) / 1000.0;
   cfg_.track_m = dparam(hw, "track_mm", 1058.0) / 1000.0;
@@ -93,8 +96,15 @@ CallbackReturn OrchardSystem::on_init(const hardware_interface::HardwareComponen
       }
       cfg_.wheels.push_back(c);
       wheel_names_.push_back(j.name);
+    } else if (role == "weeder_slide") {
+      if (!slide_name_.empty()) {
+        RCLCPP_ERROR(get_logger(), "weeder_slide 관절은 하나만: %s", j.name.c_str());
+        return CallbackReturn::ERROR;
+      }
+      slide_name_ = j.name;
+      slide_stow_m_ = slide_prev_m_ = dparam(p, "stow_mm", 450.0) / 1000.0;
     } else {
-      RCLCPP_ERROR(get_logger(), "관절 %s: role 매개변수는 arm 또는 wheel", j.name.c_str());
+      RCLCPP_ERROR(get_logger(), "관절 %s: role 매개변수는 arm, wheel 또는 weeder_slide", j.name.c_str());
       return CallbackReturn::ERROR;
     }
   }
@@ -103,6 +113,7 @@ CallbackReturn OrchardSystem::on_init(const hardware_interface::HardwareComponen
   }
   for (const auto & g : info_.gpios) {
     has_gpio_ |= g.name == "orchard_link";
+    has_weeder_gpio_ |= g.name == "orchard_weeder";
   }
   joint_cmd_.assign(cfg_.joints.size(), std::numeric_limits<double>::quiet_NaN());
   wheel_cmd_.assign(cfg_.wheels.size(), 0.0);
@@ -126,6 +137,9 @@ CallbackReturn OrchardSystem::on_configure(const rclcpp_lifecycle::State &)
     }
     for (const auto & w : cfg_.wheels) {
       mock_->add_wheel(static_cast<uint8_t>(w.unit - 11));
+    }
+    if (has_weeder_gpio_ || !slide_name_.empty()) {
+      mock_->add_weeder(slide_stow_m_ * 1000.0);
     }
     bus = mock_;
   } else {
@@ -218,6 +232,21 @@ void OrchardSystem::publish_states()
     set_state("orchard_link/mcu_arm_rejects", static_cast<double>(link_->mcu_driver().arm_rejects));
     set_state("orchard_link/mcu_log_count", static_cast<double>(link_->log_count()));
     set_state("orchard_link/v_bus", link_->mcu_snapshot().v_bus);
+    set_state("orchard_link/video_state", static_cast<double>(link_->video_state()));
+  }
+  if (!slide_name_.empty()) {
+    const double pos = link_->have_weeder() ? link_->mcu_weeder().slide_pos_mm / 1000.0 : slide_stow_m_;
+    set_state(slide_name_ + "/position", pos);
+    set_state(slide_name_ + "/velocity", (pos - slide_prev_m_) / cfg_.cycle_s);
+    slide_prev_m_ = pos;
+  }
+  if (has_weeder_gpio_) {
+    const auto & w = link_->mcu_weeder();
+    set_state("orchard_weeder/mode", static_cast<double>(w.mode));
+    set_state("orchard_weeder/slide_state", static_cast<double>(w.slide_state));
+    set_state("orchard_weeder/flags", static_cast<double>(w.flags));
+    set_state("orchard_weeder/slide_pos_mm", static_cast<double>(w.slide_pos_mm));
+    set_state("orchard_weeder/head_rpm", static_cast<double>(w.head_rpm));
   }
 }
 
@@ -269,16 +298,31 @@ return_type OrchardSystem::write(const rclcpp::Time &, const rclcpp::Duration &)
     op.op_seq = get_command<double>("orchard_link/op_seq");
     op.op_age_ms = get_command<double>("orchard_link/op_age_ms");
     op.sbc_state = get_command<double>("orchard_link/sbc_state");
+    op.video_age_ms = get_command<double>("orchard_link/video_age_ms");
+  }
+  if (has_weeder_gpio_) {
+    op.weed_slide_mm = get_command<double>("orchard_weeder/slide_target_mm");
+    op.weed_head_rpm = get_command<double>("orchard_weeder/head_rpm");
   }
   if (mock_operator_ && !std::isfinite(op.op_seq) && !std::isfinite(op.deadman)) {
     op.deadman = 1.0;                           // 모의 MCU 전용: 조작자가 데드맨을 누르고 있다고 친다
     op.op_seq = static_cast<double>(++op_cycle_);
     op.op_age_ms = 0.0;
+    op.video_age_ms = 0.0;                      // 모의: 영상도 새것
   }
+  const uint8_t video_before = link_->video_state();
   const uint32_t before = link_->keep_out_mask();
   if (!link_->send(joint_cmd_, wheel_cmd_, op)) {
     RCLCPP_ERROR(get_logger(), "CAN 전송 실패: %s", link_->fault_text().c_str());
     return return_type::ERROR;
+  }
+  if (link_->video_state() != video_before) {
+    if (link_->video_state() == kVideoStop) {
+      RCLCPP_ERROR(get_logger(), "SF-17 영상 %.0f ms: 주행·헤드 정지 (영상 회복 뒤 데드맨 다시 눌러야 풀림)",
+                   link_->video_age_ms());
+    } else if (link_->video_state() == kVideoWarn) {
+      RCLCPP_WARN(get_logger(), "SF-17 영상 지연 %.0f ms", link_->video_age_ms());
+    }
   }
   if (link_->keep_out_mask() != 0 && before == 0) {
     RCLCPP_WARN(get_logger(), "금지 구역 지령 거부 (mask %u): 마지막 허용 지령 유지", link_->keep_out_mask());

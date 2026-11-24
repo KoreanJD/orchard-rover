@@ -41,10 +41,10 @@ def test_layout_inside_frame_and_above_ground_clearance() -> None:
 
 
 def test_enclosure_parts_do_not_overlap_robot() -> None:
-    """F11·I2 부품이 전체 로봇 홈 자세의 어떤 부품과도 1 mm³ 넘게 겹치지 않는다."""
+    """F11·I2 부품이 2차 (팔) 전체 로봇 홈 자세의 어떤 부품과도 1 mm³ 넘게 겹치지 않는다."""
     from orchard_rover.base_joint import build_full_robot
 
-    full, _ = build_full_robot(0.0, with_enclosure=True)
+    full, _ = build_full_robot(0.0, with_enclosure=True, phase=2)
     shapes = {}
     en._walk(full, cq.Location(), shapes)
     ours = set(en.static_parts()) | {"J1_motor_cover"} | {c.name for c in en.ARM_COVERS}
@@ -56,22 +56,84 @@ def test_enclosure_parts_do_not_overlap_robot() -> None:
             assert _vol(shapes[a], sb) < 1.0, (a, b)
 
 
+def test_phase1_parts_do_not_overlap_robot() -> None:
+    """1차 (기본) 전체 조립: J1·팔·커버 없음, 배치 부품·적재대·예초 장치가 다른 어떤 부품과도 1 mm³ 넘게 겹치지 않는다."""
+    from orchard_rover import weeder as wd
+    from orchard_rover.base_joint import build_full_robot
+
+    full, info = build_full_robot(0.0, with_enclosure=True)
+    assert info["phase"] == 1
+    shapes = {}
+    en._walk(full, cq.Location(), shapes)
+    assert not {"J1_motor_cover", "turret", "shoulder_bracket", "gas_spring"} & set(shapes)
+    assert not {c.name for c in en.ARM_COVERS} & set(shapes)
+    ours = set(en.static_parts()) | set(wd.build_cad()) | set(wd.build_deck_cad()) | {"crossmember_f", "crossmember_r"}
+    assert ours <= set(shapes)
+    for a in ours:
+        for b, sb in shapes.items():
+            if b != a:
+                assert _vol(shapes[a], sb) < 1.0, (a, b)
+    # 예초 장치는 오른쪽 (−Y), 헤드 중심은 차체 옆면에서 slide_max
+    head = shapes["weeder_head"].BoundingBox()
+    assert head.center.y == pytest.approx(-(wd.BODY_HALF_W + wd.P.slide_max), abs=0.01)
+    assert head.center.x == pytest.approx(wd.P.mount_x, abs=0.01)
+
+
 def test_clearances_at_least_15mm() -> None:
-    """F11 `자동`: 차동 바 스윙, J1, 팔 운반 자세, 서스펜션 가동 범위와 15 mm 이상."""
-    rep = en.clearance_report()
+    """F11 `자동` (2차): 차동 바 스윙, J1, 팔 운반 자세, 서스펜션 가동 범위와 15 mm 이상."""
+    rep = en.clearance_report(phase=2)
     assert set(rep) == {"diff_bar_swing", "suspension_travel", "J1", "arm_transport"}
     for k, (d, a, b) in rep.items():
         assert d >= en.MIN_CLEAR, (k, d, a, b)
 
 
-def test_mass_summary_electrics_now_budgeted() -> None:
-    """F11 결과 (전장·배터리 미반영) 를 2026-11-08 통합에서 반영: 게이트 구동체 질량 = CAD 합계 (103.97 kg, 2026-11-09 10S6P),
+def test_phase1_clearances_at_least_15mm() -> None:
+    """F11 `자동` (1차, 2026-11-19 C 단계): 적재대 ↔ 차동 바 스윙, 배치·적재대·예초 장치 (슬라이드 양 끝) ↔ 서스펜션 가동
+    범위 (로커 ±14° × 보기 ±15°), 예초 장치 ↔ 프레임 (장착판·붐 제외)·배치 부품 15 mm 이상."""
+    rep = en.clearance_report(phase=1)
+    assert set(rep) == {"diff_bar_swing", "suspension_travel", "weeder_suspension", "weeder_frame", "weeder_body"}
+    for k, (d, a, b) in rep.items():
+        assert d >= en.MIN_CLEAR, (k, d, a, b)
+
+
+@pytest.mark.parametrize("phase", [1, 2])
+def test_mass_summary_electrics_now_budgeted(phase) -> None:
+    """F11 결과 (전장·배터리 미반영) 를 2026-11-08 통합에서 반영: 게이트 구동체 질량 for_drive("6WD", phase) = CAD 합계,
     가정값 여분이 전장 질량과 같다 (반올림 0.01 kg 안)."""
-    ms = en.mass_summary()
+    ms = en.mass_summary(phase)
     assert ms["assumed_slack_kg"] > 0
     assert abs(ms["excess_kg"]) < 0.01
-    assert ms["total_kg"] == pytest.approx(ms["structure_kg"] + ms["drive_kg"] + ms["electrics_kg"])
+    groups = ("structure", "drive", "electrics") + (("attachment",) if phase == 1 else ())
+    assert ms["total_kg"] == pytest.approx(sum(ms[f"{g}_kg"] for g in groups))
     assert 200.0 < ms["cg_z"] < en.SuspensionParams().body_cg_z      # 현재 계산 CG 450 은 보수 쪽
+
+
+def test_phase1_mass_drops_arm_electrics_and_adds_weeder_deck() -> None:
+    """1차 롤업 = 2차 − 팔 DC-DC 1.15 − 홀드업 1.10 − 팔 베이스 하네스 − J1 커버 + 예초 장치 + 적재대.
+    크로스멤버 2 본은 자리만 옮김 (질량 같음). 예초 장치·적재대 뺀 값 = weeder.CHASSIS_KG, 게이트 케이스 = 롤업."""
+    import tomllib
+
+    from orchard_rover import weeder as wd
+
+    m1 = {i.name: i for i in en.mass_items(1)}
+    m2 = {i.name: i for i in en.mass_items(2)}
+    s1, s2 = en.mass_summary(1), en.mass_summary(2)
+    j1_cover = m2["J1_motor_cover"].mass
+    assert "J1_motor_cover" not in m1
+    assert sum(i.mass for n, i in m1.items() if "crossmember" in n) == pytest.approx(
+        sum(i.mass for n, i in m2.items() if "crossmember" in n))
+    assert m2["ctrl_box_contents"].mass - m1["ctrl_box_contents"].mass == pytest.approx(1.15 + 1.10)
+    assert s1["attachment_kg"] == pytest.approx(wd.weeder_kg() + wd.deck_kg())
+    assert s1["total_kg"] == pytest.approx(s2["total_kg"] - 2.25 - en.ARM_BASE_HARNESS_KG - j1_cover
+                                           + wd.weeder_kg() + wd.deck_kg())
+    assert s1["base_kg"] == pytest.approx(wd.CHASSIS_KG, abs=0.01)
+    assert s1["cg_y"] < -50.0                                   # 예초 장치 오른쪽
+    cfg = tomllib.loads((REPO / ".claude/skills/orchard-calc-gate/assets/gates.toml").read_text(encoding="utf-8"))
+    case = cfg["cases"]["phase1-weed-carry"]
+    assert case["phase"] == 1
+    assert case["robot_mass_kg"] == pytest.approx(s1["total_kg"], abs=0.01)
+    assert (case["body_cg_x"], case["body_cg_y"]) == (pytest.approx(s1["cg_x"], abs=0.1), pytest.approx(s1["cg_y"], abs=0.1))
+    assert case["arm_mass_kg"] == wd.PAYLOAD_KG and case["tool_mass_kg"] == 0.0
 
 
 # --- I2 ---
@@ -92,8 +154,29 @@ def test_labels_cover_required_hazards() -> None:
     assert len({l.id for l in ls}) == len(ls)
     assert {"끼임", "절단", "비상정지", "배터리"} <= {l.hazard for l in ls}
     arm_parts = set(en._arm_home_shapes()) | {c.name for c in en.ARM_COVERS}
-    for l in ls:
+    for l in ls + en.labels(phase=2):
         assert l.frame == "rover" or l.frame in arm_parts, l.id
+    assert not {l.id for l in ls} & en.ARM_ONLY_LABELS                    # 1차 (기본): 팔 표시 없음
+    assert {"W12", "W13", "W14", "W15", "W16"} <= {l.id for l in ls}
+    assert en.ARM_ONLY_LABELS <= {l.id for l in en.labels(phase=2)}
+
+
+def test_phase1_weeder_labels_sit_on_parts() -> None:
+    """2026-11-23 I5 1차: 예초·적재 표지는 붙일 부품 표면에서 0.5 mm (label_marker 띄움) 이고 다른 부품에 묻히지 않는다."""
+    from orchard_rover import weeder as wd
+
+    w = wd.P
+    parts = {k: (v.val() if hasattr(v, "val") else v) for k, v in wd.build_cad(slide=w.slide_min).items()}
+    parts.update({k: (v.val() if hasattr(v, "val") else v) for k, v in wd.build_deck_cad().items()})
+    host = {"W12": "weeder_bracket", "W13": "weeder_rail", "W14": "weeder_rail", "W15": "deck_plate"}
+    for l in en.labels(phase=1):
+        if l.id not in host:
+            continue
+        m = en.label_marker(l).val()
+        assert m.distance(parts[host[l.id]]) == pytest.approx(0.5, abs=0.05), l.id
+        for k, s in parts.items():
+            if k != host[l.id]:
+                assert m.distance(s) > 0.4, (l.id, k)
 
 
 # --- I1 래버린스 ---
@@ -162,6 +245,21 @@ def test_chassis_harness_yaml_matches_generator() -> None:
     lengths = ch.chassis_lengths()
     assert set(lengths) == set(ch.CHASSIS_TABLE)
     assert all(v >= 200.0 and v % ch.STEP_MM == 0 for v in lengths.values())
+
+
+def test_weeder_harness_route_and_mass() -> None:
+    """1차 예초 하네스 H-W1~W5 (2026-11-23): 드라이버 함은 오른쪽 (−Y) 레일 안쪽 끝 위, 움직이는 선은 체인 몫을 포함하고,
+    질량 계산은 BOM WD-10 (0.46 kg) 과 맞는다."""
+    from orchard_rover import weeder as wd
+
+    ch = _chassis_harness()
+    a, L = ch.weeder_anchors(), ch.weeder_lengths()
+    assert set(L) == {"H-W1", "H-W2", "H-W3", "H-W4", "H-W5"}
+    assert a["driver_box"][1] == pytest.approx(-(wd.P.rail_y0 + 100.0))
+    assert a["plate_hole_out"][1] < -wd.FRAME_HALF_W                       # 장착판 바깥으로 나감
+    assert ch.weeder_chain_cable_mm() >= 0.5 * (wd.P.slide_max - wd.P.slide_min)
+    assert L["H-W4"] > L["H-W1"] and L["H-W4"] == L["H-W5"]
+    assert ch.weeder_harness_kg()["total"] == pytest.approx(0.46, abs=0.01)
 
 
 # --- 2026-11-08 경감 묶음 (R8·R9·R10·K2·S1) ---

@@ -34,10 +34,17 @@ static const uint32_t k_src_timeout[ORC_SRC_COUNT] = {
     [ORC_SRC_VESC3] = ORC_TO_VESC_MS, [ORC_SRC_VESC4] = ORC_TO_VESC_MS, [ORC_SRC_VESC5] = ORC_TO_VESC_MS,
     [ORC_SRC_MKS0] = ORC_TO_MKS_MS, [ORC_SRC_MKS1] = ORC_TO_MKS_MS, [ORC_SRC_MKS2] = ORC_TO_MKS_MS,
     [ORC_SRC_MKS3] = ORC_TO_MKS_MS, [ORC_SRC_MKS4] = ORC_TO_MKS_MS, [ORC_SRC_MKS5] = ORC_TO_MKS_MS,
+#if ORC_PHASE1
+    [ORC_SRC_SLIDE] = ORC_TO_SLIDE_MS, [ORC_SRC_HEAD] = ORC_TO_HEAD_MS,
+#endif
 };
 
 #define S(x) (1u << (x))
+#if ORC_PHASE1
+#define MOTION (S(ORC_ST_DRIVE) | S(ORC_ST_ARM) | S(ORC_ST_TOOL) | S(ORC_ST_WEED))
+#else
 #define MOTION (S(ORC_ST_DRIVE) | S(ORC_ST_ARM) | S(ORC_ST_TOOL))
+#endif
 #define POWERED (S(ORC_ST_READY) | MOTION | S(ORC_ST_SAFE_STOP_CAT0) | S(ORC_ST_SAFE_STOP_CAT1))
 
 /* States in which a stale source triggers a stop (G3). Elsewhere it only blocks requests. */
@@ -52,20 +59,31 @@ static uint32_t src_required_states(orc_src_t s)
     case ORC_SRC_IMU:
         return MOTION;
     case ORC_SRC_TOOL:
-        return S(ORC_ST_TOOL);
+        return ORC_PHASE1 ? 0u : S(ORC_ST_TOOL); /* phase 1 has no pruner tool node */
+#if ORC_PHASE1
+    case ORC_SRC_SLIDE:
+        return S(ORC_ST_DRIVE) | S(ORC_ST_WEED); /* patrol needs the stow switch, weeding the position */
+    case ORC_SRC_HEAD:
+        return 0u; /* dynamic: WEED once the head VESC has booted (stale_source) */
+#endif
     default:
         if (s >= ORC_SRC_VESC0 && s <= ORC_SRC_VESC5) {
             return MOTION;
         }
-        /* MKS: the arm is driven in ARM/TOOL and during a CAT1 ramp */
-        return S(ORC_ST_ARM) | S(ORC_ST_TOOL) | S(ORC_ST_SAFE_STOP_CAT1);
+        /* MKS: the arm is driven in ARM/TOOL and during a CAT1 ramp. Phase 1 has no arm. */
+        return ORC_PHASE1 ? 0u : (S(ORC_ST_ARM) | S(ORC_ST_TOOL) | S(ORC_ST_SAFE_STOP_CAT1));
     }
 }
 
-static const uint8_t k_allowed[ORC_ST_COUNT] = {
+#if ORC_PHASE1
+#define READY_TO_WEED S(ORC_ST_WEED)
+#else
+#define READY_TO_WEED 0u
+#endif
+static const uint16_t k_allowed[ORC_ST_COUNT] = {
     [ORC_ST_INOPERABLE] = S(ORC_ST_READY) | S(ORC_ST_FAULT),
     [ORC_ST_READY] = S(ORC_ST_INOPERABLE) | S(ORC_ST_DRIVE) | S(ORC_ST_ARM) | S(ORC_ST_SAFE_STOP_CAT0) |
-                     S(ORC_ST_SAFE_STOP_CAT1) | S(ORC_ST_FAULT),
+                     S(ORC_ST_SAFE_STOP_CAT1) | S(ORC_ST_FAULT) | READY_TO_WEED,
     [ORC_ST_DRIVE] = S(ORC_ST_READY) | S(ORC_ST_SAFE_STOP_CAT0) | S(ORC_ST_SAFE_STOP_CAT1) | S(ORC_ST_FAULT),
     [ORC_ST_ARM] = S(ORC_ST_READY) | S(ORC_ST_TOOL) | S(ORC_ST_SAFE_STOP_CAT0) | S(ORC_ST_SAFE_STOP_CAT1) |
                    S(ORC_ST_FAULT),
@@ -73,6 +91,9 @@ static const uint8_t k_allowed[ORC_ST_COUNT] = {
     [ORC_ST_SAFE_STOP_CAT0] = S(ORC_ST_READY) | S(ORC_ST_FAULT),
     [ORC_ST_SAFE_STOP_CAT1] = S(ORC_ST_SAFE_STOP_CAT0) | S(ORC_ST_READY) | S(ORC_ST_FAULT),
     [ORC_ST_FAULT] = S(ORC_ST_INOPERABLE),
+#if ORC_PHASE1
+    [ORC_ST_WEED] = S(ORC_ST_READY) | S(ORC_ST_SAFE_STOP_CAT0) | S(ORC_ST_SAFE_STOP_CAT1) | S(ORC_ST_FAULT),
+#endif
 };
 
 bool orc_transition_allowed(orc_state_t from, orc_state_t to)
@@ -86,7 +107,11 @@ bool orc_transition_allowed(orc_state_t from, orc_state_t to)
 const char *orc_state_name(orc_state_t s)
 {
     static const char *const names[ORC_ST_COUNT] = {"INOPERABLE", "READY", "DRIVE", "ARM", "TOOL",
-                                                    "SAFE_STOP_CAT0", "SAFE_STOP_CAT1", "FAULT"};
+                                                    "SAFE_STOP_CAT0", "SAFE_STOP_CAT1", "FAULT",
+#if ORC_PHASE1
+                                                    "WEED"
+#endif
+    };
     return ((unsigned)s < ORC_ST_COUNT) ? names[s] : "?";
 }
 
@@ -98,7 +123,8 @@ const char *orc_cause_name(orc_cause_t c)
         "OVERCURRENT", "OVERTEMP", "DRIVER_FAULT", "TILT_ARM", "TILT_DRIVE", "CHARGER", "ARM_NOT_STOWED",
         "POSITION_TRUST", "TOOL_HOLD_RELEASED", "INDICATOR_FAULT", "SELF_TEST_TIMEOUT", "SAFE_STOP_TIMEOUT",
         "RESIDUAL_VOLTAGE", "K1_STUCK", "PRECHARGE_TIMEOUT", "WATCHDOG", "LOOP_OVERRUN", "BAD_TIME",
-        "FORBIDDEN_TRANSITION", "CMD_LIMIT", "GUARD", "IMU_FAULT", "ARM_RAIL_COLLAPSE"};
+        "FORBIDDEN_TRANSITION", "CMD_LIMIT", "GUARD", "IMU_FAULT", "ARM_RAIL_COLLAPSE", "SLIDE_TIMEOUT",
+        "HEAD_TIMEOUT", "SWING_TRIP", "WEEDER_FAULT"};
     return ((unsigned)c < ORC_C_COUNT) ? names[c] : "?";
 }
 
@@ -115,6 +141,10 @@ void orc_inputs_safe_default(orc_inputs_t *in)
     for (int i = 0; i < 6; i++) {
         in->joint_moving[i] = true;
     }
+    /* weeder: sensors read tripped and the slide moving until the drive reports */
+    in->slide_moving = true;
+    in->feeler_hit = true;
+    in->swing_tripped = true;
 }
 
 /* ------------------------------------------------------------------------------------- */
@@ -131,6 +161,8 @@ static int16_t hottest_dc(const orc_inputs_t *in)
     int16_t t = in->t_batt_dc;
     if (in->t_box_dc > t) t = in->t_box_dc;
     if (in->tool_temp_dc > t) t = in->tool_temp_dc;
+    if (in->head_temp_fet_dc > t) t = in->head_temp_fet_dc;
+    if (in->head_temp_motor_dc > t) t = in->head_temp_motor_dc;
     for (int i = 0; i < 6; i++) {
         if (in->vesc_temp_fet_dc[i] > t) t = in->vesc_temp_fet_dc[i];
         if (in->vesc_temp_motor_dc[i] > t) t = in->vesc_temp_motor_dc[i];
@@ -247,6 +279,24 @@ bool orc_rx_arm_cmd(orc_ctx_t *c, const orc_arm_cmd_t *cmd, uint32_t now_ms)
     return true;
 }
 
+int32_t orc_head_rpm_to_erpm(int32_t rpm)
+{
+    return rpm * ORC_HEAD_POLE_PAIRS;
+}
+
+bool orc_rx_weed_cmd(orc_ctx_t *c, const orc_weed_cmd_t *cmd, uint32_t now_ms)
+{
+    if (cmd->slide_target_mm < ORC_SLIDE_MIN_MM || cmd->slide_target_mm > ORC_SLIDE_MAX_MM ||
+        cmd->head_rpm > ORC_HEAD_RPM_MAX) {
+        c->weed.cmd_rejects++;
+        log_event(c, ORC_LOG_REJECT, ORC_C_CMD_LIMIT, 0x80u, now_ms);
+        return false; /* last valid command kept */
+    }
+    c->weed.cmd = *cmd;
+    c->weed.cmd_valid = true;
+    return true;
+}
+
 void orc_wd_register(orc_ctx_t *c, orc_task_t task, uint32_t max_gap_ms, uint32_t now_ms)
 {
     if ((unsigned)task < ORC_WD_TASK_MAX) {
@@ -290,14 +340,27 @@ static bool wheels_stopped(const orc_inputs_t *in)
     return true;
 }
 
+#if ORC_PHASE1
+static bool head_turning(const orc_inputs_t *in)
+{
+    return iabs32(in->head_erpm) > ORC_HEAD_TURNING_RPM * ORC_HEAD_POLE_PAIRS;
+}
+#endif
+
+/* Phase 1 has no arm: "arm stopped" means the weeder slide is still. The head is judged on its own (SF-15: it may
+ * coast after KT opens, 3 s target, measured in J7), so it is not part of the safe-stop timeout. */
 static bool arm_stopped(const orc_inputs_t *in)
 {
+#if ORC_PHASE1
+    return !in->slide_moving;
+#else
     for (int i = 0; i < 6; i++) {
         if (in->joint_moving[i]) {
             return false;
         }
     }
     return true;
+#endif
 }
 
 /* persistence: returns true once cond has held for hold_ms */
@@ -331,13 +394,14 @@ static void update_conditions(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now
     k->oc = persist(iabs32(in->i_bus_da) > ORC_OVERCURRENT_DA, &c->oc_active, &c->oc_since, now,
                     ORC_OVERCURRENT_MS);
 
-    /* temperatures: index 0-5 FET, 6-11 motor, 12 battery, 13 box, 14 tool */
-    int16_t t[15];
-    const int16_t lim[15] = {ORC_TEMP_FET_MAX_DC, ORC_TEMP_FET_MAX_DC, ORC_TEMP_FET_MAX_DC,
+    /* temperatures: index 0-5 FET, 6-11 motor, 12 battery, 13 box, 14 tool, 15 head FET, 16 head motor */
+    int16_t t[17];
+    const int16_t lim[17] = {ORC_TEMP_FET_MAX_DC, ORC_TEMP_FET_MAX_DC, ORC_TEMP_FET_MAX_DC,
                              ORC_TEMP_FET_MAX_DC, ORC_TEMP_FET_MAX_DC, ORC_TEMP_FET_MAX_DC,
                              ORC_TEMP_MOTOR_MAX_DC, ORC_TEMP_MOTOR_MAX_DC, ORC_TEMP_MOTOR_MAX_DC,
                              ORC_TEMP_MOTOR_MAX_DC, ORC_TEMP_MOTOR_MAX_DC, ORC_TEMP_MOTOR_MAX_DC,
-                             ORC_TEMP_BATT_MAX_DC, ORC_TEMP_BOX_MAX_DC, ORC_TEMP_TOOL_MAX_DC};
+                             ORC_TEMP_BATT_MAX_DC, ORC_TEMP_BOX_MAX_DC, ORC_TEMP_TOOL_MAX_DC,
+                             ORC_TEMP_FET_MAX_DC, ORC_TEMP_MOTOR_MAX_DC};
     for (int i = 0; i < 6; i++) {
         t[i] = in->vesc_temp_fet_dc[i];
         t[6 + i] = in->vesc_temp_motor_dc[i];
@@ -345,9 +409,11 @@ static void update_conditions(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now
     t[12] = in->t_batt_dc;
     t[13] = in->t_box_dc;
     t[14] = in->tool_temp_dc;
+    t[15] = in->head_temp_fet_dc;
+    t[16] = in->head_temp_motor_dc;
     bool hot = false;
     k->ot_index = 0;
-    for (uint8_t i = 0; i < 15u; i++) {
+    for (uint8_t i = 0; i < 17u; i++) {
         if (t[i] > lim[i]) {
             hot = true;
             k->ot_index = i;
@@ -378,6 +444,13 @@ static orc_src_t stale_source(const orc_ctx_t *c, orc_state_t st, uint32_t now)
             return (orc_src_t)s;
         }
     }
+#if ORC_PHASE1
+    /* head VESC: powered by TOOL_EN (relay KHD) only in WEED; watched once it has had time to boot */
+    if (st == ORC_ST_WEED && c->out.tool_enable && ELAPSED(now, c->weed.head_power_on_ms) >= ORC_HEAD_BOOT_MS &&
+        !orc_src_fresh(c, ORC_SRC_HEAD, now)) {
+        return ORC_SRC_HEAD;
+    }
+#endif
     return ORC_SRC_COUNT;
 }
 
@@ -390,6 +463,10 @@ static orc_cause_t src_cause(orc_src_t s, uint8_t *detail)
     case ORC_SRC_POWER_BUS: *detail = 1; return ORC_C_POWER_HB_TIMEOUT;
     case ORC_SRC_IMU: return ORC_C_IMU_TIMEOUT;
     case ORC_SRC_TOOL: return ORC_C_TOOL_TIMEOUT;
+#if ORC_PHASE1
+    case ORC_SRC_SLIDE: return ORC_C_SLIDE_TIMEOUT;
+    case ORC_SRC_HEAD: return ORC_C_HEAD_TIMEOUT;
+#endif
     default:
         if (s >= ORC_SRC_VESC0 && s <= ORC_SRC_VESC5) {
             *detail = (uint8_t)(s - ORC_SRC_VESC0);
@@ -429,6 +506,13 @@ static void enter(orc_ctx_t *c, orc_state_t to, orc_cause_t cause, uint8_t detai
     }
     if (to != ORC_ST_ARM && to != ORC_ST_TOOL) {
         c->stow_only = false;
+    }
+    if (c->state != to) {
+        /* weeder sub-state starts over on every state change (phase 1) */
+        c->weed.slide = ORC_SL_OFF;
+        c->weed.feeler_released = false;
+        c->weed.return_travel_um = 0;
+        c->weed.homing_active = false;
     }
     if (to == ORC_ST_FAULT) {
         /* the cause is now recorded; monitors re-latch it next tick if the condition persists */
@@ -471,6 +555,9 @@ static why_t fault_trigger(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k
     } else if (in->tool_fault_flags != 0u && c->state == ORC_ST_TOOL) {
         w.cause = ORC_C_DRIVER_FAULT;
         w.detail = 0x40u;
+    } else if (ORC_PHASE1 && in->slide_fault) {
+        w.cause = ORC_C_WEEDER_FAULT;
+        w.detail = 1;
     } else if (c->pc_timeout) {
         w.cause = ORC_C_PRECHARGE_TIMEOUT;
     } else if (c->state == ORC_ST_INOPERABLE && !in->self_test_ok &&
@@ -481,6 +568,22 @@ static why_t fault_trigger(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k
         w.cause = ORC_C_SAFE_STOP_TIMEOUT;
     }
     return w;
+}
+
+/* S9 transport pose: phase 2 arm stowed (SF-08), phase 1 weeder slide on its home (stow) switch */
+static bool stowed(const orc_inputs_t *in)
+{
+    return ORC_PHASE1 ? in->slide_home_sw : in->arm_stowed;
+}
+
+/* tool power sensed: phase 2 pruner node, phase 1 head relay read-back or head still turning */
+static bool tool_powered(const orc_inputs_t *in)
+{
+#if ORC_PHASE1
+    return in->tool_power_sensed || head_turning(in);
+#else
+    return in->tool_power_sensed;
+#endif
 }
 
 /* E6 charge-port cover nodes that read open (ORC_CHAIN_D_*) */
@@ -497,7 +600,7 @@ static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond
     why_t w = {ORC_C_NONE, 0};
     *cat0 = false;
     bool motion = (S(st) & MOTION) != 0u;
-    bool arm_on = st == ORC_ST_ARM || st == ORC_ST_TOOL;
+    bool arm_on = !ORC_PHASE1 && (st == ORC_ST_ARM || st == ORC_ST_TOOL);
 
     if (!in->sr_drive_closed || !in->sr_arm_closed) {
         w.cause = ORC_C_ESTOP_CHAIN;
@@ -510,7 +613,7 @@ static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond
         w.cause = ORC_C_UNDERVOLTAGE;
         return w;
     }
-    if ((arm_on || st == ORC_ST_SAFE_STOP_CAT1) && !in->position_trust_ok) {
+    if (!ORC_PHASE1 && (arm_on || st == ORC_ST_SAFE_STOP_CAT1) && !in->position_trust_ok) {
         *cat0 = true;
         w.cause = ORC_C_POSITION_TRUST;
         return w;
@@ -542,14 +645,25 @@ static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond
         w.cause = k->imu_fault ? ORC_C_IMU_FAULT : ORC_C_TILT_ARM;
         return w;
     }
+#if ORC_PHASE1
+    if (st == ORC_ST_WEED) {
+        /* SF-15: swing-away arm hit something. SF-05: weeding above 15 deg (or without IMU) is not allowed */
+        if (in->swing_tripped) {
+            w.cause = ORC_C_SWING_TRIP;
+        } else if (k->deploy_forbidden) {
+            w.cause = k->imu_fault ? ORC_C_IMU_FAULT : ORC_C_TILT_ARM;
+        }
+        return w;
+    }
+#endif
     if (st == ORC_ST_DRIVE) {
         if (k->imu_fault) {
             w.cause = ORC_C_IMU_FAULT;
         } else if (c->tilt_drive_judged) {
             w.cause = ORC_C_TILT_DRIVE;
-        } else if (!in->arm_stowed) {
-            w.cause = ORC_C_ARM_NOT_STOWED;
-        } else if (in->tool_power_sensed) {
+        } else if (!stowed(in)) {
+            w.cause = ORC_C_ARM_NOT_STOWED; /* phase 1: weeder slide not on the home (stow) switch */
+        } else if (tool_powered(in)) {
             w.cause = ORC_C_GUARD;
             w.detail = 5;
         }
@@ -559,7 +673,8 @@ static why_t stop_trigger(const orc_ctx_t *c, const orc_inputs_t *in, const cond
 
 /* Guard result: cause NONE = accepted. detail for ORC_C_GUARD:
  * 1 not stopped, 2 main power not ready, 3 self test, 4 tool not latched / hold, 5 tool powered,
- * 6 request not valid in this state, 7 fault still active, 8 24V_A not up (ARM) */
+ * 6 request not valid in this state, 7 fault still active, 8 24V_A not up (ARM), 9 not in this build phase,
+ * 10 weeder not parked (WEED -> READY) */
 static why_t guard(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, uint8_t req, orc_state_t *to,
                    uint32_t now)
 {
@@ -593,14 +708,15 @@ static why_t guard(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, uint8_
         return w;
     case ORC_REQ_DRIVE:
     case ORC_REQ_ARM: {
+        if (ORC_PHASE1 && req == ORC_REQ_ARM) REJECT(ORC_C_GUARD, 9); /* no arm in phase 1 */
         if (st != ORC_ST_READY) REJECT(ORC_C_GUARD, 6);
         orc_state_t target = (req == ORC_REQ_DRIVE) ? ORC_ST_DRIVE : ORC_ST_ARM;
         if (!in->indicator_ok) REJECT(ORC_C_INDICATOR_FAULT, 0);
         if (c->pc != ORC_PC_ON || !in->k1_closed) REJECT(ORC_C_GUARD, 2);
         if (req == ORC_REQ_DRIVE) {
             if (!stopped) REJECT(ORC_C_GUARD, 1);
-            if (!in->arm_stowed) REJECT(ORC_C_ARM_NOT_STOWED, 0);
-            if (in->tool_power_sensed) REJECT(ORC_C_GUARD, 5);
+            if (!stowed(in)) REJECT(ORC_C_ARM_NOT_STOWED, 0);
+            if (tool_powered(in)) REJECT(ORC_C_GUARD, 5);
         } else {
             if (!wheels_stopped(in)) REJECT(ORC_C_GUARD, 1);
             if (!in->arm_rail_ok) REJECT(ORC_C_GUARD, 8); /* collapse is not judged during start-up */
@@ -616,7 +732,21 @@ static why_t guard(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, uint8_
         *to = target;
         return w;
     }
+#if ORC_PHASE1
+    case ORC_REQ_WEED: {
+        if (st != ORC_ST_READY) REJECT(ORC_C_GUARD, 6);
+        if (!in->indicator_ok) REJECT(ORC_C_INDICATOR_FAULT, 0);
+        if (c->pc != ORC_PC_ON || !in->k1_closed) REJECT(ORC_C_GUARD, 2);
+        if (!stopped) REJECT(ORC_C_GUARD, 1);
+        if (in->swing_tripped) REJECT(ORC_C_SWING_TRIP, 0);
+        why_t s = stop_trigger(c, in, k, ORC_ST_WEED, now, &cat0);
+        if (s.cause != ORC_C_NONE) return s;
+        *to = ORC_ST_WEED;
+        return w;
+    }
+#endif
     case ORC_REQ_TOOL:
+        if (ORC_PHASE1) REJECT(ORC_C_GUARD, 9);
         if (st != ORC_ST_ARM) REJECT(ORC_C_GUARD, 6);
         if (c->stow_only) REJECT(ORC_C_TILT_ARM, 0);
         if (!in->tool_latched || !c->op.tool_hold) REJECT(ORC_C_GUARD, 4);
@@ -628,6 +758,14 @@ static why_t guard(orc_ctx_t *c, const orc_inputs_t *in, const cond_t *k, uint8_
             *to = ORC_ST_ARM;
             return w;
         }
+#if ORC_PHASE1
+        if (st == ORC_ST_WEED) {
+            if (!stopped) REJECT(ORC_C_GUARD, 1);
+            if (!in->slide_home_sw || head_turning(in)) REJECT(ORC_C_GUARD, 10); /* parked, head stopped */
+            *to = ORC_ST_READY;
+            return w;
+        }
+#endif
         if (st != ORC_ST_DRIVE && st != ORC_ST_ARM) REJECT(ORC_C_GUARD, 6);
         if (!stopped) REJECT(ORC_C_GUARD, 1);
         *to = ORC_ST_READY;
@@ -682,18 +820,21 @@ static int32_t slew(int32_t cur, int32_t target, int32_t step)
     return target;
 }
 
-static void drive_outputs(orc_ctx_t *c, orc_outputs_t *o, bool link_ok, uint32_t dt_ms)
+/* vmax: fastest wheel side, mm/s. allow_reverse false: v < 0 is cut to 0 (weeding: the feeler only looks ahead). */
+static void drive_outputs(orc_ctx_t *c, orc_outputs_t *o, bool link_ok, uint32_t dt_ms, int32_t vmax,
+                          bool allow_reverse)
 {
     int32_t vl = 0, vr = 0;
     if (link_ok && c->op.deadman) {
         int32_t v = c->op.v_mmps;
+        if (!allow_reverse && v < 0) v = 0;
         int32_t dw = (int32_t)(((int64_t)c->op.w_mradps * ORC_TRACK_WIDTH_MM) / 2000);
         vl = v - dw;
         vr = v + dw;
         int32_t m = iabs32(vl) > iabs32(vr) ? iabs32(vl) : iabs32(vr);
-        if (m > ORC_MAX_SPEED_MMPS) {
-            vl = (int32_t)((int64_t)vl * ORC_MAX_SPEED_MMPS / m);
-            vr = (int32_t)((int64_t)vr * ORC_MAX_SPEED_MMPS / m);
+        if (m > vmax) {
+            vl = (int32_t)((int64_t)vl * vmax / m);
+            vr = (int32_t)((int64_t)vr * vmax / m);
         }
     }
     int32_t step = (int32_t)((ORC_MAX_ACCEL_MMPS2 * (dt_ms ? dt_ms : 1u)) / 1000u);
@@ -762,8 +903,13 @@ static void state_outputs(orc_ctx_t *c, orc_outputs_t *o, const orc_inputs_t *in
 {
     switch (c->state) {
     case ORC_ST_DRIVE:
-        drive_outputs(c, o, k->link_ok, dt);
+        drive_outputs(c, o, k->link_ok, dt, ORC_MAX_SPEED_MMPS, true);
         break;
+#if ORC_PHASE1
+    case ORC_ST_WEED:
+        drive_outputs(c, o, k->link_ok, dt, ORC_WEED_MAX_SPEED_MMPS, false); /* S22, SF-15 dodge timing */
+        break;
+#endif
     case ORC_ST_ARM:
         wheels_stop(c, o);
         arm_track(c, o, now, in);
@@ -808,6 +954,130 @@ static void state_outputs(orc_ctx_t *c, orc_outputs_t *o, const orc_inputs_t *in
         c->arm_power_on_ms = now;
     }
 }
+
+#if ORC_PHASE1
+/* wheel erpm (core convention, + = forward on both sides) -> mm/s */
+static int32_t erpm_to_mmps(int32_t erpm)
+{
+    int64_t num = (int64_t)erpm * 6283185LL * ORC_WHEEL_RADIUS_MM;
+    int64_t den = 60LL * ORC_DRIVE_RATIO * ORC_MOTOR_POLE_PAIRS * 1000000LL;
+    return (int32_t)(num / den);
+}
+
+static int32_t forward_mmps(const orc_inputs_t *in)
+{
+    int64_t sum = 0;
+    for (int i = 0; i < 6; i++) {
+        sum += in->wheel_erpm[i];
+    }
+    return erpm_to_mmps((int32_t)(sum / 6));
+}
+
+/* Phase 1 side weeder (SF-15, docs/weeder-design.md). Runs after state_outputs and owns the slide, the head and
+ * TOOL_EN, which in phase 1 drives the head relay KHD (head VESC power, in series with KT / SR channel B).
+ *   WEED, slide not homed      HOMING: the gateway creeps inward to the home switch, head off
+ *   WEED, head not allowed     PARK: slide to the stow switch, head brake. Head allowed = link, hold switch
+ *                              (tool_hold), weeder command, swing arm home, head VESC booted and reporting
+ *   WEED, head allowed         TRACK: slide on the operator target. Feeler hit -> DODGE (target - 305 mm) until
+ *                              the robot has travelled ORC_WEED_RETURN_MM after the feeler let go
+ *   any other state            OFF: slide disabled (motor brake), head brake, KHD opens once the head has stopped
+ *                              or ORC_HEAD_BRAKE_WINDOW_MS has passed */
+static void weeder_outputs(orc_ctx_t *c, orc_outputs_t *o, const orc_inputs_t *in, const cond_t *k, uint32_t now,
+                           uint32_t dt)
+{
+    orc_state_t st = c->state;
+    bool weed = st == ORC_ST_WEED;
+    o->weeder_mode = (uint8_t)(weed ? ORC_WM_WEED : (st == ORC_ST_DRIVE ? ORC_WM_PATROL : ORC_WM_OFF));
+
+    bool power_want = weed && k->link_ok && !in->swing_tripped;
+    bool booted = c->out.tool_enable && ELAPSED(now, c->weed.head_power_on_ms) >= ORC_HEAD_BOOT_MS;
+    bool head_fresh = orc_src_fresh(c, ORC_SRC_HEAD, now);
+
+    orc_slide_mode_t sl = ORC_SL_OFF;
+    bool run = false;
+    int32_t tgt = c->weed.cmd_valid ? c->weed.cmd.slide_target_mm : ORC_SLIDE_STOW_MM;
+    if (weed && !in->slide_homed) {
+        sl = ORC_SL_HOMING;
+        if (!c->weed.homing_active) {
+            c->weed.homing_active = true;
+            c->weed.homing_since = now;
+        } else if (ELAPSED(now, c->weed.homing_since) >= ORC_SLIDE_HOME_TIMEOUT_MS && c->trip_cause == ORC_C_NONE) {
+            c->trip_cause = ORC_C_WEEDER_FAULT; /* home switch never seen: drive, belt or switch fault */
+            c->trip_detail = 3;
+        }
+    } else if (weed) {
+        c->weed.homing_active = false;
+        run = power_want && c->op.tool_hold && c->weed.cmd_valid && booted && head_fresh;
+        if (!run) {
+            sl = ORC_SL_PARK;
+            c->weed.feeler_released = false;
+            c->weed.return_travel_um = 0;
+        } else if (in->feeler_hit) {
+            sl = ORC_SL_DODGE; /* trunk ahead: pull the head in now */
+            c->weed.feeler_released = false;
+            c->weed.return_travel_um = 0;
+        } else if (c->weed.slide == ORC_SL_DODGE) {
+            sl = ORC_SL_DODGE;
+            c->weed.feeler_released = true;
+            c->weed.return_travel_um += forward_mmps(in) * (int32_t)dt; /* mm/s x ms = um */
+            if (c->weed.return_travel_um >= (int32_t)ORC_WEED_RETURN_MM * 1000) {
+                sl = ORC_SL_TRACK; /* trunk is behind the head: back out to the target */
+                c->weed.feeler_released = false;
+                c->weed.return_travel_um = 0;
+            }
+        } else {
+            sl = ORC_SL_TRACK;
+        }
+    }
+    c->weed.slide = sl;
+    int32_t dodge = tgt - ORC_WEED_RETRACT_MM;
+    if (dodge < ORC_SLIDE_MIN_MM) dodge = ORC_SLIDE_MIN_MM;
+    c->weed.dodge_target_mm = (int16_t)dodge;
+    int32_t target = in->slide_pos_mm; /* OFF, HOMING: the gateway holds or creeps */
+    if (sl == ORC_SL_PARK) target = ORC_SLIDE_STOW_MM;
+    if (sl == ORC_SL_TRACK) target = tgt;
+    if (sl == ORC_SL_DODGE) target = dodge;
+    o->slide_mode = (uint8_t)sl;
+    o->slide_enable = sl != ORC_SL_OFF;
+    o->slide_target_mm = (int16_t)target;
+    o->slide_speed_mmps = (sl == ORC_SL_HOMING) ? ORC_SLIDE_HOME_SPEED_MMPS : ORC_SLIDE_SPEED_MMPS;
+
+    /* head: run on the command speed, otherwise brake (VESC SET_CURRENT_BRAKE) */
+    int32_t rpm = (c->weed.cmd.head_rpm != 0u) ? c->weed.cmd.head_rpm : ORC_HEAD_RPM_DEFAULT;
+    o->head_brake = !run;
+    o->head_erpm_cmd = run ? orc_head_rpm_to_erpm(rpm) : 0;
+
+    /* TOOL_EN = head relay KHD. Kept closed after a stop only while the head still turns (active braking needs VESC
+     * power) and at most ORC_HEAD_BRAKE_WINDOW_MS. An SR stop opens KT anyway and the head coasts (category 0). */
+    if (power_want) {
+        o->tool_enable = true;
+        c->weed.head_stopping = false;
+    } else if (c->out.tool_enable && head_turning(in) && in->sr_drive_closed) {
+        if (!c->weed.head_stopping) {
+            c->weed.head_stopping = true;
+            c->weed.head_stop_since = now;
+        }
+        o->tool_enable = ELAPSED(now, c->weed.head_stop_since) < ORC_HEAD_BRAKE_WINDOW_MS;
+    } else {
+        o->tool_enable = false;
+        c->weed.head_stopping = false;
+    }
+    if (o->tool_enable && !c->out.tool_enable) {
+        c->weed.head_power_on_ms = now;
+    }
+
+    uint8_t f = 0;
+    if (in->slide_homed) f |= ORC_WF_HOMED;
+    if (in->slide_home_sw) f |= ORC_WF_HOME_SW;
+    if (in->feeler_hit) f |= ORC_WF_FEELER;
+    if (in->swing_tripped) f |= ORC_WF_SWING;
+    if (run) f |= ORC_WF_HEAD_RUN;
+    if (head_turning(in)) f |= ORC_WF_HEAD_TURNING;
+    if (!orc_src_fresh(c, ORC_SRC_SLIDE, now)) f |= ORC_WF_SLIDE_STALE;
+    if (!head_fresh) f |= ORC_WF_HEAD_STALE;
+    o->weeder_flags = f;
+}
+#endif
 
 static void precharge(orc_ctx_t *c, orc_outputs_t *o, const orc_inputs_t *in, uint32_t now)
 {
@@ -869,6 +1139,9 @@ static void residual_monitors(orc_ctx_t *c, const orc_outputs_t *o, const orc_in
  * judgement 10 ms + DRV_EN power-hold 60 ms fit inside it (D9). */
 static void arm_rail_monitor(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now)
 {
+    if (ORC_PHASE1) {
+        return; /* no arm DC-DC in phase 1 (PSB DNP variant): 24V_A is never expected, a low sense is normal */
+    }
     bool expected = in->sr_drive_closed && in->sr_arm_closed && in->k1_closed && c->out.arm_dcdc_enable &&
                     in->v_after_k1_cv >= ORC_UNDERVOLT_CV;
     bool settled = persist(expected, &c->a24_exp_active, &c->a24_exp_since, now, ORC_A24_STARTUP_MS);
@@ -904,10 +1177,12 @@ static uint8_t fault_flags_for(orc_cause_t cz)
     case ORC_C_OP_LINK_LOSS: return ORC_FF_OP_LINK;
     case ORC_C_SBC_TIMEOUT: case ORC_C_POWER_HB_TIMEOUT: case ORC_C_IMU_TIMEOUT:
     case ORC_C_VESC_TIMEOUT: case ORC_C_MKS_TIMEOUT: case ORC_C_TOOL_TIMEOUT:
+    case ORC_C_SLIDE_TIMEOUT: case ORC_C_HEAD_TIMEOUT:
         return ORC_FF_COMM;
     case ORC_C_ESTOP_CHAIN: return ORC_FF_ESTOP;
     case ORC_C_UNDERVOLTAGE: case ORC_C_OVERVOLTAGE: case ORC_C_OVERCURRENT: case ORC_C_OVERTEMP:
     case ORC_C_DRIVER_FAULT: case ORC_C_PRECHARGE_TIMEOUT: case ORC_C_K1_STUCK: case ORC_C_ARM_RAIL_COLLAPSE:
+    case ORC_C_WEEDER_FAULT:
         return ORC_FF_ELECTRICAL;
     case ORC_C_TILT_ARM: case ORC_C_TILT_DRIVE: case ORC_C_IMU_FAULT: return ORC_FF_TILT;
     case ORC_C_WATCHDOG: case ORC_C_LOOP_OVERRUN: case ORC_C_BAD_TIME: return ORC_FF_WATCHDOG;
@@ -923,6 +1198,9 @@ static orc_lamp_t lamp_for(orc_state_t s)
     case ORC_ST_READY: return ORC_LAMP_READY;
     case ORC_ST_DRIVE: case ORC_ST_ARM: return ORC_LAMP_ACTIVE;
     case ORC_ST_TOOL: return ORC_LAMP_TOOL;
+#if ORC_PHASE1
+    case ORC_ST_WEED: return ORC_LAMP_TOOL; /* head may turn: fast flashing amber + beeper */
+#endif
     case ORC_ST_SAFE_STOP_CAT0: case ORC_ST_SAFE_STOP_CAT1: return ORC_LAMP_STOP;
     case ORC_ST_FAULT: return ORC_LAMP_FAULT;
     default: return ORC_LAMP_OFF;
@@ -1006,10 +1284,14 @@ const orc_outputs_t *orc_step(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now
     orc_outputs_t o;
     memset(&o, 0, sizeof o);
     state_outputs(c, &o, in, &k, now, dt);
+#if ORC_PHASE1
+    weeder_outputs(c, &o, in, &k, now, dt);
+#endif
     precharge(c, &o, in, now);
     /* MCU leg of the arm DC-DC remote on/off. On only after K1 closed (the DC-DC never starts on the precharge
-     * resistor), off in FAULT and INOPERABLE. PSB Q17 is in series with SR channel B: this can only cut. */
-    o.arm_dcdc_enable = c->pc == ORC_PC_ON && (S(c->state) & POWERED) != 0u;
+     * resistor), off in FAULT and INOPERABLE. PSB Q17 is in series with SR channel B: this can only cut.
+     * Phase 1: no arm DC-DC (Q17 not fitted), always off. */
+    o.arm_dcdc_enable = !ORC_PHASE1 && c->pc == ORC_PC_ON && (S(c->state) & POWERED) != 0u;
 
     /* 7. monitors that need this tick's outputs */
     residual_monitors(c, &o, in, now);
@@ -1021,13 +1303,21 @@ const orc_outputs_t *orc_step(orc_ctx_t *c, const orc_inputs_t *in, uint32_t now
     o.cause_detail = c->cause_detail;
     o.lamp = lamp_for(c->state);
     o.stop_complete = is_stop(c->state) && wheels_stopped(in) && arm_stopped(in) && !o.arm_power_enable;
+#if ORC_PHASE1
+    o.stop_complete = o.stop_complete && !o.tool_enable && !head_turning(in);
+#endif
     o.fault_flags = fault_flags_for(c->cause);
     if (!in->sr_drive_closed || !in->sr_arm_closed) o.fault_flags |= ORC_FF_ESTOP;
     if (c->wd_tripped) o.fault_flags |= ORC_FF_WATCHDOG;
     uint8_t f = 0;
     if (k.link_ok) f |= ORC_SF_OP_LINK_OK;
+#if ORC_PHASE1
+    if (stale_source(c, ORC_ST_WEED, now) == ORC_SRC_COUNT) /* WEED needs every phase 1 G3 source */
+        f |= ORC_SF_COMM_OK;
+#else
     if (stale_source(c, ORC_ST_ARM, now) == ORC_SRC_COUNT) /* ARM needs every G3 source but the tool */
         f |= ORC_SF_COMM_OK;
+#endif
     if (in->sr_drive_closed && in->sr_arm_closed) f |= ORC_SF_ESTOP_CHAIN_OK;
     if (c->tilt_warn) f |= ORC_SF_TILT_WARN;
     if (k.deploy_forbidden) f |= ORC_SF_DEPLOY_FORBID;

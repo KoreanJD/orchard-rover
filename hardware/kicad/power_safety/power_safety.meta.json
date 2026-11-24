@@ -503,7 +503,8 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "AUX_IN"
+   "value": "AUX_IN",
+   "dnp": false
   },
   "F1": {
    "group": "IN",
@@ -515,7 +516,8 @@
     "MPN": "Littelfuse 0287010 (ATO 32 V) + FKS 홀더",
     "Rating": "잠정"
    },
-   "value": "10A"
+   "value": "10A",
+   "dnp": false
   },
   "D1": {
    "group": "IN",
@@ -525,7 +527,8 @@
     "MPN": "SMCJ33CA (Vwm 33, Vc 53.3 V)",
     "Rating": "잠정"
    },
-   "value": "SMCJ33CA"
+   "value": "SMCJ33CA",
+   "dnp": false
   },
   "U1": {
    "group": "IN",
@@ -535,12 +538,14 @@
     "MPN": "LTC4359IMS8#PBF",
     "Rating": "잠정"
    },
-   "value": "LTC4359"
+   "value": "LTC4359",
+   "dnp": false
   },
   "R1": {
    "group": "IN",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "Q1": {
    "group": "IN",
@@ -552,7 +557,8 @@
     "MPN": "BSC040N08NS5",
     "Rating": "잠정"
    },
-   "value": "BSC040N08NS5"
+   "value": "BSC040N08NS5",
+   "dnp": false
   },
   "C1": {
    "group": "IN",
@@ -560,7 +566,8 @@
     "Vrated": "100V",
     "Vmax": "53.3V"
    },
-   "value": "4.7u"
+   "value": "4.7u",
+   "dnp": false
   },
   "C2": {
    "group": "IN",
@@ -568,7 +575,8 @@
     "Vrated": "100V",
     "Vmax": "53.3V"
    },
-   "value": "4.7u"
+   "value": "4.7u",
+   "dnp": false
   },
   "C3": {
    "group": "IN",
@@ -576,7 +584,8 @@
     "Vrated": "100V",
     "Vmax": "53.3V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U2": {
    "group": "LPWR",
@@ -588,24 +597,28 @@
     "MPN": "LM5164DDAR",
     "Rating": "잠정"
    },
-   "value": "LM5164"
+   "value": "LM5164",
+   "dnp": false
   },
   "R2": {
    "group": "LPWR",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R3": {
    "group": "LPWR",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R4": {
    "group": "LPWR",
    "fields": {
     "Note": "RON: 스위칭 주파수, 데이터시트 식으로 재계산 (잠정)"
    },
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "C4": {
    "group": "LPWR",
@@ -613,7 +626,8 @@
     "Vrated": "50V",
     "Vmax": "5V"
    },
-   "value": "2.2n"
+   "value": "2.2n",
+   "dnp": false
   },
   "L1": {
    "group": "LPWR",
@@ -625,17 +639,20 @@
     "MPN": "Bourns SRN6045TA-470M",
     "Rating": "잠정"
    },
-   "value": "47u"
+   "value": "47u",
+   "dnp": false
   },
   "R5": {
    "group": "LPWR",
    "fields": {},
-   "value": "31.6k"
+   "value": "31.6k",
+   "dnp": false
   },
   "R6": {
    "group": "LPWR",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "C5": {
    "group": "LPWR",
@@ -643,7 +660,8 @@
     "Vrated": "100V",
     "Vmax": "53.3V"
    },
-   "value": "2.2u"
+   "value": "2.2u",
+   "dnp": false
   },
   "C6": {
    "group": "LPWR",
@@ -651,7 +669,8 @@
     "Vrated": "100V",
     "Vmax": "53.3V"
    },
-   "value": "2.2u"
+   "value": "2.2u",
+   "dnp": false
   },
   "C7": {
    "group": "LPWR",
@@ -659,7 +678,8 @@
     "Vrated": "16V",
     "Vmax": "5.5V"
    },
-   "value": "22u"
+   "value": "22u",
+   "dnp": false
   },
   "C8": {
    "group": "LPWR",
@@ -667,7 +687,8 @@
     "Vrated": "16V",
     "Vmax": "5.5V"
    },
-   "value": "22u"
+   "value": "22u",
+   "dnp": false
   },
   "U3": {
    "group": "LPWR",
@@ -679,7 +700,8 @@
     "MPN": "AMS1117-3.3",
     "Rating": "잠정"
    },
-   "value": "AMS1117-3.3"
+   "value": "AMS1117-3.3",
+   "dnp": false
   },
   "C9": {
    "group": "LPWR",
@@ -687,7 +709,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "10u"
+   "value": "10u",
+   "dnp": false
   },
   "F2": {
    "group": "SR",
@@ -699,7 +722,8 @@
     "MPN": "Littelfuse 0297005 (MINI 32 V)",
     "Rating": "잠정"
    },
-   "value": "5A"
+   "value": "5A",
+   "dnp": false
   },
   "J2": {
    "group": "SR",
@@ -712,7 +736,8 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_SR"
+   "value": "J_SR",
+   "dnp": false
   },
   "D2": {
    "group": "SR",
@@ -723,7 +748,8 @@
     "Rating": "잠정",
     "Note": "코일 소거 (빠른 개방)"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "D3": {
    "group": "SR",
@@ -734,7 +760,8 @@
     "Rating": "잠정",
     "Note": "코일 소거 (빠른 개방)"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "D4": {
    "group": "SR",
@@ -745,7 +772,8 @@
     "Rating": "잠정",
     "Note": "코일 소거 (빠른 개방)"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "D5": {
    "group": "SR",
@@ -756,7 +784,8 @@
     "Rating": "잠정",
     "Note": "코일 소거 (빠른 개방)"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "J3": {
    "group": "COIL",
@@ -769,7 +798,8 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_COIL1"
+   "value": "J_COIL1",
+   "dnp": false
   },
   "J4": {
    "group": "COIL",
@@ -782,7 +812,8 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_COIL2"
+   "value": "J_COIL2",
+   "dnp": false
   },
   "D6": {
    "group": "COIL",
@@ -792,7 +823,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "D7": {
    "group": "COIL",
@@ -802,7 +834,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "Q2": {
    "group": "COIL",
@@ -814,12 +847,14 @@
     "MPN": "BSC082N10LSG",
     "Rating": "잠정"
    },
-   "value": "BSC082N10LSG"
+   "value": "BSC082N10LSG",
+   "dnp": false
   },
   "R7": {
    "group": "COIL",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "Q3": {
    "group": "COIL",
@@ -831,12 +866,14 @@
     "MPN": "BSC082N10LSG",
     "Rating": "잠정"
    },
-   "value": "BSC082N10LSG"
+   "value": "BSC082N10LSG",
+   "dnp": false
   },
   "R8": {
    "group": "COIL",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "F3": {
    "group": "BRK",
@@ -848,7 +885,8 @@
     "MPN": "Littelfuse 0297002 (FU-BA)",
     "Rating": "잠정"
    },
-   "value": "2A"
+   "value": "2A",
+   "dnp": false
   },
   "F4": {
    "group": "BRK",
@@ -860,7 +898,8 @@
     "MPN": "Littelfuse 0297005 (FU-WG, 추가)",
     "Rating": "잠정"
    },
-   "value": "5A"
+   "value": "5A",
+   "dnp": false
   },
   "J5": {
    "group": "BRK",
@@ -873,7 +912,8 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_KB"
+   "value": "J_KB",
+   "dnp": false
   },
   "Q4": {
    "group": "BRK",
@@ -886,12 +926,14 @@
     "Rating": "잠정",
     "Note": "MCU 브레이크 해제 기능 스위치 (KB 접점과 직렬)"
    },
-   "value": "BSC082N10LSG"
+   "value": "BSC082N10LSG",
+   "dnp": false
   },
   "R9": {
    "group": "BRK",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "Q5": {
    "group": "BRK",
@@ -904,12 +946,14 @@
     "Rating": "잠정",
     "Note": "MCU 브레이크 해제 기능 스위치 (KB 접점과 직렬)"
    },
-   "value": "BSC082N10LSG"
+   "value": "BSC082N10LSG",
+   "dnp": false
   },
   "R10": {
    "group": "BRK",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "D8": {
    "group": "BRK",
@@ -920,7 +964,8 @@
     "Rating": "잠정",
     "Note": "팔 브레이크 트렁크 소거"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "J6": {
    "group": "BRK",
@@ -933,7 +978,8 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_ARM"
+   "value": "J_ARM",
+   "dnp": false
   },
   "F5": {
    "group": "BRK",
@@ -945,7 +991,8 @@
     "MPN": "Littelfuse 0297002 (FU-BW1)",
     "Rating": "잠정"
    },
-   "value": "2A"
+   "value": "2A",
+   "dnp": false
   },
   "D9": {
    "group": "BRK",
@@ -956,7 +1003,8 @@
     "Rating": "잠정",
     "Note": "휠 브레이크 1 소거"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "F6": {
    "group": "BRK",
@@ -968,7 +1016,8 @@
     "MPN": "Littelfuse 0297002 (FU-BW2)",
     "Rating": "잠정"
    },
-   "value": "2A"
+   "value": "2A",
+   "dnp": false
   },
   "D10": {
    "group": "BRK",
@@ -979,7 +1028,8 @@
     "Rating": "잠정",
     "Note": "휠 브레이크 2 소거"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "F7": {
    "group": "BRK",
@@ -991,7 +1041,8 @@
     "MPN": "Littelfuse 0297002 (FU-BW3)",
     "Rating": "잠정"
    },
-   "value": "2A"
+   "value": "2A",
+   "dnp": false
   },
   "D11": {
    "group": "BRK",
@@ -1002,7 +1053,8 @@
     "Rating": "잠정",
     "Note": "휠 브레이크 3 소거"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "F8": {
    "group": "BRK",
@@ -1014,7 +1066,8 @@
     "MPN": "Littelfuse 0297002 (FU-BW4)",
     "Rating": "잠정"
    },
-   "value": "2A"
+   "value": "2A",
+   "dnp": false
   },
   "D12": {
    "group": "BRK",
@@ -1025,7 +1078,8 @@
     "Rating": "잠정",
     "Note": "휠 브레이크 4 소거"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "F9": {
    "group": "BRK",
@@ -1037,7 +1091,8 @@
     "MPN": "Littelfuse 0297002 (FU-BW5)",
     "Rating": "잠정"
    },
-   "value": "2A"
+   "value": "2A",
+   "dnp": false
   },
   "D13": {
    "group": "BRK",
@@ -1048,7 +1103,8 @@
     "Rating": "잠정",
     "Note": "휠 브레이크 5 소거"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "F10": {
    "group": "BRK",
@@ -1060,7 +1116,8 @@
     "MPN": "Littelfuse 0297002 (FU-BW6)",
     "Rating": "잠정"
    },
-   "value": "2A"
+   "value": "2A",
+   "dnp": false
   },
   "D14": {
    "group": "BRK",
@@ -1071,7 +1128,8 @@
     "Rating": "잠정",
     "Note": "휠 브레이크 6 소거"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "J7": {
    "group": "BRK",
@@ -1084,47 +1142,56 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_WBRK"
+   "value": "J_WBRK",
+   "dnp": false
   },
   "R11": {
    "group": "BRK",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R12": {
    "group": "BRK",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R13": {
    "group": "BRK",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R14": {
    "group": "BRK",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R15": {
    "group": "BRK",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R16": {
    "group": "BRK",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R17": {
    "group": "BRK",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R18": {
    "group": "BRK",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "U4": {
    "group": "GATE",
@@ -1134,12 +1201,14 @@
     "MPN": "SN74AHCT1G125DBVR",
     "Rating": "잠정"
    },
-   "value": "74AHCT1G125"
+   "value": "74AHCT1G125",
+   "dnp": false
   },
   "R19": {
    "group": "GATE",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "C10": {
    "group": "GATE",
@@ -1147,7 +1216,8 @@
     "Vrated": "50V",
     "Vmax": "5.5V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U5": {
    "group": "GATE",
@@ -1157,12 +1227,14 @@
     "MPN": "SN74AHCT1G125DBVR",
     "Rating": "잠정"
    },
-   "value": "74AHCT1G125"
+   "value": "74AHCT1G125",
+   "dnp": false
   },
   "R20": {
    "group": "GATE",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "C11": {
    "group": "GATE",
@@ -1170,7 +1242,8 @@
     "Vrated": "50V",
     "Vmax": "5.5V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U6": {
    "group": "GATE",
@@ -1180,12 +1253,14 @@
     "MPN": "SN74AHCT1G125DBVR",
     "Rating": "잠정"
    },
-   "value": "74AHCT1G125"
+   "value": "74AHCT1G125",
+   "dnp": false
   },
   "R21": {
    "group": "GATE",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "C12": {
    "group": "GATE",
@@ -1193,7 +1268,8 @@
     "Vrated": "50V",
     "Vmax": "5.5V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U7": {
    "group": "GATE",
@@ -1203,12 +1279,14 @@
     "MPN": "SN74AHCT1G125DBVR",
     "Rating": "잠정"
    },
-   "value": "74AHCT1G125"
+   "value": "74AHCT1G125",
+   "dnp": false
   },
   "R22": {
    "group": "GATE",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "C13": {
    "group": "GATE",
@@ -1216,7 +1294,8 @@
     "Vrated": "50V",
     "Vmax": "5.5V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U8": {
    "group": "GATE",
@@ -1226,12 +1305,14 @@
     "MPN": "SN74AHCT1G125DBVR",
     "Rating": "잠정"
    },
-   "value": "74AHCT1G125"
+   "value": "74AHCT1G125",
+   "dnp": false
   },
   "R23": {
    "group": "GATE",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "C14": {
    "group": "GATE",
@@ -1239,7 +1320,8 @@
     "Vrated": "50V",
     "Vmax": "5.5V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U9": {
    "group": "GATE",
@@ -1249,12 +1331,14 @@
     "MPN": "SN74AHCT1G125DBVR",
     "Rating": "잠정"
    },
-   "value": "74AHCT1G125"
+   "value": "74AHCT1G125",
+   "dnp": false
   },
   "R24": {
    "group": "GATE",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "C15": {
    "group": "GATE",
@@ -1262,7 +1346,8 @@
     "Vrated": "50V",
     "Vmax": "5.5V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "Q6": {
    "group": "EN",
@@ -1274,12 +1359,14 @@
     "MPN": "SUD09P10-195-E3",
     "Rating": "잠정"
    },
-   "value": "SUD09P10-195"
+   "value": "SUD09P10-195",
+   "dnp": false
   },
   "R25": {
    "group": "EN",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "D15": {
    "group": "EN",
@@ -1290,12 +1377,14 @@
     "Rating": "잠정",
     "Note": "P-FET VGS 클램프"
    },
-   "value": "BZX84C15"
+   "value": "BZX84C15",
+   "dnp": false
   },
   "R26": {
    "group": "EN",
    "fields": {},
-   "value": "47k"
+   "value": "47k",
+   "dnp": false
   },
   "Q7": {
    "group": "EN",
@@ -1307,7 +1396,8 @@
     "MPN": "ZXMN10A07FTA",
     "Rating": "잠정"
    },
-   "value": "ZXMN10A07F"
+   "value": "ZXMN10A07F",
+   "dnp": false
   },
   "D16": {
    "group": "EN",
@@ -1317,12 +1407,14 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "R27": {
    "group": "EN",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "Q8": {
    "group": "EN",
@@ -1334,12 +1426,14 @@
     "MPN": "SUD09P10-195-E3",
     "Rating": "잠정"
    },
-   "value": "SUD09P10-195"
+   "value": "SUD09P10-195",
+   "dnp": false
   },
   "R28": {
    "group": "EN",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "D17": {
    "group": "EN",
@@ -1350,12 +1444,14 @@
     "Rating": "잠정",
     "Note": "P-FET VGS 클램프"
    },
-   "value": "BZX84C15"
+   "value": "BZX84C15",
+   "dnp": false
   },
   "R29": {
    "group": "EN",
    "fields": {},
-   "value": "47k"
+   "value": "47k",
+   "dnp": false
   },
   "Q9": {
    "group": "EN",
@@ -1367,7 +1463,8 @@
     "MPN": "ZXMN10A07FTA",
     "Rating": "잠정"
    },
-   "value": "ZXMN10A07F"
+   "value": "ZXMN10A07F",
+   "dnp": false
   },
   "D18": {
    "group": "EN",
@@ -1377,12 +1474,14 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "R30": {
    "group": "EN",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R31": {
    "group": "EN",
@@ -1390,7 +1489,8 @@
     "Pmax": "0.135W",
     "Prated": "0.25W"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "D19": {
    "group": "EN",
@@ -1400,7 +1500,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "R32": {
    "group": "EN",
@@ -1408,7 +1509,8 @@
     "Pmax": "0.135W",
     "Prated": "0.25W"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "D20": {
    "group": "EN",
@@ -1418,7 +1520,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "R33": {
    "group": "EN",
@@ -1426,7 +1529,8 @@
     "Pmax": "0.135W",
     "Prated": "0.25W"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "D21": {
    "group": "EN",
@@ -1436,7 +1540,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "R34": {
    "group": "EN",
@@ -1444,7 +1549,8 @@
     "Pmax": "0.135W",
     "Prated": "0.25W"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "D22": {
    "group": "EN",
@@ -1454,7 +1560,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "R35": {
    "group": "EN",
@@ -1462,7 +1569,8 @@
     "Pmax": "0.135W",
     "Prated": "0.25W"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "D23": {
    "group": "EN",
@@ -1472,7 +1580,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "R36": {
    "group": "EN",
@@ -1480,7 +1589,8 @@
     "Pmax": "0.135W",
     "Prated": "0.25W"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "D24": {
    "group": "EN",
@@ -1490,7 +1600,8 @@
     "MPN": "SMAJ33CA",
     "Rating": "잠정"
    },
-   "value": "SMAJ33CA"
+   "value": "SMAJ33CA",
+   "dnp": false
   },
   "J8": {
    "group": "EN",
@@ -1503,7 +1614,8 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_DRIVE_EN"
+   "value": "J_DRIVE_EN",
+   "dnp": false
   },
   "U10": {
    "group": "EN",
@@ -1514,17 +1626,21 @@
     "Imax": "0.005A",
     "MPN": "PC817X (절연 5 kV)",
     "Rating": "잠정",
-    "Note": "팔 DC-DC 원격 on/off. 지연 B ∧ MCU(Q17): 어느 쪽이든 열리면 꺼짐 (정논리, 2026-11-18)"
+    "Note": "팔 DC-DC 원격 on/off. 지연 B ∧ MCU(Q17): 어느 쪽이든 열리면 꺼짐 (정논리, 2026-11-18)",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "PC817"
+   "value": "PC817",
+   "dnp": true
   },
   "R37": {
    "group": "EN",
    "fields": {
     "Pmax": "0.135W",
-    "Prated": "0.25W"
+    "Prated": "0.25W",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": true
   },
   "J9": {
    "group": "EN",
@@ -1535,9 +1651,11 @@
     "Vrated": "250V",
     "Irated": "12A",
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "J_DCDC_EN"
+   "value": "J_DCDC_EN",
+   "dnp": true
   },
   "F11": {
    "group": "STAT",
@@ -1549,7 +1667,8 @@
     "MPN": "Littelfuse 0297001",
     "Rating": "잠정"
    },
-   "value": "1A"
+   "value": "1A",
+   "dnp": false
   },
   "J10": {
    "group": "STAT",
@@ -1562,47 +1681,56 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_AUXC"
+   "value": "J_AUXC",
+   "dnp": false
   },
   "RN1": {
    "group": "STAT",
    "fields": {},
-   "value": "4x68k"
+   "value": "4x68k",
+   "dnp": false
   },
   "RN2": {
    "group": "STAT",
    "fields": {},
-   "value": "4x10k"
+   "value": "4x10k",
+   "dnp": false
   },
   "RN3": {
    "group": "STAT",
    "fields": {},
-   "value": "4x68k"
+   "value": "4x68k",
+   "dnp": false
   },
   "RN4": {
    "group": "STAT",
    "fields": {},
-   "value": "4x10k"
+   "value": "4x10k",
+   "dnp": false
   },
   "RN5": {
    "group": "STAT",
    "fields": {},
-   "value": "4x68k"
+   "value": "4x68k",
+   "dnp": false
   },
   "RN6": {
    "group": "STAT",
    "fields": {},
-   "value": "4x10k"
+   "value": "4x10k",
+   "dnp": false
   },
   "RN7": {
    "group": "STAT",
    "fields": {},
-   "value": "4x68k"
+   "value": "4x68k",
+   "dnp": false
   },
   "RN8": {
    "group": "STAT",
    "fields": {},
-   "value": "4x10k"
+   "value": "4x10k",
+   "dnp": false
   },
   "D25": {
    "group": "STAT",
@@ -1614,7 +1742,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D26": {
    "group": "STAT",
@@ -1626,7 +1755,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D27": {
    "group": "STAT",
@@ -1638,7 +1768,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D28": {
    "group": "STAT",
@@ -1650,7 +1781,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D29": {
    "group": "STAT",
@@ -1662,7 +1794,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D30": {
    "group": "STAT",
@@ -1674,7 +1807,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D31": {
    "group": "STAT",
@@ -1686,7 +1820,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D32": {
    "group": "STAT",
@@ -1698,7 +1833,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D33": {
    "group": "STAT",
@@ -1710,7 +1846,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D34": {
    "group": "STAT",
@@ -1722,7 +1859,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D35": {
    "group": "STAT",
@@ -1734,7 +1872,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D36": {
    "group": "STAT",
@@ -1746,7 +1885,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D37": {
    "group": "STAT",
@@ -1758,7 +1898,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D38": {
    "group": "STAT",
@@ -1770,7 +1911,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D39": {
    "group": "STAT",
@@ -1782,7 +1924,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "D40": {
    "group": "STAT",
@@ -1794,7 +1937,8 @@
     "MPN": "BAT54S",
     "Rating": "잠정"
    },
-   "value": "BAT54S"
+   "value": "BAT54S",
+   "dnp": false
   },
   "U11": {
    "group": "STAT",
@@ -1804,7 +1948,8 @@
     "MPN": "TCA9535DBR",
     "Rating": "잠정"
    },
-   "value": "TCA9535"
+   "value": "TCA9535",
+   "dnp": false
   },
   "C16": {
    "group": "STAT",
@@ -1812,7 +1957,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U12": {
    "group": "ADCA",
@@ -1822,7 +1968,8 @@
     "MPN": "ADS1115IDGSR",
     "Rating": "잠정"
    },
-   "value": "ADS1115"
+   "value": "ADS1115",
+   "dnp": false
   },
   "C17": {
    "group": "ADCA",
@@ -1830,7 +1977,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "F12": {
    "group": "IF",
@@ -1842,7 +1990,8 @@
     "MPN": "Littelfuse 0297001",
     "Rating": "잠정"
    },
-   "value": "1A"
+   "value": "1A",
+   "dnp": false
   },
   "J11": {
    "group": "IF",
@@ -1855,7 +2004,8 @@
     "Harness": "보드 사이 리본 (함 안, F11)",
     "Rating": "잠정"
    },
-   "value": "J_IF"
+   "value": "J_IF",
+   "dnp": false
   },
   "U13": {
    "group": "ISOB",
@@ -1867,7 +2017,8 @@
     "MPN": "Murata NXE1S0505MC (절연 3 kVDC)",
     "Rating": "잠정"
    },
-   "value": "NXE1S0505MC"
+   "value": "NXE1S0505MC",
+   "dnp": false
   },
   "C18": {
    "group": "ISOB",
@@ -1875,7 +2026,8 @@
     "Vrated": "16V",
     "Vmax": "5.5V"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": false
   },
   "C19": {
    "group": "ISOB",
@@ -1883,7 +2035,8 @@
     "Vrated": "16V",
     "Vmax": "6.5V"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": false
   },
   "U22": {
    "group": "ISOB",
@@ -1896,7 +2049,8 @@
     "Rating": "잠정",
     "Note": "NXE1은 무조정이라 경부하에서 출력이 오른다. 3.3 V로 다시 조정"
    },
-   "value": "MCP1703A-3302"
+   "value": "MCP1703A-3302",
+   "dnp": false
   },
   "C20": {
    "group": "ISOB",
@@ -1904,7 +2058,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": false
   },
   "U14": {
    "group": "ISOB",
@@ -1914,7 +2069,8 @@
     "MPN": "ISO1540DR (절연 2.5 kVrms)",
     "Rating": "잠정"
    },
-   "value": "ISO1540"
+   "value": "ISO1540",
+   "dnp": false
   },
   "C21": {
    "group": "ISOB",
@@ -1922,7 +2078,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "C22": {
    "group": "ISOB",
@@ -1930,17 +2087,20 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "R38": {
    "group": "ISOB",
    "fields": {},
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "R39": {
    "group": "ISOB",
    "fields": {},
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "J12": {
    "group": "ISOB",
@@ -1953,17 +2113,20 @@
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
     "Rating": "잠정"
    },
-   "value": "J_BSENSE"
+   "value": "J_BSENSE",
+   "dnp": false
   },
   "R40": {
    "group": "ISOB",
    "fields": {},
-   "value": "10"
+   "value": "10",
+   "dnp": false
   },
   "R41": {
    "group": "ISOB",
    "fields": {},
-   "value": "10"
+   "value": "10",
+   "dnp": false
   },
   "C23": {
    "group": "ISOB",
@@ -1971,7 +2134,8 @@
     "Vrated": "100V",
     "Vmax": "0.1V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U15": {
    "group": "ISOB",
@@ -1981,7 +2145,8 @@
     "MPN": "INA228AIDGSR (0x40)",
     "Rating": "잠정"
    },
-   "value": "INA228"
+   "value": "INA228",
+   "dnp": false
   },
   "C24": {
    "group": "ISOB",
@@ -1989,7 +2154,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "U16": {
    "group": "ISOB",
@@ -1999,7 +2165,8 @@
     "MPN": "ADS1115IDGSR (0x49)",
     "Rating": "잠정"
    },
-   "value": "ADS1115"
+   "value": "ADS1115",
+   "dnp": false
   },
   "C25": {
    "group": "ISOB",
@@ -2007,47 +2174,56 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "R42": {
    "group": "ISOB",
    "fields": {},
-   "value": "200k"
+   "value": "200k",
+   "dnp": false
   },
   "R43": {
    "group": "ISOB",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R44": {
    "group": "ISOB",
    "fields": {},
-   "value": "200k"
+   "value": "200k",
+   "dnp": false
   },
   "R45": {
    "group": "ISOB",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R46": {
    "group": "ISOB",
    "fields": {},
-   "value": "200k"
+   "value": "200k",
+   "dnp": false
   },
   "R47": {
    "group": "ISOB",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R48": {
    "group": "ISOB",
    "fields": {},
-   "value": "200k"
+   "value": "200k",
+   "dnp": false
   },
   "R49": {
    "group": "ISOB",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "J13": {
    "group": "J2",
@@ -2058,9 +2234,11 @@
     "Vrated": "250V",
     "Irated": "12A",
     "MPN": "Phoenix MSTBA 2,5/x-G-5,08 + MSTB 2,5/x-ST",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "J_J2"
+   "value": "J_J2",
+   "dnp": true
   },
   "U17": {
    "group": "J2",
@@ -2068,14 +2246,19 @@
     "Vrated": "100V",
     "Vmax": "44.05V",
     "MPN": "LTC4359IMS8#PBF",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "LTC4359"
+   "value": "LTC4359",
+   "dnp": true
   },
   "R50": {
    "group": "J2",
-   "fields": {},
-   "value": "100k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "100k",
+   "dnp": true
   },
   "Q10": {
    "group": "J2",
@@ -2085,9 +2268,11 @@
     "Irated": "100A",
     "Imax": "5.3A",
     "MPN": "BSC035N10NS5",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BSC035N10NS5"
+   "value": "BSC035N10NS5",
+   "dnp": true
   },
   "Q11": {
    "group": "J2",
@@ -2098,14 +2283,19 @@
     "Imax": "2A",
     "MPN": "BSC035N10NS5",
     "Rating": "잠정",
-    "Note": "블리드 스위치. 22 Ω 10 W (밖)"
+    "Note": "블리드 스위치. 22 Ω 10 W (밖)",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BSC035N10NS5"
+   "value": "BSC035N10NS5",
+   "dnp": true
   },
   "R51": {
    "group": "J2",
-   "fields": {},
-   "value": "220k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "220k",
+   "dnp": true
   },
   "D41": {
    "group": "J2",
@@ -2113,9 +2303,11 @@
     "Irated": "0.02A",
     "Imax": "0.0002A",
     "MPN": "BZX84C12",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BZX84C12"
+   "value": "BZX84C12",
+   "dnp": true
   },
   "Q12": {
    "group": "J2",
@@ -2126,14 +2318,19 @@
     "Imax": "0.001A",
     "MPN": "ZXMN10A07FTA",
     "Rating": "잠정",
-    "Note": "블리드 금지: 다이오드 앞 전압이 있으면 켜짐"
+    "Note": "블리드 금지: 다이오드 앞 전압이 있으면 켜짐",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "ZXMN10A07F"
+   "value": "ZXMN10A07F",
+   "dnp": true
   },
   "R52": {
    "group": "J2",
-   "fields": {},
-   "value": "33k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "33k",
+   "dnp": true
   },
   "D42": {
    "group": "J2",
@@ -2143,24 +2340,30 @@
     "Irated": "0.15A",
     "Imax": "0.001A",
     "MPN": "BAS16W",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BAS16W"
+   "value": "BAS16W",
+   "dnp": true
   },
   "C26": {
    "group": "J2",
    "fields": {
     "Vrated": "50V",
-    "Vmax": "12V"
+    "Vmax": "12V",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": true
   },
   "R53": {
    "group": "J2",
    "fields": {
-    "Note": "지연 τ = 0.15 s → 블리드 0.21~0.37 s 뒤 켜짐 (Vth 1~3 V)"
+    "Note": "지연 τ = 0.15 s → 블리드 0.21~0.37 s 뒤 켜짐 (Vth 1~3 V)",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "1.5M"
+   "value": "1.5M",
+   "dnp": true
   },
   "D43": {
    "group": "J2",
@@ -2168,17 +2371,21 @@
     "Irated": "0.02A",
     "Imax": "0.001A",
     "MPN": "BZX84C12",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BZX84C12"
+   "value": "BZX84C12",
+   "dnp": true
   },
   "C27": {
    "group": "J2",
    "fields": {
     "Vrated": "100V",
-    "Vmax": "44.05V"
+    "Vmax": "44.05V",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": true
   },
   "J14": {
    "group": "A",
@@ -2189,9 +2396,11 @@
     "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "팔 DC-DC 출력 +",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "A_IN"
+   "value": "A_IN",
+   "dnp": true
   },
   "J15": {
    "group": "A",
@@ -2202,9 +2411,11 @@
     "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "뱅크 + (47 mF ×3)",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "A_BANK"
+   "value": "A_BANK",
+   "dnp": true
   },
   "J16": {
    "group": "A",
@@ -2215,9 +2426,11 @@
     "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "24V_A 트렁크 퓨즈 30 A로 (H-A1, H-C5, 6 mm²)",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "A_BANK"
+   "value": "A_BANK",
+   "dnp": true
   },
   "J17": {
    "group": "A",
@@ -2228,9 +2441,11 @@
     "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "블리드 2.2 Ω 50 W 하단",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "A_BLEED"
+   "value": "A_BLEED",
+   "dnp": true
   },
   "J18": {
    "group": "A",
@@ -2241,9 +2456,11 @@
     "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "팔 DC-DC 출력 -",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "GND_A"
+   "value": "GND_A",
+   "dnp": true
   },
   "J19": {
    "group": "A",
@@ -2254,9 +2471,11 @@
     "Imax": "21A",
     "MPN": "M5 링 단자 볼트 체결 (PCB 도금 패드)",
     "Harness": "뱅크 -, 트렁크 0V_A",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "GND_A"
+   "value": "GND_A",
+   "dnp": true
   },
   "D44": {
    "group": "A",
@@ -2264,9 +2483,11 @@
     "Vrated": "36V",
     "Vmax": "27V",
     "MPN": "SMCJ36CA (Vc 58.1 V)",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "SMCJ36CA"
+   "value": "SMCJ36CA",
+   "dnp": true
   },
   "U18": {
    "group": "A",
@@ -2274,24 +2495,35 @@
     "Vrated": "100V",
     "Vmax": "58.1V",
     "MPN": "LTC4359IMS8#PBF",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "LTC4359"
+   "value": "LTC4359",
+   "dnp": true
   },
   "R54": {
    "group": "A",
-   "fields": {},
-   "value": "100k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "100k",
+   "dnp": true
   },
   "R55": {
    "group": "A",
-   "fields": {},
-   "value": "10"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "10",
+   "dnp": true
   },
   "R56": {
    "group": "A",
-   "fields": {},
-   "value": "10"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "10",
+   "dnp": true
   },
   "Q13": {
    "group": "A",
@@ -2302,9 +2534,11 @@
     "Imax": "10.5A",
     "MPN": "BSC040N08NS5",
     "Rating": "잠정",
-    "Note": "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)"
+    "Note": "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BSC040N08NS5"
+   "value": "BSC040N08NS5",
+   "dnp": true
   },
   "Q14": {
    "group": "A",
@@ -2315,9 +2549,11 @@
     "Imax": "10.5A",
     "MPN": "BSC040N08NS5",
     "Rating": "잠정",
-    "Note": "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)"
+    "Note": "2병렬, 21 A (SD-500L-24 정격, 2026-11-13)",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BSC040N08NS5"
+   "value": "BSC040N08NS5",
+   "dnp": true
   },
   "Q15": {
    "group": "A",
@@ -2328,14 +2564,19 @@
     "Imax": "10.7A",
     "MPN": "BSC040N08NS5",
     "Rating": "잠정",
-    "Note": "블리드 스위치. 2.2 Ω 50 W (밖), 23.5 V에서 10.7 A"
+    "Note": "블리드 스위치. 2.2 Ω 50 W (밖), 23.5 V에서 10.7 A",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BSC040N08NS5"
+   "value": "BSC040N08NS5",
+   "dnp": true
   },
   "R57": {
    "group": "A",
-   "fields": {},
-   "value": "100k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "100k",
+   "dnp": true
   },
   "D45": {
    "group": "A",
@@ -2343,9 +2584,11 @@
     "Irated": "0.02A",
     "Imax": "0.0003A",
     "MPN": "BZX84C12",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BZX84C12"
+   "value": "BZX84C12",
+   "dnp": true
   },
   "Q16": {
    "group": "A",
@@ -2355,14 +2598,19 @@
     "Irated": "0.7A",
     "Imax": "0.001A",
     "MPN": "ZXMN10A07FTA",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "ZXMN10A07F"
+   "value": "ZXMN10A07F",
+   "dnp": true
   },
   "R58": {
    "group": "A",
-   "fields": {},
-   "value": "10k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "10k",
+   "dnp": true
   },
   "D46": {
    "group": "A",
@@ -2372,24 +2620,30 @@
     "Irated": "0.15A",
     "Imax": "0.002A",
     "MPN": "BAS16W",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BAS16W"
+   "value": "BAS16W",
+   "dnp": true
   },
   "C28": {
    "group": "A",
    "fields": {
     "Vrated": "50V",
-    "Vmax": "12V"
+    "Vmax": "12V",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": true
   },
   "R59": {
    "group": "A",
    "fields": {
-    "Note": "지연 τ = 0.15 s"
+    "Note": "지연 τ = 0.15 s",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "1.5M"
+   "value": "1.5M",
+   "dnp": true
   },
   "D47": {
    "group": "A",
@@ -2397,17 +2651,21 @@
     "Irated": "0.02A",
     "Imax": "0.0015A",
     "MPN": "BZX84C12",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BZX84C12"
+   "value": "BZX84C12",
+   "dnp": true
   },
   "C29": {
    "group": "A",
    "fields": {
     "Vrated": "100V",
-    "Vmax": "58.1V"
+    "Vmax": "58.1V",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": true
   },
   "U19": {
    "group": "ISOA",
@@ -2419,7 +2677,8 @@
     "MPN": "Murata NXE1S0505MC",
     "Rating": "잠정"
    },
-   "value": "NXE1S0505MC"
+   "value": "NXE1S0505MC",
+   "dnp": false
   },
   "C30": {
    "group": "ISOA",
@@ -2427,7 +2686,8 @@
     "Vrated": "16V",
     "Vmax": "5.5V"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": false
   },
   "C31": {
    "group": "ISOA",
@@ -2435,7 +2695,8 @@
     "Vrated": "16V",
     "Vmax": "6.5V"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": false
   },
   "U23": {
    "group": "ISOA",
@@ -2447,7 +2708,8 @@
     "MPN": "MCP1703AT-3302E/CB",
     "Rating": "잠정"
    },
-   "value": "MCP1703A-3302"
+   "value": "MCP1703A-3302",
+   "dnp": false
   },
   "C32": {
    "group": "ISOA",
@@ -2455,7 +2717,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "1u"
+   "value": "1u",
+   "dnp": false
   },
   "U20": {
    "group": "ISOA",
@@ -2465,7 +2728,8 @@
     "MPN": "ISO1540DR",
     "Rating": "잠정"
    },
-   "value": "ISO1540"
+   "value": "ISO1540",
+   "dnp": false
   },
   "C33": {
    "group": "ISOA",
@@ -2473,7 +2737,8 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "C34": {
    "group": "ISOA",
@@ -2481,17 +2746,20 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "R60": {
    "group": "ISOA",
    "fields": {},
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "R61": {
    "group": "ISOA",
    "fields": {},
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": false
   },
   "U21": {
    "group": "ISOA",
@@ -2501,7 +2769,8 @@
     "MPN": "ADS1115IDGSR (0x4A)",
     "Rating": "잠정"
    },
-   "value": "ADS1115"
+   "value": "ADS1115",
+   "dnp": false
   },
   "C35": {
    "group": "ISOA",
@@ -2509,172 +2778,206 @@
     "Vrated": "16V",
     "Vmax": "3.6V"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": false
   },
   "R62": {
    "group": "ISOA",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R63": {
    "group": "ISOA",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R64": {
    "group": "ISOA",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R65": {
    "group": "ISOA",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "R66": {
    "group": "ISOA",
    "fields": {},
-   "value": "100k"
+   "value": "100k",
+   "dnp": false
   },
   "R67": {
    "group": "ISOA",
    "fields": {},
-   "value": "10k"
+   "value": "10k",
+   "dnp": false
   },
   "TP1": {
    "group": "TP",
    "fields": {},
-   "value": "+24V"
+   "value": "+24V",
+   "dnp": false
   },
   "TP2": {
    "group": "TP",
    "fields": {},
-   "value": "+5V"
+   "value": "+5V",
+   "dnp": false
   },
   "TP3": {
    "group": "TP",
    "fields": {},
-   "value": "+3V3"
+   "value": "+3V3",
+   "dnp": false
   },
   "TP4": {
    "group": "TP",
    "fields": {},
-   "value": "GND"
+   "value": "GND",
+   "dnp": false
   },
   "TP5": {
    "group": "TP",
    "fields": {},
-   "value": "24V_SR"
+   "value": "24V_SR",
+   "dnp": false
   },
   "TP6": {
    "group": "TP",
    "fields": {},
-   "value": "SR_A"
+   "value": "SR_A",
+   "dnp": false
   },
   "TP7": {
    "group": "TP",
    "fields": {},
-   "value": "SR_B"
+   "value": "SR_B",
+   "dnp": false
   },
   "TP8": {
    "group": "TP",
    "fields": {},
-   "value": "SR_AD"
+   "value": "SR_AD",
+   "dnp": false
   },
   "TP9": {
    "group": "TP",
    "fields": {},
-   "value": "SR_BD"
+   "value": "SR_BD",
+   "dnp": false
   },
   "TP10": {
    "group": "TP",
    "fields": {},
-   "value": "BRKA_P"
+   "value": "BRKA_P",
+   "dnp": false
   },
   "TP11": {
    "group": "TP",
    "fields": {},
-   "value": "BRKA_N"
+   "value": "BRKA_N",
+   "dnp": false
   },
   "TP12": {
    "group": "TP",
    "fields": {},
-   "value": "WBRK_P"
+   "value": "WBRK_P",
+   "dnp": false
   },
   "TP13": {
    "group": "TP",
    "fields": {},
-   "value": "WBRK_N"
+   "value": "WBRK_N",
+   "dnp": false
   },
   "TP14": {
    "group": "TP",
    "fields": {},
-   "value": "DRV_EN"
+   "value": "DRV_EN",
+   "dnp": false
   },
   "TP15": {
    "group": "TP",
    "fields": {},
-   "value": "TOOL_EN"
+   "value": "TOOL_EN",
+   "dnp": false
   },
   "TP16": {
    "group": "TP",
    "fields": {},
-   "value": "J2_BANK"
+   "value": "J2_BANK",
+   "dnp": false
   },
   "TP17": {
    "group": "TP",
    "fields": {},
-   "value": "GND_BUS"
+   "value": "GND_BUS",
+   "dnp": false
   },
   "TP18": {
    "group": "TP",
    "fields": {},
-   "value": "B3V3"
+   "value": "B3V3",
+   "dnp": false
   },
   "TP19": {
    "group": "TP",
    "fields": {},
-   "value": "A_BANK"
+   "value": "A_BANK",
+   "dnp": false
   },
   "TP20": {
    "group": "TP",
    "fields": {},
-   "value": "GND_A"
+   "value": "GND_A",
+   "dnp": false
   },
   "TP21": {
    "group": "TP",
    "fields": {},
-   "value": "A3V3"
+   "value": "A3V3",
+   "dnp": false
   },
   "TP22": {
    "group": "TP",
    "fields": {},
-   "value": "A_BG"
+   "value": "A_BG",
+   "dnp": false
   },
   "TP23": {
    "group": "TP",
    "fields": {},
-   "value": "J2_BG"
+   "value": "J2_BG",
+   "dnp": false
   },
   "H1": {
    "group": "TP",
    "fields": {},
-   "value": "M3"
+   "value": "M3",
+   "dnp": false
   },
   "H2": {
    "group": "TP",
    "fields": {},
-   "value": "M3"
+   "value": "M3",
+   "dnp": false
   },
   "H3": {
    "group": "TP",
    "fields": {},
-   "value": "M3"
+   "value": "M3",
+   "dnp": false
   },
   "H4": {
    "group": "TP",
    "fields": {},
-   "value": "M3"
+   "value": "M3",
+   "dnp": false
   },
   "U24": {
    "group": "DCEN",
@@ -2682,22 +2985,29 @@
     "Vrated": "7V",
     "Vmax": "5.1V",
     "MPN": "SN74AHCT1G125DBVR",
-    "Rating": "잠정"
+    "Rating": "잠정",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "74AHCT1G125"
+   "value": "74AHCT1G125",
+   "dnp": true
   },
   "R68": {
    "group": "DCEN",
-   "fields": {},
-   "value": "100k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "100k",
+   "dnp": true
   },
   "C36": {
    "group": "DCEN",
    "fields": {
     "Vrated": "50V",
-    "Vmax": "5.5V"
+    "Vmax": "5.5V",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "100n"
+   "value": "100n",
+   "dnp": true
   },
   "Q17": {
    "group": "DCEN",
@@ -2708,23 +3018,30 @@
     "Imax": "0.012A",
     "MPN": "ZXMN10A07FTA",
     "Rating": "잠정",
-    "Note": "U10 LED 귀로 스위치. 53.3 V 과도에서 LED 전류 11 mA"
+    "Note": "U10 LED 귀로 스위치. 53.3 V 과도에서 LED 전류 11 mA",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "ZXMN10A07F"
+   "value": "ZXMN10A07F",
+   "dnp": true
   },
   "R69": {
    "group": "DCEN",
-   "fields": {},
-   "value": "100k"
+   "fields": {
+    "Variant": "2차 전용 (1차 DNP)"
+   },
+   "value": "100k",
+   "dnp": true
   },
   "R70": {
    "group": "ASNS",
    "fields": {
     "Pmax": "0.045W",
     "Prated": "0.25W",
-    "Note": "27 V에서 4.5 mA. 58.1 V 과도는 펄스"
+    "Note": "27 V에서 4.5 mA. 58.1 V 과도는 펄스",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "2.2k"
+   "value": "2.2k",
+   "dnp": true
   },
   "D48": {
    "group": "ASNS",
@@ -2733,16 +3050,20 @@
     "Imax": "0.0045A",
     "MPN": "BZX84C16",
     "Rating": "잠정",
-    "Note": "감지 문턱: 16 V + LED 1.05 V + 2.2k × 0.52 mA = 약 18.2 V (제너 ±5 %로 17.4~19.0 V)"
+    "Note": "감지 문턱: 16 V + LED 1.05 V + 2.2k × 0.52 mA = 약 18.2 V (제너 ±5 %로 17.4~19.0 V)",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "BZX84C16"
+   "value": "BZX84C16",
+   "dnp": true
   },
   "R71": {
    "group": "ASNS",
    "fields": {
-    "Note": "LED 병렬: 문턱 아래 누설로 켜지지 않게"
+    "Note": "LED 병렬: 문턱 아래 누설로 켜지지 않게",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "4.7k"
+   "value": "4.7k",
+   "dnp": true
   },
   "U25": {
    "group": "ASNS",
@@ -2753,9 +3074,11 @@
     "Imax": "0.0045A",
     "MPN": "PC817X (절연 5 kV)",
     "Rating": "잠정",
-    "Note": "24V_A 감지. A ↔ AUX 절연. 24 V에서 LED 약 2.9 mA, 출력 MCB 10k 풀업"
+    "Note": "24V_A 감지. A ↔ AUX 절연. 24 V에서 LED 약 2.9 mA, 출력 MCB 10k 풀업",
+    "Variant": "2차 전용 (1차 DNP)"
    },
-   "value": "PC817"
+   "value": "PC817",
+   "dnp": true
   }
  }
 }

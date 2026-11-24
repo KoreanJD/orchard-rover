@@ -18,7 +18,23 @@ DIN·샤시 부품이다(BOM EL-03~08, EL-31). 이 보드는 그 사이의 퓨�
   24V_A: 27 V (레일 클램프), 과도 58.1 V (SMCJ36CA).
 """
 
+import os
+
 from schgen import Board
+
+# 실장 변형 (2026-11-19 범위 변경). 1차 (예초·운반·순찰) 에는 팔이 없어 팔 전용 회로를 실장하지 않는다 (DNP).
+# 지우지 않고 2차 실장 선택으로 둔다: ORC_BOARD_PHASE=2 로 생성하면 전부 실장. 기판 (패턴·배치) 은 두 변형이 같다.
+#   J2   J2 버스 홀드업 (LTC4359 U17, Q10·Q11, 블리드 지연, J_J2)
+#   A    24V_A 홀드업 (LTC4359 U18, Q13~Q16, 블리드 지연, SMCJ36CA, M5 러그 J14~J19)
+#   DCEN 팔 DC-DC 원격 끄기 Q17·U24 (2026-11-18)
+#   ASNS 24V_A 붕괴 감지 U25 (2026-11-18)
+#   U10 + 4.7k + J9  팔 DC-DC 원격 on/off 포토커플러와 단자
+# 그대로 두는 것: A·BUS 도메인 절연 측정 (U19~U21, U13~U16). 펌웨어가 ADS1115 0x4A 를 계속 읽고 (값 0 V), 없으면
+# I2C 읽기 실패로 ADC 작업 감시가 멈춘다. DRV_EN·TOOL_EN 출력 (1차 TOOL_EN = 헤드 릴레이 KHD 코일).
+BOARD_PHASE = int(os.environ.get("ORC_BOARD_PHASE", "1"))
+PHASE2_GROUPS = ("J2", "A", "DCEN", "ASNS")
+PHASE2_REFS = ("U10", "J9")
+VARIANT = "2차 전용 (1차 DNP)"
 
 FP = {
     "R0603": "Resistor_SMD:R_0603_1608Metric",
@@ -456,4 +472,17 @@ def build() -> Board:
           {1: "A24_LA", 2: "GND_A", 3: "GND", 4: "A24_SNS"},
           Vrated="35V", Vmax="3.6V", Irated="0.05A", Imax="0.0045A", MPN="PC817X (절연 5 kV)", Rating="잠정",
           Note="24V_A 감지. A ↔ AUX 절연. 24 V에서 LED 약 2.9 mA, 출력 MCB 10k 풀업")
+    mark_variants(b)
     return b
+
+
+def phase2_only(p) -> bool:
+    """팔 전용 회로 (1차 DNP). U10 LED 직렬 저항은 DCDC_LED 넷으로 찾는다."""
+    return p.group in PHASE2_GROUPS or p.ref in PHASE2_REFS or (p.group == "EN" and "DCDC_LED" in p.nets.values())
+
+
+def mark_variants(b: Board) -> None:
+    for p in b.parts:
+        if phase2_only(p):
+            p.fields["Variant"] = VARIANT
+            p.dnp = BOARD_PHASE == 1

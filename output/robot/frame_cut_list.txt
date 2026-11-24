@@ -1,7 +1,7 @@
 === 구동체 프레임 절단 목록 — MISUMI HFS5-4040 (5시리즈 40×40, 홈 2열×4면, A6N01SS-T5) ===
 형번                         수량  부재
 HFS5-4040-1000             4  rail_low_L, rail_low_R, rail_top_L, rail_top_R
-HFS5-4040-720              7  cross_low_F, cross_low_B, cross_top_F, cross_top_B, cross_diff, crossmember_r, crossmember_f
+HFS5-4040-720              7  cross_low_F, cross_low_B, cross_top_F, cross_top_B, cross_diff, deck_crossmember_r, deck_crossmember_f
 HFS5-4040-350              4  post_FL, post_FR, post_BL, post_BR
 
 부재 15 본, 총 길이 10.44 m, 질량 13.4 kg

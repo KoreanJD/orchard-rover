@@ -114,8 +114,9 @@
 	};
 };
 
-/* IMU ISM330DHCX U7 on SPI1 (CS PA4, INT1 PC4, INT2 PC5). The driver path is not written yet
- * (docs/firmware-design.md 12), so the sensor node stays disabled. */
+/* IMU ISM330DHCX U7 on SPI1 (CS PA4, INT1 PC4, INT2 PC5). Polled at 50 Hz by the app imu thread (2026-11-23);
+ * a successful read is the ORC_SRC_IMU freshness source (SF-05). 104 Hz ODR, +-2 g. Axis map to the body frame is
+ * provisional (잠정) until the board orientation in the box is fixed. */
 &spi1 {
 	pinctrl-0 = <&spi1_sck_pa5 &spi1_miso_pa6 &spi1_mosi_pa7>;
 	pinctrl-names = "default";
@@ -127,11 +128,15 @@
 		reg = <0>;
 		spi-max-frequency = <DT_FREQ_M(10)>;
 		drdy-gpios = <&gpioc 4 GPIO_ACTIVE_HIGH>;
-		status = "disabled";
+		accel-odr = <4>;   /* ISM330DHCX_DT_ODR_104Hz */
+		accel-range = <2>; /* +-2 g */
+		gyro-odr = <0>;    /* gyro off */
+		status = "okay";
 	};
 };
 
-/* MCB supply monitors V24_MON PB0 (1:11), V5_MON PB1 (1:2). Not used by the app yet. */
+/* MCB supply monitors V24_MON PB0 (1:11), V5_MON PB1 (1:2): voltage-divider sensors below, checked at boot
+ * (self test) and logged at run time (2026-11-23). */
 &adc12_common {
 	st,adc-clock-source = "SYNC";
 	st,adc-prescaler = <4>;
@@ -142,6 +147,40 @@
 	pinctrl-0 = <&adc1_in15_pb0 &adc1_in12_pb1>;
 	pinctrl-names = "default";
 	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@f {
+		reg = <15>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@c {
+		reg = <12>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+/ {
+	v24_mon: v24-mon {
+		compatible = "voltage-divider";
+		io-channels = <&adc1 15>;
+		output-ohms = <10000>;
+		full-ohms = <110000>;
+	};
+
+	v5_mon: v5-mon {
+		compatible = "voltage-divider";
+		io-channels = <&adc1 12>;
+		output-ohms = <10000>;
+		full-ohms = <20000>;
+	};
 };
 
 /* PSB over J_IF: I2C3 PC8 SCL / PC9 SDA, 4.7k pull-ups on the MCB, I2C_INT PB15 (TCA9535 INT).
@@ -155,6 +194,17 @@
 	/* U11 TCA9535 (PCA9555 register set), 16 status inputs, 68k/10k dividers.
 	 * P0.0 IN_K1, P0.1 IN_KJ2, P0.2 IN_KT, P0.3 IN_KH, P0.4..7 IN_KB1..4,
 	 * P1.0 IN_CHOP, P1.1 SR_A, P1.2 SR_B, P1.3 SR_AD, P1.4 SR_BD, P1.5 DRV_EN, P1.6 TOOL_EN, P1.7 SR_STAT */
+	/* MCB U13 TCA9538 (2026-11-23, SF-11): P0 LAMP_SNS, P1 BUZ_SNS = beacon / beeper FET drains through
+	 * 100k/15k + BAT54S. High = drain near 24 V (off with load present). P2..P7 spare inputs (10k pull-down).
+	 * Address 0x70: clear of TCA9535 0x20, INA228 0x40, ADS1115 0x48..0x4B. */
+	mcb_io: gpio@70 {
+		compatible = "ti,tca9538";
+		reg = <0x70>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <8>;
+	};
+
 	psb_io: gpio@20 {
 		compatible = "nxp,pca9555";
 		reg = <0x20>;

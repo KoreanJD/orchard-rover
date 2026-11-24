@@ -145,4 +145,24 @@
   - `mass_whatif`: R12 판 안전율 근거를 현재 값 (J1 브라켓 36.7, 상완 판 92.0)으로 고침.
   - 새로 남은 책상 일: MCB SF-11 경고등·부저 피드백 입력 (남은 MCU 핀 0, 확장기 추가 또는 핀 재배정, 사용자 결정), 36V_T·초퍼 4 mm²가 DTP 사이즈 12 범위 밖 (꼬리 2.5 mm² 또는 DTHD), MCB 앱 미사용 핀 (경고등·부저·LED·KW_MON·V24/V5·IMU), FreeCAD 간섭 확인 (손목).
 - 2026-11-19 사용자 결정 (범위 변경): 1차 작업을 전정 → **밑동 제초 + 운반 30 kg + 순찰 (원격)**. 팔·가위는 2차 보관. 1차 BOM 1,279만 원 (예비비 41 %), 어림 빈 차 108 kg + 적재 30. 다음 책상 일: 예초 장치 설계 (B, 2026-11-19 개념 설계 끝, `weeder-design.md`), 팔 걷어내기 (C). 위 W1~W3의 팔 항목 (D·G5·H·I4·K6 등)은 2차로 넘어간다. `requirements-review.md` 6.2절.
+- 2026-11-19 C 단계 기계 쪽 끝: 전체 CAD·질량·BOM CAD 대조·URDF를 1차 기본으로, 팔은 2차 보관. 예초 장치 장착을 오른쪽 레일 바깥 면 장착판으로 고침 (B 단계 형상은 앞 포크와 겹쳤음). 빈 차 107.25 kg + 적재 30 = 137.25 kg, 게이트 41/41. B4·B6에 예초·운반·순찰 위험 추가 (H-032~048, F-078~099), 안전 기능 제안 SF-W1~W8 (`weeder-safety-proposals.md`).
+- 2026-11-20 C 단계 전기·소프트웨어 쪽 끝: 1차 펌웨어 빌드 (호스트 1차 13 시험·2차 2,400 검사 실패 0, west 경고 0), DBC·ROS 예초 프레임, PSB 1차 DNP 변형 (ERC·DRC 오류 0), SF-15 예초 헤드 정지. 예초 전장 BOM WD-07~10 +37만, 질량 +0.48 kg → 1차 BOM 1,312, 빈 차 107.73 kg. 남은 책상 일: `orchard_bringup/description.py` 의 `orchard_weeder` GPIO·팔 없는 설정, 헤드 관성 정지 실측 (J7-15, 3 s 넘으면 KT 를 SR 지연 출력으로), 슬라이드 드라이버 DI 비트 번호 (품번 선정 뒤).
+- 2026-11-23 `orchard_bringup/description.py` 1차 구성: URDF 에 J1..J6 이 없으면 팔 관절·`arm_controller` 를 빼고, `weeder_slide` 가 있으면 GPIO `orchard_weeder` (명령 slide_target_mm 450..950, head_rpm 0..5000, 상태 mode·slide_state·flags·slide_pos_mm·head_rpm) 를 넣는다. 범위는 `hardware.toml [weeder]` = `orc_config.h` (시험 `test_ros_bringup.py`). 같은 날 `orchard_hw` 에 상태만 있는 관절 `role=weeder_slide` 를 더해 MCU_WEEDER.slide_pos_mm 을 joint_states 로 내보낸다 (헤드 TF). 모의 MCU 가 SBC_OP_WEED 를 받아 슬라이드 800 mm/s 추종·범위 밖 거부·MCU_WEEDER 50 Hz 를 흉내 낸다 (gtest `WeederSlideFollowsCommandAndReports`, orchard_hw 24 시험 통과). WSL ros2 launch (1차 URDF, 모의 MCU) 확인: 처음엔 `libcontroller_manager.so` ↔ `diagnostic_updater` 심볼 불일치로 `ros2_control_node` 가 죽어 WSL `apt upgrade` (479 패키지, controller_manager 4.50.0) 뒤 다시 빌드. 구성 완료 (관절 0, 휠 6), 컨트롤러 joint_state_broadcaster·base_controller active (arm_controller 없음), `/joint_states` 에 weeder_slide 0.45, TF base_link → weeder_head 있음, GPIO orchard_weeder 명령 2·상태 5 노출.
+- 2026-11-23 예초 장치 하네스 H-W1~W5 (`chassis_harness.weeder_lengths()`, `harness-list.md` 1차 예초 장치): 함 앞 줄 오른쪽 글랜드 → 장착판 그로밋 → 레일 안쪽 끝 위 드라이버 함 (KHD·헤드 VESC·슬라이드 드라이버). 헤드 VESC 고정 결정으로 헤드 상선 (P15 300 mm → 1.45 m)·캐리지 센서선은 케이블 체인 안. 길이 1.10·1.10·0.85·1.45·1.45 m, 질량 어림 0.455 kg (WD-10 0.40). 퓨즈 행 H-W1 통과. 같은 날 사용자 확인 뒤 BOM WD-10 0.46 kg·케이블 체인 WD-11 (3만 원, 0.15 kg) 반영: 1차 BOM 1,315만 원 (예비비 820, 40 %), 빈 차 107.94 kg + 적재 30 = 137.94 kg (여유 2.06), 게이트 `phase1-weed-carry` 41/41 (S8-weeder-tilt 8.07, 로커 베어링 2.59). 남은 일: 체인 품번, 하네스 도면 다시 그리기 (Graphviz).
+- 2026-11-23 남은 일 A~E 위임 자율 진행:
+  - A1 초퍼 H-C8: 4 → 6 mm² + DTHD 사이즈 8 단극 ×2 (EL-48 새 줄, +4만). DTP 사이즈 12 는 접점 25 A 가 30 A 퓨즈보다 약했다. 퓨즈 표·`power_budget` 지정 6 mm².
+  - A2·B2 MCB: SF-11 되읽기 TCA9538 (0x70) + 드레인 분압 회로 추가 (ERC 0·0), 펌웨어 코어 `orc_indicator` (패턴·되읽기 판정, 호스트 시험), 앱이 경광등·부저·LED·KW_MON·V24/V5·IMU (SPI1 50 Hz) 사용. 네 빌드 경고 0. MCB 실보드 ENABLE 거부 문제 해결.
+  - A3 1차 경고 표지: 팔 W1·W2·W3·W5·W11 빼고 W12~W16 (비산, 줄날, 슬라이드 끼임, 적재, 접근 15 m) 추가, 표면 시험.
+  - B1 안전 기능 제안 SF-W1~W8 결정: SF-16 슬라이드 힘 제한, SF-17 영상 신선도 채택, W1·W3·W5 는 SF-15 에 합침 (헤드 정지 3 s 유지, 운용 규칙 제초 15 m), W4 고정 덮개, W6 H-W1 플러그 잠금, W8 질량 추정 안 함. 검증 계획 J7-16·17, 실측 M-W1~W8.
+  - B3 예산 한도 2,070 유지. B4 requirements-review 결정 반영.
+  - C 예초 장치 품번 후보 (parts-candidates 11절): 1차 BOM 1,420만 원 (+101, 슬라이드 igus ZLW-1040 + NEMA23 브레이크 +82), 예비비 715 (34.5 %). 빈 차 107.72 kg + 30 = 137.72 (여유 2.28), 게이트 41/41.
+  - 남은 일 (11-23 기준): MCB PCB 재배치·배선과 DRC, 하네스 도면, 주문 전 확인 7건, SF-16 드라이버 전류 제한 SDO, SF-17 SBC 구현, 실측 M-W1~W8 (현장).
+- 2026-11-24 남은 책상일:
+  - MCB PCB: 트랙 5,232, 비아 762, 미배선 0. 실크 글자 자리 고르기 `silkfix.py` (pcbgen 끝에서 자동) 로 DRC 두 보드 모두 오류 0·경고 0.
+  - 하네스 도면: WireViz 0.4.1 + Graphviz 로 차체·팔 도면 재생성 (예초 H-W1~W5 포함).
+  - SF-16: 슬라이드 드라이버 SDO 전류 제한 450 ‰ (추력 92.9 N ≤ 100), 따라오기 오차 20 mm (드라이버 + MCU 독립 감시, 래치). ZLW 70 mm/rev 반영. 게이트 SF16-slide-force·SF16-slide-drive 추가, 43/43.
+  - SF-17: SBC 영상 신선도 감시 (`orchard_hw` video_guard, 0.3 s 경고, 0.5 s 정지 래치, 데드맨 다시 눌러 풀림).
+  - 경고 표지 그림 축 범위를 형상 경계로 (예초 헤드까지 보임), 보기 이름 오른쪽으로 바로잡음.
+  - 주문 전 확인 중 CS-M22323B 브레이크 24 V 확인 (남은 6건).
+  - 남은 일: 주문 전 확인 6건, 조작기 쪽 영상 나이 송출, 실측 M-W1~W8·A4 (현장).
 - 비용이 드는 BOM 제안은 BOM에 넣지 않고 `budget-plan.md` 0절에 적었다 (S21 예비비 여유 7만 원). 사용자 결정 (2026-11-09): 견적까지 보류.

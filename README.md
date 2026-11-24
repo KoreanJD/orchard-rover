@@ -20,7 +20,7 @@ orchard_rover/
   shoulder_joint.py        J2/J3 조인트: 사이클로이드 감속기(파라메트릭 프로파일) + 가스 스프링
   wrist_joint.py           J4 롤 / J5 피치 / J6 롤 + ISO 9409-1-50 플랜지
   arm_assembly.py          상완·전완·손목 조립
-  base_joint.py            J1 베이스 요 + 구동체 결합 (전체 로봇 STEP)
+  base_joint.py            전체 조립 (기본 1차 orchard_robot_full.step: 구동체 + 예초 장치 + 적재대, 2차 팔 orchard_robot_phase2.step)
   arm_check.py             관절 토크·스테퍼 속도-토크·처짐·전도·부품 강도 검증
   arm_workspace.py         순기구학·IK·작업 영역·궤적 애니메이션
   arm_pose_render.py       자세별 컬러 렌더 (matplotlib)
@@ -28,7 +28,7 @@ orchard_rover/
   transport_check.py       운반 자세 간섭 검토 (OCC 최소 거리)
   motion_check.py          관절 가동 범위 간섭 검토 (부품 단위, 단일 관절 스윕 + 조합 자세)
   plate_dxf.py             팔·J1 판재 부품 가공 도면 DXF
-  urdf_export.py           MoveIt2 용 URDF·SRDF·링크 STL (output/urdf/orchard_rover_description)
+  urdf_export.py           1차 URDF (구동체 + 예초 슬라이드, output/urdf_phase1/orchard_rover_description), 2차 MoveIt2 팔 URDF·SRDF (output/urdf/orchard_rover_description). calc_gate 기본 케이스는 phase1-weed-carry
 tests/                     pytest 1,029개 (지지 경로·가동 범위·부품 강도·DXF 포함·URDF 순기구학)
 docs/                      설계 기록 (서스펜션 / 팔 사양 / 케이블 라우팅)
 output/                    생성물: STEP · STL · DXF · PNG · GIF · 보고서

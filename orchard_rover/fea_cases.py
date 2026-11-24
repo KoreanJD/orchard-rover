@@ -50,7 +50,7 @@ def real_params() -> SuspensionParams:
     """calc-gate 6wd-real-arm 케이스의 SuspensionParams (구동체 103.97 kg, 팔 32.52 kg, 6WD)."""
     try:
         case = tomllib.loads(GATES.read_text(encoding="utf-8"))["cases"][REAL_CASE]
-        over = {k: v for k, v in case.items() if k != "note"}
+        over = {k: v for k, v in case.items() if k not in ("note", "phase")}
     except (OSError, KeyError):
         over = dict(_REAL_FALLBACK)
     return dataclasses.replace(SuspensionParams(), **over)

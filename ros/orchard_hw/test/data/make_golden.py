@@ -62,6 +62,10 @@ def frame_rows():
         names = ("j1_target", "j2_target", "j3_target") if half == 0 else ("j4_target", "j5_target", "j6_target")
         fid, d = enc("SBC_OP_ARM_A" if half == 0 else "SBC_OP_ARM_B", {"counter": cnt, **dict(zip(names, t))})
         rows.append(_row("op_arm", (half, cnt, *t), fid, 0, d))
+    # 1차 예초 장치 지령 (2026-11-19)
+    for cnt, tgt, rpm in ((0, 450, 0), (7, 900, 4000), (255, 595, 5000), (3, 1000, 0)):
+        fid, d = enc("SBC_OP_WEED", {"counter": cnt, "slide_target": tgt, "head_rpm": rpm})
+        rows.append(_row("op_weed", (cnt, tgt, rpm), fid, 0, d))
     for ring, frm, cnt in ((0, 0, 32), (1, 4660, 255)):
         fid, d = enc("SBC_LOG_REQ", {"ring": ring, "from_seq": frm, "count": cnt}, crc=False)
         rows.append(_row("log_req", (ring, frm, cnt), fid, 0, d))
@@ -93,6 +97,13 @@ def frame_rows():
                 "arm_rejects")
         fid, d = enc("MCU_DRIVER", dict(zip(keys, vals)))
         rows.append(_row("mcu_driver", vals, fid, 0, d))
+    wflags = ("homed", "home_sw", "feeler", "swing", "head_run", "head_turning", "slide_stale", "head_stale")
+    for cnt, mode, st, flags, pos, rpm in ((12, 2, 4, 0x15, 595, 4000), (0, 1, 0, 0x02, 450, 0),
+                                          (255, 2, 3, 0xFF, -1, -4000), (9, 0, 1, 0xC0, 32767, -32768)):
+        sig = {"counter": cnt, "mode": mode, "slide_state": st, "slide_pos": pos, "head_rpm": rpm}
+        sig.update({n: (flags >> i) & 1 for i, n in enumerate(wflags)})
+        fid, d = enc("MCU_WEEDER", sig)
+        rows.append(_row("mcu_weeder", (cnt, mode, st, flags, pos, rpm), fid, 0, d))
     for seq, t_ms, state, cause in ((513, 123456789, 7, 14), (0, 0, 0, 1)):
         fid, d = enc("MCU_LOG_A", {"seq": seq, "t_ms": t_ms, "state": state, "cause": cause}, crc=False)
         rows.append(_row("mcu_log_a", (seq, t_ms, state, cause), fid, 0, d))

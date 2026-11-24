@@ -137,6 +137,19 @@ bool MockMcu::write(const CanFrame & f)
       op_cycle_ = cycle_;
       op_seen_ = true;
     }
+  } else if (f.id == kIdOpWeed) {
+    if (auto w = decode_op_weed(f)) {
+      // 펌웨어와 같이 범위 밖이면 지령 전체를 버린다 (ORC_SLIDE_MIN_MM..MAX_MM, ORC_HEAD_RPM_MAX)
+      if (w->slide_target_mm < 450 || w->slide_target_mm > 950 || w->head_rpm > 5000) {
+        ++weed_rejects_;
+      } else {
+        slide_target_mm_ = w->slide_target_mm;
+        head_cmd_rpm_ = w->head_rpm == 0 ? 4000 : w->head_rpm;
+        weed_cycle_ = cycle_;
+        weed_seen_ = true;
+        ++weed_cmds_;
+      }
+    }
   } else if (auto a = decode_op_arm(f, 0)) {
     std::copy(a->begin(), a->end(), arm_a_.begin());
     arm_half_a_ = true;
@@ -202,6 +215,12 @@ void MockMcu::begin_cycle()
     }
     vel[i] = rad_s_to_mrad_s(w.vel);
   }
+  // 예초 장치: 신선한 조작 데이터 + 신선한 예초 지령일 때만 슬라이드·헤드가 움직인다
+  const bool op_live = op_seen_ && op_.deadman && age_ms < 60.0;
+  const bool weed_live = op_live && weed_seen_ && (cycle_ - weed_cycle_) * dt_ * 1000.0 < 60.0;
+  double slide_target = weed_live ? slide_target_mm_ : slide_mm_;
+  const double slide_step = 800.0 * dt_;   // ORC_SLIDE_SPEED_MMPS
+  slide_mm_ += std::clamp(slide_target - slide_mm_, -slide_step, slide_step);
   drv.temp_fet_max = static_cast<int8_t>(std::clamp(std::lround(hot > -1e8 ? hot : 0.0), -128L, 127L));
   if (frozen_) {
     return;
@@ -223,6 +242,23 @@ void MockMcu::begin_cycle()
     st.cause = cause_;
     st.flags = 0x27;   // op_link_ok, comm_ok, estop_chain_ok, main_power_on
     push(encode_mcu_status(st));
+  }
+  if (weeder_on_ && cycle_ % 2 == 0) {
+    McuWeeder w;
+    w.counter = cnt_[6]++;
+    w.mode = weed_live ? 2 : 1;                                   // WEED / PATROL
+    const bool parked = std::abs(slide_mm_ - stow_mm_) < 5.0 && !weed_live;
+    w.slide_state = parked ? 2 : 3;                               // PARK / TRACK
+    w.head_rpm = static_cast<int16_t>(weed_live ? head_cmd_rpm_ : 0);
+    w.flags = 0x01;                                               // homed
+    if (parked) {
+      w.flags |= 0x02;                                            // home_sw
+    }
+    if (weed_live) {
+      w.flags |= 0x10 | 0x20;                                     // head_run, head_turning
+    }
+    w.slide_pos_mm = static_cast<int16_t>(std::lround(slide_mm_));
+    push(encode_mcu_weeder(w));
   }
   if (cycle_ % 10 == 0) {
     McuSnapshot sn;

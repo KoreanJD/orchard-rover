@@ -5,6 +5,9 @@ firmware/core 의 이식형 C 코드를 gcc로 빌드해 firmware/tests/test_cor
 시간은 모두 시뮬레이션 시간이다. 하드웨어 항목(릴레이, 브레이크 체결)은 safety-circuit.md 5절 추정값이다.
 
 west build(Zephyr, nucleo_g474re)는 오래 걸려 기본으로 건너뛴다. ORC_WEST_BUILD=1 이면 돌린다.
+
+빌드 단계 (2026-11-19 범위 변경): 같은 소스를 -DORC_PHASE=2 (팔 + 가위, 기존 시험) 와 -DORC_PHASE=1
+(측면 예초 장치·운반·순찰, SF-15 시험) 로 두 번 빌드한다. Zephyr 기본은 1차 (CONFIG_ORC_PHASE=1).
 """
 
 from __future__ import annotations
@@ -77,26 +80,52 @@ def _wsl_has_gcc() -> bool:
     return r.returncode == 0 and r.stdout.strip() != b""
 
 
-@pytest.fixture(scope="module")
-def runner(tmp_path_factory) -> Runner:
+def _build(tmp_path_factory, phase: int) -> Runner:
     cc = _native_compiler()
     inc = ["-I" + str(FW / "core" / "include"), "-I" + str(FW / "tests")]
     if cc:
-        out = tmp_path_factory.mktemp("fw") / ("test_core.exe" if os.name == "nt" else "test_core")
-        r = subprocess.run([cc, *CFLAGS, *inc, *map(str, _sources()), "-lm", "-o", str(out)],
+        out = tmp_path_factory.mktemp("fw") / (f"test_core_p{phase}" + (".exe" if os.name == "nt" else ""))
+        r = subprocess.run([cc, *CFLAGS, f"-DORC_PHASE={phase}", *inc, *map(str, _sources()), "-lm", "-o", str(out)],
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
         return Runner([], str(out), wsl=False)
     if _wsl_has_gcc():
-        exe = "/tmp/orchard_fw_test_core"
+        exe = f"/tmp/orchard_fw_test_core_p{phase}"
         src = " ".join(_sh(_wsl_path(p)) for p in _sources())
         incs = " ".join(_sh("-I" + _wsl_path(FW / d)) for d in ("core/include", "tests"))
         san = "-fsanitize=address,undefined -fno-omit-frame-pointer"
-        cmd = f"gcc {' '.join(CFLAGS)} {san} {incs} {src} -lm -o {exe}"
+        cmd = f"gcc {' '.join(CFLAGS)} -DORC_PHASE={phase} {san} {incs} {src} -lm -o {exe}"
         r = subprocess.run(["wsl", "-e", "bash", "-lc", cmd], capture_output=True, text=True, timeout=300)
         assert r.returncode == 0, r.stderr
         return Runner(["wsl", "-e", "bash", "-lc"], exe, wsl=True)
     pytest.skip("C 컴파일러 없음 (네이티브 gcc/cc/clang, WSL gcc 모두 없음)")
+
+
+@pytest.fixture(scope="module")
+def runner(tmp_path_factory) -> Runner:
+    """2차 구성 (팔 + 가위): 2026-11-19 전에 쓴 시험 전부."""
+    return _build(tmp_path_factory, 2)
+
+
+@pytest.fixture(scope="module")
+def runner_p1(tmp_path_factory) -> Runner:
+    """1차 구성 (측면 예초 장치, 운반, 순찰)."""
+    return _build(tmp_path_factory, 1)
+
+
+@pytest.fixture(scope="module")
+def unit_run_p1(runner_p1):
+    return runner_p1.run()
+
+
+@pytest.fixture(scope="module")
+def timings_p1(unit_run_p1) -> dict[str, tuple[int, int]]:
+    out = {}
+    for line in unit_run_p1.stdout.splitlines():
+        if line.startswith("TIMING "):
+            _, name, measured, limit = line.split()
+            out[name] = (int(measured), int(limit))
+    return out
 
 
 @pytest.fixture(scope="module")
@@ -140,6 +169,47 @@ def test_unit_tests_pass(unit_run):
     assert "SUMMARY" in unit_run.stdout
     assert " failures=0" in unit_run.stdout
     assert not re.search(r"^FAIL ", unit_run.stdout, re.M)
+
+
+def test_phase1_unit_tests_pass(unit_run_p1):
+    tail = "\n".join(unit_run_p1.stdout.splitlines()[-40:])
+    assert unit_run_p1.returncode == 0, tail + unit_run_p1.stderr
+    assert " failures=0" in unit_run_p1.stdout
+    assert not re.search(r"^FAIL ", unit_run_p1.stdout, re.M)
+
+
+# 1차 (SF-15 등) 요구값. 낮추지 않는다. 헤드 정지 3 s 는 제안값, 관성 정지 감속은 시뮬레이션 가정 (J7-15 측정)
+REQUIRED_LIMITS_P1 = {
+    "P1_SF-02_link_loss_to_electric_brake_cmd": 200,
+    "P1_SF-02_link_loss_to_spring_brake_engaged": 200,
+    "P1_SF-03_comm_loss_worst_to_safe_stop": 100,
+    "P1_SF-08_slide_off_stow_to_drive_cmd_zero": 100,
+    "P1_SF-01_chain_open_to_MCU_stop_entry": 10,
+    "P1_SF-12_slide_drive_fault_to_stop": 100,
+    "P1_SF-12_head_overtemp_to_stop": 100,
+    "SF-15_hold_release_to_head_brake_cmd": 200,
+    "SF-15_link_loss_to_head_brake_cmd": 200,
+    "SF-15_swing_to_slide_hold_and_head_brake": 100,
+    "SF-15_head_standstill_after_release": 3000,
+    "SF-15_head_standstill_after_link_loss": 3000,
+    "SF-15_head_standstill_after_swing_trip": 3000,
+    "SF-15_head_standstill_after_estop_coast": 3000,
+    "SF-15_feeler_to_dodge_clear": 980,    # weeder.dodge_check: (550-80-175-50)/0.25 = 980 ms (감지 50 ms 포함)
+}
+
+
+@pytest.mark.parametrize("name, limit", sorted(REQUIRED_LIMITS_P1.items()))
+def test_phase1_timing_limits(timings_p1, name, limit):
+    assert name in timings_p1
+    measured, used_limit = timings_p1[name]
+    assert used_limit == limit
+    assert measured <= limit
+
+
+def test_phase1_comm_sources_within_g3(timings_p1):
+    names = [k for k in timings_p1 if k.startswith("P1_SF-03_") and "worst" not in k]
+    assert len(names) == 12   # 순찰 10 (SBC, 전원, IMU, VESC 6, 슬라이드) + 예초 중 슬라이드·헤드
+    assert max(timings_p1[n][0] for n in names) <= 100
 
 
 def test_every_timing_within_limit(timings):
@@ -247,7 +317,8 @@ def test_dbc_messages_on_mcu_buses_are_all_handled(dump, dbs):
 @pytest.mark.parametrize("which", ["SAFETY_HEARTBEAT", "MCU_STATUS", "MCU_SNAPSHOT", "MCU_LOG_A", "MCU_LOG_B",
                                    "TOOL_CMD", "VESC_FL_SET_RPM", "VESC_MR_SET_CURRENT_BRAKE", "MKS_J1", "MKS_J3",
                                    "J2_RPDO1", "J2_SDO_RX", "CANOPEN_NMT", "CANOPEN_SYNC", "MCU_CO_HEARTBEAT",
-                                   "MCU_JOINT_A", "MCU_WHEEL_B", "MCU_DRIVER"])
+                                   "MCU_JOINT_A", "MCU_WHEEL_B", "MCU_DRIVER", "MCU_WEEDER", "SLIDE_RPDO1",
+                                   "SLIDE_SDO_RX", "VESC_HEAD_SET_RPM", "VESC_HEAD_SET_CURRENT_BRAKE"])
 def test_firmware_encoded_frames_decode_with_cantools(dump, dbs, which):
     frames = {d["frame"]: d for d in dump if "frame" in d}
     f = frames[which]
@@ -264,7 +335,7 @@ def test_firmware_encoded_frames_decode_with_cantools(dump, dbs, which):
     for key, value in f["expect"].items():
         assert decoded[key] == pytest.approx(value, abs=1e-6), (which, key, decoded)
     if which in ("SAFETY_HEARTBEAT", "MCU_STATUS", "MCU_SNAPSHOT", "TOOL_CMD", "MCU_JOINT_A", "MCU_WHEEL_B",
-                 "MCU_DRIVER"):
+                 "MCU_DRIVER", "MCU_WEEDER"):
         assert data[-1] == e2e_crc(m.frame_id, data[:-1])
 
 
@@ -323,6 +394,20 @@ def test_firmware_decoders_match_cantools_encoding(runner, dbs):
                                                   "sdo_data": 0x06090030}, False),
          {"sdo_cmd": 0x80, "sdo_index": 0x6060, "sdo_subindex": 0, "sdo_data": 0x06090030}),
     ]
+    # 1차 예초 장치
+    cases += [
+        ("SBC_OP_WEED", _encode(sbc, "SBC_OP_WEED", {"counter": 4, "slide_target": 595, "head_rpm": 4000}),
+         {"e2e": 1, "slide_target": 595, "head_rpm": 4000}),
+        ("SLIDE_TPDO1", _encode(main, "SLIDE_TPDO1", {"statusword": 0x1637, "position_actual": -98765,
+                                                      "error_code": 0}, False),
+         {"statusword": 0x1637, "position_actual": -98765, "error_code": 0}),
+        ("SLIDE_TPDO2", _encode(main, "SLIDE_TPDO2", {"digital_inputs": 0x00030004}, False), {"digital_inputs": 0x30004}),
+        ("SLIDE_HEARTBEAT", _encode(main, "SLIDE_HEARTBEAT", {"nmt_state": 5}, False), {"nmt_state": 5}),
+        ("VESC_HEAD_STATUS", _encode(main, "VESC_HEAD_STATUS", {"erpm": 28000, "current": 9.7, "duty": 0.6}, False),
+         {"erpm": 28000, "current": 97}),
+        ("VESC_HEAD_STATUS_4", _encode(main, "VESC_HEAD_STATUS_4", {"temp_fet": 55.5, "temp_motor": 71.2}, False),
+         {"temp_fet": 555, "temp_motor": 712}),
+    ]
     mks = bytearray([0x31, 0xFF, 0xFF, 0xFF, 0xFF, 0xC0, 0x00, 0])
     mks[7] = (0x104 + sum(mks[:7])) & 0xFF
     cases.append(("MKS_J4", bytes(mks), {"joint": 3, "r31_value": -16384}))
@@ -352,10 +437,11 @@ def _frame_bits(dlc: int, extended: bool) -> int:
     return g + 8 * dlc + 13 + (g + 8 * dlc - 1) // 4
 
 
-def _sbc_load_percent(db) -> float:
+def _sbc_load_percent(db, phase: int = 2) -> float:
     bits = 0.0
     for m in db.messages:
-        if m.cycle_time:
+        ph = m.dbc.attributes["Phase"].value if m.dbc and "Phase" in m.dbc.attributes else ""
+        if m.cycle_time and ph in ("", str(phase)):
             bits += _frame_bits(m.length, m.is_extended_frame) * 1000.0 / m.cycle_time
     return 100.0 * bits / 1e6
 
@@ -370,11 +456,17 @@ def test_bus_load_three_bus_layout(dbs):
     assert single == pytest.approx(39.535, abs=0.001)  # 2026-11-13 J2 CANopen (MKS 때 38.95, +0.58)
     assert single <= can_bus.LOAD_LIMIT_PERCENT
     assert split["arm"] <= 25.0 and split["chassis"] <= 25.0
-    assert sbc == pytest.approx(can_bus.sbc_bus_load_percent(), abs=1e-9)
+    assert sbc == pytest.approx(can_bus.sbc_bus_load_percent(2), abs=1e-9)
     assert sbc == pytest.approx(14.11, abs=0.01)       # SBC 링크(FDCAN3): 게이트웨이 피드백 100 Hz 5개 포함
     # 펌웨어 배치: FDCAN1 차체, FDCAN2 팔, FDCAN3 SBC. 셋 다 40 % 이하
     for load in (split["arm"], split["chassis"], sbc):
         assert load <= can_bus.LOAD_LIMIT_PERCENT
+    # 1차 (2026-11-19): 팔 프레임 빠지고 예초 장치 (슬라이드 CANopen, 헤드 VESC) 가 비워진 팔 버스 (툴 버스) 로
+    p1 = can_bus.split_bus_load(1)
+    assert can_bus.bus_load_percent(1) == pytest.approx(28.60, abs=0.01)
+    assert p1["arm"] == pytest.approx(7.985, abs=0.01) and p1["chassis"] == pytest.approx(21.09, abs=0.01)
+    assert _sbc_load_percent(dbs["orchard_sbc.dbc"], 1) == pytest.approx(10.06, abs=0.01)
+    assert can_bus.bus_load_percent() == max(single, can_bus.bus_load_percent(1))
 
 
 def test_sbc_link_on_shared_bus_would_exceed_limit(dbs):
@@ -408,12 +500,14 @@ def test_firmware_timeouts_vs_dbc_cycle_times(dump, dbs):
 # Zephyr (선택)
 # ---------------------------------------------------------------------------
 @pytest.mark.skipif(os.environ.get("ORC_WEST_BUILD") != "1", reason="ORC_WEST_BUILD=1 일 때만 (수 분 걸림)")
-@pytest.mark.parametrize("board, out", [("nucleo_g474re", "orchard_fw_build"), ("orchard_mcb", "orchard_mcb_build")])
-def test_west_build(board, out):
-    """1단계 시험대 (nucleo_g474re) 와 실보드 MCB (firmware/boards/orchard/orchard_mcb) 둘 다 빌드된다."""
+@pytest.mark.parametrize("board, out, phase", [("nucleo_g474re", "orchard_fw_build", 1),
+                                              ("orchard_mcb", "orchard_mcb_build", 1),
+                                              ("orchard_mcb", "orchard_mcb_p2_build", 2)])
+def test_west_build(board, out, phase):
+    """1단계 시험대 (nucleo_g474re) 와 실보드 MCB 가 1차 기본 구성으로, MCB 는 2차 구성으로도 빌드된다."""
     app = _wsl_path(FW / "app")
     cmd = ("source ~/zephyrproject/.venv/bin/activate && cd ~/zephyrproject && "
-           f"west build -p always -b {board} -d ~/{out} {app}")
+           f"west build -p always -b {board} -d ~/{out} {app} -- -DCONFIG_ORC_PHASE={phase}")
     r = subprocess.run(["wsl", "-e", "bash", "-lc", cmd], capture_output=True, text=True, timeout=1800)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
     assert "warning:" not in r.stdout + r.stderr

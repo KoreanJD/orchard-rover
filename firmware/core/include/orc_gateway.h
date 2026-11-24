@@ -68,6 +68,7 @@ typedef enum {
 #define ORC_J2F_EMCY         0x02u /* EMCY error code != 0 while the arm is powered */
 #define ORC_J2F_ENABLE       0x04u /* CiA 402 operation enabled not reached in ORC_CO_ENABLE_TIMEOUT_MS */
 #define ORC_J2F_SETUP        0x08u /* SDO setup failed */
+#define ORC_J2F_FOLLOW       0x10u /* slide only (SF-16): position error > window or past an end, latched to reboot */
 
 typedef struct {
     orc_co_phase_t phase;
@@ -90,11 +91,34 @@ typedef struct {
     uint32_t rx_tpdo, rx_emcy, boots;
 } orc_co_t;
 
+/* phase 1 weeder on the tool bus: slide CANopen node (0x23, CSP like J2 + TPDO2 0x60FD) and head VESC */
+typedef struct {
+    orc_co_t co;                   /* CANopen node state (same engine as J2) */
+    bool homed;                    /* home switch seen since the drive booted */
+    int32_t offset;                /* counts at slide position 0 mm (set at the home switch) */
+    uint32_t di;                   /* last 0x60FD digital inputs */
+    bool tpdo1_seen, tpdo2_seen;
+    uint32_t tpdo1_ms, tpdo2_ms;
+    int32_t prev_pos;              /* previous TPDO1 position, for "moving" */
+    bool moving;
+    /* SF-16 MCU following check: actual vs the last three set-points (TPDO1 is up to 2 periods behind) */
+    int32_t sp_old[2];
+    bool follow_on, follow_fault;
+    uint32_t follow_ms;
+    /* head VESC */
+    bool head_seen;
+    uint32_t head_ms;
+    int32_t head_erpm;
+    int16_t head_temp_fet_dc, head_temp_motor_dc;
+} orc_gw_weeder_t;
+
 typedef struct {
     orc_gw_cfg_t cfg;
     orc_co_t j2;                   /* J2 CANopen node state */
+    orc_gw_weeder_t wd;            /* phase 1 weeder (slide drive, head VESC) */
     /* SBC receive */
-    orc_e2e_t e2e_hb, e2e_op, e2e_arm_a, e2e_arm_b;
+    orc_e2e_t e2e_hb, e2e_op, e2e_arm_a, e2e_arm_b, e2e_weed;
+    uint32_t weed_forwarded, weed_rejected;
     int16_t arm_target[6];
     bool arm_half_a;               /* A received, waiting for B */
     uint32_t arm_forwarded;        /* complete A+B commands accepted by the core */
@@ -102,6 +126,7 @@ typedef struct {
     /* transmit counters (E2E rolling counters) */
     uint8_t cnt_hb, cnt_status, cnt_tool;
     uint8_t cnt_fb[5];             /* MCU_JOINT_A, MCU_JOINT_B, MCU_WHEEL_A, MCU_WHEEL_B, MCU_DRIVER */
+    uint8_t cnt_weeder;            /* MCU_WEEDER (phase 1) */
 } orc_gw_t;
 
 /* Initialise with the configuration from orc_config.h. */
@@ -119,7 +144,7 @@ int32_t orc_gw_wheel_motor_erpm(const orc_gw_cfg_t *cfg, uint8_t w, int32_t whee
 int16_t orc_gw_wheel_mradps(const orc_gw_cfg_t *cfg, uint8_t w, int32_t motor_erpm);
 
 /* ---- SBC -> core ----
- * Handles SBC_HEARTBEAT, SBC_OP_DRIVE, SBC_OP_ARM_A/B (E2E: CRC + fresh counter). Returns false for
+ * Handles SBC_HEARTBEAT, SBC_OP_DRIVE, SBC_OP_ARM_A/B, SBC_OP_WEED (E2E: CRC + fresh counter). Returns false for
  * any other frame (SBC_LOG_REQ stays with the caller, it owns the log dump state). */
 bool orc_gw_rx_sbc(orc_gw_t *g, orc_ctx_t *c, const orc_frame_t *f, uint32_t now_ms);
 
@@ -132,7 +157,9 @@ bool orc_gw_j2_frame(orc_gw_t *g, const orc_outputs_t *o, uint32_t now_ms, orc_f
 uint8_t orc_gw_j2_fault(const orc_gw_t *g);
 
 /* ---- J2 -> gateway (arm bus). Returns ORC_GW_RX_NONE for frames that are not J2 CANopen. ---- */
-typedef enum { ORC_GW_RX_NONE = 0, ORC_GW_RX_USED = 1, ORC_GW_RX_J2_POS = 2 } orc_gw_rx_t;
+typedef enum {
+    ORC_GW_RX_NONE = 0, ORC_GW_RX_USED = 1, ORC_GW_RX_J2_POS = 2, ORC_GW_RX_SLIDE = 3, ORC_GW_RX_HEAD = 4
+} orc_gw_rx_t;
 /* ORC_GW_RX_J2_POS: TPDO1 accepted, *j2_cdeg = J2 angle (ROS sign); the caller feeds joint source 1. */
 orc_gw_rx_t orc_gw_rx_arm(orc_gw_t *g, const orc_frame_t *f, uint32_t now_ms, int32_t *j2_cdeg);
 /* number of entries in the J2 SDO setup table (for tests) */
@@ -140,14 +167,33 @@ size_t orc_gw_j2_setup_len(void);
 /* VESC frame for wheel w: SET_CURRENT_BRAKE when braking, else SET_RPM with the motor sign. */
 void orc_gw_wheel_frame(const orc_gw_t *g, const orc_outputs_t *o, uint8_t w, orc_frame_t *f);
 
+/* ---- phase 1 weeder (tool bus) ----
+ * Slide: same CANopen engine as J2 (boot-up, SDO setup incl. TPDO2 = 0x60FD, NMT start, CiA 402 enable, CSP
+ * set-point with speed / acceleration limits from orc_outputs_t). HOMING creeps inward at slide_speed_mmps until the
+ * home switch (0x60FD bit 2); the gateway then sets the offset so the switch is ORC_SLIDE_STOW_MM. Head: VESC id
+ * ORC_VESC_HEAD_ID, SET_RPM or SET_CURRENT_BRAKE every 10 ms. */
+bool orc_gw_slide_frame(orc_gw_t *g, const orc_outputs_t *o, uint32_t now_ms, orc_frame_t *f);
+uint8_t orc_gw_slide_fault(const orc_gw_t *g);           /* ORC_J2F_* bits for the slide node */
+size_t orc_gw_slide_setup_len(void);
+void orc_gw_head_frame(const orc_gw_t *g, const orc_outputs_t *o, orc_frame_t *f);
+int32_t orc_gw_slide_counts(const orc_gw_t *g, int32_t mm); /* mm -> drive counts with the home offset */
+int32_t orc_gw_slide_mm(const orc_gw_t *g, int32_t counts);
+/* Tool bus receive. ORC_GW_RX_SLIDE: TPDO2 arrived with a fresh TPDO1 (caller feeds ORC_SRC_SLIDE);
+ * ORC_GW_RX_HEAD: head STATUS (caller feeds ORC_SRC_HEAD). */
+orc_gw_rx_t orc_gw_rx_tool(orc_gw_t *g, const orc_frame_t *f, uint32_t now_ms);
+/* Copy the weeder feedback into the core inputs. Stale sensors read tripped (feeler hit, swing tripped, home switch
+ * unknown). A silent head counts as turning for ORC_REQ_HEAD_STOP_MS after its last report (it may be coasting). */
+void orc_gw_weeder_inputs(const orc_gw_t *g, uint32_t now_ms, orc_inputs_t *in);
+
 /* ---- drivers -> SBC ---- */
 void orc_gw_driver_status(const orc_ctx_t *c, const orc_inputs_t *in, uint32_t now_ms, orc_drv_status_t *d);
 
 /* One 1 ms slot of the TX schedule (slot = now % 10):
  *   0..5  chassis: VESC wheel <slot>       arm: MKS joint <slot>; slot 1 = J2 CANopen (NMT / SDO / RPDO1)
  *         SBC: 0 MCU_JOINT_A, 1 MCU_JOINT_B, 2 MCU_WHEEL_A, 3 MCU_WHEEL_B, 4 MCU_DRIVER
+ *         phase 1 (tool bus = arm port): 0 head VESC, 1 slide CANopen; SBC 0 MCU_WEEDER every 20 ms, no MCU_JOINT
  *   6     every 20 ms: SAFETY_HEARTBEAT (chassis, arm), MCU_STATUS (SBC)
- *   7     every 20 ms: TOOL_CMD (arm)
+ *   7     every 20 ms: TOOL_CMD (arm, phase 2 only)
  *   8     every 100 ms: MCU_SNAPSHOT (SBC); every 20 ms: MCU_CO_HEARTBEAT (arm)
  *   9     every 10 ms: CANOPEN_SYNC (arm); log entry: MCU_LOG_A + MCU_LOG_B (SBC) when log_e != NULL
  * Returns the number of frames written to out. */

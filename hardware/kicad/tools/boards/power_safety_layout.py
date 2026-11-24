@@ -117,7 +117,7 @@ PLANE_NETS = ["/GND", "/GND_BUS", "/GND_A"]
 ZONE_NETS = []
 ROUTE_FIRST = []
 SILK_TEXT = [
-    ("PSB F7(a) power/safety rev0.1 DRAFT", (20, 52), 1.5),
+    ("PSB F7(a) power/safety rev0.1 DRAFT", (17, 52), 1.5),   # 2026-11-24 silkfix: (20, 52) 에서 왼쪽 3 mm (실크 겹침)
     ("BUS (0V_BUS, isolated)", (170, 15.5), 1.2),
     ("A (0V_A, isolated) 24V_A hold-up", (170, 104.5), 1.2),
 ]

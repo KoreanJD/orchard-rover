@@ -80,7 +80,7 @@ connectors:
     notes: "Under base plate, crossmember_r. See arm_harness"
 
   CHOP:
-    type: "Chopper resistor IP65 Al, DTP 2P"
+    type: "Chopper resistor IP65 Al, DTHD size 8 single pole x2"
     pinlabels: ["R+", "R-"]
     notes: "Outside box rear (-X) wall on thermal spacer"
 
@@ -119,6 +119,41 @@ connectors:
     pinlabels: ["E1_R", "E1_CH", "E2_R", "E2_CH", "CHG_DET", "GND"]
     notes: "Chain order: button R, cover, receiver. CHG_DET open = charging (PB7)"
 
+  WD_BOX:
+    type: "Weeder driver box on rail inner end (phase 1): KHD, head VESC (id 21), slide driver (0x23)"
+    pinlabels: ["+36V_T", "0V_T", "CAN_H", "CAN_L", "CAN_SHLD", "TOOL_EN", "IO_GND", "+24V", "0V"]
+    notes: "Right side X 350, above rail. DTP 2P power, M12 A 8P signal (tentative)"
+
+  SLIDE_DRV_M:
+    type: "Slide driver motor/encoder/brake side"
+    pinlabels: ["A+", "A-", "B+", "B-", "EA", "EB", "EZ", "E5V", "E0V", "BRK+", "BRK-"]
+    notes: "Closed-loop stepper"
+
+  SLIDE_MOTOR:
+    type: "NEMA23 brake motor at rail outer end"
+    pinlabels: ["A+", "A-", "B+", "B-", "EA", "EB", "EZ", "E5V", "E0V", "BRK+", "BRK-"]
+    notes: "WD-03 (not chosen)"
+
+  HEAD_VESC_M:
+    type: "Head VESC motor side"
+    pinlabels: ["U", "V", "W", "SHLD"]
+    notes: "Fixed in weeder driver box"
+
+  HEAD_MOTOR:
+    type: "Head BLDC on swing arm end (WD-01)"
+    pinlabels: ["U", "V", "W", "SHLD"]
+    notes: "Via cable chain, MT30 or direct"
+
+  SLIDE_DRV_DI:
+    type: "Slide driver DI (0x60FD): swing, feeler"
+    pinlabels: ["SW+", "SW_S", "SW0", "FL+", "FL_S", "FL0"]
+    notes: "Home switch WD-09 plugs in directly (own M8 cable)"
+
+  ARM_SENS:
+    type: "Swing angle + feeler switches, M8 3P x 2"
+    pinlabels: ["SW+", "SW_S", "SW0", "FL+", "FL_S", "FL0"]
+    notes: "Broken wire = trip / tree (safe side)"
+
   SR:
     type: "Safety relay / MCU inputs in box"
     pinlabels: ["CH1a", "CH1b", "CH2a", "CH2b", "RST_a", "RST_b", "KEY_a", "KEY_b", "+24V", "0V"]
@@ -133,6 +168,16 @@ connectors:
     type: "MCU / SBC signal side in box"
     pinlabels: ["CAN_H", "CAN_L", "BRK24+", "BRK24-", "DRV_EN", "TOOL_EN", "IO_GND", "GMSL2"]
     notes: "CAN term 120R at MCU end"
+
+  BUS_T1:
+    type: "Phase 1 tool feed in box: 36V_T after FU 20 A + KT"
+    pinlabels: ["+36V_T", "0V_T"]
+    notes: "Same 36V_T rail as arm tool (phase 2)"
+
+  MCU_T1:
+    type: "Phase 1 tool bus in box: MCB FDCAN1 arm port, TOOL_EN, aux 24 V"
+    pinlabels: ["CAN_H", "CAN_L", "CAN_SHLD", "TOOL_EN", "IO_GND", "+24V", "0V"]
+    notes: "Term 120R at MCB and head VESC end"
 
 cables:
   H-C1_FL:
@@ -202,7 +247,7 @@ cables:
     category: bundle
     length: 0.350
     wirecount: 2
-    wirelabels: ["4.0 BN", "4.0 BN"]
+    wirelabels: ["6.0 BN", "6.0 BN"]
     notes: "Chopper resistor"
 
   H-C9_L:
@@ -246,6 +291,41 @@ cables:
     wirecount: 6
     wirelabels: ["0.5 BN", "0.5 WH", "0.5 BU", "0.5 BK", "0.5 GY", "0.5 PK"]
     notes: "Charge port cover switch S-CH to MCB J_CHG"
+
+  H-W1:
+    category: bundle
+    length: 1.100
+    wirecount: 2
+    wirelabels: ["3.31 RD", "3.31 BK"]
+    notes: "Weeder 36V_T branch, box to weeder driver box (phase 1)"
+
+  H-W2:
+    category: bundle
+    length: 1.100
+    wirecount: 7
+    wirelabels: ["0.25 WH STP", "0.25 BU STP", "DRAIN", "0.5 VT", "0.5 GY", "0.5 RD", "0.5 BK"]
+    notes: "Weeder tool bus CAN + TOOL_EN + 24 V aux (phase 1)"
+
+  H-W3:
+    category: bundle
+    length: 0.850
+    wirecount: 11
+    wirelabels: ["0.75 BK", "0.75 GN", "0.75 RD", "0.75 BU", "0.25 WH", "0.25 GY", "0.25 YE", "0.25 RD", "0.25 BK", "0.5 VT", "0.5 BN"]
+    notes: "Slide motor: stepper + encoder + brake, along rail (phase 1)"
+
+  H-W4:
+    category: bundle
+    length: 1.450
+    wirecount: 4
+    wirelabels: ["2.5 BK", "2.5 BN", "2.5 GY", "SHLD"]
+    notes: "Head motor phase, VESC to head, in cable chain (phase 1)"
+
+  H-W5:
+    category: bundle
+    length: 1.450
+    wirecount: 6
+    wirelabels: ["0.25 BN", "0.25 BK", "0.25 BU", "0.25 BN", "0.25 BK", "0.25 BU"]
+    notes: "Swing + feeler switches to slide driver DI, in cable chain (phase 1)"
 
 connections:
   - - VESC_FL: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -296,3 +376,18 @@ connections:
   - - S_CH: [1, 2, 3, 4, 5, 6]
     - H-C13: [1, 2, 3, 4, 5, 6]
     - MCB_CHG: [1, 2, 3, 4, 5, 6]
+  - - BUS_T1: [1, 2]
+    - H-W1: [1, 2]
+    - WD_BOX: [1, 2]
+  - - MCU_T1: [1, 2, 3, 4, 5, 6, 7]
+    - H-W2: [1, 2, 3, 4, 5, 6, 7]
+    - WD_BOX: [3, 4, 5, 6, 7, 8, 9]
+  - - SLIDE_DRV_M: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    - H-W3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    - SLIDE_MOTOR: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  - - HEAD_VESC_M: [1, 2, 3, 4]
+    - H-W4: [1, 2, 3, 4]
+    - HEAD_MOTOR: [1, 2, 3, 4]
+  - - SLIDE_DRV_DI: [1, 2, 3, 4, 5, 6]
+    - H-W5: [1, 2, 3, 4, 5, 6]
+    - ARM_SENS: [1, 2, 3, 4, 5, 6]

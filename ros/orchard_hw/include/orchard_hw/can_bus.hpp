@@ -43,6 +43,9 @@ private:
 //   SBC_OP_DRIVE  → 데드맨과 op_age < 60 ms 일 때만 v, w 를 따라감 (1 차 지연 50 ms), 아니면 0 으로
 //   MCU_JOINT_A/B, MCU_WHEEL_A/B, MCU_DRIVER 매 주기 (100 Hz), MCU_STATUS 2 주기마다, MCU_SNAPSHOT 10 주기마다,
 //   시작 시 BOOT 기록, 관절 침묵 판정 때 FAULT 기록 (MCU_LOG_A/B)
+//   1차 예초 장치 (add_weeder 했을 때만): SBC_OP_WEED → 데드맨과 op_age < 60 ms 일 때 슬라이드가 800 mm/s 로 목표까지,
+//   헤드 rpm 은 지령 (0 = 4000) 을 그대로 보고. 범위 밖 (슬라이드 450..950, rpm > 5000) 지령은 통째로 버린다.
+//   MCU_WEEDER 2 주기마다 (50 Hz). 촉수 비킴·홈 잡기·헤드 정지 시간은 흉내 내지 않는다 (firmware/tests 몫)
 //   드라이버 침묵은 펌웨어와 같이 50 ms (5 주기) 뒤 MCU_DRIVER.joint_stale 로 알림 (ORC_TO_MKS_MS. J2 는 MKS 31H 가
 //   아니라 CANopen TPDO1 이지만 같은 50 ms 판정, 같은 원인 코드 9)
 // 고장 주입: 관절·휠 드라이버 침묵, 드라이버 고장 비트, FET 온도, MCU 상태, CRC 오류, MCU 멈춤, 전송 실패.
@@ -53,6 +56,7 @@ public:
   : dt_(cycle_s), r_(wheel_radius_m), track_(track_m) {}
   void add_joint(uint8_t index, double initial_rad, double max_vel_rad_s);
   void add_wheel(uint8_t index) {wheels_[index];}
+  void add_weeder(double stow_mm = 450.0) {weeder_on_ = true; slide_mm_ = slide_target_mm_ = stow_mm; stow_mm_ = stow_mm;}
   bool write(const CanFrame & f) override;
   bool read(CanFrame & f) override;
   void begin_cycle() override;
@@ -77,6 +81,9 @@ public:
   uint64_t heartbeats() const {return heartbeats_;}
   std::size_t frames_written() const {return written_;}
   const std::vector<CanFrame> & last_cycle_tx() const {return tx_cycle_;}
+  double slide_pos_mm() const {return slide_mm_;}
+  uint64_t weed_commands() const {return weed_cmds_;}
+  uint64_t weed_rejects() const {return weed_rejects_;}
 
 private:
   struct Joint
@@ -110,6 +117,11 @@ private:
   OpDrive op_;
   uint64_t op_cycle_{0};
   bool op_seen_{false};
+  bool weeder_on_{false};
+  double stow_mm_{450.0}, slide_mm_{450.0}, slide_target_mm_{450.0};
+  uint16_t head_cmd_rpm_{0};
+  uint64_t weed_cycle_{0}, weed_cmds_{0}, weed_rejects_{0};
+  bool weed_seen_{false};
   McuState state_{McuState::Ready};
   uint8_t cause_{0};
   uint8_t cnt_[8]{};

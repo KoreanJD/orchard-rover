@@ -1,4 +1,4 @@
-VERSION "orchard-rover 0.2, J2 CANopen, provisional drivers"
+VERSION "orchard-rover 0.3, phase 1 weeder (slide CANopen 0x23, head VESC 21), J2 CANopen, provisional drivers"
 
 NS_ :
 	CM_
@@ -10,7 +10,7 @@ NS_ :
 
 BS_:
 
-BU_: MCU POWER TOOL IMU J1 J2 J3 J4 J5 J6 VESC_FL VESC_ML VESC_RL VESC_FR VESC_MR VESC_RR
+BU_: MCU POWER TOOL IMU J1 J2 J3 J4 J5 J6 VESC_FL VESC_ML VESC_RL VESC_FR VESC_MR VESC_RR SLIDE VESC_HEAD
 
 BO_ 16 SAFETY_HEARTBEAT: 4 MCU
  SG_ hb_counter : 0|8@1+ (1,0) [0|255] "" POWER,TOOL,IMU
@@ -52,8 +52,8 @@ BO_ 257 MKS_J1: 8 MCU
  SG_ rf1_checksum m241 : 23|8@0+ (1,0) [0|255] "" MCU
 
 BO_ 0 CANOPEN_NMT: 2 MCU
- SG_ nmt_command : 0|8@1+ (1,0) [0|255] "" J2
- SG_ nmt_node_id : 8|8@1+ (1,0) [0|127] "" J2
+ SG_ nmt_command : 0|8@1+ (1,0) [0|255] "" J2,SLIDE
+ SG_ nmt_node_id : 8|8@1+ (1,0) [0|127] "" J2,SLIDE
 
 BO_ 128 CANOPEN_SYNC: 0 MCU
 
@@ -84,7 +84,7 @@ BO_ 1570 J2_SDO_RX: 8 MCU
  SG_ sdo_data : 32|32@1+ (1,0) [0|4294967295] "" J2
 
 BO_ 1793 MCU_CO_HEARTBEAT: 1 MCU
- SG_ nmt_state : 0|8@1+ (1,0) [0|127] "" J2
+ SG_ nmt_state : 0|8@1+ (1,0) [0|127] "" J2,SLIDE
 
 BO_ 1826 J2_HEARTBEAT: 1 J2
  SG_ nmt_state : 0|8@1+ (1,0) [0|127] "" MCU
@@ -340,6 +340,60 @@ BO_ 1025 POWER_BRANCH: 8 POWER
  SG_ t_box : 48|8@1- (1,0) [-128|127] "degC" MCU
  SG_ v_5 : 56|8@1+ (0.05,0) [0|12.75] "V" MCU
 
+BO_ 163 SLIDE_EMCY: 8 SLIDE
+ SG_ emcy_error_code : 0|16@1+ (1,0) [0|65535] "" MCU
+ SG_ emcy_error_register : 16|8@1+ (1,0) [0|255] "" MCU
+ SG_ emcy_mfr : 24|40@1+ (1,0) [0|1099511627775] "" MCU
+
+BO_ 419 SLIDE_TPDO1: 8 SLIDE
+ SG_ statusword : 0|16@1+ (1,0) [0|65535] "" MCU
+ SG_ position_actual : 16|32@1- (1,0) [-2147483648|2147483647] "count" MCU
+ SG_ error_code : 48|16@1+ (1,0) [0|65535] "" MCU
+
+BO_ 547 SLIDE_RPDO1: 6 MCU
+ SG_ controlword : 0|16@1+ (1,0) [0|65535] "" SLIDE
+ SG_ target_position : 16|32@1- (1,0) [-2147483648|2147483647] "count" SLIDE
+
+BO_ 675 SLIDE_TPDO2: 4 SLIDE
+ SG_ digital_inputs : 0|32@1+ (1,0) [0|4294967295] "" MCU
+
+BO_ 1443 SLIDE_SDO_TX: 8 SLIDE
+ SG_ sdo_cmd : 0|8@1+ (1,0) [0|255] "" MCU
+ SG_ sdo_index : 8|16@1+ (1,0) [0|65535] "" MCU
+ SG_ sdo_subindex : 24|8@1+ (1,0) [0|255] "" MCU
+ SG_ sdo_data : 32|32@1+ (1,0) [0|4294967295] "" MCU
+
+BO_ 1571 SLIDE_SDO_RX: 8 MCU
+ SG_ sdo_cmd : 0|8@1+ (1,0) [0|255] "" SLIDE
+ SG_ sdo_index : 8|16@1+ (1,0) [0|65535] "" SLIDE
+ SG_ sdo_subindex : 24|8@1+ (1,0) [0|255] "" SLIDE
+ SG_ sdo_data : 32|32@1+ (1,0) [0|4294967295] "" SLIDE
+
+BO_ 1827 SLIDE_HEARTBEAT: 1 SLIDE
+ SG_ nmt_state : 0|8@1+ (1,0) [0|127] "" MCU
+
+BO_ 2147484437 VESC_HEAD_SET_RPM: 4 MCU
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" VESC_HEAD
+
+BO_ 2147484181 VESC_HEAD_SET_CURRENT_BRAKE: 4 MCU
+ SG_ brake_current : 7|32@0- (0.001,0) [-2147483.648|2147483.647] "A" VESC_HEAD
+
+BO_ 2147485973 VESC_HEAD_STATUS: 8 VESC_HEAD
+ SG_ erpm : 7|32@0- (1,0) [-2147483648|2147483647] "erpm" MCU
+ SG_ current : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ duty : 55|16@0- (0.001,0) [-32.768|32.767] "" MCU
+
+BO_ 2147487765 VESC_HEAD_STATUS_4: 8 VESC_HEAD
+ SG_ temp_fet : 7|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ temp_motor : 23|16@0- (0.1,0) [-3276.8|3276.7] "degC" MCU
+ SG_ current_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "A" MCU
+ SG_ pid_pos : 55|16@0- (0.02,0) [-655.36|655.34] "deg" MCU
+
+BO_ 2147490581 VESC_HEAD_STATUS_5: 8 VESC_HEAD
+ SG_ tachometer : 7|32@0- (1,0) [-2147483648|2147483647] "" MCU
+ SG_ v_in : 39|16@0- (0.1,0) [-3276.8|3276.7] "V" MCU
+ SG_ reserved : 55|16@0- (1,0) [-32768|32767] "" MCU
+
 BO_TX_BU_ 257 : MCU,J1;
 BO_TX_BU_ 259 : MCU,J3;
 BO_TX_BU_ 260 : MCU,J4;
@@ -400,13 +454,25 @@ CM_ BO_ 2147485968 "CAN_PACKET_STATUS, 100 Hz via can_status_rate_1.";
 CM_ BO_ 2147487760 "CAN_PACKET_STATUS_4, 10 Hz via can_status_rate_2.";
 CM_ BO_ 2147490576 "CAN_PACKET_STATUS_5, 10 Hz via can_status_rate_2.";
 CM_ BO_ 528 "Electric pruner command. Trigger is dropped by the tool node if this frame is lost for 100 ms.";
+CM_ BO_ 163 "Phase 1 weeder slide drive (CiA 402 closed-loop stepper on 36V_T, node 0x23, WD-03 not chosen) emergency, event only. Error code != 0 while enabled => weeder fault (SF-12).";
+CM_ BO_ 419 "Slide TPDO1, sync type 1, 100 Hz: statusword, position actual, error code. Same mapping as J2. With TPDO2: G3 source ORC_SRC_SLIDE (50 ms).";
+CM_ BO_ 547 "Slide RPDO1, sync type 1, 100 Hz: controlword + CSP target. Set-point slewed in the MCU gateway: 0.8 m/s, 3 m/s2 (weeder.py), homing creep 50 mm/s.";
+CM_ BO_ 675 "Slide TPDO2, sync type 1, 100 Hz: 0x60FD digital inputs. bit2 home switch at the stow end (NO, 1 = at home), bit16 feeler NC (1 = open = tree or broken wire), bit17 swing-away angle switch NC (1 = tripped or broken wire). Bit numbers provisional until the drive is chosen.";
+CM_ BO_ 1443 "Slide SDO server -> client. Setup only.";
+CM_ BO_ 1571 "Slide SDO client -> server: setup table orc_gateway.c k_slide_setup (J2 table + TPDO2), not periodic.";
+CM_ BO_ 1827 "Slide heartbeat 10 Hz. Boot-up makes the MCU redo the setup and home again.";
+CM_ BO_ 2147484437 "Phase 1 weeder head VESC (id 21, WD-02) on the tool bus. SET_RPM 100 Hz while the head relay KHD (TOOL_EN) is closed.";
+CM_ BO_ 2147484181 "Head brake current (10 A provisional), same slot as SET_RPM: sent instead of it whenever the head must not turn. Not counted separately in the bus load.";
+CM_ BO_ 2147485973 "Head VESC STATUS 100 Hz: G3 source ORC_SRC_HEAD in WEED once booted (1.5 s after KHD closes).";
 
 BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
 BA_DEF_ BO_ "TrafficSpec" STRING ;
 BA_DEF_ BO_ "BusSegment" STRING ;
+BA_DEF_ BO_ "Phase" STRING ;
 BA_DEF_DEF_ "GenMsgCycleTime" 0;
 BA_DEF_DEF_ "TrafficSpec" "";
 BA_DEF_DEF_ "BusSegment" "";
+BA_DEF_DEF_ "Phase" "";
 BA_ "GenMsgCycleTime" BO_ 16 20;
 BA_ "BusSegment" BO_ 16 "both";
 BA_ "GenMsgCycleTime" BO_ 17 20;
@@ -502,7 +568,53 @@ BA_ "BusSegment" BO_ 1024 "chassis";
 BA_ "GenMsgCycleTime" BO_ 1025 100;
 BA_ "BusSegment" BO_ 1025 "chassis";
 
-VAL_ 16 robot_state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" ;
+BA_ "BusSegment" BO_ 163 "arm";
+BA_ "Phase" BO_ 163 "1";
+BA_ "GenMsgCycleTime" BO_ 419 10;
+BA_ "BusSegment" BO_ 419 "arm";
+BA_ "Phase" BO_ 419 "1";
+BA_ "GenMsgCycleTime" BO_ 547 10;
+BA_ "BusSegment" BO_ 547 "arm";
+BA_ "Phase" BO_ 547 "1";
+BA_ "GenMsgCycleTime" BO_ 675 10;
+BA_ "BusSegment" BO_ 675 "arm";
+BA_ "Phase" BO_ 675 "1";
+BA_ "BusSegment" BO_ 1443 "arm";
+BA_ "Phase" BO_ 1443 "1";
+BA_ "BusSegment" BO_ 1571 "arm";
+BA_ "Phase" BO_ 1571 "1";
+BA_ "GenMsgCycleTime" BO_ 1827 100;
+BA_ "BusSegment" BO_ 1827 "arm";
+BA_ "Phase" BO_ 1827 "1";
+BA_ "GenMsgCycleTime" BO_ 2147484437 10;
+BA_ "BusSegment" BO_ 2147484437 "arm";
+BA_ "Phase" BO_ 2147484437 "1";
+BA_ "BusSegment" BO_ 2147484181 "arm";
+BA_ "Phase" BO_ 2147484181 "1";
+BA_ "GenMsgCycleTime" BO_ 2147485973 10;
+BA_ "BusSegment" BO_ 2147485973 "arm";
+BA_ "Phase" BO_ 2147485973 "1";
+BA_ "GenMsgCycleTime" BO_ 2147487765 100;
+BA_ "BusSegment" BO_ 2147487765 "arm";
+BA_ "Phase" BO_ 2147487765 "1";
+BA_ "GenMsgCycleTime" BO_ 2147490581 100;
+BA_ "BusSegment" BO_ 2147490581 "arm";
+BA_ "Phase" BO_ 2147490581 "1";
+BA_ "Phase" BO_ 257 "2";
+BA_ "Phase" BO_ 259 "2";
+BA_ "Phase" BO_ 260 "2";
+BA_ "Phase" BO_ 261 "2";
+BA_ "Phase" BO_ 262 "2";
+BA_ "Phase" BO_ 162 "2";
+BA_ "Phase" BO_ 418 "2";
+BA_ "Phase" BO_ 546 "2";
+BA_ "Phase" BO_ 1442 "2";
+BA_ "Phase" BO_ 1570 "2";
+BA_ "Phase" BO_ 1826 "2";
+BA_ "Phase" BO_ 528 "2";
+BA_ "Phase" BO_ 529 "2";
+
+VAL_ 16 robot_state 0 "INOPERABLE" 1 "READY" 2 "DRIVE" 3 "ARM" 4 "TOOL" 5 "SAFE_STOP_CAT0" 6 "SAFE_STOP_CAT1" 7 "FAULT" 8 "WEED" ;
 VAL_ 257 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
 VAL_ 0 nmt_command 1 "START" 2 "STOP" 128 "PRE_OPERATIONAL" 129 "RESET_NODE" 130 "RESET_COMMUNICATION" ;
 VAL_ 1793 nmt_state 0 "BOOT_UP" 4 "STOPPED" 5 "OPERATIONAL" 127 "PRE_OPERATIONAL" ;
@@ -511,3 +623,4 @@ VAL_ 259 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_
 VAL_ 260 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
 VAL_ 261 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
 VAL_ 262 rf1_status 0 "QUERY_FAIL" 1 "STOP" 2 "SPEED_UP" 3 "SPEED_DOWN" 4 "FULL_SPEED" 5 "HOMING" 6 "CALIBRATING" ;
+VAL_ 1827 nmt_state 0 "BOOT_UP" 4 "STOPPED" 5 "OPERATIONAL" 127 "PRE_OPERATIONAL" ;

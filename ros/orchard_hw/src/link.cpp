@@ -154,6 +154,9 @@ void OrchardLink::receive()
       }
     } else if (f.id == kIdMcuSnapshot) {
       snapshot_ = *decode_mcu_snapshot(f);
+    } else if (f.id == kIdMcuWeeder) {
+      weeder_ = *decode_mcu_weeder(f);
+      have_weeder_ = true;
     }
   }
   status_missed_ = status_rx ? 0 : status_missed_ + 1;
@@ -247,22 +250,54 @@ bool OrchardLink::send(const std::vector<double> & joint_cmd_rad, const std::vec
       op_seq_ = op.op_seq;
       op_seq_cycle_ = cycle_;
       op_age_at_seq_ = std::isfinite(op.op_age_ms) ? op.op_age_ms : 0.0;
+      video_at_seq_ = op.video_age_ms;
     }
     double age = 255.0;
     if (std::isfinite(op_seq_)) {
       age = op_age_at_seq_ + (cycle_ - op_seq_cycle_) * cfg_.cycle_s * 1000.0;
     }
+    // ---- SF-17 영상 신선도 ----
+    const bool deadman_in = std::isfinite(op.deadman) && op.deadman > 0.5;
+    if (cfg_.video_guard) {
+      video_age_ = std::isfinite(op_seq_) && std::isfinite(video_at_seq_) ?
+        video_at_seq_ + (cycle_ - op_seq_cycle_) * cfg_.cycle_s * 1000.0 : INFINITY;
+      if (video_age_ > cfg_.video_stop_ms && !video_latched_) {
+        video_latched_ = true;
+        video_seen_release_ = false;
+        ++video_stops_;
+      }
+      if (video_latched_) {
+        if (!deadman_in) {video_seen_release_ = true;}
+        if (video_seen_release_ && video_age_ <= cfg_.video_warn_ms && deadman_in) {
+          video_latched_ = false;   // 영상 회복 + 데드맨 다시 누름
+        }
+      }
+      video_state_ = video_latched_ ? kVideoStop : (video_age_ > cfg_.video_warn_ms ? kVideoWarn : kVideoOk);
+    } else {
+      video_age_ = NAN;
+      video_state_ = kVideoOk;
+      video_latched_ = false;
+    }
+    const bool video_stop = video_state_ == kVideoStop;
     OpDrive d;
     d.request = std::isfinite(op.request) ? static_cast<uint8_t>(std::clamp(op.request, 0.0, 15.0)) : 0;
-    d.deadman = std::isfinite(op.deadman) && op.deadman > 0.5;
-    d.tool_hold = std::isfinite(op.tool_hold) && op.tool_hold > 0.5;
-    d.v = tw.v;
-    d.w = tw.w;
+    d.deadman = deadman_in && !video_stop;
+    d.tool_hold = std::isfinite(op.tool_hold) && op.tool_hold > 0.5 && !video_stop;
+    d.v = video_stop ? 0.0 : tw.v;
+    d.w = video_stop ? 0.0 : tw.w;
     d.op_age_ms = static_cast<uint8_t>(std::clamp(std::round(age), 0.0, 255.0));
     last_op_age_ = d.op_age_ms;
     ok &= write(encode_op_drive(cnt_op_++, d));
     const uint8_t sbc_state = std::isfinite(op.sbc_state) ? static_cast<uint8_t>(std::clamp(op.sbc_state, 0.0, 255.0)) : 0;
     ok &= write(encode_sbc_heartbeat(cnt_hb_++, sbc_state, 0));
+    if (std::isfinite(op.weed_slide_mm)) {
+      OpWeed wd;
+      wd.slide_target_mm = static_cast<uint16_t>(std::clamp(std::round(op.weed_slide_mm), 0.0, 65535.0));
+      wd.head_rpm = std::isfinite(op.weed_head_rpm) ?
+        static_cast<uint16_t>(std::clamp(std::round(op.weed_head_rpm), 0.0, 65535.0)) : 0;
+      if (video_stop) {wd.head_rpm = 0;}
+      ok &= write(encode_op_weed(cnt_weed_++, wd));
+    }
   }
   return ok;
 }

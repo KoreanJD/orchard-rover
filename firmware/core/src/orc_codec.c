@@ -7,6 +7,7 @@
 #define AR ORC_BUSM(ORC_BUS_ARM)
 #define SB ORC_BUSM(ORC_BUS_SBC)
 #define VX(pkt, n) (((uint32_t)(pkt) << 8) | (ORC_VESC_ID0 + (n)))
+#define VH(pkt) (((uint32_t)(pkt) << 8) | ORC_VESC_HEAD_ID)
 
 const orc_msg_def_t orc_msg_table[] = {
     /* chassis + arm (orchard.dbc) */
@@ -61,11 +62,25 @@ const orc_msg_def_t orc_msg_table[] = {
     {"IMU_ACCEL", ORC_ID_IMU_ACCEL, false, 6, CH, false, "orchard.dbc"},
     {"POWER_BUS", ORC_ID_POWER_BUS, false, 8, CH, false, "orchard.dbc"},
     {"POWER_BRANCH", ORC_ID_POWER_BRANCH, false, 8, CH, false, "orchard.dbc"},
+    /* phase 1 weeder on the tool bus (the freed arm bus): slide CANopen node 0x23, head VESC id 21 */
+    {"SLIDE_EMCY", ORC_ID_SLIDE_EMCY, false, 8, AR, false, "orchard.dbc"},
+    {"SLIDE_TPDO1", ORC_ID_SLIDE_TPDO1, false, 8, AR, false, "orchard.dbc"},
+    {"SLIDE_TPDO2", ORC_ID_SLIDE_TPDO2, false, 4, AR, false, "orchard.dbc"},
+    {"SLIDE_RPDO1", ORC_ID_SLIDE_RPDO1, false, 6, AR, true, "orchard.dbc"},
+    {"SLIDE_SDO_TX", ORC_ID_SLIDE_SDO_TX, false, 8, AR, false, "orchard.dbc"},
+    {"SLIDE_SDO_RX", ORC_ID_SLIDE_SDO_RX, false, 8, AR, true, "orchard.dbc"},
+    {"SLIDE_HEARTBEAT", ORC_ID_SLIDE_HB, false, 1, AR, false, "orchard.dbc"},
+    {"VESC_HEAD_SET_RPM", VH(ORC_VESC_SET_RPM), true, 4, AR, true, "orchard.dbc"},
+    {"VESC_HEAD_SET_CURRENT_BRAKE", VH(ORC_VESC_SET_CURRENT_BRAKE), true, 4, AR, true, "orchard.dbc"},
+    {"VESC_HEAD_STATUS", VH(ORC_VESC_STATUS), true, 8, AR, false, "orchard.dbc"},
+    {"VESC_HEAD_STATUS_4", VH(ORC_VESC_STATUS_4), true, 8, AR, false, "orchard.dbc"},
+    {"VESC_HEAD_STATUS_5", VH(ORC_VESC_STATUS_5), true, 8, AR, false, "orchard.dbc"},
     /* SBC link (orchard_sbc.dbc) */
     {"SBC_HEARTBEAT", ORC_ID_SBC_HEARTBEAT, false, 4, SB, false, "orchard_sbc.dbc"},
     {"SBC_OP_DRIVE", ORC_ID_SBC_OP_DRIVE, false, 8, SB, false, "orchard_sbc.dbc"},
     {"SBC_OP_ARM_A", ORC_ID_SBC_OP_ARM_A, false, 8, SB, false, "orchard_sbc.dbc"},
     {"SBC_OP_ARM_B", ORC_ID_SBC_OP_ARM_B, false, 8, SB, false, "orchard_sbc.dbc"},
+    {"SBC_OP_WEED", ORC_ID_SBC_OP_WEED, false, 8, SB, false, "orchard_sbc.dbc"},
     {"MCU_STATUS", ORC_ID_MCU_STATUS, false, 8, SB, true, "orchard_sbc.dbc"},
     {"MCU_SNAPSHOT", ORC_ID_MCU_SNAPSHOT, false, 8, SB, true, "orchard_sbc.dbc"},
     {"MCU_JOINT_A", ORC_ID_MCU_JOINT_A, false, 8, SB, true, "orchard_sbc.dbc"},
@@ -73,6 +88,7 @@ const orc_msg_def_t orc_msg_table[] = {
     {"MCU_WHEEL_A", ORC_ID_MCU_WHEEL_A, false, 8, SB, true, "orchard_sbc.dbc"},
     {"MCU_WHEEL_B", ORC_ID_MCU_WHEEL_B, false, 8, SB, true, "orchard_sbc.dbc"},
     {"MCU_DRIVER", ORC_ID_MCU_DRIVER, false, 8, SB, true, "orchard_sbc.dbc"},
+    {"MCU_WEEDER", ORC_ID_MCU_WEEDER, false, 8, SB, true, "orchard_sbc.dbc"},
     {"MCU_LOG_A", ORC_ID_MCU_LOG_A, false, 8, SB, true, "orchard_sbc.dbc"},
     {"MCU_LOG_B", ORC_ID_MCU_LOG_B, false, 8, SB, true, "orchard_sbc.dbc"},
     {"SBC_LOG_REQ", ORC_ID_SBC_LOG_REQ, false, 4, SB, false, "orchard_sbc.dbc"},
@@ -153,6 +169,18 @@ void orc_enc_vesc_brake(orc_frame_t *f, uint8_t wheel, int32_t current_ma)
     put_be32(f->data, (uint32_t)current_ma);
 }
 
+void orc_enc_vesc_rpm_id(orc_frame_t *f, uint8_t controller_id, int32_t erpm)
+{
+    frame(f, ((uint32_t)ORC_VESC_SET_RPM << 8) | controller_id, true, 4);
+    put_be32(f->data, (uint32_t)erpm);
+}
+
+void orc_enc_vesc_brake_id(orc_frame_t *f, uint8_t controller_id, int32_t current_ma)
+{
+    frame(f, ((uint32_t)ORC_VESC_SET_CURRENT_BRAKE << 8) | controller_id, true, 4);
+    put_be32(f->data, (uint32_t)current_ma);
+}
+
 static void mks_seal(orc_frame_t *f)
 {
     uint32_t sum = f->id;
@@ -216,14 +244,24 @@ void orc_enc_co_heartbeat(orc_frame_t *f, uint8_t node, uint8_t nmt_state)
 
 void orc_enc_j2_rpdo1(orc_frame_t *f, uint16_t controlword, int32_t target_counts)
 {
-    frame(f, ORC_ID_J2_RPDO1, false, 6);
+    orc_enc_co_rpdo1(f, ORC_CO_J2_NODE, controlword, target_counts);
+}
+
+void orc_enc_co_rpdo1(orc_frame_t *f, uint8_t node, uint16_t controlword, int32_t target_counts)
+{
+    frame(f, 0x200u + node, false, 6);
     put_le16(&f->data[0], controlword);
     put_le32(&f->data[2], (uint32_t)target_counts);
 }
 
 void orc_enc_j2_sdo_write(orc_frame_t *f, uint16_t index, uint8_t subindex, uint32_t value, uint8_t size)
 {
-    frame(f, ORC_ID_J2_SDO_RX, false, 8);
+    orc_enc_co_sdo_write(f, ORC_CO_J2_NODE, index, subindex, value, size);
+}
+
+void orc_enc_co_sdo_write(orc_frame_t *f, uint8_t node, uint16_t index, uint8_t subindex, uint32_t value, uint8_t size)
+{
+    frame(f, 0x600u + node, false, 8);
     if (size < 1u || size > 4u) size = 4u;
     /* CiA 301 initiate download, expedited, size indicated: 0x23 / 0x27 / 0x2B / 0x2F for 4 / 3 / 2 / 1 bytes */
     f->data[0] = (uint8_t)(0x23u | ((4u - size) << 2));
@@ -302,6 +340,18 @@ void orc_enc_mcu_wheel(orc_frame_t *f, uint8_t half, uint8_t counter, const int1
     three_i16(f, half ? ORC_ID_MCU_WHEEL_B : ORC_ID_MCU_WHEEL_A, counter, vel_mradps);
 }
 
+void orc_enc_mcu_weeder(orc_frame_t *f, uint8_t counter, uint8_t mode, uint8_t slide_state, uint8_t flags,
+                        int16_t slide_pos_mm, int16_t head_rpm)
+{
+    frame(f, ORC_ID_MCU_WEEDER, false, 8);
+    f->data[0] = counter;
+    f->data[1] = (uint8_t)((mode & 0x03u) | ((slide_state & 0x07u) << 2));
+    f->data[2] = flags;
+    put_le16(&f->data[3], (uint16_t)slide_pos_mm);
+    put_le16(&f->data[5], (uint16_t)head_rpm);
+    orc_e2e_seal(f);
+}
+
 void orc_enc_mcu_driver(orc_frame_t *f, uint8_t counter, const orc_drv_status_t *d)
 {
     frame(f, ORC_ID_MCU_DRIVER, false, 8);
@@ -353,6 +403,14 @@ bool orc_dec_op_arm(const orc_frame_t *f, uint8_t *first_joint, int16_t target_c
     return true;
 }
 
+bool orc_dec_op_weed(const orc_frame_t *f, orc_weed_cmd_t *cmd)
+{
+    if (!is(f, ORC_ID_SBC_OP_WEED, false, 8)) return false;
+    cmd->slide_target_mm = (int16_t)le16(&f->data[1]);
+    cmd->head_rpm = le16(&f->data[3]);
+    return true;
+}
+
 bool orc_dec_log_req(const orc_frame_t *f, uint8_t *ring, uint16_t *from_seq, uint8_t *count)
 {
     if (!is(f, ORC_ID_SBC_LOG_REQ, false, 4)) return false;
@@ -391,6 +449,28 @@ bool orc_dec_vesc_status5(const orc_frame_t *f, uint8_t *wheel, int16_t *v_in_dv
 {
     if (!vesc(f, ORC_VESC_STATUS_5, wheel)) return false;
     *v_in_dv = (int16_t)be16(&f->data[4]);
+    return true;
+}
+
+static bool vesc_id(const orc_frame_t *f, uint8_t pkt, uint8_t controller_id)
+{
+    return f->ext && f->dlc == 8u && f->id == (((uint32_t)pkt << 8) | controller_id);
+}
+
+bool orc_dec_vesc_status_id(const orc_frame_t *f, uint8_t controller_id, int32_t *erpm, int16_t *current_da)
+{
+    if (!vesc_id(f, ORC_VESC_STATUS, controller_id)) return false;
+    *erpm = (int32_t)be32(&f->data[0]);
+    *current_da = (int16_t)be16(&f->data[4]);
+    return true;
+}
+
+bool orc_dec_vesc_status4_id(const orc_frame_t *f, uint8_t controller_id, int16_t *temp_fet_dc,
+                             int16_t *temp_motor_dc)
+{
+    if (!vesc_id(f, ORC_VESC_STATUS_4, controller_id)) return false;
+    *temp_fet_dc = (int16_t)be16(&f->data[0]);
+    *temp_motor_dc = (int16_t)be16(&f->data[2]);
     return true;
 }
 
@@ -457,38 +537,67 @@ bool orc_dec_mks_31(const orc_frame_t *f, uint8_t *joint, int64_t *counts)
 }
 
 /* ---- CANopen receive ---- */
-bool orc_dec_j2_tpdo1(const orc_frame_t *f, uint16_t *statusword, int32_t *position, uint16_t *error_code)
+bool orc_dec_co_tpdo1(const orc_frame_t *f, uint8_t node, uint16_t *statusword, int32_t *position,
+                      uint16_t *error_code)
 {
-    if (!is(f, ORC_ID_J2_TPDO1, false, 8)) return false;
+    if (!is(f, 0x180u + node, false, 8)) return false;
     *statusword = le16(&f->data[0]);
     *position = (int32_t)le32(&f->data[2]);
     *error_code = le16(&f->data[6]);
     return true;
 }
 
-bool orc_dec_j2_emcy(const orc_frame_t *f, uint16_t *error_code, uint8_t *error_register)
+bool orc_dec_co_emcy(const orc_frame_t *f, uint8_t node, uint16_t *error_code, uint8_t *error_register)
 {
-    if (!is(f, ORC_ID_J2_EMCY, false, 8)) return false;
+    if (!is(f, 0x080u + node, false, 8)) return false;
     *error_code = le16(&f->data[0]);
     *error_register = f->data[2];
     return true;
 }
 
-bool orc_dec_j2_heartbeat(const orc_frame_t *f, uint8_t *nmt_state)
+bool orc_dec_co_heartbeat(const orc_frame_t *f, uint8_t node, uint8_t *nmt_state)
 {
-    if (!is(f, ORC_ID_J2_HB, false, 1)) return false;
+    if (!is(f, 0x700u + node, false, 1)) return false;
     *nmt_state = (uint8_t)(f->data[0] & 0x7Fu); /* bit 7 is the node-guarding toggle */
     return true;
 }
 
-bool orc_dec_j2_sdo_reply(const orc_frame_t *f, uint8_t *cmd, uint16_t *index, uint8_t *subindex, uint32_t *data)
+bool orc_dec_co_sdo_reply(const orc_frame_t *f, uint8_t node, uint8_t *cmd, uint16_t *index, uint8_t *subindex,
+                          uint32_t *data)
 {
-    if (!is(f, ORC_ID_J2_SDO_TX, false, 8)) return false;
+    if (!is(f, 0x580u + node, false, 8)) return false;
     *cmd = f->data[0];
     *index = le16(&f->data[1]);
     *subindex = f->data[3];
     *data = le32(&f->data[4]);
     return true;
+}
+
+bool orc_dec_slide_tpdo2(const orc_frame_t *f, uint32_t *digital_inputs)
+{
+    if (!is(f, ORC_ID_SLIDE_TPDO2, false, 4)) return false;
+    *digital_inputs = le32(&f->data[0]);
+    return true;
+}
+
+bool orc_dec_j2_tpdo1(const orc_frame_t *f, uint16_t *statusword, int32_t *position, uint16_t *error_code)
+{
+    return orc_dec_co_tpdo1(f, ORC_CO_J2_NODE, statusword, position, error_code);
+}
+
+bool orc_dec_j2_emcy(const orc_frame_t *f, uint16_t *error_code, uint8_t *error_register)
+{
+    return orc_dec_co_emcy(f, ORC_CO_J2_NODE, error_code, error_register);
+}
+
+bool orc_dec_j2_heartbeat(const orc_frame_t *f, uint8_t *nmt_state)
+{
+    return orc_dec_co_heartbeat(f, ORC_CO_J2_NODE, nmt_state);
+}
+
+bool orc_dec_j2_sdo_reply(const orc_frame_t *f, uint8_t *cmd, uint16_t *index, uint8_t *subindex, uint32_t *data)
+{
+    return orc_dec_co_sdo_reply(f, ORC_CO_J2_NODE, cmd, index, subindex, data);
 }
 
 /* CiA 402 table of statusword bit patterns (bits 0..3, 5, 6) */

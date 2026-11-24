@@ -421,21 +421,23 @@ def _rows() -> List[Row]:
          "컨트롤러 하드웨어 enable 이 확인되면 뺀다 (safety 9절 5번)"))
     a(_r("EL-06", ELEC, "안전 릴레이 SR (이중 채널, 안전 지연 출력 0.25 s)", 1, BUY, "Omron G9SE / Pilz PNOZ 지연형",
          EST, 250_000, PROVISIONAL, 2, "응답 30 ms 이하, 교차 단락·피드백·감시 리셋"))
-    a(_r("EL-07", ELEC, "KJ2·KT 릴레이 (DC 60 V, 10/15 A, 미러 접점)", 2, BUY, "DC 보조 접촉기", EST, 40_000,
-         PROVISIONAL, 2))
+    a(_r("EL-07", ELEC, "KT 릴레이 (36V_T, DC 60 V 20 A 이상, 미러 접점)", 1, BUY, "DC 보조 접촉기", EST, 45_000,
+         PROVISIONAL, 2, "1차 툴 경로 = 예초 헤드 350 W + 슬라이드 30 W (12.7 A, 1.25 배 15.8 A) 라 15 → 20 A (2026-11-20)"))
+    a(_r("EL-47", ELEC, "KJ2 릴레이 (J2 경로, DC 60 V 10 A, 미러 접점)", 1, BUY, "DC 보조 접촉기", EST, 40_000,
+         PROVISIONAL, 2, "EL-07 에서 나눔 (2026-11-20). 2차 팔 전용"))
     a(_r("EL-08", ELEC, "KB1~KB4·KW 강제 안내 릴레이 (24 V 유도 부하)", 5, BUY, "Omron G7SA 상당 + 소켓", EST, 25_000,
          PROVISIONAL, 2, "KB3·KB4 6 A 부족하면 보조 접촉기. KW 는 MCB 워치독 구동 (board-design 2.1, mcu-board 1절)"))
     a(_r("EL-09", ELEC, "브레이크 소거 TVS/바리스터", 12, BUY, "양방향 TVS", SAFE, 1_000, PROVISIONAL, 2))
     a(_r("EL-10", ELEC, "차체 비상정지 버튼 IP65 (좌, 우)", 2, BUY, "버섯 버튼 2NC + 보호 링", SAFE, 35_000,
          PROVISIONAL, 2))
     a(_r("EL-11", ELEC, "리셋 버튼 + 키 스위치", 1, BUY, "IP65", SAFE, 30_000, PROVISIONAL, 2))
-    a(_r("EL-12", ELEC, "퓨즈·홀더 (FU0 125 A, FU-J2, 툴, 24V_A 30 A, 팔 DC-DC 입력 25 A, FU-BA, FU-BW ×6, 분기함, 보드 미니 블레이드 12, ATO 10 A)",
+    a(_r("EL-12", ELEC, "퓨즈·홀더 (FU0 125 A, FU-J2, 툴 20 A, 24V_A 30 A, 팔 DC-DC 입력 25 A, FU-BA, FU-BW ×6, 분기함, 보드 미니 블레이드 12, ATO 10 A)",
          1, BUY, "로트 + 미니 블레이드 PSB 11 + MCB 1, 32 V ATO 10 A 1 (Littelfuse 0287010)",
          HARN + " 퓨즈 표, board-design 3절", 95_000, PROVISIONAL, 2,
          "보드 퓨즈 몫 +1.5만 어림 (예비 포함). 보드 위 홀더는 EL-16·EL-34 부품에 포함"))
     a(_r("EL-13", ELEC, "회생 초퍼 (스위치 + IP65 Al 저항 2.0 Ω)", 1, BUY,
          "자체 회로 + 알루미늄 저항 2.0 Ω, 첨두 968 W 이상 / 연속 300 W", "power-architecture.md 4절",
-         60_000, PROVISIONAL, 2, "2026-11-08: 2.2 → 2.0 Ω (22 A). 저항선 H-C8 4 mm²"))
+         60_000, PROVISIONAL, 2, "2026-11-08: 2.2 → 2.0 Ω (22 A). 저항선 H-C8 6 mm² (2026-11-23, DTHD 사이즈 8 EL-48)"))
     a(_r("EL-14", ELEC, "MCU 개발 보드 (FDCAN ×3, 1단계 시험대)", 1, BUY, "NUCLEO-G474RE", EST, 35_000, PROVISIONAL, 1,
          "1단계 시험대 CAN 제어부터 사용. 2단계부터는 EL-34 MCB (같은 칩, mcu-board 1절)"))
     a(_r("EL-15", ELEC, "SBC 모듈 (영상·원격·순찰 녹화)", 1, BUY, "NVIDIA Jetson Orin Nano 8GB 모듈",
@@ -457,13 +459,18 @@ def _rows() -> List[Row]:
          15_000, PROVISIONAL, 2, "24V_A 는 DTHD 단극으로 분리 (EL-46, 2026-11-18). DTP 사이즈 12 접점은 12~14 AWG (최대 3.31 mm²)"))
     a(_r("EL-20", ELEC, "커넥터 Deutsch DT04-8P 쌍", 6, BUY, "DT04-8P / DT06-8S, 금도금", HARN + " H-C4", 15_000,
          PROVISIONAL, 2))
-    a(_r("EL-21", ELEC, "커넥터 Deutsch DT·DTP 2P 쌍", 4, BUY, "DT 2P ×2, DTP 2P ×2", HARN + " H-A10, H-C5, H-C8, 팔 베이스 36V_T",
-         10_000, PROVISIONAL, 2, "36V_T·초퍼 4 mm² 는 DTP 사이즈 12 범위 밖 → 꼬리 2.5 mm² 또는 DTHD (미결, 2026-11-18)"))
+    a(_r("EL-21", ELEC, "커넥터 Deutsch DT·DTP 2P 쌍", 3, BUY, "DT 2P ×2, DTP 2P ×1", HARN + " H-A10, H-C5, 팔 베이스 36V_T",
+         10_000, PROVISIONAL, 2, "2026-11-23 H-C8 초퍼를 DTHD 사이즈 8 (EL-48) 로 옮겨 4 → 3. 36V_T 4 mm² (2차) 는 DTP 사이즈 12 "
+         "범위 밖 → 꼬리 2.5 mm² 안 (2차 개정 때)"))
     a(_r("EL-46", ELEC, "커넥터 Deutsch DTHD 단극 사이즈 8 쌍 (팔 베이스 24V_A +, 0V)", 2, BUY,
          "DTHD04-1-8P / DTHD06-1-8S + 0460-204-08141 / 0462-203-08141 (대안 Amphenol ATHD04-1-8P + AT60/AT62-..-08141)",
          "TE 페이지 (8~10 AWG, 60 A, 씰 절연 외경 4.83~6.09 mm 확정). DigiKey DTHD04-1-8P US$4.27, 접점 약 US$4, 나머지 어림",
          24_000, PROVISIONAL, 3, "접점 TE 공급 불가 표시, DigiKey 재고 0 (13주) → 견적에 ATHD 함께. 사이즈 8 압착 공구 미조사. "
          "꼬리·S1 은 외경 4.83~6.09 mm 6 mm² 단심 (harness-list)"))
+    a(_r("EL-48", ELEC, "커넥터 Deutsch DTHD 단극 사이즈 8 쌍 (초퍼 저항선 H-C8 R+, R−)", 2, BUY,
+         "EL-46 과 같은 품번 (DTHD04-1-8P / DTHD06-1-8S + 0460-204-08141 / 0462-203-08141, 대안 ATHD)",
+         "TE 페이지 (8~10 AWG, 60 A 확정), 가격은 EL-46 어림", 24_000, PROVISIONAL, 2,
+         "2026-11-23 새 줄 (1차). H-C8 4 → 6 mm². DTP 2P (EL-21) 는 접점 12~14 AWG·25 A 라 30 A 퓨즈보다 약했다"))
     a(_r("EL-22", ELEC, "커넥터 M12 A 4P·5P 쌍 (금도금)", 7, BUY, "M12 A 격벽 + 필드", HARN + " H-A2, H-A5, H-T2, H-C6, H-C9 ×2, H-C10",
          15_000, PROVISIONAL, 2))
     a(_r("EL-23", ELEC, "커넥터 M12 A 8P 쌍", 3, BUY, "M12 A 8P", HARN + " H-A3, H-A5, H-C6", 20_000, PROVISIONAL, 3))
@@ -484,7 +491,7 @@ def _rows() -> List[Row]:
     a(_r("EL-31", ELEC, "정전 홀드업 콘덴서 뱅크 (24V_A 47 mF 35 V ×3, J2 3.3 mF 63 V ×2, 이상적 다이오드 2, 블리드 2)",
          1, BUY, "전해 콘덴서 나사 단자형 + 이상적 다이오드 제어기", "arm_check.HOLDUP_RAILS, stage1-test-bench.md 7절",
          140_000, PROVISIONAL, 2, "D9 결정 3. 1단계 시험대는 일부 (J2 뱅크, 24V_A ×1) 를 먼저 산다"))
-    a(_r("EL-32", ELEC, "경고 표지 세트 (W1~W11, 13 장, UV 내후 PET)", 1, BUY, "주문 인쇄 라벨",
+    a(_r("EL-32", ELEC, "경고 표지 세트 (1차 W4·W6 좌우, W7~W10, W12~W16 13 장, UV 내후 PET)", 1, BUY, "주문 인쇄 라벨",
          "enclosure-layout.md 5·7절, enclosure.labels()", 30_000, PROVISIONAL, 2,
          "CAD output/robot/warning_labels.step (전체 조립 밖). 가격 어림", mass=0.05))
     a(_r("EL-33", ELEC, "제어함 차양 (Al 1 t 흰 도장, Ø8 스탠드오프 ×4, 손나사)", 1, MAKE, "Al 1 t 판금 + 도장",
@@ -518,20 +525,57 @@ def _rows() -> List[Row]:
     # =====================================================================
     # 툴 (A6 전동 가위 1 종, H2 모델 미정)
     # =====================================================================
-    # 1차 제초·적재 (2026-11-19 범위 변경, 모두 어림 `잠정`, 형상 CAD 없음 → 설계 B 단계)
+    # 1차 제초·적재 (2026-11-19 범위 변경, 모두 어림 `잠정`. 단순 외형 CAD 는 C 단계 1차 조립 weeder/·deck/)
     WEED = "weeder-design.md, weeder.py"
-    a(_r("WD-01", TOOL, "예초 헤드 (BLDC 모터 + 줄날 헤드 + 헤드 덮개)", 1, BUY, "품번 미선정 (헤드 0.79 kg 이하, weeding-reach)",
-         WEED + ", " + EST, 150_000, PROVISIONAL, 2, "지름 350 mm, 평균 350 W 어림. 제초 1.84 h (weeder.power)", mass=0.79))
-    a(_r("WD-02", TOOL, "예초 헤드 모터 드라이버 (CAN)", 1, BUY, "소형 VESC형 또는 BLDC 드라이버", WEED + ", " + EST, 100_000,
-         PROVISIONAL, 2, mass=0.30))
-    a(_r("WD-03", TOOL, "좌우 슬라이드 (리니어 가이드 + 구동 + 브레이크)", 1, BUY, "레일 800, 헤드 중심 450~950 mm (행정 500), 0.8 m/s 벨트, 품번 미선정 (MISUMI 확인 필요)",
-         WEED + ", " + EST, 250_000, PROVISIONAL, 2, "촉수 비킴 비 1.44 (weeder.dodge_check)", mass=3.50))
-    a(_r("WD-04", TOOL, "비켜 돌기 스윙 암 (스프링 복귀 + 각도 센서)", 1, MAKE, "Al 판·축·스프링, 암 300 mm, 예압 8.6 N·m (접촉 30 N 이하)", WEED + ", " + EST,
-         80_000, PROVISIONAL, 2, "촉수·근접 센서 포함", mass=0.90))
-    a(_r("WD-05", TOOL, "높이 조절 (30~100 mm)", 1, MAKE, "수동 클램프 (1차)", WEED + ", " + EST, 50_000, PROVISIONAL, 2, "질량은 WD-03 슬라이드에 포함"))
-    a(_r("WD-06", TOOL, "예초 장치 장착 브라켓 + 비산 덮개", 1, MAKE, "Al 판금 붐·브라켓 + 비산 덮개", WEED + ", " + EST, 70_000, PROVISIONAL, 2, "케이블 포함", mass=2.40))
+    WEB = "parts-candidates.md 11절 (2026-11-23 웹 조사, 환율 USD 1,400·EUR 1,600·GBP 1,850)"
+    a(_r("WD-01", TOOL, "예초 헤드 (BLDC 모터 + 줄날 헤드 + 헤드 덮개)", 1, BUY,
+         "1순위 Turnigy Aerodrive SK3 5065-236KV (0.53 kg, 14극 = 7극쌍 가정, 10S) + M10×1.25 LH 가공 허브 + 범용 줄날 헤드",
+         WEB, 145_000, PROVISIONAL, 2, "지름 350 mm, 평균 350 W 어림. 제초 1.84 h (weeder.power). 모터 236KV 가격·극수 미확인 "
+         "(275KV US$81 기준). 0.79 kg 넘으면 Flipsky 5065 270KV 0.45 kg (42 V 허용 확인 뒤)", mass=0.79,
+         cad=(("weeder/weeder_head", 1), ("weeder/weeder_line", 0))))
+    a(_r("WD-02", TOOL, "예초 헤드 모터 드라이버 (VESC, CAN id 21)", 1, BUY, "Flipsky Mini FSESC 6.7 Pro 70A (VESC 6.6, 14~60 V, 130 g)",
+         WEB + ". flipsky.net US$74 할인가", 104_000, PROVISIONAL, 2, "2026-11-23 0.30 → 0.13 kg (방열판 포함 판매처 값)",
+         mass=0.13, cad="weeder/weeder_head_driver"))
+    a(_r("WD-03", TOOL, "좌우 슬라이드 (벨트 축 + 폐루프 브레이크 스테퍼)", 1, BUY,
+         "igus drylin ZLW-1040 Standard 02 행정 500 (70 mm/rev, 무급유, 약 1.7 kg) + Leadshine CS-M22323B (NEMA23 2.3 N·m 5 A, "
+         "24 V 브레이크, 1000선 엔코더, 1.65 kg)", WEB + ". ZLW 는 100·600 행정 정가 사이 어림 83만, 모터 약 150 EUR 어림",
+         1_070_000, PROVISIONAL, 2, "촉수 비킴 비 1.44 (weeder.dodge_check). 2026-11-23 25만 어림 → 107만 (기성 덮개 벨트 축 중 "
+         "풀·흙에 맞는 무급유 축). 줄이는 안: MISUMI 프레임 + MGN 레일 + GT 벨트 자작 약 25~35만 (−72~−82만, 먼지 대책 설계 필요). "
+         "확인: ZLW 300 mm 외팔 모멘트 한계, 모터 브레이크 24 V", mass=3.35,
+         cad=(("weeder/weeder_rail", 1), ("weeder/weeder_carriage", 0), ("weeder/weeder_slide_motor", 0))))
+    a(_r("WD-04", TOOL, "비켜 돌기 스윙 암 (스프링 복귀)", 1, MAKE, "Al 판·축·스프링, 암 300 mm, 예압 8.6 N·m (접촉 30 N 이하)", WEED + ", " + EST,
+         80_000, PROVISIONAL, 2, "질량은 스위치 (WD-12) 포함. 스위치 값은 2026-11-23 WD-12 로 나눔", mass=0.90,
+         cad=(("weeder/weeder_swing_arm", 1), ("weeder/weeder_post", 0), ("weeder/weeder_feeler", 0))))
+    a(_r("WD-05", TOOL, "높이 조절 (30~100 mm)", 1, MAKE, "수동 클램프 (1차)", WEED + ", " + EST, 50_000, PROVISIONAL, 2, "질량은 WD-03 슬라이드에 포함",
+         cad="weeder/weeder_height_clamp"))
+    a(_r("WD-06", TOOL, "예초 장치 장착 브라켓 + 비산 덮개", 1, MAKE, "Al 판금 붐·브라켓 + 비산 덮개", WEED + ", " + EST, 70_000, PROVISIONAL, 2, "케이블은 WD-10", mass=2.10,
+         cad=(("weeder/weeder_bracket", 1), ("weeder/weeder_boom", 0), ("weeder/weeder_guard", 0))))
+    a(_r("WD-07", TOOL, "슬라이드 드라이버 (CiA 402 CANopen 폐루프 스테퍼, 24~48 V, 브레이크 출력, DI 3)", 1, BUY,
+         "Nanotec CL4-E-2-12 (12~58 V, 6 A rms, DI 4, CSP·0x60FD TX-PDO 매뉴얼 확인) + 브레이크 MOSFET (출력 100 mA 라 외부)",
+         WEB + ". nanotec.com 143 EUR", 239_000, PROVISIONAL, 2,
+         "툴 버스 노드 0x23, 36V_T 직접 급전. 질량 미공개 (어림 그대로). 일체형 PD4-E591L42 (IP65, 103만) 는 비싸서 뺌",
+         mass=0.25))
+    a(_r("WD-08", TOOL, "헤드 전원 스위치 KHD (반도체 안티 스파크, 60 V 30 A, 24 V enable)", 1, BUY,
+         "Flipsky Anti Spark Switch Al PCB V1.0 200A (12~60 V) + 버튼 단자에 포토 MOSFET (TOOL_EN 24 V 구동)",
+         WEB + ". US$32 할인가", 50_000, PROVISIONAL, 2,
+         "TOOL_EN 구동, 기능 스위치 (안전 차단은 KT). enable 입력이 문서에 없어 버튼 단자 전압을 시험대에서 확인. "
+         "안 되면 Crydom D1D40 (3.5~32 V 제어, 40 A, 약 15만, 돌입 제한 저항 필요)", mass=0.08))
+    a(_r("WD-09", TOOL, "슬라이드 홈·보관 스위치 (유도형 근접 M8, NO, IP67, 케이블 포함)", 1, BUY,
+         "Autonics PR08-2DP (M8, PNP NO, 10~30 V, 2 mm, IP67, 2 m 케이블)", WEB + ". Farnell UK £34.66 (국내 대리점 미확인, 더 쌀 수 있음)",
+         64_000, PROVISIONAL, 2, "단선 = 보관 아님 → 순찰 거부", mass=0.05))
+    a(_r("WD-10", TOOL, "예초 하네스 H-W1~W5 (36V_T 12 AWG 1.1 m, 툴 버스 STP + 4C 1.1 m, 슬라이드 모터 0.85 m, 헤드 상선·센서 고유연 1.45 m ×2)", 1, BUY,
+         "DTP 2P, M12 A 8P, M8 3P ×2, MT30", "harness-list 1차 예초 장치, electrical-architecture 10절, " + EST, 60_000, PROVISIONAL, 2,
+         "예초 장치 케이블 (WD-06 에서 옮김). 2026-11-23 질량 어림 0.40 → 계산 0.46 (chassis_harness.weeder_harness_kg)", mass=0.46))
+    a(_r("WD-11", TOOL, "케이블 체인 (안 폭 약 25 mm, 굽힘 반경 75, 약 0.5 m + 고정·이동 브라켓)", 1, BUY,
+         "품번 미선정. H-W4 헤드 상선 + H-W5 센서선, 고정점 = 행정 가운데", "harness-list 1차 예초 장치, " + EST, 30_000, PROVISIONAL, 2,
+         "2026-11-23 새 줄. 헤드 VESC 를 캐리지에 달면 이 줄 대신 36V_T·CAN 이 체인에 들어간다. 같은 날 품번: igus 15.025.075.0 "
+         "(안 25×17, R75) 0.55 m (18 링크) + 1025.34PZ 브라켓, TME US$41 + 6.25. 0.40 kg/m → 0.25 kg", mass=0.25))
+    a(_r("WD-12", TOOL, "스윙·촉수 스위치 (안전 쪽 NC 배선)", 1, BUY,
+         "스윙: Omron D4N-4162 (IP67, 1NO+1NC 강제 개로, 롤러 레버). 촉수: Omron WLNJ-S2G-N (코일 스프링 헤드, IP67, 550 mm 막대 연장)",
+         WEB + ". TME US$31.90, RS UK £56.35", 149_000, PROVISIONAL, 2,
+         "2026-11-23 WD-04 에서 나눔. 질량은 WD-04 (0.90 kg) 에 포함. 확인: WLNJ 에 550 mm 막대 하중. 단선 = 트립·나무 (안전 쪽)"))
     a(_r("DK-01", TOOL, "적재대 (30 kg, 고정 고리)", 1, MAKE, "Al 판 600×500×3 + 테·고정 고리, 팔 베이스 자리", WEED + ", " + EST, 100_000,
-         PROVISIONAL, 2, mass=3.03))
+         PROVISIONAL, 2, mass=3.03, cad=(("deck/deck_plate", 1), ("deck/deck_rim", 0), ("deck/deck_tie_rings", 0))))
     a(_r("TL-01", TOOL, "전동 가위 본체 (가위 + 스위치 박스 + 연결 코드, 배터리·충전기 없음)", 1, BUY,
          "마끼다 DUP361Z (36 V, 33 mm)", "tool-design.md 1절 (약 45만 원, 기억값, 국내가 미확인)", 450_000,
          PROVISIONAL, 3, "H2 1순위 (잠정). 1.1절 조건 1~6 실패면 2순위 중국산 32 mm (약 20만)", refs=("tool_shear",)))
@@ -574,7 +618,7 @@ ROWS: Tuple[Row, ...] = tuple(_rows())
 # ---------------------------------------------------------------------------
 PHASE2_IDS = frozenset({
     "TL-01", "TL-02", "TL-03", "TL-04", "TL-05", "TL-06", "TL-07", "TL-08",   # 전동 가위·퀵체인저·툴 노드 (팔 끝)
-    "EL-01", "EL-25", "EL-28", "EL-31", "EL-37", "EL-46",                      # 팔 DC-DC·24V_A·팔 분기함·팔 케이블·홀드업
+    "EL-01", "EL-25", "EL-28", "EL-31", "EL-37", "EL-46", "EL-47",             # 팔 DC-DC·24V_A·팔 분기함·팔 케이블·홀드업
     "EL-23", "EL-24",                                                          # 팔·툴 M12 8P·L 5P (H-A3·A5, H-T1)
     "RC-05",                                                                   # 손목 카메라
     "EL-14", "TS-01", "TS-02", "TS-05",                                        # 1단계 팔 시험대
@@ -657,14 +701,15 @@ def s21_allocation(path: Path = QA_DOC) -> Dict[str, int]:
 # ---------------------------------------------------------------------------
 # CAD 대조 (K4 누락 0) — CAD 를 한 번 만든다 (약 20 초)
 # ---------------------------------------------------------------------------
-def cad_leaf_keys() -> List[str]:
-    """전체 조립의 잎 부품 키 목록 (중복 포함). 형식 "rover/wheel_F", "J1/j1_disc1", "arm/J2_ring", "gas_spring".
+def cad_leaf_keys(phase: int = 1) -> List[str]:
+    """전체 조립의 잎 부품 키 목록 (중복 포함). 형식 "rover/wheel_F", "J1/j1_disc1", "arm/J2_ring", "gas_spring",
+    1차는 "deck/deck_plate", "weeder/weeder_head".
 
     구동체 잎은 좌우 꼬리 _L/_R 를 뗀다 (같은 부품 두 개).
     """
     from orchard_rover.base_joint import build_full_robot
 
-    full, _ = build_full_robot(0.0)
+    full, _ = build_full_robot(0.0, phase=phase)
     keys: List[str] = []
 
     def walk(asm, top: Optional[str]) -> None:
@@ -680,13 +725,30 @@ def cad_leaf_keys() -> List[str]:
     return keys
 
 
-def cad_coverage(keys: Optional[List[str]] = None) -> Dict[str, object]:
+# 1차 조립에만 있는 줄 (2차 팔 조립 대조에서 뺀다)
+PHASE1_ONLY_PREFIX = ("WD-", "DK-")
+# 1차 조립에서 자리를 옮긴 같은 부품: CH-02 의 J1 크로스멤버 2 본이 적재대 받침 (base_joint.deck_crossmembers)
+PHASE1_CAD_ALIAS = {r"J1/crossmember_[rf]": r"deck/crossmember_[rf]"}
+
+
+def cad_rows(phase: int = 1) -> Tuple[Row, ...]:
+    """phase 조립과 대조할 줄: 1차 = phase(r) == 1 인 줄, 2차 = 1차 전용 (예초 장치·적재대) 을 뺀 모든 줄."""
+    if phase == 1:
+        return PHASE1_ROWS
+    return tuple(r for r in ROWS if not r.id.startswith(PHASE1_ONLY_PREFIX))
+
+
+def cad_coverage(keys: Optional[List[str]] = None, phase: int = 1) -> Dict[str, object]:
     """CAD 잎마다 맞는 BOM 줄을 찾고, 줄마다 CAD 개수 × 개당 수량이 BOM 수량과 같은지 본다.
 
+    phase 1 (기본): 1차 조립 (구동체 + 적재대 + 예초 장치) ↔ 1차 줄. phase 2: 2차 조립 (구동체 + J1 + 팔) ↔ 1차 전용
+    줄을 뺀 줄. 1차에서는 PHASE1_CAD_ALIAS 로 옮긴 부품의 패턴을 바꿔 본다.
     반환: missing (줄이 없는 잎), multi (줄이 둘 이상인 잎), qty_mismatch {id: (bom, cad)}, unused (CAD 에 없는 패턴).
     """
-    keys = cad_leaf_keys() if keys is None else keys
-    pats = [(r, re.compile(p), n, p) for r in ROWS for p, n in r.cad]
+    keys = cad_leaf_keys(phase) if keys is None else keys
+    rows_ = cad_rows(phase)
+    alias = PHASE1_CAD_ALIAS if phase == 1 else {}
+    pats = [(r, re.compile(alias.get(p, p)), n, alias.get(p, p)) for r in rows_ for p, n in r.cad]
     missing, multi = [], []
     count: Dict[str, int] = {}
     hit = set()
@@ -699,7 +761,7 @@ def cad_coverage(keys: Optional[List[str]] = None) -> Dict[str, object]:
         for r, n, p in m:
             count[r.id] = count.get(r.id, 0) + n
             hit.add((r.id, p))
-    mismatch = {r.id: (r.qty, count.get(r.id, 0)) for r in ROWS if r.cad and count.get(r.id, 0) != r.qty}
+    mismatch = {r.id: (r.qty, count.get(r.id, 0)) for r in rows_ if r.cad and count.get(r.id, 0) != r.qty}
     unused = [f"{r.id}:{p}" for r, _, _, p in pats if (r.id, p) not in hit]
     return {"leaves": len(keys), "missing": missing, "multi": multi, "qty_mismatch": mismatch, "unused": unused}
 

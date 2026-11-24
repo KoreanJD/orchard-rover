@@ -112,7 +112,12 @@ BASE_CHASSIS_KG = 52.0
 # 2026-11-13 휠 질량 Tente 데이터시트 2.37 kg (이전 어림 3.0, 6 × −0.63 = −3.78) → 롤업 100.46 − 22.92 = 77.54
 # 2026-11-14 배터리 팩 항목 합 7.0 → 6.3, R15 로커 전방 암·상자 판 포켓 −0.72 → 롤업 99.05 − 22.92 = 76.13
 BASE_CHASSIS_KG = 76.13
-BRAKED_WHEELS = 6                 # 스프링 체결 브레이크는 구동 구성과 무관하게 6 휠 모두 (C9 결정 6A, 확정)
+# 1차 (2026-11-19 범위 변경: 제초·운반·순찰, 팔은 2차 보관) 구동체에서 예초 장치·적재대·구동 유닛을 뺀 몫 (잠정):
+# enclosure.mass_items(phase=1) CAD 롤업 96.33 (예초 장치·적재대 뺌) = 2차 구동체 99.05 − 팔 DC-DC (EL-01) 1.15 − 홀드업
+# (EL-31) 1.10 − 팔 베이스 하네스 (H-C5·C6) 0.35 − J1 커버 0.115. J1 크로스멤버 2 본은 적재대 받침으로 자리만 옮겨 남는다.
+# 96.33 − 6 × 3.82 = 73.41. for_drive(..., phase=1) 은 여기에 구동 유닛과 예초 장치·적재대 (weeder.weeder_kg + deck_kg) 를 더한다
+PHASE1_BASE_CHASSIS_KG = 73.41
+BRAKED_WHEELS = 6                # 스프링 체결 브레이크는 구동 구성과 무관하게 6 휠 모두 (C9 결정 6A, 확정)
 
 
 @dataclass
@@ -604,17 +609,30 @@ class SuspensionParams:
     # 구동 구성 (C1)
     # ------------------------------------------------------------------
     @classmethod
-    def for_drive(cls, drive_config: str, **overrides) -> "SuspensionParams":
+    def for_drive(cls, drive_config: str, phase: int = 2, **overrides) -> "SuspensionParams":
         """구동 구성별 파라미터. 구동체 질량 = 구동부 뺀 구동체 BASE_CHASSIS_KG + 구동 휠 수 × drive_unit_mass_kg
         (브레이크 포함) + 구동 유닛 없는 휠 수 × brake_mass_kg + 보강·주행부 reinforce_added_kg.
 
         for_drive("6WD") 은 76.13 + 6 × 3.82 + 0 + 0 = 99.05 kg (2026-11-14 배터리 6.3·R15, 11-13 100.46 CAD 롤업, 휠 2.37 kg, 잠정. 11-08 은 81.05 → 103.97).
+
+        phase=1 (2026-11-19 범위 변경, 1차 제초·운반·순찰): 구동부 뺀 구동체는 PHASE1_BASE_CHASSIS_KG (팔 전용 전장 뺌) 에
+        예초 장치·적재대를 더하고, 팔 자리 (arm_mass_kg, CG reach 0) 에 적재 30 kg (S23) 을 두며 툴은 0 이다.
+        phase=2 (기본) 는 팔 시트를 쓰는 2차 (전정) 구성이다.
         """
         unit = overrides.get("drive_unit_mass_kg", cls.drive_unit_mass_kg)
         brake = overrides.get("brake_mass_kg", cls.brake_mass_kg)
         reinforce = overrides.get("reinforce_added_kg", cls.reinforce_added_kg)
         wheels_driven = 2 * len(DRIVE_CONFIGS[drive_config])
-        overrides.setdefault("robot_mass_kg", BASE_CHASSIS_KG + unit * wheels_driven
+        base = BASE_CHASSIS_KG
+        if phase == 1:
+            from orchard_rover import weeder
+            base = PHASE1_BASE_CHASSIS_KG + weeder.weeder_kg() + weeder.deck_kg()
+            overrides.setdefault("arm_mass_kg", weeder.PAYLOAD_KG)
+            overrides.setdefault("arm_cg_reach", 0.0)
+            overrides.setdefault("tool_mass_kg", 0.0)
+        elif phase != 2:
+            raise ValueError(f"phase 는 1 또는 2: {phase}")
+        overrides.setdefault("robot_mass_kg", base + unit * wheels_driven
                              + brake * (BRAKED_WHEELS - wheels_driven) + reinforce)
         return cls(drive_config=drive_config, **overrides)
 

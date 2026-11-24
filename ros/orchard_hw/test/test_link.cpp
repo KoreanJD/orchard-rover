@@ -31,10 +31,11 @@ struct Rig
   std::unique_ptr<OrchardLink> link;
   int k{0};
 
-  explicit Rig(bool guard = true)
+  explicit Rig(bool guard = true, bool video = false)
   {
     LinkConfig cfg;
     cfg.keep_out_guard = guard;
+    cfg.video_guard = video;
     for (int i = 0; i < 6; ++i) {
       JointConfig c;
       c.name = "J" + std::to_string(i + 1);
@@ -150,6 +151,69 @@ TEST(Link, NoOperatorMeansNoDriving)
     r.link->send(r.pos(), std::vector<double>(6, 5.0), op);
   }
   EXPECT_GE(r.link->last_op_age_ms(), 85);
+}
+
+TEST(Link, VideoFreshnessWarnsStopsAndNeedsDeadmanRepress)
+{
+  Rig r(true, true);   // SF-17
+  const std::vector<double> fwd(6, 5.0);
+  auto drive = [&](double video_ms, int n, bool deadman = true, bool new_packets = true) {
+      for (int i = 0; i < n; ++i, ++r.k) {
+        r.link->receive();
+        OperatorInput op = pressed(new_packets ? r.k : 0);
+        op.deadman = deadman ? 1.0 : 0.0;
+        op.video_age_ms = video_ms;
+        r.link->send(r.pos(), fwd, op);
+      }
+    };
+  drive(40.0, 20);
+  EXPECT_EQ(r.link->video_state(), kVideoOk);
+  EXPECT_TRUE(r.mcu->last_op().deadman);
+  EXPECT_NEAR(r.mcu->last_op().v, 0.625, 1e-9);
+  drive(350.0, 10);                                   // 0.3 s 넘음: 경고만, 계속 주행
+  EXPECT_EQ(r.link->video_state(), kVideoWarn);
+  EXPECT_TRUE(r.mcu->last_op().deadman);
+  drive(520.0, 4);                                    // 0.5 s 넘음: 정지 지령
+  EXPECT_EQ(r.link->video_state(), kVideoStop);
+  EXPECT_FALSE(r.mcu->last_op().deadman);
+  EXPECT_NEAR(r.mcu->last_op().v, 0.0, 1e-12);
+  EXPECT_EQ(r.link->video_stops(), 1u);
+  drive(40.0, 10);                                    // 영상 회복, 데드맨 계속 누름: 풀리지 않음
+  EXPECT_EQ(r.link->video_state(), kVideoStop);
+  EXPECT_FALSE(r.mcu->last_op().deadman);
+  drive(40.0, 4, false);                              // 데드맨 놓음
+  EXPECT_EQ(r.link->video_state(), kVideoStop);
+  drive(40.0, 4);                                     // 다시 누름: 풀림
+  EXPECT_EQ(r.link->video_state(), kVideoOk);
+  EXPECT_TRUE(r.mcu->last_op().deadman);
+  // 조작 패킷이 멈추면 (op_seq 그대로) 영상 나이도 늘어 0.5 s 뒤 정지
+  drive(40.0, 2);
+  const int k0 = r.k;
+  for (int i = 0; i < 60; ++i) {
+    r.link->receive();
+    OperatorInput op = pressed(k0);
+    op.video_age_ms = 40.0;
+    r.link->send(r.pos(), fwd, op);
+    if (r.link->video_state() == kVideoStop) {
+      EXPECT_GE(i, 44);
+      EXPECT_LE(i, 48);
+      break;
+    }
+  }
+  EXPECT_EQ(r.link->video_state(), kVideoStop);
+  EXPECT_EQ(r.link->video_stops(), 2u);
+}
+
+TEST(Link, VideoGuardWithoutVideoAgeStops)
+{
+  Rig r(true, true);
+  r.cycle(r.pos(), std::vector<double>(6, 5.0), 10);  // 조작기가 video_age_ms 를 안 보냄 → 안전 쪽 정지
+  EXPECT_EQ(r.link->video_state(), kVideoStop);
+  EXPECT_FALSE(r.mcu->last_op().deadman);
+  Rig off;                                            // video_guard 꺼짐 (기본): 영향 없음
+  off.cycle(off.pos(), std::vector<double>(6, 5.0), 10);
+  EXPECT_EQ(off.link->video_state(), kVideoOk);
+  EXPECT_TRUE(off.mcu->last_op().deadman);
 }
 
 TEST(Link, StaleDriverReportedByMcuPropagatesAsTimeout)
@@ -317,4 +381,42 @@ TEST(Link, CycleComputeTimeFitsIn100Hz)
   RecordProperty("cycle_us", std::to_string(us));
   std::printf("[ cycle ] receive+send (MCU link, mock MCU) %.2f us / 10000 us budget\n", us);
   EXPECT_LT(us, 1000.0);
+}
+
+// 1차 예초 장치: SBC_OP_WEED → 모의 MCU 슬라이드 추종 → MCU_WEEDER.slide_pos_mm (OrchardSystem 이 weeder_slide 관절 상태로)
+TEST(Link, WeederSlideFollowsCommandAndReports)
+{
+  Rig r;
+  r.mcu->add_weeder(450.0);
+  const std::vector<double> hold(6, NAN), stop(6, 0.0);
+  r.cycle(hold, stop, 4);
+  ASSERT_TRUE(r.link->have_weeder());
+  EXPECT_EQ(r.link->mcu_weeder().slide_pos_mm, 450);
+  EXPECT_EQ(r.link->mcu_weeder().slide_state, 2);           // PARK
+  EXPECT_EQ(r.link->mcu_weeder().head_rpm, 0);
+
+  auto weed = [&](double mm, double rpm, int n, bool deadman = true) {
+      for (int i = 0; i < n; ++i, ++r.k) {
+        r.link->receive();
+        OperatorInput op = deadman ? pressed(r.k) : OperatorInput{};
+        op.weed_slide_mm = mm;
+        op.weed_head_rpm = rpm;
+        r.link->send(hold, stop, op);
+      }
+    };
+  weed(900.0, 0.0, 70);                                     // 450 mm / 800 mm/s = 0.56 s
+  r.link->receive();
+  EXPECT_NEAR(r.link->mcu_weeder().slide_pos_mm, 900, 1);
+  EXPECT_EQ(r.link->mcu_weeder().mode, 2);                  // WEED
+  EXPECT_EQ(r.link->mcu_weeder().head_rpm, 4000);           // 0 = MCU 기본값
+  EXPECT_EQ(r.mcu->weed_rejects(), 0u);
+
+  weed(1000.0, 0.0, 10);                                    // 범위 밖: 지령 전체 거부, 자리 유지
+  EXPECT_GT(r.mcu->weed_rejects(), 0u);
+  EXPECT_NEAR(r.mcu->slide_pos_mm(), 900.0, 1.0);
+
+  weed(450.0, 0.0, 20, false);                              // 데드맨 놓음: 슬라이드 멈춤, 헤드 0
+  r.link->receive();
+  EXPECT_NEAR(r.link->mcu_weeder().slide_pos_mm, 900, 1);
+  EXPECT_EQ(r.link->mcu_weeder().head_rpm, 0);
 }
