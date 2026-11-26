@@ -4,8 +4,9 @@
 이 파일은 메시지를 옮기기만 한다.
 
 구독
-- cloud_topic (sensor_msgs/PointCloud2, 기본 /livox/lidar): Mid-360. lidar_x·lidar_z 로 base_link 로 옮기고
-  (기울기 없음 가정, 장착 뒤 TF 로 바꿈), 줄기 띠·장애물 띠로 잘라 평면 점으로
+- cloud_topic (sensor_msgs/PointCloud2, 기본 /livox/lidar): Mid-360. lidar_x·lidar_z·lidar_roll·lidar_pitch 로
+  base_link 로 옮기고 (기본 뒤집어 달기, 롤 180°), 자기 몸 점을 거른 뒤 줄기 띠 (3D)·장애물 띠 (평면) 로 자른다
+  (lidar3d.bands, 시뮬레이션과 같은 함수)
 - odom_topic (nav_msgs/Odometry, 기본 /odometry/filtered): 주기 사이 dx, dyaw. 미끄럼 조향이라 방향은 휠이 아니라
   IMU 자이로여야 한다 → robot_localization ekf (휠 vx + IMU 각속도) 출력을 쓴다 (autonomy-plan 4절)
 - fix_topic (sensor_msgs/NavSatFix, 기본 /fix): datum 둘레 지역 좌표 (등거리 근사, 구획 1 km 안)
@@ -34,6 +35,7 @@ from sensor_msgs.msg import NavSatFix, PointCloud2
 from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Bool, Float64MultiArray, String, UInt8
 
+from .lidar3d import Mount, bands
 from .mission import Executive, Sensors
 from .params import DEFAULT
 from .planner import plan_from_dict
@@ -45,14 +47,9 @@ def yaw_of(q) -> float:
     return math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
 
 
-def slice_cloud(xyz: np.ndarray, lidar_x: float, lidar_z: float, z_band, keep_z: bool = False) -> np.ndarray:
-    """라이다 좌표 점 (N, 3) → base_link 점 (높이 띠 안만). keep_z 면 (N, 3) (줄기 기둥 판정용), 아니면 (N, 2)."""
-    if xyz.size == 0:
-        return np.zeros((0, 3 if keep_z else 2))
-    z = xyz[:, 2] + lidar_z
-    m = (z >= z_band[0]) & (z <= z_band[1]) & np.isfinite(xyz).all(axis=1)
-    out = np.c_[xyz[m, 0] + lidar_x, xyz[m, 1]]
-    return np.c_[out, z[m]] if keep_z else out
+def slice_cloud(xyz: np.ndarray, mount: Mount, cfg=DEFAULT):
+    """라이다 좌표 점 (N, 3) → (줄기 띠 base_link (N, 3), 장애물 띠 (M, 2))."""
+    return bands(xyz[np.isfinite(xyz).all(axis=1)], mount, cfg)
 
 
 class AutonomyNode(Node):
@@ -62,8 +59,9 @@ class AutonomyNode(Node):
         p = self.declare_parameter
         plan_file = p("plan_file", "").value
         self.datum = (p("datum_lat", 0.0).value, p("datum_lon", 0.0).value)
-        self.lidar_x = p("lidar_x", cfg.robot.lidar_x).value
-        self.lidar_z = p("lidar_z", cfg.robot.lidar_z).value
+        self.mount = Mount(x=p("lidar_x", cfg.robot.lidar_x).value, z=p("lidar_z", cfg.robot.lidar_z).value,
+                           roll=p("lidar_roll", cfg.robot.lidar_roll).value,
+                           pitch=p("lidar_pitch", cfg.robot.lidar_pitch).value)
         self.rate = p("rate_hz", 10.0).value
         if not plan_file:
             raise RuntimeError("plan_file 파라미터 (planner 의 weekN.json) 가 필요하다")
@@ -98,8 +96,7 @@ class AutonomyNode(Node):
     # ---- 받기 ----
     def on_cloud(self, msg: PointCloud2) -> None:
         xyz = point_cloud2.read_points_numpy(msg, field_names=("x", "y", "z"), skip_nans=True).astype(float)
-        self.trunk = slice_cloud(xyz, self.lidar_x, self.lidar_z, self.cfg.rows.slice_z, keep_z=True)
-        self.obst = slice_cloud(xyz, self.lidar_x, self.lidar_z, self.cfg.guard.obstacle_z)
+        self.trunk, self.obst = slice_cloud(xyz, self.mount, self.cfg)
         self.cloud_t = self.get_clock().now().nanoseconds * 1e-9
 
     def on_odom(self, msg: Odometry) -> None:

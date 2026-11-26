@@ -30,6 +30,14 @@ class Robot:
     slide_rate: float = 0.30          # 헤드 서보 슬라이드 속도 한도 (m/s, 비킴 0.8 보다 낮게)
     lidar_x: float = 0.55             # 라이다 자리 (앞 적재대 앞, 높이 0.9 m 가정)
     lidar_z: float = 0.90
+    # 2026-11-24 Isaac 점검: Mid-360 을 뒤집어 단다 (롤 180°, 시야 +7 ~ −52°). 바로 달면 아래 시야 −7° 라
+    # 줄기 띠 (0.25~0.60 m) 를 3.9 m 안쪽에서 기둥으로 못 보고 열을 못 찾는다 (docs/autonomy-plan.md 9절)
+    lidar_roll: float = 3.141592653589793
+    lidar_pitch: float = 0.0
+    # 자기 몸 점 거르기 (뒤집으면 휠·포크·예초 헤드가 보인다): 차체 상자 + 여유, 헤드 띠 (x head_x ± self_head_dx)
+    self_margin: float = 0.08
+    self_head_dx: float = 0.30
+    self_front_margin: float = 0.04  # 앞 끝 (거리 잡음 2σ)
 
     @property
     def center_to_row(self) -> float:
@@ -40,7 +48,8 @@ class Robot:
 @dataclass(frozen=True)
 class RowDetect:
     slice_z: Tuple[float, float] = (0.25, 0.60)   # 줄기 높이 띠 (방추형 첫 가지 0.6~0.8 m 아래, 풀 위)
-    x_window: Tuple[float, float] = (-1.0, 6.0)
+    # 뒤 3 m 까지 (뒤집어 단 Mid-360 은 360° 를 본다. 2026-11-24 Isaac: 앞 줄기 하나만 보일 때 뒤 줄기로 버틴다)
+    x_window: Tuple[float, float] = (-3.0, 6.0)
     gate_init: float = 0.60           # 처음 찾기: 열 선 예상 ± 이 값
     gate_track: float = 0.30          # 추적 중: 예측 선 ± 이 값
     cell: float = 0.08                # 묶기 격자 (m)
@@ -56,6 +65,8 @@ class RowDetect:
     max_heading_jump: float = 0.35    # 가설 기울기 − 예측 기울기 상한 (처음 찾기, 회전 뒤 방향 오차 20° 까지)
     heading_jump_track: float = 0.08  # 추적 중 (차체 방향은 한 주기에 이만큼 안 바뀐다)
     prior_weight: float = 1.5         # 예측에서 gate 만큼 벗어난 가설의 벌점 (안쪽 점 수 단위)
+    ground_cell: float = 0.25         # 땅 분리 칸 (lidar3d.above_ground). 0.5 면 굴곡 (국부 기울기 0.3) 에 칸 안 땅이 15 cm 달라 섰다
+    ground_clamp: float = 0.25        # 칸 땅 추정을 바퀴 접지면 ± 이 안으로
 
 
 @dataclass(frozen=True)
@@ -64,6 +75,13 @@ class Follow:
     k_quality_slow: float = 0.5       # 품질 낮으면 이 비율로
     lat_slow: float = 0.15            # 옆 오차가 이보다 크면 속도 반
     lat_stop: float = 0.40            # 이보다 크면 정지 (SF-14 경로 이탈 0.5 m 보다 안쪽)
+    # 각속도 되먹임 (2026-11-24 Isaac: 6 휠 스키드 조향은 지령 ω 의 13~70 % 만 돈다). 자이로로 잰 ω 로 PI 보정,
+    # 그래도 모자라면 전진 속도를 줄여 곡률을 지킨다
+    yaw_kp: float = 0.8
+    yaw_ki: float = 1.5
+    yaw_i_max: float = 0.4            # 적분 몫 상한 (rad/s)
+    yaw_tau: float = 0.3              # 실제 ω 거르기 (s)
+    yaw_slow_min: float = 0.25        # 곡률 못 지킬 때 속도 하한 비율
 
 
 @dataclass(frozen=True)

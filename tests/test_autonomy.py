@@ -256,3 +256,104 @@ def test_closed_loop_lidar_dropout_and_missing_trees() -> None:
     res, _, _ = sim.run_small(1, 15.0, seed=3, missing=((0, 4), (0, 5)), p_miss=0.0)
     assert res.done and res.holds == 0
     assert res.coverage["BW"] > 0.9
+
+
+# ---------------------------------------------------------------------------
+# 3D 라이다 (lidar3d): Mid-360 시야·장착 자세 (2026-11-24 Isaac Sim 점검, autonomy-plan 9절)
+# ---------------------------------------------------------------------------
+def test_upright_mid360_cannot_see_trunk_band_near_robot_inverted_can() -> None:
+    from orchard_autonomy import lidar3d as L
+    lat = DEFAULT.robot.center_to_row
+    up_hi, up_lo = L.visible_band(L.UPRIGHT, 0.60, lat), L.visible_band(L.UPRIGHT, 0.42, lat)
+    assert up_hi[0] > 1.8 and up_lo[0] > 3.5          # 바로 달면 띠 위 끝 1.9 m, 기둥 판정 3.6 m 안쪽은 못 본다
+    for z in (0.25, 0.42, 0.60):
+        assert L.visible_band(L.INVERTED, z, lat)[0] == 0.0
+    m = L.Mount.from_cfg(DEFAULT)
+    assert m.roll == pytest.approx(math.pi) and (m.x, m.z) == (DEFAULT.robot.lidar_x, DEFAULT.robot.lidar_z)
+
+
+def _one_trunk_scan(mount, terrain=None, pose=None):
+    from orchard_autonomy import lidar3d as L
+    rng = np.random.default_rng(0)
+    terrain = terrain or L.Terrain()
+    pose = pose or L.Pose6(0, 0, 0, 0, 0, 0)
+    objs = np.array([[3.0, -1.49, 0.08, 3.0]])
+    return L.bands(L.scan(pose, mount, terrain, objs, rng, n=40000), mount)
+
+
+def test_inverted_scan_gives_trunk_column_and_ground_stays_out_of_band() -> None:
+    from orchard_autonomy import lidar3d as L
+    trunk, obst = _one_trunk_scan(L.INVERTED)
+    near = trunk[np.hypot(trunk[:, 0] - 3.0, trunk[:, 1] + 1.49) < 0.2]
+    assert len(near) > 20 and np.ptp(near[:, 2]) > 0.3              # 띠 전체 높이에 걸쳐 보인다
+    assert len(trunk) - len(near) < 5                                 # 평지 지면은 띠 (0.25 m 위) 에 안 들어온다
+    c, _ = rows.trunk_candidates(trunk, DEFAULT, origin=(DEFAULT.robot.lidar_x, 0.0))
+    assert len(c) == 1 and abs(c[0, 1] + 1.49) < 0.06
+    trunk_up, _ = _one_trunk_scan(L.UPRIGHT)
+    cu, _ = rows.trunk_candidates(trunk_up, DEFAULT, origin=(DEFAULT.robot.lidar_x, 0.0))
+    assert len(cu) == 0                                               # 3 m 앞 줄기를 기둥으로 못 본다
+
+
+def test_self_points_are_filtered() -> None:
+    from orchard_autonomy import lidar3d as L
+    r = DEFAULT.robot
+    p = np.array([[0.45, 0.53, 0.2], [0.0, -0.53, 0.3], [r.head_x, -(r.body_half_w + 0.6), 0.25],
+                  [3.0, -1.49, 0.4], [r.head_x, -1.49, 0.55]])
+    keep = L.not_self(p, DEFAULT)
+    assert keep.tolist() == [False, False, False, True, True]
+
+
+def test_sloped_bumpy_ground_pose_follows_terrain() -> None:
+    from orchard_autonomy import lidar3d as L
+    from orchard_autonomy.sim3d import ground_pose
+    t = L.Terrain(slope_y=math.tan(math.radians(8)))
+    p = ground_pose(t, 0.0, 5.0, math.pi / 2)                          # 오르막을 향한다 → 머리 듦 (숙임 음수)
+    assert p.pitch == pytest.approx(-math.radians(8), abs=1e-3) and abs(p.roll) < 1e-6
+    p = ground_pose(t, 0.0, 5.0, 0.0)                                  # 가로로 서면 왼쪽 (+y) 이 높다 → 롤 양수
+    assert p.roll == pytest.approx(math.radians(8), abs=1e-3)
+
+
+def test_yaw_governor_boosts_turn_and_slows_when_plant_understeers() -> None:
+    """스키드 조향이 지령 ω 의 15 % 만 돌 때: ω 지령을 한도까지 올리고, 그래도 모자라면 v 를 줄인다."""
+    gov = control.YawGovernor(DEFAULT)
+    w_true, dt = 0.0, 0.1
+    for _ in range(60):
+        v, w = gov.step(0.30, 0.25, w_true, dt)
+        w_true = 0.15 * w if v > 0.1 else 0.6 * w            # 빨리 갈수록 덜 돈다 (Isaac 0.3 m/s 13 %, 제자리 70 %)
+    assert w == pytest.approx(DEFAULT.robot.w_max)
+    assert v < 0.30 * 0.6
+    gov2 = control.YawGovernor(DEFAULT)
+    for _ in range(30):
+        v2, w2 = gov2.step(0.25, 0.10, 0.10, dt)              # 잘 돌면 손대지 않는다
+    assert v2 == pytest.approx(0.25) and w2 == pytest.approx(0.10, abs=0.01)
+    assert gov2.step(0.0, 0.0, 0.0, dt) == (0.0, 0.0)
+
+
+def test_ground_segmentation_ignores_hump_but_keeps_obstacle_on_it() -> None:
+    from orchard_autonomy import lidar3d as L
+    rng = np.random.default_rng(0)
+    xs, ys = rng.uniform(0.7, 2.0, 3000), rng.uniform(-0.6, 0.6, 3000)
+    ground = np.c_[xs, ys, 0.15 * (xs > 1.0)]                         # 1 m 앞부터 15 cm 둔덕 (접지면 기준)
+    leg = np.c_[np.full(60, 1.5), rng.uniform(-0.05, 0.05, 60), rng.uniform(0.15, 0.85, 60)]   # 둔덕 위 사람 다리
+    h = L.above_ground(np.vstack([ground, leg]), DEFAULT)
+    assert np.abs(h[:3000, 2]).max() < 0.02                           # 땅은 높이 0
+    assert (h[3000:, 2] > DEFAULT.guard.obstacle_z[0]).sum() > 40     # 다리는 장애물 띠에 남는다
+    lonely = L.above_ground(np.array([[3.0, 0.0, 0.5], [3.1, 0.0, 0.7]]), DEFAULT)
+    assert lonely[:, 2].tolist() == [0.5, 0.7]                        # 땅이 안 보이는 칸은 접지면 기준 그대로
+
+
+def test_recover_prims_replans_turn_from_current_pose() -> None:
+    """회전 중 0.5 m 넘게 밀려 선 뒤 재개: 지금 자리에서 들어가는 점까지 다시 짠 길 (옛 길을 고집하면 곧바로 다시 선다)."""
+    start, ys = (2.51, -0.65), math.pi / 2
+    prims = mission.recover_prims((1.0, -3.5, -0.07), start, ys, DEFAULT)
+    kinds = [p.kind for p in prims]
+    assert kinds == ["pivot", "path", "pivot", "path"]
+    assert prims[1].pts[0] == pytest.approx([1.0, -3.5]) and prims[1].pts[-1] == pytest.approx([2.51, -0.65 - DEFAULT.plan.exit_len])
+    assert prims[2].yaw == pytest.approx(ys) and prims[-1].pts[-1] == pytest.approx(start)
+
+
+def test_recover_prims_near_entry_goes_straight_to_pass_start() -> None:
+    start, ys = (5.491, 20.65), -math.pi / 2
+    prims = mission.recover_prims((4.8, 22.3, -1.9), start, ys, DEFAULT)
+    assert [p.kind for p in prims] == ["pivot", "path"]
+    assert prims[0].yaw == pytest.approx(ys) and prims[1].pts[-1] == pytest.approx(start)

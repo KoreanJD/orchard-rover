@@ -22,7 +22,7 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .control import RowFollower
+from .control import RowFollower, YawGovernor
 from .guard import Supervisor
 from .params import DEFAULT, AutoConfig
 from .planner import Step
@@ -192,6 +192,25 @@ def turn_prims(end: Tuple[float, float], yaw_end: float, start: Tuple[float, flo
     return prims
 
 
+def recover_prims(pose: Pose, start: Tuple[float, float], yaw_start: float, cfg: AutoConfig = DEFAULT) -> List[Prim]:
+    """회전 중 이탈 뒤 다시 짠 길: 지금 자리 → (제자리 회전) → 다음 통과 들어가는 점 → (제자리 회전) → 시작."""
+    P3 = np.array(start)
+    P2 = P3 - np.array([math.cos(yaw_start), math.sin(yaw_start)]) * cfg.plan.exit_len
+    P0 = np.array(pose[:2])
+    prims: List[Prim] = []
+    if np.linalg.norm(P2 - P0) < 1.2:
+        # 들어가는 점 가까이: 짧은 길 (앞보기 0.8~1.0 m 보다 짧다) 과 제자리 회전을 거듭하면 가로 경사에서 미끄러져
+        # 다시 벗어난다 (2026-11-25 Isaac 가로 경사 8°: 마지막 회전에서 17 번). 통과 방향으로 돌고 지금 자리에서 곧게
+        prims.append(Prim("pivot", yaw=yaw_start))
+        prims.append(Prim("path", line_pts(tuple(P0), tuple(P3))))
+        return prims
+    prims.append(Prim("pivot", yaw=math.atan2(P2[1] - P0[1], P2[0] - P0[0])))
+    prims.append(Prim("path", line_pts(tuple(P0), tuple(P2))))
+    prims.append(Prim("pivot", yaw=yaw_start))
+    prims.append(Prim("path", line_pts(tuple(P2), tuple(P3))))
+    return prims
+
+
 class Executive:
     def __init__(self, steps: Sequence[Step], pose0: Pose, cfg: AutoConfig = DEFAULT,
                  geofence: Optional[Sequence[Tuple[float, float]]] = None):
@@ -203,6 +222,7 @@ class Executive:
         self.pf = PoseFilter(pose0)
         self.tracker = RowTracker(cfg)
         self.follower = RowFollower(cfg)
+        self.yaw_gov = YawGovernor(cfg)
         self.sup = Supervisor(cfg, geofence)
         self.prims: List[Prim] = []
         self.pi = 0
@@ -216,6 +236,8 @@ class Executive:
         self.log: List[str] = []
         self.t_state = 0.0
         self.fix_wait = 0.0
+        self.blind = 0.0                  # 이번 통과에서 열 없이 ENTER 로 간 거리 (m)
+        self.turn_target: Tuple[Tuple[float, float], float] = ((0.0, 0.0), 0.0)
         self._seed = 0
 
     # ---- 도움 ----
@@ -252,6 +274,7 @@ class Executive:
                 target = self.steps[self.i + 2]
             ys = math.atan2(target.end[1] - target.start[1], target.end[0] - target.start[0])
             self.prims = turn_prims(prev.end, ye, target.start, ys, self.cfg)
+            self.turn_target = (target.start, ys)
             self.pi = 0
             self._goto("TURN")
         elif s.kind == "swap":
@@ -262,6 +285,7 @@ class Executive:
     def _begin_pass(self) -> None:
         self.tracker.reset()
         self.s_along = 0.0
+        self.blind = 0.0
         self._goto("SPINUP" if self._weeding() else "ENTER")
 
     def _pass_line(self) -> Tuple[np.ndarray, float]:
@@ -287,6 +311,10 @@ class Executive:
         ts = self.tracker.step(sn.trunk_pts, sn.odom_dx, sn.odom_dyaw, dt, seed=self._seed)
         line = ts.line if ts.fresh else None
         st = self.state
+        if line is not None:
+            self.blind = 0.0
+        elif st == "ENTER":
+            self.blind += abs(sn.odom_dx)
         v_t, w, reason = 0.0, 0.0, ""
         cmd = Command(state=st, step=self.i)
 
@@ -339,8 +367,14 @@ class Executive:
             st = "HOLD"
         if st == "HOLD":
             self.head = 0.0
+            why = self.sup.latched
             if sn.resume and self.sup.resume(sn.obstacle_pts, v_set):
                 back = self.prev_state
+                if back == "TURN" and why == "path_dev":
+                    # 회전 길에서 벗어난 채 재개: 옛 길을 고집하면 곧바로 다시 선다 (2026-11-25 Isaac 8° 경사: 제자리
+                    # 회전 중 내리막으로 1.7 m 밀려 690 번 정지). 지금 자리에서 다음 통과 시작까지 길을 다시 짠다
+                    self.prims = recover_prims(pose, *self.turn_target, self.cfg)
+                    self.pi = 0
                 if back == "FOLLOW":
                     back = "ENTER"
                 if back == "ENTER" and self._weeding():
@@ -369,6 +403,11 @@ class Executive:
             pts, yaw = self._pass_line()
             self.s_along = self._progress()
             v_t = r.v_weed if self._weeding() else r.v_patrol
+            # 들어가기 전 방향 맞추기: 회전 끝 방향 오차가 크면 (Isaac: 스키드 덜 돎으로 28°) 제자리에서 돌린다.
+            # 그대로 따라가면 0.7 m 밖으로 돌아나가 열 예측 문 (gate_init 0.6 m) 밖이 된다
+            yerr = wrap(yaw - pose[2])
+            if abs(yerr) > 0.3 and self.s_along < 1.5 and line is None:
+                return self._drive(cmd, 0.0, max(-r.w_pivot, min(r.w_pivot, 1.5 * yerr)), "align", sn)
             if self._rowpass():
                 if line is not None:
                     dc = self.follower.step(ts, self._step().job.mode, v_t, g.scale, dt)
@@ -377,7 +416,10 @@ class Executive:
                     if abs(dc.lat_err) < 0.3:
                         self._goto("FOLLOW")
                 w, _ = pursue_points(pose, pts, max(self.v, 0.05), 1.0, r.w_max)
-                if line is None and self.t - self.t_state > 3.0 and self.s_along > 3.0:
+                # 열 없이 (이번 통과에서 열을 다시 잡기 전까지) 3 m 넘게 가면 정지. 재개해도 열이 없으면 곧바로
+                # 다시 선다 (2026-11-24 Isaac: 재개마다 3 s 씩 더 들어가 줄기에 박혔다 → 조작자가 옮겨 놓아야 한다).
+                # 열 가운데서 놓쳤다가 재개하면 그 자리부터 다시 3 m 를 준다 (blind 는 열을 잡으면 0)
+                if line is None and self.blind > 3.0:
                     self.prev_state = "ENTER"
                     self.sup.latch("row_not_found")
                     self._goto("HOLD")
@@ -498,6 +540,11 @@ class Executive:
         return self._out(cmd, self.v, w, reason, sn)
 
     def _out(self, cmd: Command, v: float, w: float, reason: str, sn: Sensors) -> Command:
+        if sn.dt > 0 and self.state in ("ENTER", "FOLLOW", "EXIT", "TURN"):
+            w_meas = sn.odom_dyaw / sn.dt - self.pf.gyro_bias
+            v, w = self.yaw_gov.step(v, w, w_meas, sn.dt)
+        else:
+            self.yaw_gov.reset()
         self.v = v
         self.follower.v = v
         cmd.v, cmd.w, cmd.reason = v, w, reason
