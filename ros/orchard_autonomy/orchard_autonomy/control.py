@@ -82,3 +82,40 @@ class RowFollower:
         self.v = self.v + max(-dv, min(dv, v_t - self.v))
         w = pursue(ts.line, self.v, cfg) if ts.line is not None and ts.fresh else 0.0
         return DriveCmd(self.v, w, lat, head_err, self.slide, reason)
+
+
+class YawGovernor:
+    """지령 ω 를 자이로로 잰 ω 에 맞춘다 (스키드 조향 덜 돎 보정, 2026-11-24 Isaac 점검).
+
+    w_cmd = w_ref + kp·e + ki·∫e (e = w_ref − ω_잼, 적분은 ± yaw_i_max, w_ref 부호가 바뀌거나 0 근처면 줄인다).
+    w_cmd 가 한도 (w_max) 에 걸렸는데도 실제 ω 가 w_ref 에 못 미치면, 곡률 (ω/v) 을 지키도록 v 를 그 비율만큼 줄인다.
+    """
+
+    def __init__(self, cfg: AutoConfig = DEFAULT):
+        self.cfg = cfg
+        self.reset()
+
+    def reset(self) -> None:
+        self.i = 0.0
+        self.w_f: Optional[float] = None     # 처음 잰 값에서 거르기 시작 (0 에서 시작하면 적분이 늦음 몫을 쌓는다)
+        self.w_ref_prev = 0.0
+
+    def step(self, v_ref: float, w_ref: float, w_meas: float, dt: float) -> tuple:
+        f, r = self.cfg.follow, self.cfg.robot
+        a = dt / (f.yaw_tau + dt)
+        self.w_f = w_meas if self.w_f is None else self.w_f + a * (w_meas - self.w_f)
+        if abs(v_ref) < 1e-3 and abs(w_ref) < 1e-3:
+            self.reset()
+            return 0.0, 0.0
+        if w_ref * self.w_ref_prev < 0 or abs(w_ref) < 0.02:
+            self.i *= 0.8
+        self.w_ref_prev = w_ref
+        e = w_ref - self.w_f
+        self.i = max(-f.yaw_i_max, min(f.yaw_i_max, self.i + f.yaw_ki * e * dt))
+        w_cmd = w_ref + f.yaw_kp * e + self.i
+        w_cmd = max(-r.w_max, min(r.w_max, w_cmd))
+        v_cmd = v_ref
+        if abs(w_ref) > 0.05 and abs(w_cmd) >= r.w_max - 1e-6:
+            ratio = abs(self.w_f) / abs(w_ref) if self.w_f * w_ref > 0 else 0.0
+            v_cmd = v_ref * max(f.yaw_slow_min, min(1.0, ratio))
+        return v_cmd, w_cmd

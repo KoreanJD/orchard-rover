@@ -196,11 +196,8 @@ class Sim:
         last_gnss = -1.0
         while t < t_max and self.ex.state != "DONE":
             x, y, yaw = self.pose
-            objs = self.w.objects(t)
-            lid = (x + math.cos(yaw) * r.lidar_x, y + math.sin(yaw) * r.lidar_x)
             drop = self.lidar_drop[0] <= t < self.lidar_drop[1]
-            wp = None if drop else raycast(lid, yaw, objs, self.rng)
-            bp = None if wp is None else to_body(wp, self.pose)
+            bp = None if drop else self._scan(t)
             # 위치: 머리땅은 RTK fix, 열 안은 float
             in_rows = self._truth_row_lat(self.pose) is not None
             g_xy, g_err = None, None
@@ -209,12 +206,11 @@ class Sim:
                 sig = 0.10 if in_rows else 0.02
                 g_xy = (x + self.rng.normal(0, sig), y + self.rng.normal(0, sig))
                 g_err = self.gnss_row_err if in_rows else 0.03
-            # 오도메트리 (참값에 오차)
-            odx = self.v * dt * 1.01
-            odyaw = (self.w_ * 1.05 + 0.002 + self.rng.normal(0, 0.003)) * dt   # 자이로 (참 ω = 1.05 지령)
+            odx, odyaw = self._odometry(dt)
             resume = hold_since is not None and self.resume_after is not None and t - hold_since >= self.resume_after
             swap_done = swap_since is not None and t - swap_since >= 5.0
-            sn = Sensors(dt, odx, odyaw, bp, None if bp is None else bp[:, :2], g_xy, g_err if g_xy is not None else (0.03 if not in_rows
+            trunk_pts, obst_pts = self._split(bp)
+            sn = Sensors(dt, odx, odyaw, trunk_pts, obst_pts, g_xy, g_err if g_xy is not None else (0.03 if not in_rows
                                                                                        else self.gnss_row_err),
                          enable=True, resume=resume, swap_done=swap_done, mcu_mode=self.mode,
                          slide_pos=self.slide, head_rpm=self.head)
@@ -249,11 +245,7 @@ class Sim:
             dv = r.a_max * dt if v_cmd > self.v else r.a_brake * dt
             self.v += max(-dv, min(dv, v_cmd - self.v))
             self.w_ = cmd.w
-            v_true = self.v * (1 + self.rng.normal(0, 0.03))
-            w_true = self.w_ * 1.05
-            yaw2 = yaw + w_true * dt
-            self.pose = (x + v_true * dt * math.cos(yaw + w_true * dt / 2), y + v_true * dt * math.sin(yaw + w_true * dt / 2),
-                         yaw2)
+            self._plant(dt)
             t += dt
             # ---- 측정 ----
             if cmd.state == "FOLLOW":
@@ -278,6 +270,30 @@ class Sim:
         cov = {k: float(v.mean()) if len(v) else math.nan for k, v in self.cov.items()}
         return SimResult(self.ex.state == "DONE", t, self.ex.log, lat_err, head_err, min_body, min_head, cov,
                          stops, min_person, holds, path)
+
+    # ---- 갈아 끼우는 자리 (Isaac Sim 다리 sim/isaac/ 가 덮어쓴다) ----
+    def _scan(self, t: float) -> Optional[np.ndarray]:
+        """라이다 한 바퀴 → base_link 점 (N, 3)."""
+        x, y, yaw = self.pose
+        r = self.cfg.robot
+        lid = (x + math.cos(yaw) * r.lidar_x, y + math.sin(yaw) * r.lidar_x)
+        return to_body(raycast(lid, yaw, self.w.objects(t), self.rng), self.pose)
+
+    def _split(self, bp: Optional[np.ndarray]) -> Tuple[Optional[np.ndarray], Optional[np.ndarray]]:
+        """스캔 → (줄기 띠 점 (N, 3), 장애물 띠 점 (M, 2)). 여기 점은 이미 띠 안 높이에만 있다."""
+        return (None, None) if bp is None else (bp, bp[:, :2])
+
+    def _odometry(self, dt: float) -> Tuple[float, float]:
+        """휠 앞 거리 (1 % 길이 오차), 자이로 방향 변화 (참 ω = 1.05 지령 + 치우침 + 잡음)."""
+        return self.v * dt * 1.01, (self.w_ * 1.05 + 0.002 + self.rng.normal(0, 0.003)) * dt
+
+    def _plant(self, dt: float) -> None:
+        """지령 self.v, self.w_ 로 참 자세를 dt 만큼 옮긴다 (미끄럼 모형)."""
+        x, y, yaw = self.pose
+        v_true = self.v * (1 + self.rng.normal(0, 0.03))
+        w_true = self.w_ * 1.05
+        self.pose = (x + v_true * dt * math.cos(yaw + w_true * dt / 2), y + v_true * dt * math.sin(yaw + w_true * dt / 2),
+                     yaw + w_true * dt)
 
     # ---- 기하 ----
     def _head_xy(self) -> Tuple[float, float]:

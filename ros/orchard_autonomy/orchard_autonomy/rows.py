@@ -184,7 +184,11 @@ def detect_row(pts: np.ndarray, prior: Optional[RowLine] = None, cfg: AutoConfig
                   float(cents[inl, 0].max()), rejected)
 
 
-FRESH_S = 1.2       # 관측 없이 예측만으로 쓰는 시간 (0.25 m/s 에서 0.3 m, 오도메트리 방향 흐름 무시할 만함)
+# 관측 없이 예측만으로 쓰는 한도. 2026-11-24 Isaac 점검: 시간 (1.2 s) 으로 재면 품질 낮아 0.12 m/s 로 줄였을 때
+# 14 cm 만 버텨 결주 하나 + 풀 덩이 가림에 열을 놓쳤다 → 주행 거리로 잰다 (결주 1 그루 빈 3 m 의 절반 + 여유).
+# 자이로 적분 방향 흐름은 1.6 m 에서 0.002 rad/s × 13 s ≈ 0.03 rad 라 옆 5 cm 안
+FRESH_M = 1.6
+FRESH_S = 8.0       # 서 있을 때 (정지·회전) 상한
 
 
 @dataclass
@@ -194,10 +198,11 @@ class TrackState:
     x_last: float                   # 가장 앞 줄기 (base_link x, 주행으로 줄어든다)
     n_inliers: int
     rms: float
+    age_m: float = 0.0              # 마지막 관측 뒤 간 거리
 
     @property
     def fresh(self) -> bool:
-        return self.line is not None and self.age_s < FRESH_S
+        return self.line is not None and self.age_m < FRESH_M and self.age_s < FRESH_S
 
 
 class RowTracker:
@@ -212,6 +217,7 @@ class RowTracker:
         self.x: Optional[np.ndarray] = None
         self.P = np.diag([0.3 ** 2, 0.2 ** 2])
         self.age = math.inf
+        self.age_m = math.inf
         self.x_last = -math.inf
         self.n_inliers, self.rms = 0, float("nan")
 
@@ -221,6 +227,7 @@ class RowTracker:
 
     def predict(self, dx: float, dyaw: float, dt: float) -> None:
         self.age += dt
+        self.age_m += abs(dx)
         self.x_last -= dx
         if self.x is None:
             return
@@ -246,16 +253,17 @@ class RowTracker:
             self.x = self.x + K @ (z - self.x)
             self.P = (np.eye(2) - K) @ self.P
         self.age = 0.0
+        self.age_m = 0.0
         self.x_last = obs.x_last
         self.n_inliers, self.rms = obs.n_inliers, obs.rms
 
     def state(self) -> TrackState:
-        return TrackState(self.line, self.age, self.x_last, self.n_inliers, self.rms)
+        return TrackState(self.line, self.age, self.x_last, self.n_inliers, self.rms, self.age_m)
 
     def step(self, pts: Optional[np.ndarray], dx: float, dyaw: float, dt: float, seed: int = 0) -> TrackState:
         self.predict(dx, dyaw, dt)
         if pts is not None:
-            prior = self.line if self.age < 2.0 else None
+            prior = self.line if self.state().fresh or self.age < 2.0 else None
             obs = detect_row(pts, prior, self.cfg, seed=seed)
             if obs.ok and prior is not None:
                 # 추적 중 관측이 예측에서 크게 벗어나면 (옆 열을 잡음) 버린다

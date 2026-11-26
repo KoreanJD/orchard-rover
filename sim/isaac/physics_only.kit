@@ -1,0 +1,21 @@
+[package]
+title = "Orchard physics only"
+version = "0.1.0"
+
+[dependencies]
+"omni.usd" = {}
+"omni.kit.usd.layers" = {}
+"omni.kit.stage_templates" = {}
+"omni.physx" = {}
+"omni.physics.tensors" = {}
+"omni.physx.tensors" = {}
+"omni.kit.loop-isaac" = {}
+
+[settings]
+app.renderer.enabled = false
+app.window.enabled = false
+app.hydraEngine.enabled = false
+renderer.enabled = ""
+app.vulkan = false
+exts."omni.kit.renderer.core".compatibilityMode = true
+app.exts.folders.'++' = ["${app}/../exts", "${app}/../extscache", "${app}/../extsDeprecated", "${app}/../extsPhysics"]
